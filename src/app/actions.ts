@@ -1,7 +1,7 @@
 'use server';
 
 import { z } from 'zod';
-import { addRequest, getRequests, updateRequestStatus as updateStatus, accountingAccounts } from '@/lib/data';
+import { addRequest, getRequests, updateRequestStatus as updateStatus, accountingAccounts, projects } from '@/lib/data';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
@@ -56,7 +56,7 @@ export async function createRequest(prevState: any, formData: FormData) {
     };
   }
   
-  const { supportingDocumentationUrls, items: itemsJson, area, ...rest } = validatedFields.data;
+  const { supportingDocumentationUrls, items: itemsJson, area, proyecto, ...rest } = validatedFields.data;
 
   let items: BudgetItem[] = [];
   try {
@@ -79,28 +79,34 @@ export async function createRequest(prevState: any, formData: FormData) {
     }
   }
 
-  // Validate budget
-  const allRequests = getRequests();
-  const areaBudget = areaDetails[area as keyof typeof areaDetails].budget;
-  const committedBudget = allRequests
-    .filter(r => r.area === area && (r.status === 'Approved' || r.status === 'Pending'))
-    .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
-  
-  const availableBudget = areaBudget - committedBudget;
+  // Validate budget at the project level if a project is selected
+  if (proyecto) {
+    const selectedProject = projects.find(p => p.name === proyecto);
+    if (selectedProject && selectedProject.assignedAmount != null) {
+        const allRequests = getRequests();
+        const committedBudgetForProject = allRequests
+            .filter(r => r.proyecto === proyecto && (r.status === 'Approved' || r.status === 'Pending'))
+            .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
+        
+        const availableBudget = selectedProject.assignedAmount - committedBudgetForProject;
 
-  if (rest.amount > availableBudget) {
-      return {
-          errors: {
-              amount: [`El monto solicitado excede el presupuesto disponible para el área (${new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(availableBudget)} disponible).`]
-          }
-      }
+        if (rest.amount > availableBudget) {
+            return {
+                errors: {
+                    amount: [`El monto solicitado excede el presupuesto disponible para el proyecto (${new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(availableBudget)} disponible).`]
+                }
+            }
+        }
+    }
   }
+
 
   const urls = supportingDocumentationUrls ? supportingDocumentationUrls.split(',').map(url => url.trim()).filter(url => url) : [];
   
   addRequest({
     ...rest,
     area: area as any,
+    proyecto,
     currency: 'DOP',
     supportingDocumentationUrls: urls,
     items,

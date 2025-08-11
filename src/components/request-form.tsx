@@ -41,19 +41,34 @@ export function RequestForm() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [items, setItems] = useState<BudgetItem[]>([{ accountId: '', name: '', quantity: 1, total: 0, unitPrice: 0 }]);
   const [totalAmount, setTotalAmount] = useState(0);
-  
+  const [availableProjectBudget, setAvailableProjectBudget] = useState<number | null>(null);
+
   useEffect(() => {
     if (selectedArea) {
       setProjects(getProjectsByArea(selectedArea));
       setSelectedProject(null); 
+      setAvailableProjectBudget(null);
     } else {
         setProjects([]);
         setSelectedProject(null);
+        setAvailableProjectBudget(null);
     }
   }, [selectedArea]);
 
+  useEffect(() => {
+    if (selectedProject?.assignedAmount != null) {
+        const allRequests = getRequests();
+        const committedBudget = allRequests
+            .filter(r => r.proyecto === selectedProject.name && (r.status === 'Approved' || r.status === 'Pending'))
+            .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
+        setAvailableProjectBudget(selectedProject.assignedAmount - committedBudget);
+    } else {
+        setAvailableProjectBudget(null);
+    }
+  }, [selectedProject]);
 
-  const budgetExceeded = selectedProject?.assignedAmount != null && totalAmount > selectedProject.assignedAmount;
+
+  const budgetExceeded = availableProjectBudget != null && totalAmount > availableProjectBudget;
 
   useEffect(() => {
     if (state?.errors) {
@@ -154,10 +169,11 @@ export function RequestForm() {
                   <h4 className="font-semibold text-sm">Información del Área</h4>
                   <p className="text-sm">Gestor: <span className="font-normal">{areaDetails[selectedArea].manager.name}</span></p>
                 </div>
-                 {selectedProject && selectedProject.assignedAmount != null && (
+                 {selectedProject && availableProjectBudget != null && (
                     <div className="p-4 bg-muted rounded-lg col-span-1">
                         <h4 className="font-semibold text-sm">Información del Proyecto</h4>
-                        <p className="text-sm">Monto Asignado al Proyecto: <span className="font-normal">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount)}</span></p>
+                        <p className="text-sm">Presupuesto Asignado: <span className="font-normal">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount!)}</span></p>
+                        <p className="text-sm">Presupuesto Disponible: <span className="font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(availableProjectBudget)}</span></p>
                     </div>
                 )}
               </div>
@@ -239,14 +255,24 @@ export function RequestForm() {
              </div>
           )}
 
-          {budgetExceeded && selectedProject?.assignedAmount != null && (
+          {budgetExceeded && availableProjectBudget != null && (
              <Alert variant="destructive">
                 <AlertTitle>Error: Presupuesto Excedido</AlertTitle>
                 <AlertDescription>
-                    El monto solicitado de {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAmount)} excede el presupuesto asignado de {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount)} para este proyecto.
+                    El monto solicitado de {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAmount)} excede el presupuesto disponible de {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(availableProjectBudget)} para este proyecto.
                 </AlertDescription>
              </Alert>
           )}
+
+          {state.errors?.amount && (
+             <Alert variant="destructive">
+                <AlertTitle>Error de Presupuesto</AlertTitle>
+                <AlertDescription>
+                    {state.errors.amount}
+                </AlertDescription>
+             </Alert>
+          )}
+
 
           <div>
             <Label htmlFor="justification">Justificación</Label>
