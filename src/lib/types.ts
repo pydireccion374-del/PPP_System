@@ -72,4 +72,5 @@ export type Project = {
   id: string;
   name: string;
   area: Area;
+  assignedAmount?: number;
 };
