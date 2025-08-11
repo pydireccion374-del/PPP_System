@@ -60,7 +60,7 @@ export function RequestForm() {
   }, [selectedArea]);
 
 
-  const budgetExceeded = totalAmount > availableBudget && selectedArea !== null;
+  const budgetExceeded = selectedProject?.assignedAmount != null && totalAmount > selectedProject.assignedAmount;
 
   useEffect(() => {
     if (state?.errors) {
@@ -142,7 +142,7 @@ export function RequestForm() {
              {selectedArea && (
                 <div>
                     <Label htmlFor="proyecto">Proyecto</Label>
-                    <Select name="proyecto" onValueChange={handleProjectChange}>
+                    <Select name="proyecto" onValueChange={handleProjectChange} value={selectedProject?.name || ''}>
                         <SelectTrigger id="proyecto">
                         <SelectValue placeholder="Seleccione un proyecto" />
                         </SelectTrigger>
@@ -229,11 +229,11 @@ export function RequestForm() {
              </div>
           )}
 
-          {selectedArea && budgetExceeded && (
+          {budgetExceeded && selectedProject?.assignedAmount != null && (
              <Alert variant="destructive">
                 <AlertTitle>Error: Presupuesto Excedido</AlertTitle>
                 <AlertDescription>
-                    El monto solicitado de {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(totalAmount)} excede el presupuesto disponible de {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(availableBudget)} para esta área.
+                    El monto solicitado de {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(totalAmount)} excede el presupuesto asignado de {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(selectedProject.assignedAmount)} para este proyecto.
                 </AlertDescription>
              </Alert>
           )}
