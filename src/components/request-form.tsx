@@ -165,7 +165,7 @@ export function RequestForm() {
                  {selectedProject && selectedProject.assignedAmount != null && (
                     <div className="p-4 bg-muted rounded-lg col-span-1">
                         <h4 className="font-semibold text-sm">Información del Proyecto</h4>
-                        <p className="text-sm">Monto Asignado al Proyecto: <span className="font-normal">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(selectedProject.assignedAmount)}</span></p>
+                        <p className="text-sm">Monto Asignado al Proyecto: <span className="font-normal">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount)}</span></p>
                     </div>
                 )}
               </div>
@@ -181,7 +181,7 @@ export function RequestForm() {
                   <div>Cuenta Contable</div>
                   <div>Nombre del Rubro</div>
                   <div>Cantidad</div>
-                  <div>Precio Unit. (USD)</div>
+                  <div>Precio Unit. (DOP)</div>
                   <div className="text-right">Total</div>
                   <div></div>
                 </div>
@@ -215,7 +215,7 @@ export function RequestForm() {
                         />
                         <Input 
                             type="number" 
-                            placeholder="Precio Unit. (USD)" 
+                            placeholder="Precio Unit. (DOP)" 
                             value={item.unitPrice} 
                             onChange={(e) => handleItemChange(index, 'unitPrice', e.target.value)}
                             min="0.01"
@@ -223,7 +223,7 @@ export function RequestForm() {
                             required
                         />
                         <div className="text-right font-medium">
-                            {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(item.total)}
+                            {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}
                         </div>
                         <Button variant="ghost" size="icon" onClick={() => removeItem(index)} type="button">
                             <Trash2 className="h-4 w-4 text-destructive" />
@@ -239,7 +239,7 @@ export function RequestForm() {
 
           {selectedArea && (
              <div className="p-4 bg-muted rounded-lg text-right">
-                <p className="text-xl font-bold">Monto Total Solicitado: {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(totalAmount)}</p>
+                <p className="text-xl font-bold">Monto Total Solicitado: {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAmount)}</p>
              </div>
           )}
 
@@ -247,7 +247,7 @@ export function RequestForm() {
              <Alert variant="destructive">
                 <AlertTitle>Error: Presupuesto Excedido</AlertTitle>
                 <AlertDescription>
-                    El monto solicitado de {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(totalAmount)} excede el presupuesto asignado de {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(selectedProject.assignedAmount)} para este proyecto.
+                    El monto solicitado de {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAmount)} excede el presupuesto asignado de {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount)} para este proyecto.
                 </AlertDescription>
              </Alert>
           )}

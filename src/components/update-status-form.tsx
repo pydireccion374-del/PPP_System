@@ -18,7 +18,7 @@ export function UpdateStatusForm({ requestId }: { requestId: string }) {
     <form action={formAction} className="grid gap-4">
       {status === 'Approved' && (
         <div>
-          <Label htmlFor="assignedAmount">Monto Asignado (USD)</Label>
+          <Label htmlFor="assignedAmount">Monto Asignado (DOP)</Label>
           <Input
             id="assignedAmount"
             name="assignedAmount"

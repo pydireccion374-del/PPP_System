@@ -140,12 +140,12 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             <div className="grid grid-cols-2 gap-8 mb-8">
                  <div>
                     <h2 className="font-semibold mb-2">Monto Solicitado</h2>
-                    <p className="font-bold text-xl">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(request.amount)}</p>
+                    <p className="font-bold text-xl">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.amount)}</p>
                 </div>
                 {request.assignedAmount != null && (
                      <div className="text-right">
                         <h2 className="font-semibold mb-2">Monto Asignado</h2>
-                        <p className="font-bold text-xl">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(request.assignedAmount)}</p>
+                        <p className="font-bold text-xl">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.assignedAmount)}</p>
                     </div>
                 )}
             </div>
@@ -165,7 +165,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                             <th>Cuenta Contable</th>
                             <th>Rubro</th>
                             <th className="text-center">Cantidad</th>
-                            <th className="text-right">Total (USD)</th>
+                            <th className="text-right">Total (DOP)</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -174,7 +174,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                                 <td>{item.accountId}</td>
                                 <td>{item.name}</td>
                                 <td className="text-center">{item.quantity}</td>
-                                <td className="text-right">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(item.total)}</td>
+                                <td className="text-right">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}</td>
                             </tr>
                         ))}
                     </tbody>
@@ -201,10 +201,10 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         <footer className="mt-16 text-center">
              <div className="grid grid-cols-2 gap-16">
                 <div>
-                    <div className="border-t w-1/2 mx-auto pt-2">Firma Aprobador</div>
+                    <div className="border-t w-1\/2 mx-auto pt-2">Firma Aprobador</div>
                 </div>
                  <div>
-                    <div className="border-t w-1/2 mx-auto pt-2">Firma Solicitante</div>
+                    <div className="border-t w-1\/2 mx-auto pt-2">Firma Solicitante</div>
                 </div>
              </div>
         </footer>

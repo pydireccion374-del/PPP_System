@@ -24,7 +24,7 @@ export type BudgetRequest = {
   proyecto?: string;
   amount: number;
   assignedAmount?: number;
-  currency: 'USD';
+  currency: 'DOP';
   justification: string;
   requester: User;
   createdAt: string;
@@ -75,4 +75,3 @@ export type Project = {
   area: Area;
   assignedAmount?: number;
 };
-

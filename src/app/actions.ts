@@ -12,6 +12,7 @@ const BudgetItemSchema = z.object({
   accountId: z.string().min(1, "La cuenta contable es requerida."),
   name: z.string().min(1, "El nombre del rubro es requerido."),
   quantity: z.coerce.number().min(1, "La cantidad debe ser al menos 1."),
+  unitPrice: z.coerce.number().min(0.01, "El precio unitario debe ser al menos 0.01."),
   total: z.coerce.number().gt(1, "El monto debe ser superior a $1.00."),
 }).refine(item => accountingAccounts.some(acc => acc.id === item.accountId), {
   message: "La cuenta contable no es válida.",
@@ -83,7 +84,7 @@ export async function createRequest(prevState: any, formData: FormData) {
   if (rest.amount > availableBudget) {
       return {
           errors: {
-              amount: [`El monto solicitado excede el presupuesto disponible para el área (${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(availableBudget)} disponible).`]
+              amount: [`El monto solicitado excede el presupuesto disponible para el área (${new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(availableBudget)} disponible).`]
           }
       }
   }
@@ -93,7 +94,7 @@ export async function createRequest(prevState: any, formData: FormData) {
   addRequest({
     ...rest,
     area: area as any,
-    currency: 'USD',
+    currency: 'DOP',
     supportingDocumentationUrls: urls,
     items,
   });

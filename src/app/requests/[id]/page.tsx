@@ -82,7 +82,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                 <div className="flex items-center gap-2">
                     <DollarSign className="size-4 text-muted-foreground" />
                     <div>
-                        <span className="font-semibold text-lg">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(request.amount)}</span>
+                        <span className="font-semibold text-lg">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.amount)}</span>
                         <div className="text-xs text-muted-foreground">Solicitado</div>
                     </div>
                 </div>
@@ -90,7 +90,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                     <div className="flex items-center gap-2">
                         <CheckCircle className="size-4 text-accent" />
                          <div>
-                            <span className="font-semibold text-lg">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(request.assignedAmount)}</span>
+                            <span className="font-semibold text-lg">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.assignedAmount)}</span>
                             <div className="text-xs text-muted-foreground">Asignado</div>
                         </div>
                     </div>
@@ -150,7 +150,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                                     </TableHead>
                                     <TableHead>Rubro</TableHead>
                                     <TableHead className="text-center">Cantidad</TableHead>
-                                    <TableHead className="text-right">Total (USD)</TableHead>
+                                    <TableHead className="text-right">Total (DOP)</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -159,7 +159,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                                         <TableCell className="font-mono text-xs">{item.accountId}</TableCell>
                                         <TableCell className="font-medium">{item.name}</TableCell>
                                         <TableCell className="text-center">{item.quantity}</TableCell>
-                                        <TableCell className="text-right">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(item.total)}</TableCell>
+                                        <TableCell className="text-right">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}</TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>

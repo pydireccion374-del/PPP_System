@@ -212,7 +212,7 @@ export const requests: BudgetRequest[] = [
     proyecto: 'Campaña de Promoción Turística',
     amount: 5000,
     assignedAmount: 5000,
-    currency: 'USD',
+    currency: 'DOP',
     justification: 'Campaña de redes sociales para el Q3 dirigida a nuevos segmentos demográficos. El presupuesto cubre gastos de publicidad, creación de contenido y colaboraciones con influencers. Esperamos un aumento del 20% en la interacción y un 10% en la generación de leads.',
     requester: users.alice,
     createdAt: '2023-08-01T10:00:00Z',
@@ -222,8 +222,8 @@ export const requests: BudgetRequest[] = [
       { user: users.diana, text: 'Luce bien, aprobado.', createdAt: '2023-08-02T14:30:00Z' },
     ],
     items: [
-        { accountId: '5102', name: 'Publicidad y Propaganda', quantity: 1, total: 3000 },
-        { accountId: '5203', name: 'Honorarios Profesionales', quantity: 5, total: 2000 },
+        { accountId: '5102', name: 'Publicidad y Propaganda', quantity: 1, total: 3000, unitPrice: 3000 },
+        { accountId: '5203', name: 'Honorarios Profesionales', quantity: 5, total: 2000, unitPrice: 400 },
     ]
   },
   {
@@ -232,7 +232,7 @@ export const requests: BudgetRequest[] = [
     proyecto: 'Sistema de Gestión Interna',
     amount: 12000,
     assignedAmount: 11000,
-    currency: 'USD',
+    currency: 'DOP',
     justification: 'Nuevo hardware de prueba para el equipo de QA. Nuestro equipo actual está desactualizado y causa cuellos de botella en el ciclo de lanzamiento. Esta inversión acelerará las pruebas en un 30%.',
     requester: users.bob,
     createdAt: '2023-08-05T11:20:00Z',
@@ -242,15 +242,15 @@ export const requests: BudgetRequest[] = [
         { user: users.diana, text: 'Aprobado con una ligera reducción.', createdAt: '2023-08-06T10:00:00Z' }
     ],
     items: [
-        { accountId: '1504', name: 'Equipo de Cómputo y Software', quantity: 2, total: 8000 },
-        { accountId: '1504', name: 'Equipo de Cómputo y Software', quantity: 1, total: 4000 },
+        { accountId: '1504', name: 'Equipo de Cómputo y Software', quantity: 2, total: 8000, unitPrice: 4000 },
+        { accountId: '1504', name: 'Equipo de Cómputo y Software', quantity: 1, total: 4000, unitPrice: 4000 },
     ]
   },
   {
     id: 'REQ-003',
     area: 'Viceministerio de Industrias Culturales',
     amount: 3500,
-    currency: 'USD',
+    currency: 'DOP',
     justification: 'Suscripción de equipo para una nueva herramienta de CRM para mejorar el seguimiento de leads y la gestión de relaciones con los clientes. La herramienta propuesta tiene características que nuestro sistema actual no posee.',
     requester: users.charlie,
     createdAt: '2023-08-10T09:05:00Z',
@@ -258,14 +258,14 @@ export const requests: BudgetRequest[] = [
     supportingDocumentationUrls: ['https://example.com/crm-comparison'],
     comments: [],
     items: [
-        { accountId: '1504', name: 'Equipo de Cómputo y Software', quantity: 1, total: 3500 }
+        { accountId: '1504', name: 'Equipo de Cómputo y Software', quantity: 1, total: 3500, unitPrice: 3500 }
     ],
   },
   {
     id: 'REQ-004',
     area: 'Dirección de Recursos Humanos',
     amount: 8000,
-    currency: 'USD',
+    currency: 'DOP',
     justification: 'Presupuesto para el evento anual de team-building. Esto es crucial para la moral y para fomentar la colaboración entre departamentos. Los fondos cubrirán el lugar, las actividades y el catering.',
     requester: users.alice,
     createdAt: '2023-08-12T16:45:00Z',
@@ -280,7 +280,7 @@ export const requests: BudgetRequest[] = [
     id: 'REQ-005',
     area: 'Dirección de Comunicaciones',
     amount: 2500,
-    currency: 'USD',
+    currency: 'DOP',
     justification: 'Patrocinio de una conferencia tecnológica local. Esta es una gran oportunidad para la visibilidad de la marca y para hacer networking dentro de la industria.',
     requester: users.alice,
     createdAt: '2023-08-15T14:00:00Z',
@@ -288,7 +288,7 @@ export const requests: BudgetRequest[] = [
     supportingDocumentationUrls: ['https://example.com/sponsorship-package'],
     comments: [],
     items: [
-        { accountId: '5102', name: 'Publicidad y Propaganda', quantity: 1, total: 2500 }
+        { accountId: '5102', name: 'Publicidad y Propaganda', quantity: 1, total: 2500, unitPrice: 2500 }
     ]
   },
 ];

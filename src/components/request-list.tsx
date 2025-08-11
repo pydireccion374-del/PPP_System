@@ -122,13 +122,13 @@ export function RequestList({ requests }: RequestListProps) {
                                         <TableCell className="font-medium">{request.id}</TableCell>
                                         <TableCell className="hidden md:table-cell">{request.requester.name}</TableCell>
                                         <TableCell className="text-right">
-                                        {new Intl.NumberFormat('en-US', {
+                                        {new Intl.NumberFormat('es-DO', {
                                             style: 'currency',
                                             currency: request.currency,
                                         }).format(request.amount)}
                                         </TableCell>
                                         <TableCell className="text-right">
-                                        {request.assignedAmount != null ? new Intl.NumberFormat('en-US', {
+                                        {request.assignedAmount != null ? new Intl.NumberFormat('es-DO', {
                                             style: 'currency',
                                             currency: request.currency,
                                         }).format(request.assignedAmount) : '-'}
