@@ -37,6 +37,7 @@ export function RequestForm() {
   const { toast } = useToast();
   const [selectedArea, setSelectedArea] = useState<Area | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [items, setItems] = useState<BudgetItem[]>([{ accountId: '', name: '', quantity: 1, total: 0 }]);
   const [totalAmount, setTotalAmount] = useState(0);
   const [availableBudget, setAvailableBudget] = useState(0);
@@ -50,9 +51,11 @@ export function RequestForm() {
         .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
       setAvailableBudget(areaBudget - committedBudget);
       setProjects(getProjectsByArea(selectedArea));
+      setSelectedProject(null); // Reset project on area change
     } else {
         setAvailableBudget(0);
         setProjects([]);
+        setSelectedProject(null);
     }
   }, [selectedArea]);
 
@@ -99,6 +102,11 @@ export function RequestForm() {
     setItems(newItems);
   };
 
+  const handleProjectChange = (projectName: string) => {
+    const project = projects.find(p => p.name === projectName) || null;
+    setSelectedProject(project);
+  }
+
   const addItem = () => {
     setItems([...items, { accountId: '', name: '', quantity: 1, total: 0 }]);
   };
@@ -134,7 +142,7 @@ export function RequestForm() {
              {selectedArea && (
                 <div>
                     <Label htmlFor="proyecto">Proyecto</Label>
-                    <Select name="proyecto">
+                    <Select name="proyecto" onValueChange={handleProjectChange}>
                         <SelectTrigger id="proyecto">
                         <SelectValue placeholder="Seleccione un proyecto" />
                         </SelectTrigger>
@@ -146,10 +154,19 @@ export function RequestForm() {
             )}
           </div>
             {selectedArea && (
-              <div className="p-4 bg-muted rounded-lg col-span-1 md:col-span-2">
-                <p className="text-sm font-medium">Gestor del Área: <span className="font-normal">{areaDetails[selectedArea].manager.name}</span></p>
-                <p className="text-sm font-medium">Presupuesto Asignado: <span className="font-normal">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(areaDetails[selectedArea].budget)}</span></p>
-                <p className="text-sm font-medium">Presupuesto Disponible: <span className="font-normal">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(availableBudget)}</span></p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 bg-muted rounded-lg col-span-1">
+                  <h4 className="font-semibold text-sm">Información del Área</h4>
+                  <p className="text-sm">Gestor: <span className="font-normal">{areaDetails[selectedArea].manager.name}</span></p>
+                  <p className="text-sm">Presupuesto Asignado: <span className="font-normal">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(areaDetails[selectedArea].budget)}</span></p>
+                  <p className="text-sm">Presupuesto Disponible: <span className="font-normal">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(availableBudget)}</span></p>
+                </div>
+                 {selectedProject && selectedProject.assignedAmount != null && (
+                    <div className="p-4 bg-muted rounded-lg col-span-1">
+                        <h4 className="font-semibold text-sm">Información del Proyecto</h4>
+                        <p className="text-sm">Monto Asignado al Proyecto: <span className="font-normal">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(selectedProject.assignedAmount)}</span></p>
+                    </div>
+                )}
               </div>
             )}
           
