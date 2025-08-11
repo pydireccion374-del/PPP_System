@@ -50,7 +50,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
         <Button asChild variant="outline" size="sm">
           <Link href="/requests">
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Requests
+            Volver a Solicitudes
           </Link>
         </Button>
       </div>
@@ -60,9 +60,9 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
           <Card>
             <CardHeader className="flex flex-row items-start justify-between">
               <div>
-                <CardTitle className="font-headline text-2xl">{request.id}: {request.department}</CardTitle>
+                <CardTitle className="font-headline text-2xl">{request.id}: {request.area}</CardTitle>
                 <CardDescription>
-                  Requested on {new Date(request.createdAt).toLocaleDateString()}
+                  Solicitado el {new Date(request.createdAt).toLocaleDateString()}
                 </CardDescription>
               </div>
               <Badge variant={getStatusVariant(request.status)} className="text-base px-4 py-1">
@@ -77,7 +77,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                 </div>
                 <div className="flex items-center gap-2">
                     <Building className="size-4 text-muted-foreground" />
-                    <span>{request.department}</span>
+                    <span>{request.area}</span>
                 </div>
                  <div className="flex items-center gap-2">
                     <UserIcon className="size-4 text-muted-foreground" />
@@ -86,17 +86,17 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                </div>
               <Separator />
               <div>
-                <h3 className="font-semibold mb-2">Justification</h3>
+                <h3 className="font-semibold mb-2">Justificación</h3>
                 <p className="text-muted-foreground">{request.justification}</p>
               </div>
               {request.supportingDocumentationUrls.length > 0 && (
                 <div>
-                  <h3 className="font-semibold mb-2">Supporting Documents</h3>
+                  <h3 className="font-semibold mb-2">Documentos de Soporte</h3>
                   <div className="flex flex-col gap-2">
                     {request.supportingDocumentationUrls.map((url, i) => (
                       <a href={url} target="_blank" rel="noopener noreferrer" key={i} className="flex items-center gap-2 text-primary hover:underline">
                         <FileText className="size-4" />
-                        <span>Document {i + 1}</span>
+                        <span>Documento {i + 1}</span>
                       </a>
                     ))}
                   </div>
@@ -108,7 +108,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
           <Card>
             <CardHeader>
               <CardTitle className="font-headline flex items-center gap-2">
-                <MessageSquare className="size-5" /> Comments & History
+                <MessageSquare className="size-5" /> Comentarios e Historial
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -129,7 +129,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                   ))}
                 </ul>
               ) : (
-                <p className="text-muted-foreground text-sm">No comments yet.</p>
+                <p className="text-muted-foreground text-sm">Aún no hay comentarios.</p>
               )}
             </CardContent>
           </Card>
@@ -138,7 +138,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
           {request.status === 'Pending' && (
              <Card>
                 <CardHeader>
-                    <CardTitle className="font-headline">Actions</CardTitle>
+                    <CardTitle className="font-headline">Acciones</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <UpdateStatusForm requestId={request.id} />
@@ -148,13 +148,13 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
           <AiSuggestionButton request={request} />
           <Card>
             <CardHeader>
-              <CardTitle className="font-headline">Historical Data</CardTitle>
+              <CardTitle className="font-headline">Datos Históricos</CardTitle>
               <CardDescription>
-                Budget comparison for {request.department}
+                Comparación de presupuesto para {request.area}
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <HistoricalChart data={historicalData[request.department]} />
+              <HistoricalChart data={historicalData[request.area]} />
             </CardContent>
           </Card>
         </div>

@@ -1,6 +1,26 @@
+export type Area =
+  | 'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)'
+  | 'Comisión Nacional Dominicana para la UNESCO'
+  | 'Dirección Administrativa'
+  | 'Dirección de Comunicaciones'
+  | 'Dirección de Cultura Dominicana en el Exterior'
+  | 'Dirección de Planificación y Desarrollo'
+  | 'Dirección de Recursos Humanos'
+  | 'Dirección de Revisión y Fiscalización'
+  | 'Dirección de Tecnología de la Información y Comunicaciones'
+  | 'Dirección Jurídica'
+  | 'Gobernación Plaza de la Cultura'
+  | 'Oficina de Acceso a la Información'
+  | 'Viceministerio de Creatividad y Formación Artística'
+  | 'Viceministerio de Desarrollo e Investigación Cultural'
+  | 'Viceministerio de Identidad Cultural y Ciudadanía'
+  | 'Viceministerio de Industrias Culturales'
+  | 'Viceministerio de Patrimonio Cultural'
+  | 'Viceministerio para la Descentralización y Coordinación Territorial';
+
 export type BudgetRequest = {
   id: string;
-  department: 'Sales' | 'Marketing' | 'Engineering' | 'HR';
+  area: Area;
   amount: number;
   currency: 'USD';
   justification: string;

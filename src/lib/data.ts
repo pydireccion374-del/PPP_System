@@ -1,4 +1,4 @@
-import type { BudgetRequest, HistoricalData, User } from '@/lib/types';
+import type { BudgetRequest, HistoricalData, User, Area } from '@/lib/types';
 
 const users: { [key: string]: User } = {
   alice: { name: 'Alice Johnson', avatarUrl: 'https://placehold.co/100x100.png' },
@@ -7,10 +7,31 @@ const users: { [key: string]: User } = {
   diana: { name: 'Diana Prince', avatarUrl: 'https://placehold.co/100x100.png' },
 };
 
+export const areas: Area[] = [
+    'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)',
+    'Comisión Nacional Dominicana para la UNESCO',
+    'Dirección Administrativa',
+    'Dirección de Comunicaciones',
+    'Dirección de Cultura Dominicana en el Exterior',
+    'Dirección de Planificación y Desarrollo',
+    'Dirección de Recursos Humanos',
+    'Dirección de Revisión y Fiscalización',
+    'Dirección de Tecnología de la Información y Comunicaciones',
+    'Dirección Jurídica',
+    'Gobernación Plaza de la Cultura',
+    'Oficina de Acceso a la Información',
+    'Viceministerio de Creatividad y Formación Artística',
+    'Viceministerio de Desarrollo e Investigación Cultural',
+    'Viceministerio de Identidad Cultural y Ciudadanía',
+    'Viceministerio de Industrias Culturales',
+    'Viceministerio de Patrimonio Cultural',
+    'Viceministerio para la Descentralización y Coordinación Territorial',
+]
+
 export const requests: BudgetRequest[] = [
   {
     id: 'REQ-001',
-    department: 'Marketing',
+    area: 'Dirección de Comunicaciones',
     amount: 5000,
     currency: 'USD',
     justification: 'Q3 Social Media Campaign targeting new demographics. The budget covers ad spend, content creation, and influencer collaborations. We expect a 20% increase in engagement and 10% in lead generation.',
@@ -24,7 +45,7 @@ export const requests: BudgetRequest[] = [
   },
   {
     id: 'REQ-002',
-    department: 'Engineering',
+    area: 'Dirección de Tecnología de la Información y Comunicaciones',
     amount: 12000,
     currency: 'USD',
     justification: 'New testing hardware for the QA team. Our current equipment is outdated and causing bottlenecks in the release cycle. This investment will speed up testing by 30%.',
@@ -36,7 +57,7 @@ export const requests: BudgetRequest[] = [
   },
   {
     id: 'REQ-003',
-    department: 'Sales',
+    area: 'Viceministerio de Industrias Culturales',
     amount: 3500,
     currency: 'USD',
     justification: 'Team subscription for a new CRM tool to improve lead tracking and client relationship management. The proposed tool has features our current system lacks.',
@@ -48,7 +69,7 @@ export const requests: BudgetRequest[] = [
   },
   {
     id: 'REQ-004',
-    department: 'HR',
+    area: 'Dirección de Recursos Humanos',
     amount: 8000,
     currency: 'USD',
     justification: 'Budget for the annual team-building event. This is crucial for morale and fostering cross-departmental collaboration. The funds will cover venue, activities, and catering.',
@@ -62,7 +83,7 @@ export const requests: BudgetRequest[] = [
   },
   {
     id: 'REQ-005',
-    department: 'Marketing',
+    area: 'Dirección de Comunicaciones',
     amount: 2500,
     currency: 'USD',
     justification: 'Sponsorship of a local tech conference. This is a great opportunity for brand visibility and networking within the industry.',
@@ -75,7 +96,7 @@ export const requests: BudgetRequest[] = [
 ];
 
 export const historicalData: { [key: string]: HistoricalData[] } = {
-  Marketing: [
+  'Dirección de Comunicaciones': [
     { month: 'Jan', requested: 10000, approved: 8000 },
     { month: 'Feb', requested: 12000, approved: 12000 },
     { month: 'Mar', requested: 9000, approved: 7000 },
@@ -83,7 +104,7 @@ export const historicalData: { [key: string]: HistoricalData[] } = {
     { month: 'May', requested: 11000, approved: 11000 },
     { month: 'Jun', requested: 13000, approved: 10000 },
   ],
-  Engineering: [
+  'Dirección de Tecnología de la Información y Comunicaciones': [
     { month: 'Jan', requested: 20000, approved: 20000 },
     { month: 'Feb', requested: 25000, approved: 22000 },
     { month: 'Mar', requested: 18000, approved: 18000 },
@@ -91,7 +112,7 @@ export const historicalData: { [key: string]: HistoricalData[] } = {
     { month: 'May', requested: 22000, approved: 22000 },
     { month: 'Jun', requested: 28000, approved: 25000 },
   ],
-  Sales: [
+  'Viceministerio de Industrias Culturales': [
     { month: 'Jan', requested: 8000, approved: 8000 },
     { month: 'Feb', requested: 7000, approved: 6000 },
     { month: 'Mar', requested: 10000, approved: 10000 },
@@ -99,7 +120,7 @@ export const historicalData: { [key: string]: HistoricalData[] } = {
     { month: 'May', requested: 11000, approved: 10000 },
     { month: 'Jun', requested: 8500, approved: 8500 },
   ],
-  HR: [
+  'Dirección de Recursos Humanos': [
     { month: 'Jan', requested: 5000, approved: 5000 },
     { month: 'Feb', requested: 6000, approved: 5000 },
     { month: 'Mar', requested: 4000, approved: 4000 },

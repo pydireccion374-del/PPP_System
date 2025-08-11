@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { areas } from '@/lib/data';
 
 interface RequestListProps {
   requests: BudgetRequest[];
@@ -30,9 +31,9 @@ export function RequestList({ requests }: RequestListProps) {
   const searchParams = useSearchParams();
 
   const statusFilter = searchParams.get('status') || 'all';
-  const departmentFilter = searchParams.get('department') || 'all';
+  const areaFilter = searchParams.get('area') || 'all';
 
-  const handleFilterChange = (type: 'status' | 'department', value: string) => {
+  const handleFilterChange = (type: 'status' | 'area', value: string) => {
     const current = new URLSearchParams(Array.from(searchParams.entries()));
     if (value === 'all') {
       current.delete(type);
@@ -46,8 +47,8 @@ export function RequestList({ requests }: RequestListProps) {
 
   const filteredRequests = requests.filter(request => {
     const statusMatch = statusFilter === 'all' || request.status === statusFilter;
-    const departmentMatch = departmentFilter === 'all' || request.department === departmentFilter;
-    return statusMatch && departmentMatch;
+    const areaMatch = areaFilter === 'all' || request.area === areaFilter;
+    return statusMatch && areaMatch;
   });
 
   const getStatusVariant = (status: BudgetRequest['status']) => {
@@ -62,7 +63,6 @@ export function RequestList({ requests }: RequestListProps) {
     }
   };
 
-  const departments = ['all', 'Sales', 'Marketing', 'Engineering', 'HR'];
   const statuses = ['all', 'Pending', 'Approved', 'Rejected'];
 
   return (
@@ -70,18 +70,19 @@ export function RequestList({ requests }: RequestListProps) {
       <div className="mb-4 flex items-center gap-4">
         <Select value={statusFilter} onValueChange={(value) => handleFilterChange('status', value)}>
           <SelectTrigger className="w-full sm:w-[180px]">
-            <SelectValue placeholder="Filter by status" />
+            <SelectValue placeholder="Filtrar por estado" />
           </SelectTrigger>
           <SelectContent>
-            {statuses.map(s => <SelectItem key={s} value={s}>{s === 'all' ? 'All Statuses' : s}</SelectItem>)}
+            {statuses.map(s => <SelectItem key={s} value={s}>{s === 'all' ? 'Todos los Estados' : s}</SelectItem>)}
           </SelectContent>
         </Select>
-        <Select value={departmentFilter} onValueChange={(value) => handleFilterChange('department', value)}>
-          <SelectTrigger className="w-full sm:w-[180px]">
-            <SelectValue placeholder="Filter by department" />
+        <Select value={areaFilter} onValueChange={(value) => handleFilterChange('area', value)}>
+          <SelectTrigger className="w-full sm:w-[220px]">
+            <SelectValue placeholder="Filtrar por área" />
           </SelectTrigger>
           <SelectContent>
-            {departments.map(d => <SelectItem key={d} value={d}>{d === 'all' ? 'All Departments' : d}</SelectItem>)}
+            <SelectItem value="all">Todas las Áreas</SelectItem>
+            {areas.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
@@ -89,12 +90,12 @@ export function RequestList({ requests }: RequestListProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Request ID</TableHead>
-              <TableHead className="hidden sm:table-cell">Department</TableHead>
-              <TableHead className="hidden md:table-cell">Requester</TableHead>
-              <TableHead className="text-right">Amount</TableHead>
-              <TableHead className="hidden lg:table-cell">Date</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>ID de Solicitud</TableHead>
+              <TableHead className="hidden sm:table-cell">Área</TableHead>
+              <TableHead className="hidden md:table-cell">Solicitante</TableHead>
+              <TableHead className="text-right">Monto</TableHead>
+              <TableHead className="hidden lg:table-cell">Fecha</TableHead>
+              <TableHead>Estado</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -102,7 +103,7 @@ export function RequestList({ requests }: RequestListProps) {
               filteredRequests.map(request => (
                 <TableRow key={request.id} className="cursor-pointer" onClick={() => router.push(`/requests/${request.id}`)}>
                   <TableCell className="font-medium">{request.id}</TableCell>
-                  <TableCell className="hidden sm:table-cell">{request.department}</TableCell>
+                  <TableCell className="hidden sm:table-cell">{request.area}</TableCell>
                   <TableCell className="hidden md:table-cell">{request.requester.name}</TableCell>
                   <TableCell className="text-right">
                     {new Intl.NumberFormat('en-US', {
@@ -121,7 +122,7 @@ export function RequestList({ requests }: RequestListProps) {
             ) : (
               <TableRow>
                 <TableCell colSpan={6} className="text-center h-24">
-                  No requests found.
+                  No se encontraron solicitudes.
                 </TableCell>
               </TableRow>
             )}

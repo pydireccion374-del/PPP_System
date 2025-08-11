@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/button';
 import { Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import React, { useEffect } from 'react';
+import { areas } from '@/lib/data';
 
 const initialState = {
   errors: {},
@@ -50,29 +51,26 @@ export function RequestForm() {
     <form action={formAction}>
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">New Budget Request</CardTitle>
+          <CardTitle className="font-headline">Nueva Solicitud de Presupuesto</CardTitle>
           <CardDescription>
-            Fill out the form below to submit a new budget request.
+            Complete el siguiente formulario para enviar una nueva solicitud de presupuesto.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="department">Department</Label>
-              <Select name="department" defaultValue="Marketing" required>
-                <SelectTrigger id="department">
-                  <SelectValue placeholder="Select a department" />
+              <Label htmlFor="area">Área</Label>
+              <Select name="area" required>
+                <SelectTrigger id="area">
+                  <SelectValue placeholder="Seleccione un área" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Marketing">Marketing</SelectItem>
-                  <SelectItem value="Sales">Sales</SelectItem>
-                  <SelectItem value="Engineering">Engineering</SelectItem>
-                  <SelectItem value="HR">HR</SelectItem>
+                  {areas.map(area => <SelectItem key={area} value={area}>{area}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <div>
-              <Label htmlFor="amount">Amount (USD)</Label>
+              <Label htmlFor="amount">Monto (USD)</Label>
               <Input
                 id="amount"
                 name="amount"
@@ -83,18 +81,18 @@ export function RequestForm() {
             </div>
           </div>
           <div>
-            <Label htmlFor="justification">Justification</Label>
+            <Label htmlFor="justification">Justificación</Label>
             <Textarea
               id="justification"
               name="justification"
-              placeholder="Provide a detailed reason for this request..."
+              placeholder="Proporcione una razón detallada para esta solicitud..."
               required
               rows={5}
             />
           </div>
           <div>
             <Label htmlFor="supportingDocumentationUrls">
-              Supporting Documentation URLs
+              URLs de Documentación de Soporte
             </Label>
             <Input
               id="supportingDocumentationUrls"
@@ -102,14 +100,14 @@ export function RequestForm() {
               placeholder="e.g., https://example.com/doc1, https://example.com/doc2"
             />
             <p className="text-sm text-muted-foreground mt-1">
-              Provide comma-separated URLs.
+              Proporcione URLs separadas por comas.
             </p>
           </div>
         </CardContent>
         <CardFooter>
           <Button type="submit">
             <Save className="mr-2" />
-            Submit Request
+            Enviar Solicitud
           </Button>
         </CardFooter>
       </Card>
