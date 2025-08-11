@@ -1,7 +1,7 @@
 'use server';
 
 import { z } from 'zod';
-import { addRequest, updateRequestStatus as updateStatus } from '@/lib/data';
+import { addRequest, getRequests, updateRequestStatus as updateStatus } from '@/lib/data';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
@@ -31,11 +31,18 @@ export async function createRequest(prevState: any, formData: FormData) {
   const { supportingDocumentationUrls, items: itemsJson, area, ...rest } = validatedFields.data;
 
   // Validate budget
+  const allRequests = getRequests();
   const areaBudget = areaDetails[area as keyof typeof areaDetails].budget;
-  if (rest.amount > areaBudget) {
+  const committedBudget = allRequests
+    .filter(r => r.area === area && (r.status === 'Approved' || r.status === 'Pending'))
+    .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
+  
+  const availableBudget = areaBudget - committedBudget;
+
+  if (rest.amount > availableBudget) {
       return {
           errors: {
-              amount: ["El monto solicitado excede el presupuesto del área."]
+              amount: [`El monto solicitado excede el presupuesto disponible para el área (${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(availableBudget)} disponible).`]
           }
       }
   }

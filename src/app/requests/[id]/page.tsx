@@ -10,6 +10,7 @@ import {
   User as UserIcon,
   CheckCircle,
   List,
+  Printer,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -27,6 +28,7 @@ import { UpdateStatusForm } from '@/components/update-status-form';
 import type { BudgetRequest } from '@/lib/types';
 import { AiSuggestionButton } from '@/components/ai-suggestion-button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { PrintRequestButton } from '@/components/print-request-button';
 
 export default function RequestDetailPage({ params }: { params: { id: string } }) {
   const request = getRequestById(params.id);
@@ -49,13 +51,14 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
+      <div className="flex items-center justify-between">
         <Button asChild variant="outline" size="sm">
           <Link href="/requests">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Volver a Solicitudes
           </Link>
         </Button>
+        {request.status === 'Approved' && <PrintRequestButton request={request} />}
       </div>
 
       <div className="grid gap-6 md:grid-cols-3">

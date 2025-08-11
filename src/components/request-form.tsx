@@ -24,7 +24,7 @@ import { Button } from '@/components/ui/button';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import React, { useEffect, useState } from 'react';
-import { areas, areaDetails } from '@/lib/data';
+import { areas, areaDetails, getRequests } from '@/lib/data';
 import type { Area, BudgetItem } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
@@ -38,9 +38,21 @@ export function RequestForm() {
   const [selectedArea, setSelectedArea] = useState<Area | null>(null);
   const [items, setItems] = useState<BudgetItem[]>([{ name: '', quantity: 1, total: 0 }]);
   const [totalAmount, setTotalAmount] = useState(0);
+  const [availableBudget, setAvailableBudget] = useState(0);
+  
+  useEffect(() => {
+    if (selectedArea) {
+      const allRequests = getRequests();
+      const areaBudget = areaDetails[selectedArea].budget;
+      const committedBudget = allRequests
+        .filter(r => r.area === selectedArea && (r.status === 'Approved' || r.status === 'Pending'))
+        .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
+      setAvailableBudget(areaBudget - committedBudget);
+    }
+  }, [selectedArea]);
 
-  const areaBudget = selectedArea ? areaDetails[selectedArea].budget : 0;
-  const budgetExceeded = totalAmount > areaBudget;
+
+  const budgetExceeded = totalAmount > availableBudget;
 
   useEffect(() => {
     if (state?.errors) {
@@ -108,6 +120,7 @@ export function RequestForm() {
               <div className="p-4 bg-muted rounded-lg">
                 <p className="text-sm font-medium">Gestor del Área: <span className="font-normal">{areaDetails[selectedArea].manager.name}</span></p>
                 <p className="text-sm font-medium">Presupuesto Asignado: <span className="font-normal">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(areaDetails[selectedArea].budget)}</span></p>
+                <p className="text-sm font-medium">Presupuesto Disponible: <span className="font-normal">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(availableBudget)}</span></p>
               </div>
             )}
           </div>
@@ -163,7 +176,7 @@ export function RequestForm() {
              <Alert variant="destructive">
                 <AlertTitle>Error: Presupuesto Excedido</AlertTitle>
                 <AlertDescription>
-                    El monto solicitado de {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(totalAmount)} excede el presupuesto asignado de {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(areaBudget)} para esta área.
+                    El monto solicitado de {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(totalAmount)} excede el presupuesto disponible de {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(availableBudget)} para esta área.
                 </AlertDescription>
              </Alert>
           )}
