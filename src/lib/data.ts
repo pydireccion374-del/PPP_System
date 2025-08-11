@@ -1,4 +1,4 @@
-import type { BudgetRequest, HistoricalData, User, Area, AreaDetails } from '@/lib/types';
+import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, AccountingAccount } from '@/lib/types';
 
 const users: { [key: string]: User } = {
   alice: { name: 'Alice Johnson', avatarUrl: 'https://placehold.co/100x100.png' },
@@ -51,6 +51,20 @@ export const areaDetails: Record<Area, AreaDetails> = {
     'Viceministerio para la Descentralización y Coordinación Territorial': { manager: users.frank, budget: 170000 },
 };
 
+export const accountingAccounts: AccountingAccount[] = [
+    { id: '5101', name: 'Sueldos y Salarios' },
+    { id: '5102', name: 'Publicidad y Propaganda' },
+    { id: '5103', name: 'Alquileres y Arrendamientos' },
+    { id: '5104', name: 'Suministros de Oficina' },
+    { id: '5105', name: 'Servicios Básicos (Agua, Luz, Teléfono)' },
+    { id: '5201', name: 'Viáticos y Gastos de Viaje' },
+    { id: '5202', name: 'Mantenimiento y Reparaciones' },
+    { id: '5203', name: 'Honorarios Profesionales' },
+    { id: '5204', name: 'Combustibles y Lubricantes' },
+    { id: '1504', name: 'Equipo de Cómputo y Software' },
+];
+
+
 export const requests: BudgetRequest[] = [
   {
     id: 'REQ-001',
@@ -58,17 +72,17 @@ export const requests: BudgetRequest[] = [
     amount: 5000,
     assignedAmount: 5000,
     currency: 'USD',
-    justification: 'Q3 Social Media Campaign targeting new demographics. The budget covers ad spend, content creation, and influencer collaborations. We expect a 20% increase in engagement and 10% in lead generation.',
+    justification: 'Campaña de redes sociales para el Q3 dirigida a nuevos segmentos demográficos. El presupuesto cubre gastos de publicidad, creación de contenido y colaboraciones con influencers. Esperamos un aumento del 20% en la interacción y un 10% en la generación de leads.',
     requester: users.alice,
     createdAt: '2023-08-01T10:00:00Z',
     status: 'Approved',
     supportingDocumentationUrls: ['https://example.com/campaign-brief', 'https://example.com/market-analysis'],
     comments: [
-      { user: users.diana, text: 'Looks good, approved.', createdAt: '2023-08-02T14:30:00Z' },
+      { user: users.diana, text: 'Luce bien, aprobado.', createdAt: '2023-08-02T14:30:00Z' },
     ],
     items: [
-        { name: 'Ad Spend', quantity: 1, total: 3000 },
-        { name: 'Content Creation', quantity: 1, total: 2000 },
+        { accountId: '5102', name: 'Publicidad y Propaganda', quantity: 1, total: 3000 },
+        { accountId: '5203', name: 'Honorarios Profesionales', quantity: 5, total: 2000 },
     ]
   },
   {
@@ -77,17 +91,17 @@ export const requests: BudgetRequest[] = [
     amount: 12000,
     assignedAmount: 11000,
     currency: 'USD',
-    justification: 'New testing hardware for the QA team. Our current equipment is outdated and causing bottlenecks in the release cycle. This investment will speed up testing by 30%.',
+    justification: 'Nuevo hardware de prueba para el equipo de QA. Nuestro equipo actual está desactualizado y causa cuellos de botella en el ciclo de lanzamiento. Esta inversión acelerará las pruebas en un 30%.',
     requester: users.bob,
     createdAt: '2023-08-05T11:20:00Z',
     status: 'Approved',
     supportingDocumentationUrls: ['https://example.com/hardware-quote-1', 'https://example.com/performance-report'],
     comments: [
-        { user: users.diana, text: 'Approved with a slight reduction.', createdAt: '2023-08-06T10:00:00Z' }
+        { user: users.diana, text: 'Aprobado con una ligera reducción.', createdAt: '2023-08-06T10:00:00Z' }
     ],
     items: [
-        { name: 'Testing Server', quantity: 2, total: 8000 },
-        { name: 'Automation Software', quantity: 1, total: 4000 },
+        { accountId: '1504', name: 'Equipo de Cómputo y Software', quantity: 2, total: 8000 },
+        { accountId: '1504', name: 'Equipo de Cómputo y Software', quantity: 1, total: 4000 },
     ]
   },
   {
@@ -95,14 +109,14 @@ export const requests: BudgetRequest[] = [
     area: 'Viceministerio de Industrias Culturales',
     amount: 3500,
     currency: 'USD',
-    justification: 'Team subscription for a new CRM tool to improve lead tracking and client relationship management. The proposed tool has features our current system lacks.',
+    justification: 'Suscripción de equipo para una nueva herramienta de CRM para mejorar el seguimiento de leads y la gestión de relaciones con los clientes. La herramienta propuesta tiene características que nuestro sistema actual no posee.',
     requester: users.charlie,
     createdAt: '2023-08-10T09:05:00Z',
     status: 'Pending',
     supportingDocumentationUrls: ['https://example.com/crm-comparison'],
     comments: [],
     items: [
-        { name: 'CRM Subscription (Annual)', quantity: 1, total: 3500 }
+        { accountId: '1504', name: 'Equipo de Cómputo y Software', quantity: 1, total: 3500 }
     ],
   },
   {
@@ -110,13 +124,13 @@ export const requests: BudgetRequest[] = [
     area: 'Dirección de Recursos Humanos',
     amount: 8000,
     currency: 'USD',
-    justification: 'Budget for the annual team-building event. This is crucial for morale and fostering cross-departmental collaboration. The funds will cover venue, activities, and catering.',
+    justification: 'Presupuesto para el evento anual de team-building. Esto es crucial para la moral y para fomentar la colaboración entre departamentos. Los fondos cubrirán el lugar, las actividades y el catering.',
     requester: users.alice,
     createdAt: '2023-08-12T16:45:00Z',
     status: 'Rejected',
     supportingDocumentationUrls: ['https://example.com/event-proposal'],
     comments: [
-      { user: users.diana, text: 'The amount is too high for the current quarter. Please resubmit with a revised budget.', createdAt: '2023-08-13T11:00:00Z' },
+      { user: users.diana, text: 'El monto es demasiado alto para el trimestre actual. Por favor, vuelva a enviar con un presupuesto revisado.', createdAt: '2023-08-13T11:00:00Z' },
     ],
     items: [],
   },
@@ -125,14 +139,14 @@ export const requests: BudgetRequest[] = [
     area: 'Dirección de Comunicaciones',
     amount: 2500,
     currency: 'USD',
-    justification: 'Sponsorship of a local tech conference. This is a great opportunity for brand visibility and networking within the industry.',
+    justification: 'Patrocinio de una conferencia tecnológica local. Esta es una gran oportunidad para la visibilidad de la marca y para hacer networking dentro de la industria.',
     requester: users.alice,
     createdAt: '2023-08-15T14:00:00Z',
     status: 'Pending',
     supportingDocumentationUrls: ['https://example.com/sponsorship-package'],
     comments: [],
     items: [
-        { name: 'Sponsorship Fee', quantity: 1, total: 2500 }
+        { accountId: '5102', name: 'Publicidad y Propaganda', quantity: 1, total: 2500 }
     ]
   },
 ];
@@ -170,6 +184,21 @@ export const historicalData: { [key: string]: HistoricalData[] } = {
     { month: 'May', requested: 5500, approved: 5500 },
     { month: 'Jun', requested: 9000, approved: 0 },
   ],
+  // Adding default empty data for other areas
+  'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)': [],
+  'Comisión Nacional Dominicana para la UNESCO': [],
+  'Dirección Administrativa': [],
+  'Dirección de Cultura Dominicana en el Exterior': [],
+  'Dirección de Planificación y Desarrollo': [],
+  'Dirección de Revisión y Fiscalización': [],
+  'Dirección Jurídica': [],
+  'Gobernación Plaza de la Cultura': [],
+  'Oficina de Acceso a la Información': [],
+  'Viceministerio de Creatividad y Formación Artística': [],
+  'Viceministerio de Desarrollo e Investigación Cultural': [],
+  'Viceministerio de Identidad Cultural y Ciudadanía': [],
+  'Viceministerio de Patrimonio Cultural': [],
+  'Viceministerio para la Descentralización y Coordinación Territorial': [],
 };
 
 // Simulate a database

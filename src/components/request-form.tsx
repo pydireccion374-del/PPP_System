@@ -24,7 +24,7 @@ import { Button } from '@/components/ui/button';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import React, { useEffect, useState } from 'react';
-import { areas, areaDetails, getRequests } from '@/lib/data';
+import { areas, areaDetails, getRequests, accountingAccounts } from '@/lib/data';
 import type { Area, BudgetItem } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
@@ -36,7 +36,7 @@ export function RequestForm() {
   const [state, formAction] = useFormState(createRequest, initialState);
   const { toast } = useToast();
   const [selectedArea, setSelectedArea] = useState<Area | null>(null);
-  const [items, setItems] = useState<BudgetItem[]>([{ name: '', quantity: 1, total: 0 }]);
+  const [items, setItems] = useState<BudgetItem[]>([{ accountId: '', name: '', quantity: 1, total: 0 }]);
   const [totalAmount, setTotalAmount] = useState(0);
   const [availableBudget, setAvailableBudget] = useState(0);
   
@@ -48,20 +48,22 @@ export function RequestForm() {
         .filter(r => r.area === selectedArea && (r.status === 'Approved' || r.status === 'Pending'))
         .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
       setAvailableBudget(areaBudget - committedBudget);
+    } else {
+        setAvailableBudget(0);
     }
   }, [selectedArea]);
 
 
-  const budgetExceeded = totalAmount > availableBudget;
+  const budgetExceeded = totalAmount > availableBudget && selectedArea !== null;
 
   useEffect(() => {
     if (state?.errors) {
-      const errorMessages = Object.values(state.errors).flat().join(', ');
+      const errorMessages = Object.values(state.errors).flat().join('\n');
       if (errorMessages) {
         toast({
           variant: 'destructive',
-          title: 'Error submitting request',
-          description: errorMessages,
+          title: 'Error al enviar la solicitud',
+          description: <pre className="whitespace-pre-wrap">{errorMessages}</pre>,
         });
       }
     }
@@ -75,8 +77,17 @@ export function RequestForm() {
   const handleItemChange = (index: number, field: keyof BudgetItem, value: string | number) => {
     const newItems = [...items];
     const item = newItems[index];
+
     if (field === 'name') {
-      item.name = value as string;
+        item.name = value as string;
+        const matchingAccount = accountingAccounts.find(acc => acc.name === value);
+        item.accountId = matchingAccount ? matchingAccount.id : '';
+
+    } else if (field === 'accountId') {
+        item.accountId = value as string;
+        const matchingAccount = accountingAccounts.find(acc => acc.id === value);
+        item.name = matchingAccount ? matchingAccount.name : '';
+
     } else {
       const numValue = Number(value) || 0;
       if (field === 'quantity') item.quantity = numValue;
@@ -86,7 +97,7 @@ export function RequestForm() {
   };
 
   const addItem = () => {
-    setItems([...items, { name: '', quantity: 1, total: 0 }]);
+    setItems([...items, { accountId: '', name: '', quantity: 1, total: 0 }]);
   };
 
   const removeItem = (index: number) => {
@@ -115,6 +126,7 @@ export function RequestForm() {
                   {areas.map(area => <SelectItem key={area} value={area}>{area}</SelectItem>)}
                 </SelectContent>
               </Select>
+               {state.errors?.area && <p className="text-destructive text-sm mt-1">{state.errors.area}</p>}
             </div>
             {selectedArea && (
               <div className="p-4 bg-muted rounded-lg">
@@ -132,13 +144,25 @@ export function RequestForm() {
              <h3 className="text-lg font-medium mb-2">Rubros del Presupuesto</h3>
              <div className="space-y-4">
                 {items.map((item, index) => (
-                    <div key={index} className="grid grid-cols-[1fr_100px_150px_auto] gap-2 items-center">
+                    <div key={index} className="grid grid-cols-[150px_1fr_100px_150px_auto] gap-2 items-center">
+                        <Select value={item.accountId} onValueChange={(value) => handleItemChange(index, 'accountId', value)}>
+                           <SelectTrigger>
+                               <SelectValue placeholder="Cuenta Contable" />
+                           </SelectTrigger>
+                           <SelectContent>
+                               {accountingAccounts.map(acc => <SelectItem key={acc.id} value={acc.id}>{acc.id}</SelectItem>)}
+                           </SelectContent>
+                        </Select>
                         <Input 
                             placeholder="Nombre del Rubro" 
                             value={item.name} 
                             onChange={(e) => handleItemChange(index, 'name', e.target.value)}
+                            list="account-names"
                             required
                         />
+                        <datalist id="account-names">
+                           {accountingAccounts.map(acc => <option key={acc.id} value={acc.name} />)}
+                        </datalist>
                         <Input 
                             type="number" 
                             placeholder="Cantidad" 
@@ -152,7 +176,8 @@ export function RequestForm() {
                             placeholder="Total (USD)" 
                             value={item.total} 
                             onChange={(e) => handleItemChange(index, 'total', e.target.value)}
-                            min="0"
+                            min="1.01"
+                            step="0.01"
                             required
                         />
                         <Button variant="ghost" size="icon" onClick={() => removeItem(index)} type="button">
@@ -164,6 +189,7 @@ export function RequestForm() {
              <Button variant="outline" size="sm" onClick={addItem} className="mt-4" type="button">
                 <Plus className="mr-2 h-4 w-4" /> Añadir Rubro
              </Button>
+             {state.errors?.items && <p className="text-destructive text-sm mt-2">{state.errors.items}</p>}
           </div>
 
           {selectedArea && (
@@ -190,6 +216,7 @@ export function RequestForm() {
               required
               rows={5}
             />
+            {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification}</p>}
           </div>
           <div>
             <Label htmlFor="supportingDocumentationUrls">

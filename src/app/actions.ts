@@ -1,21 +1,40 @@
 'use server';
 
 import { z } from 'zod';
-import { addRequest, getRequests, updateRequestStatus as updateStatus } from '@/lib/data';
+import { addRequest, getRequests, updateRequestStatus as updateStatus, accountingAccounts } from '@/lib/data';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
 import { areas, areaDetails } from '@/lib/data';
 import type { BudgetItem } from '@/lib/types';
 
+const BudgetItemSchema = z.object({
+  accountId: z.string().min(1, "La cuenta contable es requerida."),
+  name: z.string().min(1, "El nombre del rubro es requerido."),
+  quantity: z.coerce.number().min(1, "La cantidad debe ser al menos 1."),
+  total: z.coerce.number().gt(1, "El monto debe ser superior a $1.00."),
+}).refine(item => accountingAccounts.some(acc => acc.id === item.accountId), {
+  message: "La cuenta contable no es válida.",
+  path: ['accountId'],
+});
+
 const requestSchema = z.object({
   area: z.custom<string>(val => areas.includes(val as any), {
-    message: "Invalid area",
+    message: "Área inválida.",
   }),
-  amount: z.coerce.number().positive('Amount must be positive'),
-  justification: z.string().min(10, 'Justification must be at least 10 characters'),
+  amount: z.coerce.number().positive('El monto debe ser positivo.'),
+  justification: z.string().min(10, 'La justificación debe tener al menos 10 caracteres.'),
   supportingDocumentationUrls: z.string().optional(),
-  items: z.string().min(1, 'Items are required'),
+  items: z.string()
+    .min(1, 'Se requiere al menos un rubro.')
+    .refine(val => {
+        try {
+            const items = JSON.parse(val);
+            return Array.isArray(items) && items.length > 0;
+        } catch {
+            return false;
+        }
+    }, 'Se requiere al menos un rubro.'),
 });
 
 export async function createRequest(prevState: any, formData: FormData) {
@@ -29,6 +48,27 @@ export async function createRequest(prevState: any, formData: FormData) {
   }
   
   const { supportingDocumentationUrls, items: itemsJson, area, ...rest } = validatedFields.data;
+
+  let items: BudgetItem[] = [];
+  try {
+    const parsedItems = JSON.parse(itemsJson);
+    const validatedItems = z.array(BudgetItemSchema).safeParse(parsedItems);
+    if (!validatedItems.success) {
+        // Flatten errors for better display
+        const itemErrors = validatedItems.error.errors.map((err, index) => {
+            const path = err.path.join('.');
+            return `Rubro #${index + 1} (${path}): ${err.message}`;
+        }).join('\n');
+      return {
+        errors: { items: itemErrors || "Formato de rubros inválido." }
+      };
+    }
+    items = validatedItems.data;
+  } catch (e) {
+    return {
+        errors: { items: ["Formato de rubros inválido."] }
+    }
+  }
 
   // Validate budget
   const allRequests = getRequests();
@@ -49,19 +89,6 @@ export async function createRequest(prevState: any, formData: FormData) {
 
   const urls = supportingDocumentationUrls ? supportingDocumentationUrls.split(',').map(url => url.trim()).filter(url => url) : [];
   
-  let items: BudgetItem[] = [];
-  try {
-    items = JSON.parse(itemsJson);
-    if (!Array.isArray(items) || items.length === 0) throw new Error();
-  } catch (e) {
-    return {
-        errors: {
-            items: ["Invalid items format."]
-        }
-    }
-  }
-
-
   addRequest({
     ...rest,
     area: area as any,
@@ -82,7 +109,7 @@ export async function updateRequestStatusAction(id: string, prevState: any, form
 
 
   if (!status || (status === 'Rejected' && !comment)) {
-    return { error: 'Comment is required for rejection.' };
+    return { error: 'El comentario es requerido para rechazar.' };
   }
 
   updateStatus(id, status, comment, assignedAmount);

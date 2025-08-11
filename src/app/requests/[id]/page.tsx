@@ -11,6 +11,7 @@ import {
   CheckCircle,
   List,
   Printer,
+  Hash
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -135,6 +136,11 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                         <Table>
                             <TableHeader>
                                 <TableRow>
+                                    <TableHead>
+                                        <div className="flex items-center gap-1">
+                                           <Hash className="size-3" /> Cuenta
+                                        </div>
+                                    </TableHead>
                                     <TableHead>Rubro</TableHead>
                                     <TableHead className="text-center">Cantidad</TableHead>
                                     <TableHead className="text-right">Total (USD)</TableHead>
@@ -143,6 +149,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                             <TableBody>
                                 {request.items.map((item, index) => (
                                     <TableRow key={index}>
+                                        <TableCell className="font-mono text-xs">{item.accountId}</TableCell>
                                         <TableCell className="font-medium">{item.name}</TableCell>
                                         <TableCell className="text-center">{item.quantity}</TableCell>
                                         <TableCell className="text-right">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(item.total)}</TableCell>
