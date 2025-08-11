@@ -6,6 +6,7 @@ import { RequestList } from '@/components/request-list';
 import { getRequests } from '@/lib/data';
 import type { BudgetRequest } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { StatusDistributionChart } from '@/components/status-distribution-chart';
 
 export default function RequestsPage() {
   const requests: BudgetRequest[] = getRequests();
@@ -14,6 +15,12 @@ export default function RequestsPage() {
   const approvedRequests = requests.filter(r => r.status === 'Approved').length;
   const pendingRequests = requests.filter(r => r.status === 'Pending').length;
   const rejectedRequests = requests.filter(r => r.status === 'Rejected').length;
+  
+  const chartData = [
+    { name: 'Aprobadas', value: approvedRequests, fill: 'var(--color-approved)' },
+    { name: 'Pendientes', value: pendingRequests, fill: 'var(--color-pending)' },
+    { name: 'Rechazadas', value: rejectedRequests, fill: 'var(--color-rejected)' },
+  ];
 
 
   return (
@@ -71,16 +78,27 @@ export default function RequestsPage() {
             </CardContent>
         </Card>
       </div>
-
-      <Card>
-        <CardHeader>
-            <CardTitle>Todas las Solicitudes</CardTitle>
-            <CardDescription>Filtre y ordene todas las solicitudes enviadas.</CardDescription>
-        </CardHeader>
-        <CardContent>
-            <RequestList requests={requests} />
-        </CardContent>
-      </Card>
+      
+      <div className="grid gap-6 md:grid-cols-5">
+        <Card className="md:col-span-3">
+            <CardHeader>
+                <CardTitle>Todas las Solicitudes</CardTitle>
+                <CardDescription>Filtre y ordene todas las solicitudes enviadas.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <RequestList requests={requests} />
+            </CardContent>
+        </Card>
+        <Card className="md:col-span-2">
+            <CardHeader>
+                <CardTitle>Distribución por Estado</CardTitle>
+                <CardDescription>Visualización de las solicitudes por estado.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <StatusDistributionChart data={chartData} />
+            </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
