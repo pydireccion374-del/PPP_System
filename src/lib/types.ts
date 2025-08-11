@@ -22,6 +22,7 @@ export type BudgetRequest = {
   id: string;
   area: Area;
   amount: number;
+  assignedAmount?: number;
   currency: 'USD';
   justification: string;
   requester: User;

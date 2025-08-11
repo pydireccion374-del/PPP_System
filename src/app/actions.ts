@@ -43,12 +43,15 @@ export async function createRequest(prevState: any, formData: FormData) {
 export async function updateRequestStatusAction(id: string, prevState: any, formData: FormData) {
   const status = formData.get('status') as 'Approved' | 'Rejected';
   const comment = formData.get('comment') as string;
+  const assignedAmountRaw = formData.get('assignedAmount') as string;
+  const assignedAmount = assignedAmountRaw ? parseFloat(assignedAmountRaw) : undefined;
+
 
   if (!status || (status === 'Rejected' && !comment)) {
     return { error: 'Comment is required for rejection.' };
   }
 
-  updateStatus(id, status, comment);
+  updateStatus(id, status, comment, assignedAmount);
   revalidatePath('/requests');
   revalidatePath(`/requests/${id}`);
   

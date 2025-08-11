@@ -8,6 +8,7 @@ import {
   DollarSign,
   Building,
   User as UserIcon,
+  CheckCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -73,8 +74,20 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                <div className="grid sm:grid-cols-3 gap-4 text-sm">
                 <div className="flex items-center gap-2">
                     <DollarSign className="size-4 text-muted-foreground" />
-                    <span className="font-semibold text-lg">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(request.amount)}</span>
+                    <div>
+                        <span className="font-semibold text-lg">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(request.amount)}</span>
+                        <div className="text-xs text-muted-foreground">Solicitado</div>
+                    </div>
                 </div>
+                {request.assignedAmount != null && (
+                    <div className="flex items-center gap-2">
+                        <CheckCircle className="size-4 text-accent" />
+                         <div>
+                            <span className="font-semibold text-lg">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(request.assignedAmount)}</span>
+                            <div className="text-xs text-muted-foreground">Asignado</div>
+                        </div>
+                    </div>
+                )}
                 <div className="flex items-center gap-2">
                     <Building className="size-4 text-muted-foreground" />
                     <span>{request.area}</span>

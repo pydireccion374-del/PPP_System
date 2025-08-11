@@ -33,6 +33,7 @@ export const requests: BudgetRequest[] = [
     id: 'REQ-001',
     area: 'Dirección de Comunicaciones',
     amount: 5000,
+    assignedAmount: 5000,
     currency: 'USD',
     justification: 'Q3 Social Media Campaign targeting new demographics. The budget covers ad spend, content creation, and influencer collaborations. We expect a 20% increase in engagement and 10% in lead generation.',
     requester: users.alice,
@@ -157,10 +158,15 @@ export const addRequest = (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'st
   return newRequest;
 };
 
-export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected', comment: string) => {
+export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected', comment: string, assignedAmount?: number) => {
   const request = db.requests.find(req => req.id === id);
   if (request) {
     request.status = status;
+    if (status === 'Approved') {
+        request.assignedAmount = assignedAmount ?? request.amount;
+    } else {
+        delete request.assignedAmount;
+    }
     if (comment) {
         request.comments.push({
           user: users.diana, // Assume current user is Diana

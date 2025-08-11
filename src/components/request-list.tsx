@@ -93,7 +93,8 @@ export function RequestList({ requests }: RequestListProps) {
               <TableHead>ID de Solicitud</TableHead>
               <TableHead className="hidden sm:table-cell">Área</TableHead>
               <TableHead className="hidden md:table-cell">Solicitante</TableHead>
-              <TableHead className="text-right">Monto</TableHead>
+              <TableHead className="text-right">Monto Solicitado</TableHead>
+              <TableHead className="text-right hidden sm:table-cell">Monto Asignado</TableHead>
               <TableHead className="hidden lg:table-cell">Fecha</TableHead>
               <TableHead>Estado</TableHead>
             </TableRow>
@@ -111,6 +112,12 @@ export function RequestList({ requests }: RequestListProps) {
                       currency: request.currency,
                     }).format(request.amount)}
                   </TableCell>
+                  <TableCell className="text-right hidden sm:table-cell">
+                    {request.assignedAmount != null ? new Intl.NumberFormat('en-US', {
+                      style: 'currency',
+                      currency: request.currency,
+                    }).format(request.assignedAmount) : '-'}
+                  </TableCell>
                   <TableCell className="hidden lg:table-cell">
                     {new Date(request.createdAt).toLocaleDateString()}
                   </TableCell>
@@ -121,7 +128,7 @@ export function RequestList({ requests }: RequestListProps) {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={6} className="text-center h-24">
+                <TableCell colSpan={7} className="text-center h-24">
                   No se encontraron solicitudes.
                 </TableCell>
               </TableRow>

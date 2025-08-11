@@ -5,28 +5,42 @@ import { updateRequestStatusAction } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { CheckCircle2, XCircle } from 'lucide-react';
-import React from 'react';
+import React, { useState } from 'react';
+import { Label } from './ui/label';
+import { Input } from './ui/input';
 
 export function UpdateStatusForm({ requestId }: { requestId: string }) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [state, formAction] = useFormState(updateRequestStatusAction.bind(null, requestId), null);
+  const [status, setStatus] = useState<'Approved' | 'Rejected' | null>(null);
 
   return (
     <form action={formAction} className="grid gap-4">
-      <div>
+      {status === 'Approved' && (
+        <div>
+          <Label htmlFor="assignedAmount">Monto Asignado (USD)</Label>
+          <Input
+            id="assignedAmount"
+            name="assignedAmount"
+            type="number"
+            placeholder="Dejar en blanco para usar el monto solicitado"
+          />
+        </div>
+      )}
+       <div>
         <label htmlFor="comment" className="sr-only">Comment</label>
         <Textarea
           id="comment"
           name="comment"
-          placeholder="Add a comment (required for rejection)"
+          placeholder="Añadir un comentario (requerido para rechazar)"
         />
       </div>
       <div className="flex gap-2">
-        <Button name="status" value="Approved" type="submit" className="flex-1 bg-accent hover:bg-accent/90 text-accent-foreground">
-          <CheckCircle2 className="mr-2" /> Approve
+        <Button name="status" value="Approved" type="submit" className="flex-1 bg-accent hover:bg-accent/90 text-accent-foreground" onClick={() => setStatus('Approved')}>
+          <CheckCircle2 className="mr-2" /> Aprobar
         </Button>
-        <Button name="status" value="Rejected" type="submit" variant="destructive" className="flex-1">
-          <XCircle className="mr-2" /> Reject
+        <Button name="status" value="Rejected" type="submit" variant="destructive" className="flex-1" onClick={() => setStatus('Rejected')}>
+          <XCircle className="mr-2" /> Rechazar
         </Button>
       </div>
     </form>
