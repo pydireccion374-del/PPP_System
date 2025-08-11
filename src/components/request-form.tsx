@@ -158,8 +158,6 @@ export function RequestForm() {
                 <div className="p-4 bg-muted rounded-lg col-span-1">
                   <h4 className="font-semibold text-sm">Información del Área</h4>
                   <p className="text-sm">Gestor: <span className="font-normal">{areaDetails[selectedArea].manager.name}</span></p>
-                  <p className="text-sm">Presupuesto Asignado: <span className="font-normal">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(areaDetails[selectedArea].budget)}</span></p>
-                  <p className="text-sm">Presupuesto Disponible: <span className="font-normal">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(availableBudget)}</span></p>
                 </div>
                  {selectedProject && selectedProject.assignedAmount != null && (
                     <div className="p-4 bg-muted rounded-lg col-span-1">
