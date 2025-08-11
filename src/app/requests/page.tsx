@@ -89,8 +89,8 @@ export default function RequestsPage() {
         </Card>
       </div>
       
-      <div className="grid gap-6 md:grid-cols-5">
-        <Card className="md:col-span-3">
+      <div className="grid grid-cols-1 gap-6">
+        <Card>
             <CardHeader>
                 <CardTitle>Todas las Solicitudes</CardTitle>
                 <CardDescription>Filtre y ordene todas las solicitudes enviadas.</CardDescription>
@@ -99,7 +99,7 @@ export default function RequestsPage() {
                 <RequestList requests={requests} />
             </CardContent>
         </Card>
-        <Card className="md:col-span-2">
+        <Card>
             <CardHeader>
                 <CardTitle>Distribución por Presupuesto</CardTitle>
                 <CardDescription>Visualización de la distribución del presupuesto por estado.</CardDescription>
