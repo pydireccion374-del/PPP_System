@@ -14,22 +14,22 @@ export default function RequestsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight font-headline">Budget Requests</h1>
+          <h1 className="text-2xl font-bold tracking-tight font-headline">Solicitudes de Presupuesto</h1>
           <p className="text-muted-foreground">
-            View, manage, and track all budget requests.
+            Vea, gestione y dé seguimiento a todas las solicitudes de presupuesto.
           </p>
         </div>
         <Button asChild>
           <Link href="/requests/new">
             <PlusCircle />
-            New Request
+            Nueva Solicitud
           </Link>
         </Button>
       </div>
       <Card>
         <CardHeader>
-            <CardTitle>All Requests</CardTitle>
-            <CardDescription>Filter and sort through all submitted requests.</CardDescription>
+            <CardTitle>Todas las Solicitudes</CardTitle>
+            <CardDescription>Filtre y ordene todas las solicitudes enviadas.</CardDescription>
         </CardHeader>
         <CardContent>
             <RequestList requests={requests} />

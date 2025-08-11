@@ -64,7 +64,16 @@ export function RequestList({ requests }: RequestListProps) {
     }
   };
 
-  const statuses = ['all', 'Pending', 'Approved', 'Rejected'];
+  const translateStatus = (status: BudgetRequest['status']) => {
+    switch (status) {
+      case 'Approved': return 'Aprobado';
+      case 'Rejected': return 'Rechazado';
+      case 'Pending': return 'Pendiente';
+      default: return status;
+    }
+  }
+
+  const statuses: (BudgetRequest['status'] | 'all')[] = ['all', 'Pending', 'Approved', 'Rejected'];
 
   const groupedRequests = filteredRequests.reduce((acc, request) => {
     (acc[request.area] = acc[request.area] || []).push(request);
@@ -82,7 +91,7 @@ export function RequestList({ requests }: RequestListProps) {
             <SelectValue placeholder="Filtrar por estado" />
           </SelectTrigger>
           <SelectContent>
-            {statuses.map(s => <SelectItem key={s} value={s}>{s === 'all' ? 'Todos los Estados' : s}</SelectItem>)}
+            {statuses.map(s => <SelectItem key={s} value={s}>{s === 'all' ? 'Todos los Estados' : translateStatus(s as BudgetRequest['status'])}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={areaFilter} onValueChange={(value) => handleFilterChange('area', value)}>
@@ -137,7 +146,7 @@ export function RequestList({ requests }: RequestListProps) {
                                         {new Date(request.createdAt).toLocaleDateString()}
                                         </TableCell>
                                         <TableCell>
-                                        <Badge variant={getStatusVariant(request.status)}>{request.status}</Badge>
+                                        <Badge variant={getStatusVariant(request.status)}>{translateStatus(request.status)}</Badge>
                                         </TableCell>
                                     </TableRow>
                                     ))}

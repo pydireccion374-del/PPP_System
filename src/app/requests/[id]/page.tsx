@@ -74,7 +74,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                 </CardDescription>
               </div>
               <Badge variant={getStatusVariant(request.status)} className="text-base px-4 py-1">
-                {request.status}
+                {request.status === 'Approved' ? 'Aprobado' : request.status === 'Rejected' ? 'Rechazado' : 'Pendiente'}
               </Badge>
             </CardHeader>
             <CardContent className="grid gap-4">

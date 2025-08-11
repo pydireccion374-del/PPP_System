@@ -15,19 +15,19 @@ import {z} from 'genkit';
 const SuggestInitialStatusInputSchema = z.object({
   justification: z
     .string()
-    .describe('The justification for the budget request.'),
+    .describe('La justificación para la solicitud de presupuesto.'),
   supportingDocumentationUrls: z
     .array(z.string().url())
-    .describe('An array of URLs to supporting documentation.'),
+    .describe('Un arreglo de URLs a la documentación de soporte.'),
 });
 export type SuggestInitialStatusInput = z.infer<typeof SuggestInitialStatusInputSchema>;
 
 const SuggestInitialStatusOutputSchema = z.object({
-  summary: z.string().describe('A summary of the justification and supporting documentation.'),
+  summary: z.string().describe('Un resumen de la justificación y la documentación de soporte.'),
   suggestedStatus: z
     .enum(['pending', 'approved', 'rejected'])
-    .describe('The suggested initial status for the budget request.'),
-  reason: z.string().describe('The reason for the suggested status.'),
+    .describe('El estado inicial sugerido para la solicitud de presupuesto (pendiente, aprobado, rechazado).'),
+  reason: z.string().describe('La razón para el estado sugerido.'),
 });
 export type SuggestInitialStatusOutput = z.infer<typeof SuggestInitialStatusOutputSchema>;
 
@@ -41,20 +41,20 @@ const prompt = ai.definePrompt({
   name: 'suggestInitialStatusPrompt',
   input: {schema: SuggestInitialStatusInputSchema},
   output: {schema: SuggestInitialStatusOutputSchema},
-  prompt: `You are an AI assistant that helps budget approvers by suggesting an initial status for budget requests.
+  prompt: `Eres un asistente de IA que ayuda a los aprobadores de presupuesto sugiriendo un estado inicial para las solicitudes de presupuesto.
 
-  Based on the provided justification and supporting documentation, you will:
-  1. Summarize the justification and supporting documentation.
-  2. Suggest an initial status (pending, approved, or rejected).
-  3. Provide a reason for the suggested status.
+  Basado en la justificación y la documentación de soporte proporcionada, tú deberás:
+  1. Resumir la justificación y la documentación de soporte.
+  2. Sugerir un estado inicial (pendiente, aprobado, o rechazado).
+  3. Proporcionar una razón para el estado sugerido.
 
-  Justification: {{{justification}}}
-  Supporting Documentation URLs: {{#each supportingDocumentationUrls}}{{{this}}} {{/each}}
+  Justificación: {{{justification}}}
+  URLs de Documentación de Soporte: {{#each supportingDocumentationUrls}}{{{this}}} {{/each}}
   \n
-  Format your response as a JSON object with the following keys:
-  - summary: A string summarizing the justification and supporting documentation.
-  - suggestedStatus: A string representing the suggested initial status (pending, approved, or rejected).
-  - reason: A string explaining the reason for the suggested status.
+  Formatea tu respuesta como un objeto JSON con las siguientes claves:
+  - summary: Una cadena de texto resumiendo la justificación y la documentación de soporte.
+  - suggestedStatus: Una cadena de texto representando el estado inicial sugerido (pending, approved, o rejected).
+  - reason: Una cadena de texto explicando la razón para el estado sugerido.
 `,
 });
 

@@ -134,7 +134,7 @@ export async function getAiSuggestion(justification: string, supportingDocumenta
         const suggestion = await suggestInitialStatus({ justification, supportingDocumentationUrls });
         return suggestion;
     } catch (error) {
-        console.error("AI suggestion failed:", error);
-        return { error: "Failed to get AI suggestion." };
+        console.error("Error en la sugerencia de IA:", error);
+        return { error: "No se pudo obtener la sugerencia de IA." };
     }
 }

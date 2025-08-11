@@ -15,11 +15,11 @@ import type { HistoricalData } from '@/lib/types';
 export function HistoricalChart({ data }: { data: HistoricalData[] }) {
     const chartConfig = {
         requested: {
-          label: 'Requested',
+          label: 'Solicitado',
           color: 'hsl(var(--secondary-foreground))',
         },
         approved: {
-          label: 'Approved',
+          label: 'Aprobado',
           color: 'hsl(var(--accent))',
         },
       } satisfies ChartConfig;

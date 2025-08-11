@@ -37,35 +37,47 @@ export function AiSuggestionButton({ request }: { request: BudgetRequest }) {
     if (!status) return 'secondary';
     switch (status.toLowerCase()) {
       case 'approved':
+      case 'aprobado':
         return 'success';
       case 'rejected':
+      case 'rechazado':
         return 'destructive';
       case 'pending':
+      case 'pendiente':
       default:
         return 'secondary';
     }
   };
 
+  const translateStatus = (status: string) => {
+    switch (status.toLowerCase()) {
+        case 'approved': return 'Aprobado';
+        case 'rejected': return 'Rechazado';
+        case 'pending': return 'Pendiente';
+        default: return status;
+    }
+  }
+
   return (
     <Card>
         <CardHeader>
-            <CardTitle className="font-headline">AI Assistant</CardTitle>
+            <CardTitle className="font-headline">Asistente de IA</CardTitle>
         </CardHeader>
         <CardContent>
             <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
                 <Button variant="outline" className="w-full" onClick={handleGetSuggestion}>
                 <Sparkles className="mr-2 text-primary" />
-                Get AI Suggestion
+                Obtener Sugerencia de IA
                 </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
                 <DialogTitle className="font-headline flex items-center gap-2">
-                    <Sparkles className="text-primary" /> AI Suggestion
+                    <Sparkles className="text-primary" /> Sugerencia de IA
                 </DialogTitle>
                 <DialogDescription>
-                    GenAI analysis of the request justification and documents.
+                    Análisis de GenAI de la justificación y documentos de la solicitud.
                 </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
@@ -83,15 +95,15 @@ export function AiSuggestionButton({ request }: { request: BudgetRequest }) {
                 {suggestion && !suggestion.error && (
                     <div className="space-y-4">
                         <div>
-                            <h4 className="font-semibold mb-1">Suggested Status</h4>
-                            <Badge variant={getStatusVariant(suggestion.suggestedStatus)}>{suggestion.suggestedStatus}</Badge>
+                            <h4 className="font-semibold mb-1">Estado Sugerido</h4>
+                            <Badge variant={getStatusVariant(suggestion.suggestedStatus)}>{translateStatus(suggestion.suggestedStatus)}</Badge>
                         </div>
                         <div>
-                            <h4 className="font-semibold mb-1">Reason</h4>
+                            <h4 className="font-semibold mb-1">Razón</h4>
                             <p className="text-sm text-muted-foreground">{suggestion.reason}</p>
                         </div>
                         <div>
-                            <h4 className="font-semibold mb-1">Summary</h4>
+                            <h4 className="font-semibold mb-1">Resumen</h4>
                             <p className="text-sm text-muted-foreground">{suggestion.summary}</p>
                         </div>
                     </div>
@@ -99,7 +111,7 @@ export function AiSuggestionButton({ request }: { request: BudgetRequest }) {
                 </div>
                 <DialogFooter>
                     <DialogClose asChild>
-                        <Button variant="secondary">Close</Button>
+                        <Button variant="secondary">Cerrar</Button>
                     </DialogClose>
                 </DialogFooter>
             </DialogContent>
