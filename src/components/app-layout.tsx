@@ -40,12 +40,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon">
-        <SidebarHeader>
+        <SidebarHeader className="p-0">
           <Logo />
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            <SidebarMenuItem>
+            <SidebarMenuItem className="mx-2">
               <SidebarMenuButton
                 asChild
                 isActive={isDashboardActive}
@@ -57,7 +57,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
-            <SidebarMenuItem>
+            <SidebarMenuItem className="mx-2">
               <SidebarMenuButton
                 asChild
                 isActive={isNewRequestActive}
