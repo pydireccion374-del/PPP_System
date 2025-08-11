@@ -11,7 +11,8 @@ import {
   CheckCircle,
   List,
   Printer,
-  Hash
+  Hash,
+  Briefcase
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -67,7 +68,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
           <Card>
             <CardHeader className="flex flex-row items-start justify-between">
               <div>
-                <CardTitle className="font-headline text-2xl">{request.id}: {request.area}</CardTitle>
+                <CardTitle className="font-headline text-2xl">{request.id}: {request.proyecto || request.area}</CardTitle>
                 <CardDescription>
                   Solicitado el {new Date(request.createdAt).toLocaleDateString()}
                 </CardDescription>
@@ -98,6 +99,12 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                     <Building className="size-4 text-muted-foreground" />
                     <span>{request.area}</span>
                 </div>
+                 {request.proyecto && (
+                    <div className="flex items-center gap-2">
+                        <Briefcase className="size-4 text-muted-foreground" />
+                        <span>{request.proyecto}</span>
+                    </div>
+                )}
                  <div className="flex items-center gap-2">
                     <UserIcon className="size-4 text-muted-foreground" />
                     <span>{request.requester.name}</span>

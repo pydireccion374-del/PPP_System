@@ -21,6 +21,7 @@ export type Area =
 export type BudgetRequest = {
   id: string;
   area: Area;
+  proyecto?: string;
   amount: number;
   assignedAmount?: number;
   currency: 'USD';
@@ -66,3 +67,9 @@ export type AccountingAccount = {
     id: string;
     name: string;
 }
+
+export type Project = {
+  id: string;
+  name: string;
+  area: Area;
+};

@@ -24,8 +24,8 @@ import { Button } from '@/components/ui/button';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import React, { useEffect, useState } from 'react';
-import { areas, areaDetails, getRequests, accountingAccounts } from '@/lib/data';
-import type { Area, BudgetItem } from '@/lib/types';
+import { areas, areaDetails, getRequests, accountingAccounts, getProjectsByArea } from '@/lib/data';
+import type { Area, BudgetItem, Project } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 const initialState = {
@@ -36,6 +36,7 @@ export function RequestForm() {
   const [state, formAction] = useFormState(createRequest, initialState);
   const { toast } = useToast();
   const [selectedArea, setSelectedArea] = useState<Area | null>(null);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [items, setItems] = useState<BudgetItem[]>([{ accountId: '', name: '', quantity: 1, total: 0 }]);
   const [totalAmount, setTotalAmount] = useState(0);
   const [availableBudget, setAvailableBudget] = useState(0);
@@ -48,8 +49,10 @@ export function RequestForm() {
         .filter(r => r.area === selectedArea && (r.status === 'Approved' || r.status === 'Pending'))
         .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
       setAvailableBudget(areaBudget - committedBudget);
+      setProjects(getProjectsByArea(selectedArea));
     } else {
         setAvailableBudget(0);
+        setProjects([]);
     }
   }, [selectedArea]);
 
@@ -128,14 +131,27 @@ export function RequestForm() {
               </Select>
                {state.errors?.area && <p className="text-destructive text-sm mt-1">{state.errors.area}</p>}
             </div>
+             {selectedArea && (
+                <div>
+                    <Label htmlFor="proyecto">Proyecto</Label>
+                    <Select name="proyecto">
+                        <SelectTrigger id="proyecto">
+                        <SelectValue placeholder="Seleccione un proyecto" />
+                        </SelectTrigger>
+                        <SelectContent>
+                        {projects.map(project => <SelectItem key={project.id} value={project.name}>{project.name}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                </div>
+            )}
+          </div>
             {selectedArea && (
-              <div className="p-4 bg-muted rounded-lg">
+              <div className="p-4 bg-muted rounded-lg col-span-1 md:col-span-2">
                 <p className="text-sm font-medium">Gestor del Área: <span className="font-normal">{areaDetails[selectedArea].manager.name}</span></p>
                 <p className="text-sm font-medium">Presupuesto Asignado: <span className="font-normal">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(areaDetails[selectedArea].budget)}</span></p>
                 <p className="text-sm font-medium">Presupuesto Disponible: <span className="font-normal">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(availableBudget)}</span></p>
               </div>
             )}
-          </div>
           
           <input type="hidden" name="amount" value={totalAmount} />
           <input type="hidden" name="items" value={JSON.stringify(items)} />

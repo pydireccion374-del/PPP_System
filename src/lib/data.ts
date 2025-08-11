@@ -1,4 +1,4 @@
-import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, AccountingAccount } from '@/lib/types';
+import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, AccountingAccount, Project } from '@/lib/types';
 
 const users: { [key: string]: User } = {
   alice: { name: 'Alice Johnson', avatarUrl: 'https://placehold.co/100x100.png' },
@@ -64,11 +64,21 @@ export const accountingAccounts: AccountingAccount[] = [
     { id: '1504', name: 'Equipo de Cómputo y Software' },
 ];
 
+export const projects: Project[] = [
+    { id: 'PROJ-01', name: 'Festival de Teatro', area: 'Viceministerio de Creatividad y Formación Artística' },
+    { id: 'PROJ-02', name: 'Conciertos en el Parque', area: 'Viceministerio de Creatividad y Formación Artística' },
+    { id: 'PROJ-03', name: 'Digitalización de Archivos Históricos', area: 'Viceministerio de Patrimonio Cultural' },
+    { id: 'PROJ-04', name: 'Restauración de Monumentos', area: 'Viceministerio de Patrimonio Cultural' },
+    { id: 'PROJ-05', name: 'Campaña de Promoción Turística', area: 'Dirección de Comunicaciones' },
+    { id: 'PROJ-06', name: 'Sistema de Gestión Interna', area: 'Dirección de Tecnología de la Información y Comunicaciones' },
+];
+
 
 export const requests: BudgetRequest[] = [
   {
     id: 'REQ-001',
     area: 'Dirección de Comunicaciones',
+    proyecto: 'Campaña de Promoción Turística',
     amount: 5000,
     assignedAmount: 5000,
     currency: 'USD',
@@ -88,6 +98,7 @@ export const requests: BudgetRequest[] = [
   {
     id: 'REQ-002',
     area: 'Dirección de Tecnología de la Información y Comunicaciones',
+    proyecto: 'Sistema de Gestión Interna',
     amount: 12000,
     assignedAmount: 11000,
     currency: 'USD',
@@ -205,6 +216,7 @@ export const historicalData: { [key: string]: HistoricalData[] } = {
 let db = {
   requests,
   historicalData,
+  projects
 };
 
 export const getRequests = () => {
@@ -214,6 +226,10 @@ export const getRequests = () => {
 export const getRequestById = (id: string) => {
   return db.requests.find(req => req.id === id);
 };
+
+export const getProjectsByArea = (area: Area) => {
+  return db.projects.filter(p => p.area === area);
+}
 
 export const addRequest = (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'status' | 'comments' | 'requester'>) => {
   const newRequest: BudgetRequest = {
