@@ -13,7 +13,7 @@ const BudgetItemSchema = z.object({
   name: z.string().min(1, "El nombre del rubro es requerido."),
   quantity: z.coerce.number().min(1, "La cantidad debe ser al menos 1."),
   unitPrice: z.coerce.number().min(0.01, "El precio unitario debe ser al menos 0.01."),
-  total: z.coerce.number().gt(1, "El monto debe ser superior a $1.00."),
+  total: z.coerce.number(),
 }).refine(item => accountingAccounts.some(acc => acc.id === item.accountId), {
   message: "La cuenta contable no es válida.",
   path: ['accountId'],
@@ -32,11 +32,18 @@ const requestSchema = z.object({
     .refine(val => {
         try {
             const items = JSON.parse(val);
-            return Array.isArray(items) && items.length > 0;
+            if (!Array.isArray(items) || items.length === 0) return false;
+            // Check if every item has the required fields filled
+            return items.every(item => 
+                item.accountId && 
+                item.name && 
+                item.quantity >= 1 && 
+                item.unitPrice >= 0.01
+            );
         } catch {
             return false;
         }
-    }, 'Se requiere al menos un rubro.'),
+    }, 'Se requiere al menos un rubro con todos los campos válidos.'),
 });
 
 export async function createRequest(prevState: any, formData: FormData) {
@@ -62,7 +69,7 @@ export async function createRequest(prevState: any, formData: FormData) {
             return `Rubro #${index + 1} (${path}): ${err.message}`;
         }).join('\n');
       return {
-        errors: { items: itemErrors || "Formato de rubros inválido." }
+        errors: { items: [itemErrors || "Formato de rubros inválido."] }
       };
     }
     items = validatedItems.data;

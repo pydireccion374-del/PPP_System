@@ -41,20 +41,12 @@ export function RequestForm() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [items, setItems] = useState<BudgetItem[]>([{ accountId: '', name: '', quantity: 1, total: 0, unitPrice: 0 }]);
   const [totalAmount, setTotalAmount] = useState(0);
-  const [availableBudget, setAvailableBudget] = useState(0);
   
   useEffect(() => {
     if (selectedArea) {
-      const allRequests = getRequests();
-      const areaBudget = areaDetails[selectedArea].budget;
-      const committedBudget = allRequests
-        .filter(r => r.area === selectedArea && (r.status === 'Approved' || r.status === 'Pending'))
-        .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
-      setAvailableBudget(areaBudget - committedBudget);
       setProjects(getProjectsByArea(selectedArea));
-      setSelectedProject(null); // Reset project on area change
+      setSelectedProject(null); 
     } else {
-        setAvailableBudget(0);
         setProjects([]);
         setSelectedProject(null);
     }
@@ -234,7 +226,11 @@ export function RequestForm() {
              <Button variant="outline" size="sm" onClick={addItem} className="mt-4" type="button">
                 <Plus className="mr-2 h-4 w-4" /> Añadir Rubro
              </Button>
-             {state.errors?.items && <p className="text-destructive text-sm mt-2">{state.errors.items}</p>}
+             {state.errors?.items && (
+                <div className="text-destructive text-sm mt-2">
+                    {Array.isArray(state.errors.items) ? state.errors.items.map((error, i) => <div key={i}>{error}</div>) : state.errors.items}
+                </div>
+             )}
           </div>
 
           {selectedArea && (
