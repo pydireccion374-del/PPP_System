@@ -5,7 +5,8 @@ import { addRequest, updateRequestStatus as updateStatus } from '@/lib/data';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
-import { areas } from '@/lib/data';
+import { areas, areaDetails } from '@/lib/data';
+import type { BudgetItem } from '@/lib/types';
 
 const requestSchema = z.object({
   area: z.custom<string>(val => areas.includes(val as any), {
@@ -14,26 +15,52 @@ const requestSchema = z.object({
   amount: z.coerce.number().positive('Amount must be positive'),
   justification: z.string().min(10, 'Justification must be at least 10 characters'),
   supportingDocumentationUrls: z.string().optional(),
+  items: z.string().min(1, 'Items are required'),
 });
 
 export async function createRequest(prevState: any, formData: FormData) {
   const rawData = Object.fromEntries(formData.entries());
   const validatedFields = requestSchema.safeParse(rawData);
-
+  
   if (!validatedFields.success) {
     return {
       errors: validatedFields.error.flatten().fieldErrors,
     };
   }
   
-  const { supportingDocumentationUrls, ...rest } = validatedFields.data;
+  const { supportingDocumentationUrls, items: itemsJson, area, ...rest } = validatedFields.data;
+
+  // Validate budget
+  const areaBudget = areaDetails[area as keyof typeof areaDetails].budget;
+  if (rest.amount > areaBudget) {
+      return {
+          errors: {
+              amount: ["El monto solicitado excede el presupuesto del área."]
+          }
+      }
+  }
+
   const urls = supportingDocumentationUrls ? supportingDocumentationUrls.split(',').map(url => url.trim()).filter(url => url) : [];
+  
+  let items: BudgetItem[] = [];
+  try {
+    items = JSON.parse(itemsJson);
+    if (!Array.isArray(items) || items.length === 0) throw new Error();
+  } catch (e) {
+    return {
+        errors: {
+            items: ["Invalid items format."]
+        }
+    }
+  }
+
 
   addRequest({
     ...rest,
-    area: rest.area as any,
+    area: area as any,
     currency: 'USD',
     supportingDocumentationUrls: urls,
+    items,
   });
 
   revalidatePath('/requests');

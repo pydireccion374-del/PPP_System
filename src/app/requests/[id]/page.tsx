@@ -9,6 +9,7 @@ import {
   Building,
   User as UserIcon,
   CheckCircle,
+  List,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,6 +26,7 @@ import { HistoricalChart } from '@/components/historical-chart';
 import { UpdateStatusForm } from '@/components/update-status-form';
 import type { BudgetRequest } from '@/lib/types';
 import { AiSuggestionButton } from '@/components/ai-suggestion-button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 export default function RequestDetailPage({ params }: { params: { id: string } }) {
   const request = getRequestById(params.id);
@@ -117,6 +119,40 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
               )}
             </CardContent>
           </Card>
+
+           <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline flex items-center gap-2">
+                        <List className="size-5" /> Rubros Solicitados
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                   {request.items && request.items.length > 0 ? (
+                     <div className="rounded-lg border">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Rubro</TableHead>
+                                    <TableHead className="text-center">Cantidad</TableHead>
+                                    <TableHead className="text-right">Total (USD)</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {request.items.map((item, index) => (
+                                    <TableRow key={index}>
+                                        <TableCell className="font-medium">{item.name}</TableCell>
+                                        <TableCell className="text-center">{item.quantity}</TableCell>
+                                        <TableCell className="text-right">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(item.total)}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </div>
+                   ) : (
+                    <p className="text-muted-foreground text-sm">No se detallaron rubros para esta solicitud.</p>
+                   )}
+                </CardContent>
+            </Card>
           
           <Card>
             <CardHeader>

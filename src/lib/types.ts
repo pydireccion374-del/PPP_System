@@ -30,6 +30,7 @@ export type BudgetRequest = {
   status: 'Pending' | 'Approved' | 'Rejected';
   supportingDocumentationUrls: string[];
   comments: Comment[];
+  items: BudgetItem[];
 };
 
 export type User = {
@@ -47,4 +48,15 @@ export type HistoricalData = {
   month: string;
   approved: number;
   requested: number;
+};
+
+export type AreaDetails = {
+  manager: User;
+  budget: number;
+};
+
+export type BudgetItem = {
+  name: string;
+  quantity: number;
+  total: number;
 };

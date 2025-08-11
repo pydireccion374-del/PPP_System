@@ -1,10 +1,12 @@
-import type { BudgetRequest, HistoricalData, User, Area } from '@/lib/types';
+import type { BudgetRequest, HistoricalData, User, Area, AreaDetails } from '@/lib/types';
 
 const users: { [key: string]: User } = {
   alice: { name: 'Alice Johnson', avatarUrl: 'https://placehold.co/100x100.png' },
   bob: { name: 'Bob Williams', avatarUrl: 'https://placehold.co/100x100.png' },
   charlie: { name: 'Charlie Brown', avatarUrl: 'https://placehold.co/100x100.png' },
   diana: { name: 'Diana Prince', avatarUrl: 'https://placehold.co/100x100.png' },
+  eve: { name: 'Eve Adams', avatarUrl: 'https://placehold.co/100x100.png' },
+  frank: { name: 'Frank Miller', avatarUrl: 'https://placehold.co/100x100.png' },
 };
 
 export const areas: Area[] = [
@@ -28,6 +30,27 @@ export const areas: Area[] = [
     'Viceministerio para la Descentralización y Coordinación Territorial',
 ]
 
+export const areaDetails: Record<Area, AreaDetails> = {
+    'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)': { manager: users.alice, budget: 100000 },
+    'Comisión Nacional Dominicana para la UNESCO': { manager: users.bob, budget: 120000 },
+    'Dirección Administrativa': { manager: users.charlie, budget: 200000 },
+    'Dirección de Comunicaciones': { manager: users.diana, budget: 150000 },
+    'Dirección de Cultura Dominicana en el Exterior': { manager: users.eve, budget: 180000 },
+    'Dirección de Planificación y Desarrollo': { manager: users.frank, budget: 250000 },
+    'Dirección de Recursos Humanos': { manager: users.alice, budget: 90000 },
+    'Dirección de Revisión y Fiscalización': { manager: users.bob, budget: 110000 },
+    'Dirección de Tecnología de la Información y Comunicaciones': { manager: users.charlie, budget: 300000 },
+    'Dirección Jurídica': { manager: users.diana, budget: 80000 },
+    'Gobernación Plaza de la Cultura': { manager: users.eve, budget: 130000 },
+    'Oficina de Acceso a la Información': { manager: users.frank, budget: 70000 },
+    'Viceministerio de Creatividad y Formación Artística': { manager: users.alice, budget: 220000 },
+    'Viceministerio de Desarrollo e Investigación Cultural': { manager: users.bob, budget: 190000 },
+    'Viceministerio de Identidad Cultural y Ciudadanía': { manager: users.charlie, budget: 160000 },
+    'Viceministerio de Industrias Culturales': { manager: users.diana, budget: 140000 },
+    'Viceministerio de Patrimonio Cultural': { manager: users.eve, budget: 280000 },
+    'Viceministerio para la Descentralización y Coordinación Territorial': { manager: users.frank, budget: 170000 },
+};
+
 export const requests: BudgetRequest[] = [
   {
     id: 'REQ-001',
@@ -43,6 +66,10 @@ export const requests: BudgetRequest[] = [
     comments: [
       { user: users.diana, text: 'Looks good, approved.', createdAt: '2023-08-02T14:30:00Z' },
     ],
+    items: [
+        { name: 'Ad Spend', quantity: 1, total: 3000 },
+        { name: 'Content Creation', quantity: 1, total: 2000 },
+    ]
   },
   {
     id: 'REQ-002',
@@ -58,6 +85,10 @@ export const requests: BudgetRequest[] = [
     comments: [
         { user: users.diana, text: 'Approved with a slight reduction.', createdAt: '2023-08-06T10:00:00Z' }
     ],
+    items: [
+        { name: 'Testing Server', quantity: 2, total: 8000 },
+        { name: 'Automation Software', quantity: 1, total: 4000 },
+    ]
   },
   {
     id: 'REQ-003',
@@ -70,6 +101,9 @@ export const requests: BudgetRequest[] = [
     status: 'Pending',
     supportingDocumentationUrls: ['https://example.com/crm-comparison'],
     comments: [],
+    items: [
+        { name: 'CRM Subscription (Annual)', quantity: 1, total: 3500 }
+    ],
   },
   {
     id: 'REQ-004',
@@ -84,6 +118,7 @@ export const requests: BudgetRequest[] = [
     comments: [
       { user: users.diana, text: 'The amount is too high for the current quarter. Please resubmit with a revised budget.', createdAt: '2023-08-13T11:00:00Z' },
     ],
+    items: [],
   },
   {
     id: 'REQ-005',
@@ -96,6 +131,9 @@ export const requests: BudgetRequest[] = [
     status: 'Pending',
     supportingDocumentationUrls: ['https://example.com/sponsorship-package'],
     comments: [],
+    items: [
+        { name: 'Sponsorship Fee', quantity: 1, total: 2500 }
+    ]
   },
 ];
 
@@ -141,7 +179,7 @@ let db = {
 };
 
 export const getRequests = () => {
-  return db.requests;
+  return db.requests.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 };
 
 export const getRequestById = (id: string) => {

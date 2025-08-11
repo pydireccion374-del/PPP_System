@@ -21,10 +21,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Save } from 'lucide-react';
+import { Plus, Save, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import React, { useEffect } from 'react';
-import { areas } from '@/lib/data';
+import React, { useEffect, useState } from 'react';
+import { areas, areaDetails } from '@/lib/data';
+import type { Area, BudgetItem } from '@/lib/types';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 const initialState = {
   errors: {},
@@ -33,6 +35,12 @@ const initialState = {
 export function RequestForm() {
   const [state, formAction] = useFormState(createRequest, initialState);
   const { toast } = useToast();
+  const [selectedArea, setSelectedArea] = useState<Area | null>(null);
+  const [items, setItems] = useState<BudgetItem[]>([{ name: '', quantity: 1, total: 0 }]);
+  const [totalAmount, setTotalAmount] = useState(0);
+
+  const areaBudget = selectedArea ? areaDetails[selectedArea].budget : 0;
+  const budgetExceeded = totalAmount > areaBudget;
 
   useEffect(() => {
     if (state?.errors) {
@@ -47,6 +55,33 @@ export function RequestForm() {
     }
   }, [state, toast]);
 
+  useEffect(() => {
+    const newTotal = items.reduce((sum, item) => sum + (item.total || 0), 0);
+    setTotalAmount(newTotal);
+  }, [items]);
+
+  const handleItemChange = (index: number, field: keyof BudgetItem, value: string | number) => {
+    const newItems = [...items];
+    const item = newItems[index];
+    if (field === 'name') {
+      item.name = value as string;
+    } else {
+      const numValue = Number(value) || 0;
+      if (field === 'quantity') item.quantity = numValue;
+      if (field === 'total') item.total = numValue;
+    }
+    setItems(newItems);
+  };
+
+  const addItem = () => {
+    setItems([...items, { name: '', quantity: 1, total: 0 }]);
+  };
+
+  const removeItem = (index: number) => {
+    const newItems = items.filter((_, i) => i !== index);
+    setItems(newItems);
+  };
+  
   return (
     <form action={formAction}>
       <Card>
@@ -56,11 +91,11 @@ export function RequestForm() {
             Complete el siguiente formulario para enviar una nueva solicitud de presupuesto.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4">
+        <CardContent className="grid gap-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="area">Área</Label>
-              <Select name="area" required>
+              <Select name="area" required onValueChange={(value: Area) => setSelectedArea(value)}>
                 <SelectTrigger id="area">
                   <SelectValue placeholder="Seleccione un área" />
                 </SelectTrigger>
@@ -69,17 +104,70 @@ export function RequestForm() {
                 </SelectContent>
               </Select>
             </div>
-            <div>
-              <Label htmlFor="amount">Monto (USD)</Label>
-              <Input
-                id="amount"
-                name="amount"
-                type="number"
-                placeholder="e.g., 5000"
-                required
-              />
-            </div>
+            {selectedArea && (
+              <div className="p-4 bg-muted rounded-lg">
+                <p className="text-sm font-medium">Gestor del Área: <span className="font-normal">{areaDetails[selectedArea].manager.name}</span></p>
+                <p className="text-sm font-medium">Presupuesto Asignado: <span className="font-normal">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(areaDetails[selectedArea].budget)}</span></p>
+              </div>
+            )}
           </div>
+          
+          <input type="hidden" name="amount" value={totalAmount} />
+          <input type="hidden" name="items" value={JSON.stringify(items)} />
+
+          <div>
+             <h3 className="text-lg font-medium mb-2">Rubros del Presupuesto</h3>
+             <div className="space-y-4">
+                {items.map((item, index) => (
+                    <div key={index} className="grid grid-cols-[1fr_100px_150px_auto] gap-2 items-center">
+                        <Input 
+                            placeholder="Nombre del Rubro" 
+                            value={item.name} 
+                            onChange={(e) => handleItemChange(index, 'name', e.target.value)}
+                            required
+                        />
+                        <Input 
+                            type="number" 
+                            placeholder="Cantidad" 
+                            value={item.quantity} 
+                            onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
+                            min="1"
+                            required
+                        />
+                        <Input 
+                            type="number" 
+                            placeholder="Total (USD)" 
+                            value={item.total} 
+                            onChange={(e) => handleItemChange(index, 'total', e.target.value)}
+                            min="0"
+                            required
+                        />
+                        <Button variant="ghost" size="icon" onClick={() => removeItem(index)} type="button">
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                    </div>
+                ))}
+             </div>
+             <Button variant="outline" size="sm" onClick={addItem} className="mt-4" type="button">
+                <Plus className="mr-2 h-4 w-4" /> Añadir Rubro
+             </Button>
+          </div>
+
+          {selectedArea && (
+             <div className="p-4 bg-muted rounded-lg text-right">
+                <p className="text-xl font-bold">Monto Total Solicitado: {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(totalAmount)}</p>
+             </div>
+          )}
+
+          {selectedArea && budgetExceeded && (
+             <Alert variant="destructive">
+                <AlertTitle>Error: Presupuesto Excedido</AlertTitle>
+                <AlertDescription>
+                    El monto solicitado de {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(totalAmount)} excede el presupuesto asignado de {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(areaBudget)} para esta área.
+                </AlertDescription>
+             </Alert>
+          )}
+
           <div>
             <Label htmlFor="justification">Justificación</Label>
             <Textarea
@@ -105,7 +193,7 @@ export function RequestForm() {
           </div>
         </CardContent>
         <CardFooter>
-          <Button type="submit">
+          <Button type="submit" disabled={budgetExceeded}>
             <Save className="mr-2" />
             Enviar Solicitud
           </Button>
