@@ -34,12 +34,24 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export function StatusDistributionChart({ data }: StatusDistributionChartProps) {
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('es-DO', { 
+        style: 'currency', 
+        currency: 'DOP',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+    }).format(value);
+  }
+
   return (
     <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
         <PieChart>
           <ChartTooltip
             cursor={false}
-            content={<ChartTooltipContent hideLabel />}
+            content={<ChartTooltipContent 
+                hideLabel 
+                formatter={(value) => formatCurrency(Number(value))}
+            />}
           />
           <Pie
             data={data}

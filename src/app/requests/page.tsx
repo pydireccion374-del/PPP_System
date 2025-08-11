@@ -16,10 +16,20 @@ export default function RequestsPage() {
   const pendingRequests = requests.filter(r => r.status === 'Pending').length;
   const rejectedRequests = requests.filter(r => r.status === 'Rejected').length;
   
+  const approvedAmount = requests
+    .filter(r => r.status === 'Approved')
+    .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
+  const pendingAmount = requests
+    .filter(r => r.status === 'Pending')
+    .reduce((sum, r) => sum + r.amount, 0);
+  const rejectedAmount = requests
+    .filter(r => r.status === 'Rejected')
+    .reduce((sum, r) => sum + r.amount, 0);
+
   const chartData = [
-    { name: 'Aprobadas', value: approvedRequests, fill: 'var(--color-approved)' },
-    { name: 'Pendientes', value: pendingRequests, fill: 'var(--color-pending)' },
-    { name: 'Rechazadas', value: rejectedRequests, fill: 'var(--color-rejected)' },
+    { name: 'Aprobadas', value: approvedAmount, fill: 'var(--color-approved)' },
+    { name: 'Pendientes', value: pendingAmount, fill: 'var(--color-pending)' },
+    { name: 'Rechazadas', value: rejectedAmount, fill: 'var(--color-rejected)' },
   ];
 
 
@@ -91,8 +101,8 @@ export default function RequestsPage() {
         </Card>
         <Card className="md:col-span-2">
             <CardHeader>
-                <CardTitle>Distribución por Estado</CardTitle>
-                <CardDescription>Visualización de las solicitudes por estado.</CardDescription>
+                <CardTitle>Distribución por Presupuesto</CardTitle>
+                <CardDescription>Visualización de la distribución del presupuesto por estado.</CardDescription>
             </CardHeader>
             <CardContent>
                 <StatusDistributionChart data={chartData} />
