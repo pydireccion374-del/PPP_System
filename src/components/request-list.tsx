@@ -94,7 +94,7 @@ export function RequestList({ requests }: RequestListProps) {
               <TableHead className="hidden sm:table-cell">Área</TableHead>
               <TableHead className="hidden md:table-cell">Solicitante</TableHead>
               <TableHead className="text-right">Monto Solicitado</TableHead>
-              <TableHead className="text-right hidden sm:table-cell">Monto Asignado</TableHead>
+              <TableHead className="text-right">Monto Asignado</TableHead>
               <TableHead className="hidden lg:table-cell">Fecha</TableHead>
               <TableHead>Estado</TableHead>
             </TableRow>
@@ -112,7 +112,7 @@ export function RequestList({ requests }: RequestListProps) {
                       currency: request.currency,
                     }).format(request.amount)}
                   </TableCell>
-                  <TableCell className="text-right hidden sm:table-cell">
+                  <TableCell className="text-right">
                     {request.assignedAmount != null ? new Intl.NumberFormat('en-US', {
                       style: 'currency',
                       currency: request.currency,

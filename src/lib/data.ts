@@ -48,13 +48,16 @@ export const requests: BudgetRequest[] = [
     id: 'REQ-002',
     area: 'Dirección de Tecnología de la Información y Comunicaciones',
     amount: 12000,
+    assignedAmount: 11000,
     currency: 'USD',
     justification: 'New testing hardware for the QA team. Our current equipment is outdated and causing bottlenecks in the release cycle. This investment will speed up testing by 30%.',
     requester: users.bob,
     createdAt: '2023-08-05T11:20:00Z',
-    status: 'Pending',
+    status: 'Approved',
     supportingDocumentationUrls: ['https://example.com/hardware-quote-1', 'https://example.com/performance-report'],
-    comments: [],
+    comments: [
+        { user: users.diana, text: 'Approved with a slight reduction.', createdAt: '2023-08-06T10:00:00Z' }
+    ],
   },
   {
     id: 'REQ-003',
@@ -160,7 +163,7 @@ export const addRequest = (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'st
 
 export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected', comment: string, assignedAmount?: number) => {
   const request = db.requests.find(req => req.id === id);
-  if (request) {
+  if (request && request.status === 'Pending') { // Only allow changes if pending
     request.status = status;
     if (status === 'Approved') {
         request.assignedAmount = assignedAmount ?? request.amount;
