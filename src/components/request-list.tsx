@@ -20,7 +20,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { areas } from '@/lib/data';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { Button } from './ui/button';
+import { Eye } from 'lucide-react';
 
 interface RequestListProps {
   requests: BudgetRequest[];
@@ -75,14 +76,6 @@ export function RequestList({ requests }: RequestListProps) {
 
   const statuses: (BudgetRequest['status'] | 'all')[] = ['all', 'Pending', 'Approved', 'Rejected'];
 
-  const groupedRequests = filteredRequests.reduce((acc, request) => {
-    (acc[request.area] = acc[request.area] || []).push(request);
-    return acc;
-  }, {} as Record<Area, BudgetRequest[]>);
-
-  const sortedAreas = Object.keys(groupedRequests).sort((a,b) => areas.indexOf(a as Area) - areas.indexOf(b as Area)) as Area[];
-
-
   return (
     <div>
       <div className="mb-4 flex items-center gap-4">
@@ -105,82 +98,58 @@ export function RequestList({ requests }: RequestListProps) {
         </Select>
       </div>
 
-        {sortedAreas.length > 0 ? (
-            <div className="space-y-6">
-                {sortedAreas.map(area => (
-                    <Card key={area}>
-                        <CardHeader>
-                            <CardTitle>{area}</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                             <div className="rounded-lg border">
-                                <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                    <TableHead>ID de Solicitud</TableHead>
-                                    <TableHead className="hidden md:table-cell">Solicitante</TableHead>
-                                    <TableHead className="text-right">Monto Solicitado</TableHead>
-                                    <TableHead className="text-right">Monto Asignado</TableHead>
-                                    <TableHead className="hidden lg:table-cell">Fecha</TableHead>
-                                    <TableHead>Estado</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {groupedRequests[area].map(request => (
-                                    <TableRow key={request.id} className="cursor-pointer" onClick={() => router.push(`/requests/${request.id}`)}>
-                                        <TableCell className="font-medium">{request.id}</TableCell>
-                                        <TableCell className="hidden md:table-cell">{request.requester.name}</TableCell>
-                                        <TableCell className="text-right">
-                                        {new Intl.NumberFormat('es-DO', {
-                                            style: 'currency',
-                                            currency: request.currency,
-                                        }).format(request.amount)}
-                                        </TableCell>
-                                        <TableCell className="text-right">
-                                        {request.assignedAmount != null ? new Intl.NumberFormat('es-DO', {
-                                            style: 'currency',
-                                            currency: request.currency,
-                                        }).format(request.assignedAmount) : '-'}
-                                        </TableCell>
-                                        <TableCell className="hidden lg:table-cell">
-                                        {new Date(request.createdAt).toLocaleDateString()}
-                                        </TableCell>
-                                        <TableCell>
-                                        <Badge variant={getStatusVariant(request.status)}>{translateStatus(request.status)}</Badge>
-                                        </TableCell>
-                                    </TableRow>
-                                    ))}
-                                </TableBody>
-                                </Table>
-                            </div>
-                        </CardContent>
-                    </Card>
-                ))}
-            </div>
-        ) : (
-             <div className="rounded-lg border">
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>ID de Solicitud</TableHead>
-                            <TableHead className="hidden sm:table-cell">Área</TableHead>
-                            <TableHead className="hidden md:table-cell">Solicitante</TableHead>
-                            <TableHead className="text-right">Monto Solicitado</TableHead>
-                            <TableHead className="text-right">Monto Asignado</TableHead>
-                            <TableHead className="hidden lg:table-cell">Fecha</TableHead>
-                            <TableHead>Estado</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        <TableRow>
-                            <TableCell colSpan={7} className="text-center h-24">
-                            No se encontraron solicitudes.
-                            </TableCell>
-                        </TableRow>
-                    </TableBody>
-                </Table>
-            </div>
-        )}
+       <div className="rounded-lg border">
+          <Table>
+          <TableHeader>
+              <TableRow>
+                  <TableHead>ID de Solicitud</TableHead>
+                  <TableHead className="hidden md:table-cell">Proyecto</TableHead>
+                  <TableHead className="hidden lg:table-cell">Area</TableHead>
+                  <TableHead className="hidden md:table-cell">Solicitante</TableHead>
+                  <TableHead className="hidden lg:table-cell">Fecha</TableHead>
+                  <TableHead className="text-right">Monto</TableHead>
+                  <TableHead>Estado</TableHead>
+                  <TableHead>Acciones</TableHead>
+              </TableRow>
+          </TableHeader>
+          <TableBody>
+              {filteredRequests.length > 0 ? (
+                  filteredRequests.map(request => (
+                  <TableRow key={request.id}>
+                      <TableCell className="font-medium">{request.id}</TableCell>
+                      <TableCell className="hidden md:table-cell">{request.proyecto || '-'}</TableCell>
+                      <TableCell className="hidden lg:table-cell">{request.area}</TableCell>
+                      <TableCell className="hidden md:table-cell">{request.requester.name}</TableCell>
+                      <TableCell className="hidden lg:table-cell">
+                      {new Date(request.createdAt).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell className="text-right">
+                      {new Intl.NumberFormat('es-DO', {
+                          style: 'currency',
+                          currency: request.currency,
+                      }).format(request.amount)}
+                      </TableCell>
+                      <TableCell>
+                      <Badge variant={getStatusVariant(request.status)}>{translateStatus(request.status)}</Badge>
+                      </TableCell>
+                      <TableCell>
+                          <Button variant="ghost" size="icon" onClick={() => router.push(`/requests/${request.id}`)}>
+                            <Eye className="h-4 w-4" />
+                            <span className="sr-only">Ver Solicitud</span>
+                          </Button>
+                      </TableCell>
+                  </TableRow>
+                  ))
+              ) : (
+                  <TableRow>
+                      <TableCell colSpan={8} className="text-center h-24">
+                      No se encontraron solicitudes.
+                      </TableCell>
+                  </TableRow>
+              )}
+          </TableBody>
+          </Table>
+      </div>
     </div>
   );
 }
