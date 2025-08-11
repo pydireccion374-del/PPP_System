@@ -83,7 +83,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .mx-auto { margin-left: auto; margin-right: auto; }
         .pt-2 { padding-top: 0.5rem; }
         .border-t { border-top: 1px solid black; }
-        .w-1\/2 { width: 50%; }
+        .w-1\\/2 { width: 50%; }
         .flex { display: flex; }
         .justify-between { justify-content: space-between; }
         .items-center { align-items: center; }
@@ -201,10 +201,10 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         <footer className="mt-16 text-center">
              <div className="grid grid-cols-2 gap-16">
                 <div>
-                    <div className="border-t w-1\/2 mx-auto pt-2">Firma Aprobador</div>
+                    <div className="border-t w-1/2 mx-auto pt-2">Firma Aprobador</div>
                 </div>
                  <div>
-                    <div className="border-t w-1\/2 mx-auto pt-2">Firma Solicitante</div>
+                    <div className="border-t w-1/2 mx-auto pt-2">Firma Solicitante</div>
                 </div>
              </div>
         </footer>
