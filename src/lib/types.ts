@@ -60,6 +60,7 @@ export type BudgetItem = {
   accountId: string;
   name: string;
   quantity: number;
+  unitPrice: number;
   total: number;
 };
 
@@ -74,3 +75,4 @@ export type Project = {
   area: Area;
   assignedAmount?: number;
 };
+

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useFormState } from 'react-dom';
@@ -38,7 +39,7 @@ export function RequestForm() {
   const [selectedArea, setSelectedArea] = useState<Area | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [items, setItems] = useState<BudgetItem[]>([{ accountId: '', name: '', quantity: 1, total: 0 }]);
+  const [items, setItems] = useState<BudgetItem[]>([{ accountId: '', name: '', quantity: 1, total: 0, unitPrice: 0 }]);
   const [totalAmount, setTotalAmount] = useState(0);
   const [availableBudget, setAvailableBudget] = useState(0);
   
@@ -97,8 +98,10 @@ export function RequestForm() {
     } else {
       const numValue = Number(value) || 0;
       if (field === 'quantity') item.quantity = numValue;
-      if (field === 'total') item.total = numValue;
+      if (field === 'unitPrice') item.unitPrice = numValue;
     }
+
+    item.total = item.quantity * item.unitPrice;
     setItems(newItems);
   };
 
@@ -108,7 +111,7 @@ export function RequestForm() {
   }
 
   const addItem = () => {
-    setItems([...items, { accountId: '', name: '', quantity: 1, total: 0 }]);
+    setItems([...items, { accountId: '', name: '', quantity: 1, total: 0, unitPrice: 0 }]);
   };
 
   const removeItem = (index: number) => {
@@ -175,7 +178,7 @@ export function RequestForm() {
              <h3 className="text-lg font-medium mb-2">Rubros del Presupuesto</h3>
              <div className="space-y-4">
                 {items.map((item, index) => (
-                    <div key={index} className="grid grid-cols-[150px_1fr_100px_150px_auto] gap-2 items-center">
+                    <div key={index} className="grid grid-cols-[150px_1fr_100px_150px_150px_auto] gap-2 items-center">
                         <Select value={item.accountId} onValueChange={(value) => handleItemChange(index, 'accountId', value)}>
                            <SelectTrigger>
                                <SelectValue placeholder="Cuenta Contable" />
@@ -204,13 +207,16 @@ export function RequestForm() {
                         />
                         <Input 
                             type="number" 
-                            placeholder="Total (USD)" 
-                            value={item.total} 
-                            onChange={(e) => handleItemChange(index, 'total', e.target.value)}
+                            placeholder="Precio Unit. (USD)" 
+                            value={item.unitPrice} 
+                            onChange={(e) => handleItemChange(index, 'unitPrice', e.target.value)}
                             min="1.01"
                             step="0.01"
                             required
                         />
+                        <div className="text-right font-medium">
+                            {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(item.total)}
+                        </div>
                         <Button variant="ghost" size="icon" onClick={() => removeItem(index)} type="button">
                             <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
@@ -273,3 +279,4 @@ export function RequestForm() {
     </form>
   );
 }
+
