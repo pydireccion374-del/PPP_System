@@ -1,4 +1,4 @@
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, CheckCircle, Hourglass, XCircle, Package } from 'lucide-react';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 
 export default function RequestsPage() {
   const requests: BudgetRequest[] = getRequests();
+
+  const totalRequests = requests.length;
+  const approvedRequests = requests.filter(r => r.status === 'Approved').length;
+  const pendingRequests = requests.filter(r => r.status === 'Pending').length;
+  const rejectedRequests = requests.filter(r => r.status === 'Rejected').length;
+
 
   return (
     <div className="flex flex-col gap-6">
@@ -26,6 +32,46 @@ export default function RequestsPage() {
           </Link>
         </Button>
       </div>
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total de Solicitudes</CardTitle>
+                <Package className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{totalRequests}</div>
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Aprobadas</CardTitle>
+                <CheckCircle className="h-4 w-4 text-green-500" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{approvedRequests}</div>
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Pendientes</CardTitle>
+                <Hourglass className="h-4 w-4 text-yellow-500" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{pendingRequests}</div>
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Rechazadas</CardTitle>
+                <XCircle className="h-4 w-4 text-red-500" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{rejectedRequests}</div>
+            </CardContent>
+        </Card>
+      </div>
+
       <Card>
         <CardHeader>
             <CardTitle>Todas las Solicitudes</CardTitle>
