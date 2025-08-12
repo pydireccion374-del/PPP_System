@@ -4,7 +4,7 @@ import { useActionState, useEffect } from 'react';
 import { updateRequestStatusAction } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { CheckCircle2, XCircle, ArrowLeftCircle, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, XCircle, AlertTriangle, FileSearch } from 'lucide-react';
 import React, { useState } from 'react';
 import { Label } from './ui/label';
 import { Input } from './ui/input';
@@ -41,6 +41,7 @@ export function UpdateStatusForm({ requestId, currentStatus }: { requestId: stri
   }, [state, toast]);
   
   const showApproveReject = currentStatus === 'Pending' || currentStatus === 'En revisión';
+  const showInReview = currentStatus === 'Pending';
 
   return (
     <form action={formAction} className="grid gap-4">
@@ -97,6 +98,12 @@ export function UpdateStatusForm({ requestId, currentStatus }: { requestId: stri
             <XCircle className="mr-2" /> Rechazar
             </Button>
         </div>
+       )}
+
+       {showInReview && (
+         <Button name="status" value="En revisión" type="submit" variant="outline" className="w-full" onClick={() => setStatus('En revisión')}>
+            <FileSearch className="mr-2" /> Marcar como "En revisión"
+          </Button>
        )}
       
     </form>

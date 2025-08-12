@@ -179,14 +179,18 @@ export async function updateRequestStatusAction(id: string, prevState: any, form
       return { error: 'No tiene permisos para realizar esta acción.' };
   }
 
-  const status = formData.get('status') as 'Approved' | 'Rejected' | 'Requiere Modificación' | 'Archived';
-  const comment = formData.get('comment') as string;
+  const status = formData.get('status') as 'Approved' | 'Rejected' | 'Requiere Modificación' | 'Archived' | 'En revisión';
+  let comment = formData.get('comment') as string;
   const assignedAmountRaw = formData.get('assignedAmount') as string;
   const assignedAmount = assignedAmountRaw ? parseFloat(assignedAmountRaw) : undefined;
 
 
   if (!status || ((status === 'Rejected' || status === 'Requiere Modificación') && !comment)) {
     return { error: 'El comentario es requerido para rechazar o devolver la solicitud.' };
+  }
+  
+  if (status === 'En revisión' && !comment) {
+      comment = 'La solicitud está siendo revisada por un administrador.'
   }
 
   updateStatus(id, status, comment, assignedAmount);
