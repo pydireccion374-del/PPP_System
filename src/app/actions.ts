@@ -1,3 +1,4 @@
+
 'use server';
 
 import { z } from 'zod';
@@ -26,7 +27,7 @@ const requestSchema = z.object({
   proyecto: z.string().optional(),
   amount: z.coerce.number().positive('El monto debe ser positivo.'),
   justification: z.string().min(10, 'La justificación debe tener al menos 10 caracteres.'),
-  supportingDocumentationUrls: z.string().optional(),
+  supportingDocumentationUrls: z.string().optional(), // Mantener este campo opcional por ahora
   items: z.string()
     .min(1, 'Se requiere al menos un rubro.')
     .refine(val => {
@@ -48,6 +49,11 @@ const requestSchema = z.object({
 
 export async function createRequest(prevState: any, formData: FormData) {
   const rawData = Object.fromEntries(formData.entries());
+  
+  // Nota: La validación de archivos no se realiza aquí ya que no se almacenan en el servidor.
+  // En una aplicación real, aquí se procesarían los archivos subidos.
+  // const files = formData.getAll('supportingDocumentation');
+  
   const validatedFields = requestSchema.safeParse(rawData);
   
   if (!validatedFields.success) {
@@ -99,8 +105,15 @@ export async function createRequest(prevState: any, formData: FormData) {
         errors: { items: ["Formato de rubros inválido."] }
     }
   }
-
-  const urls = supportingDocumentationUrls ? supportingDocumentationUrls.split(',').map(url => url.trim()).filter(url => url) : [];
+  
+  // Simulación: en una app real, los archivos se subirían a un servicio de almacenamiento
+  // y se guardarían sus URLs. Por ahora, solo usamos los nombres de archivo.
+  const files = formData.getAll('supportingDocumentation');
+  const fileNames = files.map(file => (file instanceof File ? file.name : 'invalid file'))
+                         .filter(name => name !== 'invalid file');
+  
+  // Como no tenemos almacenamiento, creamos URLs falsas para mantener la estructura de datos.
+  const urls = fileNames.map(name => `https://example.com/uploads/${name}`);
   
   addRequest({
     ...rest,

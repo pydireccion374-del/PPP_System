@@ -22,7 +22,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Plus, Save, Trash2 } from 'lucide-react';
+import { File, Plus, Save, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import React, { useEffect, useState } from 'react';
 import { areas, areaDetails, getRequests, accountingAccounts, getProjectsByArea } from '@/lib/data';
@@ -42,6 +42,7 @@ export function RequestForm() {
   const [items, setItems] = useState<BudgetItem[]>([{ accountId: '', name: '', quantity: 1, total: 0, unitPrice: 0 }]);
   const [totalAmount, setTotalAmount] = useState(0);
   const [availableProjectBudget, setAvailableProjectBudget] = useState<number | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 
   useEffect(() => {
     if (selectedArea) {
@@ -124,6 +125,12 @@ export function RequestForm() {
   const removeItem = (index: number) => {
     const newItems = items.filter((_, i) => i !== index);
     setItems(newItems);
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files) {
+      setSelectedFiles(Array.from(event.target.files));
+    }
   };
   
   return (
@@ -287,17 +294,33 @@ export function RequestForm() {
             {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification}</p>}
           </div>
           <div>
-            <Label htmlFor="supportingDocumentationUrls">
-              URLs de Documentación de Soporte
+            <Label htmlFor="supportingDocumentation">
+              Adjuntar Documentos de Soporte
             </Label>
             <Input
-              id="supportingDocumentationUrls"
-              name="supportingDocumentationUrls"
-              placeholder="e.g., https://example.com/doc1, https://example.com/doc2"
+              id="supportingDocumentation"
+              name="supportingDocumentation"
+              type="file"
+              multiple
+              onChange={handleFileChange}
+              className="pt-2"
             />
-            <p className="text-sm text-muted-foreground mt-1">
-              Proporcione URLs separadas por comas.
+             <p className="text-sm text-muted-foreground mt-1">
+              Puede seleccionar múltiples archivos.
             </p>
+            {selectedFiles.length > 0 && (
+                <div className="mt-2 space-y-2">
+                    <p className="text-sm font-medium">Archivos seleccionados:</p>
+                    <ul className="list-disc pl-5 text-sm text-muted-foreground">
+                        {selectedFiles.map((file, index) => (
+                           <li key={index} className="flex items-center gap-2">
+                                <File className="size-4" />
+                                <span>{file.name} ({Math.round(file.size / 1024)} KB)</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
           </div>
         </CardContent>
         <CardFooter>
