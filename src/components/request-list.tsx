@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/select';
 import { areas, getCurrentUser } from '@/lib/data';
 import { Button } from './ui/button';
-import { Eye, Edit, ArrowUpDown } from 'lucide-react';
+import { Eye, Edit, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Label } from './ui/label';
 
@@ -30,6 +30,8 @@ interface RequestListProps {
   requests: BudgetRequest[];
   disableStatusFilter?: boolean;
 }
+
+const ITEMS_PER_PAGE = 7;
 
 export function RequestList({ requests, disableStatusFilter = false }: RequestListProps) {
   const router = useRouter();
@@ -41,6 +43,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
   const areaFilter = searchParams.get('area') || 'all';
   const sort = searchParams.get('sort') || 'createdAt';
   const order = searchParams.get('order') || 'desc';
+  const currentPage = Number(searchParams.get('page')) || 1;
 
   const handleFilterChange = (type: 'status' | 'area', value: string) => {
     const current = new URLSearchParams(Array.from(searchParams.entries()));
@@ -49,6 +52,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
     } else {
       current.set(type, value);
     }
+    current.set('page', '1'); // Reset to first page on filter change
     const search = current.toString();
     const query = search ? `?${search}` : '';
     router.push(`${pathname}${query}`, { scroll: false });
@@ -69,6 +73,15 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
     const query = search ? `?${search}` : '';
     router.push(`${pathname}${query}`, { scroll: false });
   }
+
+  const handlePageChange = (page: number) => {
+    const current = new URLSearchParams(Array.from(searchParams.entries()));
+    current.set('page', String(page));
+    const search = current.toString();
+    const query = search ? `?${search}` : '';
+    router.push(`${pathname}${query}`, { scroll: false });
+  };
+
 
   const sortedRequests = React.useMemo(() => {
     const sortableRequests = [...requests];
@@ -121,6 +134,14 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
     const areaMatch = areaFilter === 'all' || request.area === areaFilter;
     return statusMatch && areaMatch;
   });
+
+  const totalPages = Math.ceil(filteredRequests.length / ITEMS_PER_PAGE);
+
+  const paginatedRequests = filteredRequests.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
+
 
   const getStatusVariant = (status: BudgetRequest['status']): "success" | "destructive" | "warning" | "pending" | "in-review" | "archived" => {
     switch (status) {
@@ -235,8 +256,8 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
               </TableRow>
           </TableHeader>
           <TableBody>
-              {filteredRequests.length > 0 ? (
-                  filteredRequests.map(request => {
+              {paginatedRequests.length > 0 ? (
+                  paginatedRequests.map(request => {
                     const canEdit = (request.status === 'Requiere Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin';
                     
                     return (
@@ -283,6 +304,30 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
               )}
           </TableBody>
           </Table>
+      </div>
+
+       <div className="flex items-center justify-end space-x-2 py-4">
+        <div className="flex-1 text-sm text-muted-foreground">
+          Página {currentPage} de {totalPages}
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => handlePageChange(currentPage - 1)}
+          disabled={currentPage <= 1}
+        >
+          <ChevronLeft className="mr-2" />
+          Anterior
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => handlePageChange(currentPage + 1)}
+          disabled={currentPage >= totalPages}
+        >
+          Siguiente
+          <ChevronRight className="ml-2" />
+        </Button>
       </div>
     </div>
   );
