@@ -1,5 +1,5 @@
 
-import { PlusCircle, CheckCircle, Hourglass, XCircle, Package, FileSearch, BadgeCheck, AlertCircle } from 'lucide-react';
+import { PlusCircle, CheckCircle, Hourglass, XCircle, Package, FileSearch, BadgeCheck, AlertCircle, DollarSign } from 'lucide-react';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
