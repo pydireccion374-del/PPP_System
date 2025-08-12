@@ -481,7 +481,7 @@ export const accountingAccounts: AccountingAccount[] = [
     { id: '2.6.9.9.01', name: 'Otras estructuras y objetos de valor' },
     { id: '2.7.1.1.01', name: 'Obras para edificación residencial (viviendas)' },
     { id: '2.7.1.2.01', name: 'Obras para edificación no residencial' },
-    { id: '2.7.1.3.01', name: 'Obras para edificación de otras estructuras' },
+    { id: '2.7.1.3.01', name: 'Obras para edificación de outras estructuras' },
     { id: '2.7.1.4.01', name: 'Mejoras de tierras y terrenas' },
     { id: '2.7.1.5.01', name: 'Supervisión e inspección de obras en edificaciones' },
     { id: '2.7.2.1.01', name: 'Obras hidráulicas y sanitarias' },
@@ -692,14 +692,16 @@ export const projects: Project[] = [
     { id: 'PROJ-137', name: 'XXXI Bienal Nacional Artes Visuales RD 2025', area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 15136553.70 }
 ];
 
-export const historicalData: Record<Area, HistoricalData[]> = areas.reduce((acc, area) => {
+export const historicalData: Record<Area, HistoricalData[]> = areas.reduce((acc, area, index) => {
+    const baseRequested = 100000 + (index * 15000);
+    const baseApproved = 80000 + (index * 12000);
     acc[area] = [
-        { month: 'Enero', approved: Math.floor(Math.random() * 500000), requested: Math.floor(Math.random() * 700000) },
-        { month: 'Febrero', approved: Math.floor(Math.random() * 500000), requested: Math.floor(Math.random() * 700000) },
-        { month: 'Marzo', approved: Math.floor(Math.random() * 500000), requested: Math.floor(Math.random() * 700000) },
-        { month: 'Abril', approved: Math.floor(Math.random() * 500000), requested: Math.floor(Math.random() * 700000) },
-        { month: 'Mayo', approved: Math.floor(Math.random() * 500000), requested: Math.floor(Math.random() * 700000) },
-        { month: 'Junio', approved: Math.floor(Math.random() * 500000), requested: Math.floor(Math.random() * 700000) },
+        { month: 'Enero', requested: baseRequested + 50000, approved: baseApproved + 40000 },
+        { month: 'Febrero', requested: baseRequested + 20000, approved: baseApproved + 10000 },
+        { month: 'Marzo', requested: baseRequested + 80000, approved: baseApproved + 75000 },
+        { month: 'Abril', requested: baseRequested + 60000, approved: baseApproved + 50000 },
+        { month: 'Mayo', requested: baseRequested + 110000, approved: baseApproved + 90000 },
+        { month: 'Junio', requested: baseRequested + 95000, approved: baseApproved },
     ];
     return acc;
 }, {} as Record<Area, HistoricalData[]>);
