@@ -92,7 +92,7 @@ export function StatusDistributionChart({ data }: StatusDistributionChartProps) 
           />
            <ChartLegend
             content={<ChartLegendContent nameKey="name" />}
-            className="-translate-y-[2rem] flex-wrap gap-2 [&>*]:basis-1/4 [&>*]:justify-center"
+            className="flex-wrap gap-2 [&>*]:basis-1/4 [&>*]:justify-center"
           />
         </PieChart>
     </ChartContainer>
