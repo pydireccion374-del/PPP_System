@@ -114,7 +114,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .text-center { text-align: center; }
         .mx-auto { margin-left: auto; margin-right: auto; }
         .pt-2 { padding-top: 0.5rem; }
-        .border-t { border-top: 1px solid black; }
+        .border-t { border-top-width: 1px; border-top-style: solid; border-top-color: black; }
         .w-1\\/2 { width: 50%; }
         .w-20 { width: 5rem; }
         .flex { display: flex; }
@@ -307,3 +307,5 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     </>
   );
 }
+
+    
