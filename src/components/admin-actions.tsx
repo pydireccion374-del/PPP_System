@@ -15,12 +15,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Archive, ArrowLeftCircle, Trash2 } from 'lucide-react';
+import { Archive, ArrowLeftCircle, CheckCircle2, FileSearch, Trash2, XCircle, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from './ui/textarea';
 import { Label } from './ui/label';
+import { Input } from './ui/input';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import type { BudgetRequest } from '@/lib/types';
-
+import { Separator } from './ui/separator';
 
 const initialState = {
   error: null,
@@ -29,80 +31,160 @@ const initialState = {
 
 export function AdminActions({ requestId, currentStatus }: { requestId: string, currentStatus: BudgetRequest['status'] }) {
   const [deleteState, deleteFormAction] = useActionState(deleteRequestAction.bind(null, requestId), undefined);
-  const [archiveState, archiveFormAction] = useActionState(updateRequestStatusAction.bind(null, requestId), initialState);
-  const [returnState, returnFormAction] = useActionState(updateRequestStatusAction.bind(null, requestId), initialState);
-
+  const [statusUpdateState, statusUpdateFormAction] = useActionState(updateRequestStatusAction.bind(null, requestId), initialState);
+  
+  const [status, setStatus] = useState<BudgetRequest['status'] | null>(null);
   const { toast } = useToast();
   
   const isArchived = currentStatus === 'Archived';
+  const showApproveReject = currentStatus === 'Pending' || currentStatus === 'En revisión';
+  const showInReview = currentStatus === 'Pending';
+  const isActionable = currentStatus !== 'Archived';
 
   useEffect(() => {
-    const handleState = (state: typeof archiveState, action: string) => {
+    const handleState = (state: typeof statusUpdateState, action: string) => {
         if (state?.error) {
             toast({
                 variant: 'destructive',
                 title: `Error al ${action}`,
                 description: state.error,
             });
+            setStatus(null);
         }
         if (state?.success) {
             toast({
                 title: 'Estado actualizado',
                 description: `La solicitud ha sido actualizada correctamente.`,
             });
+            setStatus(null);
         }
     }
-    handleState(archiveState, 'archivar');
-    handleState(returnState, 'devolver');
-  }, [archiveState, returnState, toast]);
+    handleState(statusUpdateState, 'actualizar estado');
+  }, [statusUpdateState, toast]);
+
+  if (!isActionable) {
+    return (
+      <p className="text-sm text-muted-foreground">No hay acciones disponibles para una solicitud archivada.</p>
+    )
+  }
 
   return (
-    <div className="grid gap-2">
-       <form action={returnFormAction}>
+    <div className="grid gap-4">
+      {statusUpdateState.error && (
+         <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>Error</AlertTitle>
+            <AlertDescription>{statusUpdateState.error}</AlertDescription>
+        </Alert>
+      )}
+
+      <form action={statusUpdateFormAction} className="grid gap-4">
+        {status === 'Approved' && (
+          <div className="space-y-2">
+            <Label htmlFor="assignedAmount">Monto Asignado (DOP)</Label>
+            <Input
+              id="assignedAmount"
+              name="assignedAmount"
+              type="number"
+              placeholder="Dejar en blanco para usar el monto solicitado"
+            />
+          </div>
+        )}
+
+        {(status === 'Rejected' || status === 'Requiere Modificación') && (
+          <div className="space-y-2">
+            <Label htmlFor="comment">Comentario (Requerido)</Label>
+            <Textarea
+              id="comment"
+              name="comment"
+              placeholder="Añada un comentario explicando la razón..."
+              required
+            />
+          </div>
+        )}
+        
+        {status === 'Approved' && (
+          <div className="space-y-2">
+            <Label htmlFor="comment-approve">Comentario (Opcional)</Label>
+            <Textarea
+              id="comment-approve"
+              name="comment"
+              placeholder="Añada un comentario opcional..."
+            />
+          </div>
+        )}
+
+        {showApproveReject && (
+          <div className="flex gap-2 flex-wrap">
+              <Button name="status" value="Approved" type="submit" className="flex-1 bg-green-600 hover:bg-green-700 text-white" onClick={() => setStatus('Approved')}>
+              <CheckCircle2 className="mr-2" /> Aprobar
+              </Button>
+              <Button name="status" value="Rejected" type="submit" variant="destructive" className="flex-1" onClick={() => setStatus('Rejected')}>
+              <XCircle className="mr-2" /> Rechazar
+              </Button>
+          </div>
+        )}
+
+        {showInReview && (
+          <Button name="status" value="En revisión" type="submit" variant="outline" className="w-full" onClick={() => setStatus('En revisión')}>
+              <FileSearch className="mr-2" /> Marcar como "En revisión"
+          </Button>
+        )}
+      </form>
+      
+      <Separator />
+
+       <form action={statusUpdateFormAction} className="space-y-2">
          <div className="space-y-2 mb-2">
             <Label htmlFor="return-comment">Comentario de Devolución (Requerido)</Label>
             <Textarea
                 id="return-comment"
                 name="comment"
-                placeholder="Explique por qué devuelve la solicitud..."
+                placeholder="Explique por qué devuelve la solicitud para modificación..."
                 required
             />
          </div>
-        <Button name="status" value="Requiere Modificación" type="submit" variant="outline" className="w-full border-orange-500 text-orange-600 hover:bg-orange-50 hover:text-orange-700">
+        <Button name="status" value="Requiere Modificación" type="submit" variant="outline" className="w-full border-orange-500 text-orange-600 hover:bg-orange-50 hover:text-orange-700" onClick={() => setStatus('Requiere Modificación')}>
             <ArrowLeftCircle className="mr-2" /> Devolver para Modificación
         </Button>
       </form>
-       {!isArchived && (
-          <form action={archiveFormAction}>
-            <input type="hidden" name="comment" value="Solicitud archivada por un administrador." />
-            <Button name="status" value="Archived" type="submit" variant="outline" className="w-full">
-              <Archive className="mr-2" /> Archivar Solicitud
-            </Button>
-          </form>
-       )}
+
+      <Separator />
       
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <Button variant="destructive" className="w-full">
-            <Trash2 className="mr-2" /> Eliminar Solicitud
-          </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>¿Está seguro?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Esta acción no se puede deshacer. Esto eliminará permanentemente la solicitud
-              del sistema.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <form action={deleteFormAction}>
-              <AlertDialogAction type="submit">Continuar</AlertDialogAction>
+      <div className="space-y-2">
+        {!isArchived && (
+            <form action={statusUpdateFormAction}>
+              <input type="hidden" name="status" value="Archived" />
+              <input type="hidden" name="comment" value="Solicitud archivada por un administrador." />
+              <Button type="submit" variant="outline" className="w-full" onClick={() => setStatus('Archived')}>
+                <Archive className="mr-2" /> Archivar Solicitud
+              </Button>
             </form>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        )}
+        
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="destructive" className="w-full">
+              <Trash2 className="mr-2" /> Eliminar Solicitud
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>¿Está seguro?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Esta acción no se puede deshacer. Esto eliminará permanentemente la solicitud
+                del sistema.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <form action={deleteFormAction}>
+                <AlertDialogAction type="submit">Continuar</AlertDialogAction>
+              </form>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
     </div>
   );
 }

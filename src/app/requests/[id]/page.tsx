@@ -31,7 +31,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { HistoricalChart } from '@/components/historical-chart';
-import { UpdateStatusForm } from '@/components/update-status-form';
 import type { BudgetRequest } from '@/lib/types';
 import { AiSuggestionButton } from '@/components/ai-suggestion-button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -78,7 +77,6 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
     }
   }
   
-  const isActionableByAdmin = currentUser.role === 'admin' && request.status !== 'Archived';
   const showAiButton = (request.status === 'Pending' || request.status === 'En revisión');
   
   const canEdit = (request.status === 'Requiere Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin';
@@ -253,16 +251,6 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
           </Card>
         </div>
         <div className="md:col-span-1 flex flex-col gap-6">
-          {isActionableByAdmin && (
-             <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline">Acciones de Aprobación</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <UpdateStatusForm requestId={request.id} currentStatus={request.status} />
-                </CardContent>
-            </Card>
-          )}
           {showAdminActions && (
              <Card>
                 <CardHeader>
