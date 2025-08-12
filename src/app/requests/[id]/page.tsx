@@ -1,3 +1,6 @@
+
+'use client';
+
 import { notFound, redirect } from 'next/navigation';
 import { getRequestById, historicalData, getCurrentUser } from '@/lib/data';
 import Link from 'next/link';
@@ -18,6 +21,7 @@ import {
   Trash2,
   Archive,
   ArrowLeftCircle,
+  ArrowUpDown,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,21 +35,59 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { HistoricalChart } from '@/components/historical-chart';
-import type { BudgetRequest } from '@/lib/types';
+import type { BudgetItem, BudgetRequest } from '@/lib/types';
 import { AiSuggestionButton } from '@/components/ai-suggestion-button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PrintRequestButton } from '@/components/print-request-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AdminActions } from '@/components/admin-actions';
 import { format } from 'date-fns';
+import { useMemo, useState } from 'react';
+import { cn } from '@/lib/utils';
+
+
+type SortConfig = {
+  key: keyof BudgetItem | null;
+  direction: 'ascending' | 'descending';
+};
+
 
 export default function RequestDetailPage({ params }: { params: { id: string } }) {
   const request = getRequestById(params.id);
   const currentUser = getCurrentUser();
+  const [sortConfig, setSortConfig] = useState<SortConfig>({ key: null, direction: 'ascending' });
 
   if (!request) {
     notFound();
   }
+
+  const sortedItems = useMemo(() => {
+    let sortableItems = request.items ? [...request.items] : [];
+    if (sortConfig.key !== null) {
+      sortableItems.sort((a, b) => {
+        const aValue = a[sortConfig.key!];
+        const bValue = b[sortConfig.key!];
+
+        if (aValue < bValue) {
+          return sortConfig.direction === 'ascending' ? -1 : 1;
+        }
+        if (aValue > bValue) {
+          return sortConfig.direction === 'ascending' ? 1 : -1;
+        }
+        return 0;
+      });
+    }
+    return sortableItems;
+  }, [request.items, sortConfig]);
+
+  const requestSort = (key: keyof BudgetItem) => {
+    let direction: 'ascending' | 'descending' = 'ascending';
+    if (sortConfig.key === key && sortConfig.direction === 'ascending') {
+      direction = 'descending';
+    }
+    setSortConfig({ key, direction });
+  };
+
 
   const getStatusVariant = (status: BudgetRequest['status']): "success" | "destructive" | "warning" | "pending" | "in-review" | "archived" => {
     switch (status) {
@@ -86,6 +128,13 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
   
   // Use project-specific historical data if available, otherwise fall back to area data, then general data.
   const chartData = historicalData[request.proyecto || ''] || historicalData[request.area] || historicalData['general'];
+
+  const SortableHeader = ({ column, label }: { column: keyof BudgetItem; label: string }) => (
+    <Button variant="ghost" onClick={() => requestSort(column)} className="px-1 w-full justify-start">
+      {label}
+      <ArrowUpDown className={cn("ml-2 h-4 w-4", sortConfig.key === column ? 'text-foreground' : 'text-muted-foreground/50')} />
+    </Button>
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -200,14 +249,18 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                                            <Hash className="size-3" /> Código
                                         </div>
                                     </TableHead>
-                                    <TableHead>Denominación</TableHead>
+                                    <TableHead>
+                                      <SortableHeader column="name" label="Denominación" />
+                                    </TableHead>
                                     <TableHead>Detalle</TableHead>
                                     <TableHead className="text-center">Cantidad</TableHead>
-                                    <TableHead className="text-right">Total (DOP)</TableHead>
+                                    <TableHead className="text-right">
+                                       <SortableHeader column="total" label="Total (DOP)" />
+                                    </TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {request.items.map((item, index) => (
+                                {sortedItems.map((item, index) => (
                                     <TableRow key={index}>
                                         <TableCell className="font-mono text-xs">{item.accountId}</TableCell>
                                         <TableCell className="font-medium">{item.name}</TableCell>
