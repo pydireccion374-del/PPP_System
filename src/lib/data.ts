@@ -715,7 +715,7 @@ export const projects: Project[] = [
 ];
 
 export const historicalData: Record<string, HistoricalData[]> = {
-    'general': [
+    general: [
         { month: 'Enero', requested: 5500000, approved: 5200000 },
         { month: 'Febrero', requested: 4800000, approved: 4500000 },
         { month: 'Marzo', requested: 6200000, approved: 6000000 },
@@ -803,8 +803,8 @@ const initialRequests: BudgetRequest[] = [
             { accountId: '2.3.9.4.01', name: 'Útiles destinados a actividades deportivas, culturales y recreativas', detail: 'Compra de confeti, serpentinas y otros artículos de animación', quantity: 1, unitPrice: 100000, total: 100000 },
             { accountId: '2.6.2.3.01', name: 'Cámaras fotográficas y de video', detail: 'Contratación de equipo de filmación para transmisión en vivo', quantity: 1, unitPrice: 250000, total: 250000 },
             { accountId: '2.3.9.1.01', name: 'Útiles y materiales de limpieza e higiene', detail: 'Compra de zafacones y material de limpieza', quantity: 1, unitPrice: 75000, total: 75000 },
-            { id: '2.3.1.1.01', name: 'Alimentos y bebidas para personas', detail: 'Puestos de hidratación para participantes', quantity: 1, unitPrice: 100000, total: 100000 },
-            { id: '2.2.6.9.01', name: 'Otros seguros', detail: 'Póliza de seguro de responsabilidad civil para el evento', quantity: 1, unitPrice: 200000, total: 200000 },
+            { accountId: '2.3.1.1.01', name: 'Alimentos y bebidas para personas', detail: 'Puestos de hidratación para participantes', quantity: 1, unitPrice: 100000, total: 100000 },
+            { accountId: '2.2.6.9.01', name: 'Otros seguros', detail: 'Póliza de seguro de responsabilidad civil para el evento', quantity: 1, unitPrice: 200000, total: 200000 },
         ]
     },
     {
@@ -943,15 +943,6 @@ const db =
     requests: initialRequests,
     projects
   });
-
-// On hot reloads, we want to see the latest changes to the initial data.
-if (process.env.NODE_ENV !== 'production') {
-    globalForDb.db = {
-        requests: initialRequests,
-        projects,
-    }
-}
-
 
 export const getRequests = () => {
   return db.requests.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
