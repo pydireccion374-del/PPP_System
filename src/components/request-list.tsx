@@ -23,6 +23,7 @@ import {
 import { areas } from '@/lib/data';
 import { Button } from './ui/button';
 import { Eye } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface RequestListProps {
   requests: BudgetRequest[];
@@ -87,6 +88,27 @@ export function RequestList({ requests }: RequestListProps) {
 
   const statuses: (BudgetRequest['status'] | 'all')[] = ['all', 'En revisión', 'Pending', 'Approved', 'Rejected', 'Requiere Modificación', 'Archived'];
 
+  const getStatusFilterClass = (status: BudgetRequest['status'] | 'all') => {
+    if (statusFilter !== status) return '';
+    switch (status) {
+      case 'Approved':
+        return 'bg-green-600 hover:bg-green-700 text-white';
+      case 'Rejected':
+        return 'bg-red-600 hover:bg-red-700 text-white';
+      case 'En revisión':
+        return 'bg-[hsl(var(--color-in-review))] hover:bg-[hsl(var(--color-in-review))] text-white';
+      case 'Pending':
+        return 'bg-gray-500 hover:bg-gray-600 text-white';
+      case 'Requiere Modificación':
+        return 'bg-orange-500 hover:bg-orange-600 text-white';
+       case 'Archived':
+        return 'bg-gray-400 hover:bg-gray-500 text-white';
+      default:
+        return '';
+    }
+  };
+
+
   return (
     <div>
        <div className="mb-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
@@ -98,7 +120,7 @@ export function RequestList({ requests }: RequestListProps) {
                 variant={statusFilter === s ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => handleFilterChange('status', s)}
-                className="capitalize h-8 px-3"
+                className={cn('capitalize h-8 px-3', getStatusFilterClass(s))}
                 >
                 {s === 'all' ? 'Todos' : translateStatus(s as BudgetRequest['status'])}
                 </Button>
