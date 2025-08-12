@@ -1,5 +1,6 @@
 
-import { PlusCircle, CheckCircle, Hourglass, XCircle, Package } from 'lucide-react';
+
+import { PlusCircle, CheckCircle, Hourglass, XCircle, Package, DollarSign } from 'lucide-react';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
@@ -18,7 +19,8 @@ export default function RequestsPage() {
   const approvedRequestsCount = requests.filter(r => r.status === 'Approved').length;
   const pendingRequestsCount = requests.filter(r => r.status === 'Pending').length;
   const rejectedRequestsCount = requests.filter(r => r.status === 'Rejected').length;
-
+  
+  const totalAmountRequested = requests.reduce((sum, r) => sum + r.amount, 0);
   const totalAmountApproved = requests
     .filter(r => r.status === 'Approved')
     .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
@@ -52,10 +54,28 @@ export default function RequestsPage() {
         </Button>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-6">
+         <Card className="transition-all hover:shadow-lg hover:-translate-y-1 lg:col-span-2">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Monto Total Solicitado</CardTitle>
+                <DollarSign className="h-6 w-6 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAmountRequested)}</div>
+            </CardContent>
+        </Card>
+        <Card className="transition-all hover:shadow-lg hover:-translate-y-1 lg:col-span-2">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Monto Total Aprobado</CardTitle>
+                <CheckCircle className="h-6 w-6 text-green-500" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold text-green-500">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAmountApproved)}</div>
+            </CardContent>
+        </Card>
         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total de Solicitudes</CardTitle>
+                <CardTitle className="text-sm font-medium">Total Solicitudes</CardTitle>
                 <Package className="h-6 w-6 text-primary" />
             </CardHeader>
             <CardContent>
