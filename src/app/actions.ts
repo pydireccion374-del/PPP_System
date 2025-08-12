@@ -50,6 +50,10 @@ const requestSchema = z.object({
 export async function createRequest(prevState: any, formData: FormData) {
   const rawData = Object.fromEntries(formData.entries());
   
+  if (rawData.proyecto === '__none__') {
+    rawData.proyecto = '';
+  }
+  
   // Nota: La validación de archivos no se realiza aquí ya que no se almacenan en el servidor.
   // En una aplicación real, aquí se procesarían los archivos subidos.
   // const files = formData.getAll('supportingDocumentation');

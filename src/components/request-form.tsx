@@ -114,6 +114,10 @@ export function RequestForm() {
   };
 
   const handleProjectChange = (projectName: string) => {
+    if (projectName === '__none__') {
+      setSelectedProject(null);
+      return;
+    }
     const project = projects.find(p => p.name === projectName) || null;
     setSelectedProject(project);
   }
@@ -159,12 +163,12 @@ export function RequestForm() {
              {selectedArea && (
                 <div>
                     <Label htmlFor="proyecto">Proyecto</Label>
-                    <Select name="proyecto" onValueChange={handleProjectChange} value={selectedProject?.name || ''}>
+                    <Select name="proyecto" onValueChange={handleProjectChange} value={selectedProject?.name || '__none__'}>
                         <SelectTrigger id="proyecto">
                         <SelectValue placeholder="Seleccione un proyecto (opcional)" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">Sin proyecto específico</SelectItem>
+                          <SelectItem value="__none__">Sin proyecto específico</SelectItem>
                           {projects.map(project => <SelectItem key={project.id} value={project.name}>{project.name}</SelectItem>)}
                         </SelectContent>
                     </Select>
