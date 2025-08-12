@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -44,6 +45,9 @@ export function AiSuggestionButton({ request }: { request: BudgetRequest }) {
         return 'destructive';
       case 'pending':
       case 'pendiente':
+        return 'pending';
+      case 'en revisión':
+        return 'in-review';
       default:
         return 'secondary';
     }
@@ -54,6 +58,7 @@ export function AiSuggestionButton({ request }: { request: BudgetRequest }) {
         case 'approved': return 'Aprobado';
         case 'rejected': return 'Rechazado';
         case 'pending': return 'Pendiente';
+        case 'en revisión': return 'En revisión';
         default: return status;
     }
   }
