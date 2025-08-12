@@ -22,7 +22,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { File, Plus, Save, Trash2 } from 'lucide-react';
+import { File, Plus, Save, Trash2, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { areas, areaDetails, getRequests, accountingAccounts, getProjectsByArea } from '@/lib/data';
 import type { Area, BudgetItem, Project, BudgetRequest } from '@/lib/types';
@@ -49,6 +49,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [availableProjectBudget, setAvailableProjectBudget] = useState<number | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [popoverOpen, setPopoverOpen] = useState<boolean[]>([]);
+  const [showNoFundsAlert, setShowNoFundsAlert] = useState(false);
 
 
   useEffect(() => {
@@ -76,9 +77,12 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
         const committedBudget = allRequests
             .filter(r => r.proyecto === selectedProject.name && (r.status === 'Approved' || r.status === 'Pending' || r.status === 'En revisión') && r.id !== request?.id)
             .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
-        setAvailableProjectBudget(selectedProject.assignedAmount - committedBudget);
+        const available = selectedProject.assignedAmount - committedBudget;
+        setAvailableProjectBudget(available);
+        setShowNoFundsAlert(available <= 0);
     } else {
         setAvailableProjectBudget(null);
+        setShowNoFundsAlert(false);
     }
   }, [selectedProject, request?.id]);
 
@@ -198,6 +202,15 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                 </div>
             )}
           </div>
+          {showNoFundsAlert && (
+             <Alert variant="warning" className="md:col-span-2">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Sin Fondos Disponibles</AlertTitle>
+                <AlertDescription>
+                    El proyecto seleccionado no tiene fondos disponibles. Puede continuar, pero la solicitud podría ser rechazada.
+                </AlertDescription>
+             </Alert>
+          )}
             {selectedArea && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-4 bg-muted rounded-lg col-span-1">
