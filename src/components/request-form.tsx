@@ -258,18 +258,19 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                     </Select>
                 </div>
             )}
+             {showNoFundsAlert && selectedProject && (
+                <div className="md:col-span-2">
+                    <Alert variant="warning">
+                        <AlertTriangle className="h-4 w-4" />
+                        <AlertTitle>Sin Fondos Disponibles</AlertTitle>
+                        <AlertDescription>
+                            El proyecto seleccionado no tiene fondos disponibles. Puede continuar, pero la solicitud podría ser rechazada.
+                        </AlertDescription>
+                    </Alert>
+                </div>
+            )}
           </div>
           
-          {showNoFundsAlert && selectedProject && (
-             <Alert variant="warning" className="md:col-span-2">
-                <AlertTriangle className="h-4 w-4" />
-                <AlertTitle>Sin Fondos Disponibles</AlertTitle>
-                <AlertDescription>
-                    El proyecto seleccionado no tiene fondos disponibles. Puede continuar, pero la solicitud podría ser rechazada.
-                </AlertDescription>
-             </Alert>
-          )}
-
             {selectedArea && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-4 bg-muted rounded-lg col-span-1">
