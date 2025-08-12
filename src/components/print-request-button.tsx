@@ -284,7 +284,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                     <div className="border-t w-1/2 mx-auto pt-2 text-xs">Gestor del Presupuesto</div>
                 </div>
              </div>
-            <div className="text-center text-xs pt-2 border-t">
+            <div className="text-center text-xs pt-2 border-t mt-4">
                  <div className="flex flex-col justify-center items-center">
                     <p className="text-gob-blue">
                         Av. George Washington esq. Presidente Vicini Burgos, Santo Domingo, República Dominicana.
@@ -334,13 +334,3 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     </>
   );
 }
-
-    
-
-    
-
-
-
-    
-
-    
