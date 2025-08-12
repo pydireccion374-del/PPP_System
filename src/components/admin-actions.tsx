@@ -32,6 +32,24 @@ function SubmitButton({ children }: { children: React.ReactNode }) {
     )
 }
 
+function ArchiveSubmitButton({ children }: { children: React.ReactNode }) {
+    const { pending } = useFormStatus();
+    return (
+        <Button type="submit" variant="outline" className="w-full" disabled={pending} aria-disabled={pending}>
+            {pending ? 'Archivando...' : children}
+        </Button>
+    )
+}
+
+function ReviewSubmitButton({ children }: { children: React.ReactNode }) {
+    const { pending } = useFormStatus();
+    return (
+        <Button type="submit" className="w-full" disabled={pending} aria-disabled={pending}>
+            {pending ? 'Procesando...' : children}
+        </Button>
+    )
+}
+
 function DeleteSubmitButton({ children }: { children: React.ReactNode }) {
     const { pending } = useFormStatus();
     return (
@@ -176,9 +194,9 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                 <form action={updateRequestStatusAction.bind(null, requestId)}>
                     <input type="hidden" name="status" value="En revisión" />
                     <input type="hidden" name="comment" value="La solicitud está siendo revisada por un administrador." />
-                    <SubmitButton>
+                    <ReviewSubmitButton>
                         <FileSearch className="mr-2" /> Marcar como "En revisión"
-                    </SubmitButton>
+                    </ReviewSubmitButton>
                 </form>
             )}
 
@@ -187,9 +205,9 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                  <form action={updateRequestStatusAction.bind(null, requestId)} className="mt-2">
                      <input type="hidden" name="status" value="Archived" />
                      <input type="hidden" name="comment" value="Solicitud archivada por un administrador." />
-                     <Button type="submit" variant="outline" className="w-full">
+                     <ArchiveSubmitButton>
                          <Archive className="mr-2" /> Archivar
-                     </Button>
+                     </ArchiveSubmitButton>
                  </form>
             )}
             
