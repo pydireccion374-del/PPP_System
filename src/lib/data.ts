@@ -844,6 +844,41 @@ export const historicalData: Record<Area, HistoricalData[]> = {
 
 const initialRequests: BudgetRequest[] = [
     {
+        id: 'DPYD-008',
+        area: 'Viceministerio de Identidad Cultural y Ciudadanía',
+        proyecto: 'Desfile Nacional de Carnaval',
+        amount: 29575000,
+        currency: 'DOP',
+        justification: 'Solicitud de fondos para la organización y ejecución del Desfile Nacional de Carnaval, el evento cultural más importante del país. El presupuesto cubre la contratación de comparsas de todas las regiones, logística de montaje de escenarios y gradas, seguridad, promoción nacional, y premios para las categorías participantes. El objetivo es garantizar un evento de alta calidad que celebre la diversidad y riqueza de nuestra cultura.',
+        requester: users.charlie,
+        createdAt: '2024-08-15T10:00:00Z',
+        status: 'Pending',
+        supportingDocumentationUrls: [],
+        comments: [],
+        items: [
+            { accountId: '2.2.8.6.04', name: 'Actuaciones artísticas', detail: 'Pago a 50 comparsas nacionales', quantity: 50, unitPrice: 200000, total: 10000000 },
+            { accountId: '2.4.1.3.01', name: 'Premios literarios, deportivos y culturales', detail: 'Premios para categorías del desfile', quantity: 1, unitPrice: 5400000, total: 5400000 },
+            { accountId: '2.2.5.8.01', name: 'Otros alquileres', detail: 'Alquiler de tarimas, gradas y vallas de seguridad', quantity: 1, unitPrice: 4500000, total: 4500000 },
+            { accountId: '2.2.2.1.01', name: 'Publicidad y propaganda', detail: 'Campaña publicitaria en medios masivos', quantity: 1, unitPrice: 3000000, total: 3000000 },
+            { accountId: '2.2.9.1.01', name: 'Otros contrataciones de servicios', detail: 'Servicios de seguridad privada para el evento', quantity: 1, unitPrice: 1500000, total: 1500000 },
+            { accountId: '2.2.5.2.02', name: 'Alquileres de equipos eléctricos', detail: 'Alquiler de sistemas de sonido e iluminación', quantity: 1, unitPrice: 1200000, total: 1200000 },
+            { accountId: '2.2.8.7.01', name: 'Servicios Técnicos y Profesionales', detail: 'Contratación de presentadores, jurado y personal técnico', quantity: 1, unitPrice: 800000, total: 800000 },
+            { id: '2.2.8.5.03', name: 'Limpieza e higiene', detail: 'Servicio de limpieza antes, durante y después del desfile', quantity: 1, total: 500000, unitPrice: 500000 },
+            { accountId: '2.2.9.2.03', name: 'Servicios de catering', detail: 'Catering para personal de producción y artistas', quantity: 1, unitPrice: 400000, total: 400000 },
+            { accountId: '2.2.8.3.01', name: 'Servicios sanitarios médicos y veterinarios', detail: 'Puestos de atención médica y ambulancias', quantity: 1, unitPrice: 350000, total: 350000 },
+            { accountId: '2.2.2.2.01', name: 'Impresión, encuadernación y rotulación', detail: 'Impresión de material promocional y credenciales', quantity: 1, unitPrice: 300000, total: 300000 },
+            { accountId: '2.2.1.1.01', name: 'Radiocomunicación', detail: 'Alquiler de radios de comunicación para el equipo de logística', quantity: 100, unitPrice: 1500, total: 150000 },
+            { accountId: '2.2.7.3.01', name: 'Instalaciones temporales', detail: 'Montaje de baños portátiles y camerinos móviles', quantity: 1, unitPrice: 500000, total: 500000 },
+            { accountId: '2.2.4.1.01', name: 'Pasajes y gastos de transporte', detail: 'Transporte para comparsas de provincias lejanas', quantity: 10, unitPrice: 40000, total: 400000 },
+            { accountId: '2.2.3.1.01', name: 'Vádivos dentro del país', detail: 'Viáticos para el personal de coordinación', quantity: 1, unitPrice: 150000, total: 150000 },
+            { accountId: '2.3.9.4.01', name: 'Útiles destinados a actividades deportivas, culturales y recreativas', detail: 'Compra de confeti, serpentinas y otros artículos de animación', quantity: 1, unitPrice: 100000, total: 100000 },
+            { accountId: '2.6.2.3.01', name: 'Cámaras fotográficas y de video', detail: 'Contratación de equipo de filmación para transmisión en vivo', quantity: 1, unitPrice: 250000, total: 250000 },
+            { accountId: '2.3.9.1.01', name: 'Útiles y materiales de limpieza e higiene', detail: 'Compra de zafacones y material de limpieza', quantity: 1, unitPrice: 75000, total: 75000 },
+            { accountId: '2.3.1.1.01', name: 'Alimentos y bebidas para personas', detail: 'Puestos de hidratación para participantes', quantity: 1, unitPrice: 100000, total: 100000 },
+            { accountId: '2.2.6.9.01', name: 'Otros seguros', detail: 'Póliza de seguro de responsabilidad civil para el evento', quantity: 1, unitPrice: 200000, total: 200000 },
+        ]
+    },
+    {
         id: 'DPYD-007',
         area: 'Viceministerio de Industrias Culturales',
         proyecto: 'Feria Nacional de Artesanía FENART',
@@ -1122,5 +1157,7 @@ export const getMonthlyHistoricalData = (): HistoricalData[] => {
         approved: monthlyData[monthYear].approved,
     }));
 };
+
+    
 
     
