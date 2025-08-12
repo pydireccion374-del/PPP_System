@@ -45,6 +45,18 @@ export default {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))',
         },
+        approved: {
+          DEFAULT: 'hsl(var(--color-approved))',
+          foreground: 'hsl(var(--primary-foreground))',
+        },
+        pending: {
+            DEFAULT: 'hsl(var(--color-pending))',
+            foreground: 'hsl(var(--primary-foreground))',
+        },
+        rejected: {
+            DEFAULT: 'hsl(var(--color-rejected))',
+            foreground: 'hsl(var(--primary-foreground))',
+        },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
