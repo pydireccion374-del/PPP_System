@@ -1,6 +1,7 @@
 
 
-import { PlusCircle, CheckCircle, Hourglass, XCircle, Package, DollarSign } from 'lucide-react';
+
+import { PlusCircle, CheckCircle, Hourglass, XCircle, Package, DollarSign, FileSearch } from 'lucide-react';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ export default function RequestsPage() {
   const approvedRequestsCount = requests.filter(r => r.status === 'Approved').length;
   const pendingRequestsCount = requests.filter(r => r.status === 'Pending').length;
   const rejectedRequestsCount = requests.filter(r => r.status === 'Rejected').length;
+  const inReviewRequestsCount = requests.filter(r => r.status === 'En revisión').length;
   
   const totalAmountRequested = requests.reduce((sum, r) => sum + r.amount, 0);
   const totalAmountApproved = requests
@@ -75,7 +77,7 @@ export default function RequestsPage() {
         </Card>
        </div>
        
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total Solicitudes</CardTitle>
@@ -92,6 +94,15 @@ export default function RequestsPage() {
             </CardHeader>
             <CardContent>
                 <div className="text-2xl font-bold text-green-500">{approvedRequestsCount}</div>
+            </CardContent>
+        </Card>
+         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">En Revisión</CardTitle>
+                <FileSearch className="h-6 w-6 text-blue-500" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold text-blue-500">{inReviewRequestsCount}</div>
             </CardContent>
         </Card>
         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">

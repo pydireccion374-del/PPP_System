@@ -100,7 +100,7 @@ export function RequestList({ requests }: RequestListProps) {
       case 'Rejected':
         return 'bg-red-600 hover:bg-red-700 text-white';
       case 'En revisión':
-        return 'bg-[hsl(var(--color-in-review))] hover:bg-[hsl(var(--color-in-review))] text-white';
+        return 'bg-blue-500 hover:bg-blue-600 text-white';
       case 'Pending':
         return 'bg-gray-500 hover:bg-gray-600 text-white';
       case 'Requiere Modificación':

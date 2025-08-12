@@ -22,7 +22,7 @@ const badgeVariants = cva(
         pending:
           "border-transparent bg-gray-500 text-white hover:bg-gray-500/80",
         "in-review":
-          "border-transparent bg-[hsl(var(--color-in-review))] text-white hover:bg-[hsl(var(--color-in-review))]/80",
+          "border-transparent bg-blue-500 text-white hover:bg-blue-500/80",
         archived:
             "border-transparent bg-gray-400 text-white hover:bg-gray-400/80",
       },
