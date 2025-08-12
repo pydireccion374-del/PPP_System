@@ -28,7 +28,7 @@ export type BudgetRequest = {
   justification: string;
   requester: User;
   createdAt: string;
-  status: 'Pending' | 'Approved' | 'Rejected' | 'En revisión';
+  status: 'Pending' | 'Approved' | 'Rejected' | 'En revisión' | 'Requiere Modificación';
   supportingDocumentationUrls: string[];
   comments: Comment[];
   items: BudgetItem[];

@@ -2,12 +2,12 @@
 'use server';
 
 import { z } from 'zod';
-import { addRequest, getRequests, updateRequestStatus as updateStatus, projects } from '@/lib/data';
+import { addRequest, getRequests, updateRequestStatus as updateStatus, projects, editRequest } from '@/lib/data';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
 import { areas, areaDetails } from '@/lib/data';
-import type { BudgetItem } from '@/lib/types';
+import type { BudgetItem, BudgetRequest } from '@/lib/types';
 import { accountingAccounts } from '@/lib/data';
 
 const BudgetItemSchema = z.object({
@@ -47,18 +47,18 @@ const requestSchema = z.object({
     }, 'Se requiere al menos un rubro con todos los campos válidos.'),
 });
 
-export async function createRequest(prevState: any, formData: FormData) {
+const createOrUpdateRequestSchema = requestSchema.extend({
+  requestId: z.string().optional(),
+});
+
+async function validateAndProcessRequest(formData: FormData) {
   const rawData = Object.fromEntries(formData.entries());
   
   if (rawData.proyecto === '__none__') {
     rawData.proyecto = '';
   }
-  
-  // Nota: La validación de archivos no se realiza aquí ya que no se almacenan en el servidor.
-  // En una aplicación real, aquí se procesarían los archivos subidos.
-  // const files = formData.getAll('supportingDocumentation');
-  
-  const validatedFields = requestSchema.safeParse(rawData);
+
+  const validatedFields = createOrUpdateRequestSchema.safeParse(rawData);
   
   if (!validatedFields.success) {
     return {
@@ -66,7 +66,7 @@ export async function createRequest(prevState: any, formData: FormData) {
     };
   }
   
-  const { supportingDocumentationUrls, items: itemsJson, area, proyecto, ...rest } = validatedFields.data;
+  const { supportingDocumentationUrls, items: itemsJson, area, proyecto, requestId, ...rest } = validatedFields.data;
 
   // Validate budget at the project level if a project is selected
   if (proyecto) {
@@ -74,7 +74,7 @@ export async function createRequest(prevState: any, formData: FormData) {
     if (selectedProject && selectedProject.assignedAmount != null) {
         const allRequests = getRequests();
         const committedBudgetForProject = allRequests
-            .filter(r => r.proyecto === proyecto && (r.status === 'Approved' || r.status === 'Pending'))
+            .filter(r => r.proyecto === proyecto && (r.status === 'Approved' || r.status === 'Pending') && r.id !== requestId)
             .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
         
         const availableBudget = selectedProject.assignedAmount - committedBudgetForProject;
@@ -114,33 +114,73 @@ export async function createRequest(prevState: any, formData: FormData) {
   // y se guardarían sus URLs. Por ahora, solo usamos los nombres de archivo.
   const files = formData.getAll('supportingDocumentation');
   const fileNames = files.map(file => (file instanceof File ? file.name : 'invalid file'))
-                         .filter(name => name !== 'invalid file');
+                         .filter(name => name !== 'invalid file' && name !== '');
   
   // Como no tenemos almacenamiento, creamos URLs falsas para mantener la estructura de datos.
   const urls = fileNames.map(name => `https://example.com/uploads/${name}`);
   
-  addRequest({
+  const requestData = {
     ...rest,
     area: area as any,
     proyecto,
-    currency: 'DOP',
+    currency: 'DOP' as const,
     supportingDocumentationUrls: urls,
     items,
-  });
+  };
+  
+  return { data: requestData, requestId };
+}
 
+export async function createRequest(prevState: any, formData: FormData) {
+  const result = await validateAndProcessRequest(formData);
+
+  if (result.errors) {
+    return result;
+  }
+
+  const { data } = result;
+
+  const newRequest = addRequest(data);
+  
   revalidatePath('/requests');
+  revalidatePath(`/requests/${newRequest.id}`);
   redirect('/requests');
 }
 
+export async function updateRequest(prevState: any, formData: FormData) {
+    const result = await validateAndProcessRequest(formData);
+
+    if (result.errors) {
+        return result;
+    }
+
+    const { data, requestId } = result;
+
+    if (!requestId) {
+        return { errors: { form: ["ID de solicitud no encontrado."]}};
+    }
+
+    const updatedRequest = editRequest(requestId, data as Omit<BudgetRequest, 'id' | 'createdAt' | 'status' | 'comments' | 'requester' | 'currency'>);
+
+    if (!updatedRequest) {
+      return { errors: { form: ["No se pudo actualizar la solicitud."]}};
+    }
+    
+    revalidatePath('/requests');
+    revalidatePath(`/requests/${updatedRequest.id}`);
+    redirect(`/requests/${updatedRequest.id}`);
+}
+
+
 export async function updateRequestStatusAction(id: string, prevState: any, formData: FormData) {
-  const status = formData.get('status') as 'Approved' | 'Rejected';
+  const status = formData.get('status') as 'Approved' | 'Rejected' | 'Requiere Modificación';
   const comment = formData.get('comment') as string;
   const assignedAmountRaw = formData.get('assignedAmount') as string;
   const assignedAmount = assignedAmountRaw ? parseFloat(assignedAmountRaw) : undefined;
 
 
-  if (!status || (status === 'Rejected' && !comment)) {
-    return { error: 'El comentario es requerido para rechazar.' };
+  if (!status || ((status === 'Rejected' || status === 'Requiere Modificación') && !comment)) {
+    return { error: 'El comentario es requerido para rechazar o devolver.' };
   }
 
   updateStatus(id, status, comment, assignedAmount);

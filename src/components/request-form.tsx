@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useActionState, useEffect, useState } from 'react';
-import { createRequest } from '@/app/actions';
+import { createRequest, updateRequest } from '@/app/actions';
 import {
   Card,
   CardContent,
@@ -25,7 +25,7 @@ import { Button } from '@/components/ui/button';
 import { File, Plus, Save, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { areas, areaDetails, getRequests, accountingAccounts, getProjectsByArea } from '@/lib/data';
-import type { Area, BudgetItem, Project } from '@/lib/types';
+import type { Area, BudgetItem, Project, BudgetRequest } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
@@ -35,14 +35,17 @@ const initialState = {
   errors: {},
 };
 
-export function RequestForm() {
-  const [state, formAction] = useActionState(createRequest, initialState);
+export function RequestForm({ request }: { request?: BudgetRequest }) {
+  const isEditing = !!request;
+  const formAction = isEditing ? updateRequest : createRequest;
+  const [state, dispatchFormAction] = useActionState(formAction, initialState);
   const { toast } = useToast();
-  const [selectedArea, setSelectedArea] = useState<Area | null>(null);
+
+  const [selectedArea, setSelectedArea] = useState<Area | null>(request?.area || null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [items, setItems] = useState<BudgetItem[]>([{ accountId: '', name: '', detail: '', quantity: 1, total: 0, unitPrice: 0 }]);
-  const [totalAmount, setTotalAmount] = useState(0);
+  const [items, setItems] = useState<BudgetItem[]>(request?.items || [{ accountId: '', name: '', detail: '', quantity: 1, total: 0, unitPrice: 0 }]);
+  const [totalAmount, setTotalAmount] = useState(request?.amount || 0);
   const [availableProjectBudget, setAvailableProjectBudget] = useState<number | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [popoverOpen, setPopoverOpen] = useState<boolean[]>([]);
@@ -50,27 +53,34 @@ export function RequestForm() {
 
   useEffect(() => {
     if (selectedArea) {
-      setProjects(getProjectsByArea(selectedArea));
-      setSelectedProject(null); 
-      setAvailableProjectBudget(null);
+      const areaProjects = getProjectsByArea(selectedArea);
+      setProjects(areaProjects);
+      
+      const currentProject = areaProjects.find(p => p.name === request?.proyecto);
+      setSelectedProject(currentProject || null);
+
+      if (!isEditing) {
+        setSelectedProject(null); 
+        setAvailableProjectBudget(null);
+      }
     } else {
         setProjects([]);
         setSelectedProject(null);
         setAvailableProjectBudget(null);
     }
-  }, [selectedArea]);
+  }, [selectedArea, request, isEditing]);
 
   useEffect(() => {
     if (selectedProject?.assignedAmount != null) {
         const allRequests = getRequests();
         const committedBudget = allRequests
-            .filter(r => r.proyecto === selectedProject.name && (r.status === 'Approved' || r.status === 'Pending'))
+            .filter(r => r.proyecto === selectedProject.name && (r.status === 'Approved' || r.status === 'Pending') && r.id !== request?.id)
             .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
         setAvailableProjectBudget(selectedProject.assignedAmount - committedBudget);
     } else {
         setAvailableProjectBudget(null);
     }
-  }, [selectedProject]);
+  }, [selectedProject, request?.id]);
 
 
   const budgetExceeded = availableProjectBudget != null && totalAmount > availableProjectBudget;
@@ -148,19 +158,20 @@ export function RequestForm() {
   };
   
   return (
-    <form action={formAction}>
+    <form action={dispatchFormAction}>
+      {isEditing && <input type="hidden" name="requestId" value={request.id} />}
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">Nueva Solicitud de Presupuesto</CardTitle>
+          <CardTitle className="font-headline">{isEditing ? 'Modificar Solicitud de Presupuesto' : 'Nueva Solicitud de Presupuesto'}</CardTitle>
           <CardDescription>
-            Complete el siguiente formulario para enviar una nueva solicitud de presupuesto.
+            {isEditing ? 'Ajuste los detalles de la solicitud y vuelva a enviarla.' : 'Complete el siguiente formulario para enviar una nueva solicitud de presupuesto.'}
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="area">Área</Label>
-              <Select name="area" required onValueChange={(value: Area) => setSelectedArea(value)}>
+              <Select name="area" required onValueChange={(value: Area) => setSelectedArea(value)} defaultValue={request?.area}>
                 <SelectTrigger id="area">
                   <SelectValue placeholder="Seleccione un área" />
                 </SelectTrigger>
@@ -335,6 +346,7 @@ export function RequestForm() {
               placeholder="Proporcione una razón detallada para esta solicitud..."
               required
               rows={5}
+              defaultValue={request?.justification}
             />
             {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification}</p>}
           </div>
@@ -351,7 +363,7 @@ export function RequestForm() {
               className="pt-2"
             />
              <p className="text-sm text-muted-foreground mt-1">
-              Puede seleccionar múltiples archivos.
+              Puede seleccionar múltiples archivos. Si no selecciona nuevos archivos, se conservarán los existentes.
             </p>
             {selectedFiles.length > 0 && (
                 <div className="mt-2 space-y-2">
@@ -366,12 +378,25 @@ export function RequestForm() {
                     </ul>
                 </div>
             )}
+            {isEditing && request.supportingDocumentationUrls.length > 0 && selectedFiles.length === 0 &&(
+                 <div className="mt-2 space-y-2">
+                    <p className="text-sm font-medium">Archivos adjuntos actuales:</p>
+                     <ul className="list-disc pl-5 text-sm text-muted-foreground">
+                        {request.supportingDocumentationUrls.map((url, index) => (
+                            <li key={index} className="flex items-center gap-2">
+                                <File className="size-4" />
+                                <a href={url} target="_blank" rel="noreferrer noopener" className="hover:underline">{url.split('/').pop()}</a>
+                            </li>
+                        ))}
+                    </ul>
+                 </div>
+            )}
           </div>
         </CardContent>
         <CardFooter>
           <Button type="submit" disabled={budgetExceeded}>
             <Save className="mr-2" />
-            Enviar Solicitud
+            {isEditing ? 'Guardar Cambios y Reenviar' : 'Enviar Solicitud'}
           </Button>
         </CardFooter>
       </Card>

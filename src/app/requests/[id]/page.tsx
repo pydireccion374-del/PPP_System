@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getRequestById, historicalData } from '@/lib/data';
 import Link from 'next/link';
 import {
@@ -12,7 +12,9 @@ import {
   List,
   Printer,
   Hash,
-  Briefcase
+  Briefcase,
+  AlertTriangle,
+  Edit,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,6 +33,7 @@ import type { BudgetRequest } from '@/lib/types';
 import { AiSuggestionButton } from '@/components/ai-suggestion-button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PrintRequestButton } from '@/components/print-request-button';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function RequestDetailPage({ params }: { params: { id: string } }) {
   const request = getRequestById(params.id);
@@ -47,6 +50,9 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
         return 'destructive';
       case 'Pending':
       case 'En revisión':
+        return 'secondary';
+      case 'Requiere Modificación':
+        return 'warning';
       default:
         return 'secondary';
     }
@@ -58,9 +64,12 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
         case 'Rejected': return 'Rechazado';
         case 'Pending': return 'Pendiente';
         case 'En revisión': return 'En revisión';
+        case 'Requiere Modificación': return 'Requiere Modificación';
         default: return status;
     }
   }
+  
+  const isActionable = request.status === 'Pending' || request.status === 'En revisión';
 
   return (
     <div className="flex flex-col gap-6">
@@ -73,6 +82,22 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
         </Button>
         {request.status === 'Approved' && <PrintRequestButton request={request} />}
       </div>
+
+       {request.status === 'Requiere Modificación' && (
+        <Alert variant="warning">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>Acción Requerida</AlertTitle>
+            <AlertDescription className="flex justify-between items-center">
+                Esta solicitud ha sido devuelta para modificación. Revise los comentarios y realice los ajustes necesarios.
+                 <Button asChild>
+                    <Link href={`/requests/edit/${request.id}`}>
+                        <Edit className="mr-2 h-4 w-4" />
+                        Modificar Solicitud
+                    </Link>
+                </Button>
+            </AlertDescription>
+        </Alert>
+      )}
 
       <div className="grid gap-6 md:grid-cols-3">
         <div className="md:col-span-2 flex flex-col gap-6">
@@ -214,7 +239,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
           </Card>
         </div>
         <div className="md:col-span-1 flex flex-col gap-6">
-          {(request.status === 'Pending' || request.status === 'En revisión') && (
+          {isActionable && (
              <Card>
                 <CardHeader>
                     <CardTitle className="font-headline">Acciones</CardTitle>
@@ -224,7 +249,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                 </CardContent>
             </Card>
           )}
-          <AiSuggestionButton request={request} />
+          {isActionable && <AiSuggestionButton request={request} />}
           <Card>
             <CardHeader>
               <CardTitle className="font-headline">Datos Históricos</CardTitle>

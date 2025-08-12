@@ -288,7 +288,7 @@ export const accountingAccounts: AccountingAccount[] = [
     { id: '2.3.9.9.01', name: 'Productos y Útiles Varios n.l.p.' },
     { id: '2.3.9.9.02', name: 'Bonos para útiles diversas' },
     { id: '2.3.9.9.03', name: 'Bonos para asistencia social' },
-    { id: '2.3.9.9.04', name: 'Productos y útiles de defensa y seguridad' },
+    { id: '2.3.9.9.04', name: 'Productos y útiles de defesa y seguridad' },
     { id: '2.3.9.9.05', name: 'Productos y útiles diversas' },
     { id: '2.4.1.1.01', name: 'Pensiones' },
     { id: '2.4.1.1.02', name: 'Jubilaciones' },
@@ -834,7 +834,36 @@ export const addRequest = (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'st
   return newRequest;
 };
 
-export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected', comment: string, assignedAmount?: number) => {
+export const editRequest = (id: string, requestData: Omit<BudgetRequest, 'id' | 'createdAt' | 'status' | 'comments' | 'requester' | 'currency'>) => {
+    const requestIndex = db.requests.findIndex(req => req.id === id);
+    if (requestIndex === -1) {
+        return null;
+    }
+
+    const originalRequest = db.requests[requestIndex];
+
+    if (originalRequest.status !== 'Requiere Modificación') {
+        return null; // O manejar como un error
+    }
+
+    const updatedRequest: BudgetRequest = {
+        ...originalRequest,
+        ...requestData,
+        status: 'En revisión', // Vuelve al estado de revisión
+        comments: [
+            ...originalRequest.comments,
+            {
+                user: users.diana, // Asumiendo que el usuario que modifica es Diana
+                text: 'Solicitud modificada y reenviada para aprobación.',
+                createdAt: new Date().toISOString(),
+            },
+        ],
+    };
+    db.requests[requestIndex] = updatedRequest;
+    return updatedRequest;
+}
+
+export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected' | 'Requiere Modificación', comment: string, assignedAmount?: number) => {
   const request = db.requests.find(req => req.id === id);
   if (request && (request.status === 'Pending' || request.status === 'En revisión')) { // Only allow changes if pending
     request.status = status;
