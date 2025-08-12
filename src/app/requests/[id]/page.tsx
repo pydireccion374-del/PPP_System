@@ -42,14 +42,15 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
     notFound();
   }
 
-  const getStatusVariant = (status: BudgetRequest['status']): "success" | "destructive" | "warning" | "pending" => {
+  const getStatusVariant = (status: BudgetRequest['status']): "success" | "destructive" | "warning" | "pending" | "in-review" => {
     switch (status) {
       case 'Approved':
         return 'success';
       case 'Rejected':
         return 'destructive';
-      case 'Pending':
       case 'En revisión':
+        return 'in-review';
+      case 'Pending':
         return 'pending';
       case 'Requiere Modificación':
         return 'warning';

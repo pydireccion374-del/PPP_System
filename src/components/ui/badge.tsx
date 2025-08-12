@@ -13,7 +13,7 @@ const badgeVariants = cva(
         secondary:
           "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
         destructive:
-          "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/90",
+          "border-transparent bg-[hsl(var(--color-rejected))] text-primary-foreground hover:bg-[hsl(var(--color-rejected))]/80",
         outline: "text-foreground",
         success:
           "border-transparent bg-[hsl(var(--color-approved))] text-primary-foreground hover:bg-[hsl(var(--color-approved))]/80",
@@ -21,6 +21,8 @@ const badgeVariants = cva(
           "border-transparent bg-[hsl(var(--color-modification))] text-primary-foreground hover:bg-[hsl(var(--color-modification))]/80",
         pending:
           "border-transparent bg-[hsl(var(--color-pending))] text-primary-foreground hover:bg-[hsl(var(--color-pending))]/80",
+        "in-review":
+          "border-transparent bg-[hsl(var(--color-in-review))] text-primary-foreground hover:bg-[hsl(var(--color-in-review))]/80",
       },
     },
     defaultVariants: {
