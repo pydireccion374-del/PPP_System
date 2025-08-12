@@ -45,7 +45,7 @@ export function StatusDistributionChart({ data }: StatusDistributionChartProps) 
   }
 
   return (
-    <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
+    <ChartContainer config={chartConfig} className="w-full h-full">
         <PieChart>
           <ChartTooltip
             cursor={false}
@@ -60,19 +60,20 @@ export function StatusDistributionChart({ data }: StatusDistributionChartProps) 
             nameKey="name"
             cx="50%"
             cy="50%"
-            outerRadius={80}
+            outerRadius={100}
+            innerRadius={60}
             labelLine={false}
             label={({
               cy,
+              cx,
               midAngle,
               innerRadius,
               outerRadius,
               percent,
-              payload
             }) => {
               const RADIAN = Math.PI / 180
               const radius = innerRadius + (outerRadius - innerRadius) * 0.5
-              const x = (cy || 0) + radius * Math.cos(-midAngle * RADIAN)
+              const x = (cx || 0) + radius * Math.cos(-midAngle * RADIAN)
               const y = (cy || 0) + radius * Math.sin(-midAngle * RADIAN)
 
               return (
@@ -82,7 +83,7 @@ export function StatusDistributionChart({ data }: StatusDistributionChartProps) 
                   textAnchor="middle"
                   dominantBaseline="central"
                   fill="hsl(var(--primary-foreground))"
-                  className="text-xs font-bold"
+                  className="text-sm font-bold"
                 >
                   {`${(percent * 100).toFixed(0)}%`}
                 </text>

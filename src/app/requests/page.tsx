@@ -7,6 +7,7 @@ import { RequestList } from '@/components/request-list';
 import { getRequests } from '@/lib/data';
 import type { BudgetRequest } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { StatusDistributionChart } from '@/components/status-distribution-chart';
 
 export default function RequestsPage() {
   const requests: BudgetRequest[] = getRequests();
@@ -15,6 +16,22 @@ export default function RequestsPage() {
   const approvedRequests = requests.filter(r => r.status === 'Approved').length;
   const pendingRequests = requests.filter(r => r.status === 'Pending').length;
   const rejectedRequests = requests.filter(r => r.status === 'Rejected').length;
+
+  const totalApprovedAmount = requests
+    .filter(r => r.status === 'Approved')
+    .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
+  const totalPendingAmount = requests
+    .filter(r => r.status === 'Pending' || r.status === 'En revisión')
+    .reduce((sum, r) => sum + r.amount, 0);
+  const totalRejectedAmount = requests
+    .filter(r => r.status === 'Rejected')
+    .reduce((sum, r) => sum + r.amount, 0);
+
+  const chartData = [
+    { name: 'Aprobadas', value: totalApprovedAmount, fill: 'hsl(var(--color-approved))' },
+    { name: 'Pendientes', value: totalPendingAmount, fill: 'hsl(var(--color-pending))' },
+    { name: 'Rechazadas', value: totalRejectedAmount, fill: 'hsl(var(--color-rejected))' },
+  ].filter(d => d.value > 0);
   
   return (
     <div className="flex flex-col gap-6">
@@ -80,6 +97,16 @@ export default function RequestsPage() {
             </CardHeader>
             <CardContent>
                 <RequestList requests={requests} />
+            </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Datos Históricos Generales</CardTitle>
+                <CardDescription>Distribución de los montos totales de presupuesto por estado.</CardDescription>
+            </CardHeader>
+            <CardContent className="h-[300px]">
+                <StatusDistributionChart data={chartData} />
             </CardContent>
         </Card>
       </div>
