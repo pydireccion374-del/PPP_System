@@ -294,7 +294,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
           <div>
              <h3 className="text-lg font-medium mb-2">Rubros del Presupuesto</h3>
              <div className="space-y-4">
-                <div className="grid grid-cols-[120px_minmax(0,1.5fr)_minmax(0,1.5fr)_100px_150px_150px_auto] gap-2 items-center text-sm font-medium text-muted-foreground px-1">
+                <div className="grid grid-cols-[140px_minmax(0,1.5fr)_minmax(0,1.5fr)_100px_150px_150px_auto] gap-2 items-center text-sm font-medium text-muted-foreground px-1">
                   <div>Código</div>
                   <div>Denominación</div>
                   <div>Detalle del Rubro</div>
@@ -309,7 +309,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                     );
 
                     return (
-                    <div key={index} className="grid grid-cols-[120px_minmax(0,1.5fr)_minmax(0,1.5fr)_100px_150px_150px_auto] gap-2 items-center">
+                    <div key={index} className="grid grid-cols-[140px_minmax(0,1.5fr)_minmax(0,1.5fr)_100px_150px_150px_auto] gap-2 items-center">
                         <Popover open={popoverOpen[index]} onOpenChange={(open) => togglePopover(index, open, 'codigo')}>
                              <Tooltip>
                                 <TooltipTrigger asChild>
