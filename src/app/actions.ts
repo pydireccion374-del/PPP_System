@@ -8,6 +8,7 @@ import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
 import { areas, areaDetails } from '@/lib/data';
 import type { BudgetItem } from '@/lib/types';
+import { accountingAccounts } from '@/lib/data';
 
 const BudgetItemSchema = z.object({
   accountId: z.string().min(1, "El código es requerido."),
@@ -37,7 +38,8 @@ const requestSchema = z.object({
                 item.accountId && 
                 item.name && 
                 item.quantity >= 1 && 
-                item.unitPrice >= 0.01
+                item.unitPrice >= 0.01 &&
+                accountingAccounts.some(acc => acc.id === item.accountId) // Check if accountId is valid
             );
         } catch {
             return false;

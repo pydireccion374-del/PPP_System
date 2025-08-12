@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useActionState } from 'react';
+import React, { useActionState, useEffect, useState } from 'react';
 import { createRequest } from '@/app/actions';
 import {
   Card,
@@ -24,10 +24,12 @@ import {
 import { Button } from '@/components/ui/button';
 import { File, Plus, Save, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import React, { useEffect, useState } from 'react';
 import { areas, areaDetails, getRequests, accountingAccounts, getProjectsByArea } from '@/lib/data';
 import type { Area, BudgetItem, Project } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { ChevronsUpDown } from 'lucide-react';
 
 const initialState = {
   errors: {},
@@ -43,6 +45,8 @@ export function RequestForm() {
   const [totalAmount, setTotalAmount] = useState(0);
   const [availableProjectBudget, setAvailableProjectBudget] = useState<number | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [popoverOpen, setPopoverOpen] = useState<boolean[]>([]);
+
 
   useEffect(() => {
     if (selectedArea) {
@@ -87,6 +91,7 @@ export function RequestForm() {
   useEffect(() => {
     const newTotal = items.reduce((sum, item) => sum + (item.total || 0), 0);
     setTotalAmount(newTotal);
+    setPopoverOpen(items.map(() => false));
   }, [items]);
 
   const handleItemChange = (index: number, field: keyof BudgetItem, value: string | number) => {
@@ -94,6 +99,13 @@ export function RequestForm() {
     const item = newItems[index];
     
     (item as any)[field] = value;
+    
+    if (field === 'accountId') {
+        const account = accountingAccounts.find(acc => acc.id === value);
+        if (account) {
+            item.name = account.name;
+        }
+    }
 
     if (field === 'quantity' || field === 'unitPrice') {
         const numValue = Number(value) || 0;
@@ -127,6 +139,12 @@ export function RequestForm() {
     if (event.target.files) {
       setSelectedFiles(Array.from(event.target.files));
     }
+  };
+
+  const togglePopover = (index: number, open: boolean) => {
+    const newPopoverOpen = [...popoverOpen];
+    newPopoverOpen[index] = open;
+    setPopoverOpen(newPopoverOpen);
   };
   
   return (
@@ -200,17 +218,48 @@ export function RequestForm() {
                 </div>
                 {items.map((item, index) => (
                     <div key={index} className="grid grid-cols-[150px_1fr_1fr_100px_150px_150px_auto] gap-2 items-center">
-                        <Input 
-                            placeholder="Código" 
-                            value={item.accountId} 
-                            onChange={(e) => handleItemChange(index, 'accountId', e.target.value)}
-                            required
-                        />
-                        <Input 
-                            placeholder="Denominación" 
-                            value={item.name} 
-                            onChange={(e) => handleItemChange(index, 'name', e.target.value)}
-                            required
+                        <Popover open={popoverOpen[index]} onOpenChange={(open) => togglePopover(index, open)}>
+                            <PopoverTrigger asChild>
+                                <Button
+                                variant="outline"
+                                role="combobox"
+                                aria-expanded={popoverOpen[index]}
+                                className="w-full justify-between"
+                                >
+                                {item.accountId
+                                    ? accountingAccounts.find((account) => account.id === item.accountId)?.id
+                                    : "Seleccione código"}
+                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                <Command>
+                                <CommandInput placeholder="Buscar código..." />
+                                <CommandEmpty>No se encontró el código.</CommandEmpty>
+                                <CommandList>
+                                <CommandGroup>
+                                    {accountingAccounts.map((account) => (
+                                    <CommandItem
+                                        key={account.id}
+                                        value={account.id}
+                                        onSelect={(currentValue) => {
+                                            handleItemChange(index, 'accountId', currentValue === item.accountId ? '' : currentValue);
+                                            togglePopover(index, false);
+                                        }}
+                                    >
+                                        {account.id}
+                                    </CommandItem>
+                                    ))}
+                                </CommandGroup>
+                                </CommandList>
+                                </Command>
+                            </PopoverContent>
+                        </Popover>
+                        <Input
+                            placeholder="Denominación"
+                            value={item.name}
+                            readOnly
+                            className="bg-muted"
                         />
                          <Input 
                             placeholder="Detalle del Rubro" 
