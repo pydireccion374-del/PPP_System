@@ -1,6 +1,6 @@
 'use client';
 
-import { useFormState } from 'react-dom';
+import { useActionState } from 'react';
 import { updateRequestStatusAction } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -11,7 +11,7 @@ import { Input } from './ui/input';
 
 export function UpdateStatusForm({ requestId }: { requestId: string }) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [state, formAction] = useFormState(updateRequestStatusAction.bind(null, requestId), null);
+  const [state, formAction] = useActionState(updateRequestStatusAction.bind(null, requestId), null);
   const [status, setStatus] = useState<'Approved' | 'Rejected' | null>(null);
 
   return (

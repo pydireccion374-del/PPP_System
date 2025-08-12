@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useFormState } from 'react-dom';
+import { useActionState } from 'react';
 import { createRequest } from '@/app/actions';
 import {
   Card,
@@ -34,7 +34,7 @@ const initialState = {
 };
 
 export function RequestForm() {
-  const [state, formAction] = useFormState(createRequest, initialState);
+  const [state, formAction] = useActionState(createRequest, initialState);
   const { toast } = useToast();
   const [selectedArea, setSelectedArea] = useState<Area | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
