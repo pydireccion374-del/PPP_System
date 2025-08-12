@@ -112,6 +112,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .mt-2 { margin-top: 0.5rem; }
         .mt-4 { margin-top: 1rem; }
         .mt-12 { margin-top: 3rem; }
+        .ml-2 { margin-left: 0.5rem; }
         .font-bold { font-weight: 700; }
         .font-semibold { font-weight: 600; }
         .font-light { font-weight: 300; }
@@ -290,9 +291,9 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                     <p className="text-gob-blue mb-0">
                         Av. George Washington esq. Presidente Vicini Burgos, Santo Domingo, República Dominicana.
                     </p>
-                    <div className="flex justify-center items-center gap-2">
+                    <div className="flex justify-center items-center">
                         <p className="text-gob-grey">Teléfono: 809-221-4141</p>
-                        <p className="font-bold text-gob-orange">CULTURA.GOB.DO</p>
+                        <p className="font-bold text-gob-orange ml-2">CULTURA.GOB.DO</p>
                     </div>
                  </div>
             </div>
