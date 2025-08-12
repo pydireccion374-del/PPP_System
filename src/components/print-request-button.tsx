@@ -126,7 +126,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .w-16 { width: 4rem; }
         .my-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
         .my-2 { margin-top: 0.5rem; margin-bottom: 0.5rem; }
-        .text-red-600 { color: #DC2626; }
+        .text-red-600 { color: #EE2A24; }
         .text-gob-blue { color: #003876; }
         hr { border: 0; border-top-width: 2px; border-top-style: solid; border-color: #e5e7eb; }
         
@@ -175,7 +175,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                 <div className="flex flex-col text-left">
                     <span className="text-xs font-light tracking-wider text-gob-blue">GOBIERNO DE LA</span>
                     <span className="text-base font-bold tracking-wide text-gob-blue">REPÚBLICA DOMINICANA</span>
-                    <hr className="w-full my-1" style={{borderColor: '#DC2626', borderTopWidth: '2px', borderTopStyle: 'solid'}} />
+                    <hr className="w-full my-1" style={{borderColor: '#EE2A24', borderTopWidth: '2px', borderTopStyle: 'solid'}} />
                     <span className="text-base font-bold text-red-600">MINISTERIO DE</span>
                     <span className="text-base font-bold text-red-600">CULTURA</span>
                 </div>
