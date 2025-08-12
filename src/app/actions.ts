@@ -49,6 +49,7 @@ const requestSchema = z.object({
 
 const createOrUpdateRequestSchema = requestSchema.extend({
   requestId: z.string().optional(),
+  status: z.enum(['En revisión', 'Archived']).optional(),
 });
 
 async function validateAndProcessRequest(formData: FormData) {
@@ -160,7 +161,7 @@ export async function updateRequest(prevState: any, formData: FormData) {
         return { errors: { form: ["ID de solicitud no encontrado."]}};
     }
 
-    const updatedRequest = editRequest(requestId, data as Omit<BudgetRequest, 'id' | 'createdAt' | 'status' | 'comments' | 'requester' | 'currency'>);
+    const updatedRequest = editRequest(requestId, data as Omit<BudgetRequest, 'id' | 'createdAt' | 'status' | 'comments' | 'requester' | 'currency'> & { status?: 'En revisión' | 'Archived' });
 
     if (!updatedRequest) {
       return { errors: { form: ["No se pudo actualizar la solicitud."]}};

@@ -22,7 +22,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { File, Plus, Save, Trash2, AlertTriangle } from 'lucide-react';
+import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { areas, areaDetails, getRequests, accountingAccounts, getProjectsByArea, getCurrentUser } from '@/lib/data';
 import type { Area, BudgetItem, Project, BudgetRequest } from '@/lib/types';
@@ -434,6 +434,30 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                  </div>
             )}
           </div>
+          
+           {isEditing && (
+            <div>
+              <Label htmlFor="status">Acción / Cambiar Estado</Label>
+               <Select name="status" defaultValue="En revisión">
+                <SelectTrigger id="status">
+                  <SelectValue placeholder="Seleccione una acción" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="En revisión">
+                    <div className="flex items-center gap-2">
+                      <Send className="size-4" /> Reenviar para Revisión
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="Archived">
+                    <div className="flex items-center gap-2">
+                       <Archive className="size-4" /> Archivar Solicitud
+                    </div>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
         </CardContent>
         <CardFooter>
           <Button type="submit" disabled={budgetExceeded}>

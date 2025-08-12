@@ -78,3 +78,7 @@ export type Project = {
   area: Area;
   assignedAmount?: number;
 };
+
+export type EditRequestData = Omit<BudgetRequest, 'id' | 'createdAt' | 'comments' | 'requester' | 'currency'> & {
+  status?: 'En revisión' | 'Archived';
+};

@@ -7,7 +7,7 @@ const users: { [key: string]: User } = {
   diana: { name: 'Diana Prince', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=D', email: 'diana@example.com', role: 'user' },
   eve: { name: 'Eve Adams', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=E', email: 'eve@example.com', role: 'user' },
   frank: { name: 'Frank Miller', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=F', email: 'frank@example.com', role: 'user' },
-  eurys: { name: 'Eurys Paredes', avatarUrl: 'https://placehold.co/100x100/2F4D8A/FFFFFF/png?text=E', email: 'eurys.paredes@cultura.gob.do', role: 'admin' },
+  eurys: { name: 'Eurys Paredes', avatarUrl: 'https://ui-avatars.com/api/?name=Eurys+Paredes&background=0D8ABC&color=fff', email: 'eurys.paredes@cultura.gob.do', role: 'admin' },
 };
 
 // Simulate getting the current user. In a real app, this would come from an auth provider.
@@ -440,7 +440,7 @@ export const accountingAccounts: AccountingAccount[] = [
     { id: '2.4.5.6.01', name: 'Equipo de generación eléctrica y a fines' },
     { id: '2.6.5.7.01', name: 'Máquinas-herramientas' },
     { id: '2.6.5.8.01', name: 'Otros equipos' },
-    { id: '2.6.6.1.01', name: 'Equipos de defensa' },
+    { id: '2.6.6.1.01', name: 'Equipos de defesa' },
     { id: '2.6.6.2.01', name: 'Equipos de seguridad' },
     { id: '2.6.7.1.01', name: 'Bovinos' },
     { id: '2.6.7.2.01', name: 'Porcinos' },
@@ -842,29 +842,36 @@ export const addRequest = (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'st
   return newRequest;
 };
 
-export const editRequest = (id: string, requestData: Omit<BudgetRequest, 'id' | 'createdAt' | 'status' | 'comments' | 'requester' | 'currency'>) => {
+export const editRequest = (id: string, requestData: Omit<BudgetRequest, 'id' | 'createdAt' | 'comments' | 'requester' | 'currency'> & { status?: 'En revisión' | 'Archived' }) => {
     const requestIndex = db.requests.findIndex(req => req.id === id);
     if (requestIndex === -1) {
         return null;
     }
 
     const originalRequest = db.requests[requestIndex];
+    const currentUser = getCurrentUser();
 
-    const canEdit = originalRequest.status === 'Requiere Modificación' || getCurrentUser().role === 'admin';
+    const canEdit = (originalRequest.status === 'Requiere Modificación' && originalRequest.requester.email === currentUser.email) || currentUser.role === 'admin';
 
     if (!canEdit) {
         return null; // O manejar como un error
     }
 
+    const newStatus = requestData.status || 'En revisión';
+    let commentText = 'Solicitud modificada y reenviada para aprobación.';
+    if (newStatus === 'Archived') {
+        commentText = 'Solicitud archivada por el usuario durante la modificación.';
+    }
+
     const updatedRequest: BudgetRequest = {
         ...originalRequest,
         ...requestData,
-        status: 'En revisión', // Vuelve al estado de revisión
+        status: newStatus,
         comments: [
             ...originalRequest.comments,
             {
-                user: getCurrentUser(),
-                text: 'Solicitud modificada y reenviada para aprobación.',
+                user: currentUser,
+                text: commentText,
                 createdAt: new Date().toISOString(),
             },
         ],
