@@ -173,7 +173,7 @@ export async function updateRequest(prevState: any, formData: FormData) {
 }
 
 
-export async function updateRequestStatusAction(id: string, prevState: any, formData: FormData) {
+export async function updateRequestStatusAction(id: string, formData: FormData) {
   const currentUser = getCurrentUser();
   if (currentUser.role !== 'admin') {
       return { error: 'No tiene permisos para realizar esta acción.' };
