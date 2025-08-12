@@ -1,5 +1,5 @@
 
-import { PlusCircle, CheckCircle, Hourglass, XCircle, Package, DollarSign, FileSearch, BadgeCheck, Archive, AlertCircle } from 'lucide-react';
+import { PlusCircle, CheckCircle, Hourglass, XCircle, Package, FileSearch, BadgeCheck, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
@@ -44,10 +44,6 @@ export default function RequestsPage() {
     .filter(r => r.status === 'Requiere Modificación')
     .reduce((sum, r) => sum + r.amount, 0);
 
-  const totalAmountArchived = allRequests
-    .filter(r => r.status === 'Archived')
-    .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
-
 
     const statusDistributionData = [
         { name: 'Aprobadas', value: totalAmountApproved, fill: 'hsl(var(--color-approved))' },
@@ -55,7 +51,6 @@ export default function RequestsPage() {
         { name: 'En revisión', value: totalAmountInReview, fill: 'hsl(var(--color-in-review))' },
         { name: 'Rechazadas', value: totalAmountRejected, fill: 'hsl(var(--color-rejected))' },
         { name: 'Modificación', value: totalAmountModification, fill: 'hsl(var(--color-modification))' },
-        { name: 'Archivadas', value: totalAmountArchived, fill: 'hsl(var(--color-archived))' },
     ].filter(item => item.value > 0);
 
   return (
