@@ -22,7 +22,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send } from 'lucide-react';
+import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send, Check } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { areas, areaDetails, getRequests, accountingAccounts, getProjectsByArea, getCurrentUser } from '@/lib/data';
 import type { Area, BudgetItem, Project, BudgetRequest } from '@/lib/types';
@@ -179,6 +179,18 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   
   const currentAvailableBudget = availableProjectBudget !== null ? availableProjectBudget - totalAmount : null;
 
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast({
+      description: (
+        <div className="flex items-center gap-2">
+          <Check className="size-4" />
+          <span>Código copiado al portapapeles.</span>
+        </div>
+      ),
+    });
+  };
+
   return (
     <form action={dispatchFormAction}>
       {isEditing && <input type="hidden" name="requestId" value={request.id} />}
@@ -271,6 +283,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                 role="combobox"
                                 aria-expanded={popoverOpen[index]}
                                 className="w-full justify-between"
+                                onClick={() => item.accountId && copyToClipboard(item.accountId)}
                                 >
                                 {item.accountId
                                     ? accountingAccounts.find((account) => account.id === item.accountId)?.id
@@ -293,6 +306,9 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                             togglePopover(index, false);
                                         }}
                                     >
+                                        <Check
+                                            className={`mr-2 h-4 w-4 ${item.accountId === account.id ? "opacity-100" : "opacity-0"}`}
+                                        />
                                         {account.id}
                                     </CommandItem>
                                     ))}
