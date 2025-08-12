@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Pie, PieChart } from 'recharts';
@@ -50,7 +51,7 @@ export function StatusDistributionChart({ data }: StatusDistributionChartProps) 
             cursor={false}
             content={<ChartTooltipContent 
                 hideLabel 
-                formatter={(value) => formatCurrency(Number(value))}
+                formatter={(value, name) => [`${formatCurrency(Number(value))}`, name]}
             />}
           />
           <Pie
@@ -67,6 +68,7 @@ export function StatusDistributionChart({ data }: StatusDistributionChartProps) 
               innerRadius,
               outerRadius,
               percent,
+              payload
             }) => {
               const RADIAN = Math.PI / 180
               const radius = innerRadius + (outerRadius - innerRadius) * 0.5
@@ -79,7 +81,8 @@ export function StatusDistributionChart({ data }: StatusDistributionChartProps) 
                   y={y}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  className="fill-primary-foreground text-xs font-bold"
+                  fill="hsl(var(--primary-foreground))"
+                  className="text-xs font-bold"
                 >
                   {`${(percent * 100).toFixed(0)}%`}
                 </text>
