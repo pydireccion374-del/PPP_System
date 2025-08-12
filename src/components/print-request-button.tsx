@@ -185,7 +185,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             </div>
         </header>
         <main>
-            <div className="grid grid-cols-3 gap-2 mb-2">
+            <div className="grid grid-cols-3 gap-x-2 gap-y-1 mb-2">
                  <div className="field-group">
                     <div className="field-label">ID de Solicitud</div>
                     <div className="field-box">{request.id}</div>
@@ -217,32 +217,18 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                     <div className="field-box" style={{minHeight: '40px'}}>{request.justification}</div>
                 </div>
             </div>
-            
-             {selectedProject && selectedProject.assignedAmount != null && (
-                <>
-                <hr className="my-2" />
-                <div>
-                     <h2 className="font-semibold mb-1 text-base">Información del Proyecto</h2>
-                     <div className="grid grid-cols-2 gap-2">
-                        <div className="field-group">
-                            <div className="field-label">Presupuesto Asignado al Proyecto (DOP)</div>
-                            <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount)}</div>
-                        </div>
-                        <div className="field-group">
-                            <div className="field-label">Presupuesto Comprometido (DOP)</div>
-                            <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(committedBudgetForProject)}</div>
-                        </div>
-                    </div>
-                </div>
-                </>
-             )}
-
 
             <hr className="my-2" />
             
             <div>
                 <h2 className="font-semibold mb-1 text-base">Desglose de Rubros</h2>
                  <div className="grid grid-cols-2 gap-2 mb-2">
+                    {selectedProject && selectedProject.assignedAmount != null && (
+                         <div className="field-group">
+                            <div className="field-label">Presupuesto Asignado del Proyecto (DOP)</div>
+                            <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount)}</div>
+                        </div>
+                    )}
                      <div className="field-group">
                         <div className="field-label">Monto Solicitado (DOP)</div>
                         <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.amount)}</div>
@@ -328,5 +314,3 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     </>
   );
 }
-
-    
