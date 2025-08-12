@@ -24,6 +24,7 @@ import { areas } from '@/lib/data';
 import { Button } from './ui/button';
 import { Eye } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Label } from './ui/label';
 
 interface RequestListProps {
   requests: BudgetRequest[];
@@ -90,6 +91,8 @@ export function RequestList({ requests }: RequestListProps) {
 
   const getStatusFilterClass = (status: BudgetRequest['status'] | 'all') => {
     if (statusFilter !== status) return '';
+    if (status === 'all' && statusFilter === 'all') return 'bg-primary text-primary-foreground';
+    
     switch (status) {
       case 'Approved':
         return 'bg-green-600 hover:bg-green-700 text-white';
@@ -111,7 +114,21 @@ export function RequestList({ requests }: RequestListProps) {
 
   return (
     <div>
-       <div className="mb-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+       <div className="mb-4 flex flex-col gap-4">
+         <div className="grid sm:grid-cols-4 gap-2 w-full">
+            <div className="sm:col-span-1">
+                <Label htmlFor='area-filter' className="text-sm font-medium text-muted-foreground">Área:</Label>
+                <Select value={areaFilter} onValueChange={(value) => handleFilterChange('area', value)}>
+                    <SelectTrigger id='area-filter' className="w-full h-9">
+                        <SelectValue placeholder="Filtrar por área" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Todas las Áreas</SelectItem>
+                        {areas.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                    </SelectContent>
+                </Select>
+            </div>
+         </div>
          <div className="flex items-center gap-2 flex-wrap">
             <span className="text-sm font-medium text-muted-foreground">Estado:</span>
             {statuses.map(s => (
@@ -125,18 +142,6 @@ export function RequestList({ requests }: RequestListProps) {
                 {s === 'all' ? 'Todos' : translateStatus(s as BudgetRequest['status'])}
                 </Button>
             ))}
-         </div>
-         <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-auto">
-            <span className="text-sm font-medium text-muted-foreground">Área:</span>
-            <Select value={areaFilter} onValueChange={(value) => handleFilterChange('area', value)}>
-                <SelectTrigger className="w-full sm:w-[220px] h-9">
-                    <SelectValue placeholder="Filtrar por área" />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="all">Todas las Áreas</SelectItem>
-                    {areas.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
-                </SelectContent>
-            </Select>
          </div>
       </div>
 
