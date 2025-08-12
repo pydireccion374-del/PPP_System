@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 whitespace-nowrap",
   {
     variants: {
       variant: {
@@ -13,14 +13,14 @@ const badgeVariants = cva(
         secondary:
           "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
         destructive:
-          "border-transparent bg-[hsl(var(--color-rejected))] text-primary-foreground hover:bg-[hsl(var(--color-rejected))]/80",
+          "border-transparent bg-red-600 text-primary-foreground hover:bg-red-600/80",
         outline: "text-foreground",
         success:
-          "border-transparent bg-[hsl(var(--color-approved))] text-primary-foreground hover:bg-[hsl(var(--color-approved))]/80",
+          "border-transparent bg-green-600 text-primary-foreground hover:bg-green-600/80",
         warning: 
-          "border-transparent bg-[hsl(var(--color-modification))] text-primary-foreground hover:bg-[hsl(var(--color-modification))]/80",
+          "border-transparent bg-orange-500 text-primary-foreground hover:bg-orange-500/80",
         pending:
-          "border-transparent bg-[hsl(var(--color-pending))] text-primary-foreground hover:bg-[hsl(var(--color-pending))]/80",
+          "border-transparent bg-gray-500 text-primary-foreground hover:bg-gray-500/80",
         "in-review":
           "border-transparent bg-[hsl(var(--color-in-review))] text-primary-foreground hover:bg-[hsl(var(--color-in-review))]/80",
       },
