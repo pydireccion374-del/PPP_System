@@ -199,7 +199,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                         <div className="field-box">{request.area}</div>
                     </div>
                     <div className="field-group">
-                        <div className="field-label">Solicitante</div>
+                        <div className="field-label">Gestor del Presupuesto</div>
                         <div className="field-box">{request.requester.name}</div>
                     </div>
                 </div>
@@ -261,7 +261,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                     <div className="border-t w-1/2 mx-auto pt-2 text-xs">Firma Aprobador</div>
                 </div>
                  <div>
-                    <div className="border-t w-1/2 mx-auto pt-2 text-xs">Firma Solicitante</div>
+                    <div className="border-t w-1/2 mx-auto pt-2 text-xs">Gestor del Presupuesto</div>
                 </div>
              </div>
         </footer>

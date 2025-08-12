@@ -227,7 +227,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
                   <TableHead>ID de Solicitud</TableHead>
                   <TableHead className="hidden md:table-cell"><SortableHeader column="proyecto" label="Proyecto" /></TableHead>
                   <TableHead className="hidden lg:table-cell"><SortableHeader column="area" label="Area" /></TableHead>
-                  <TableHead className="hidden md:table-cell"><SortableHeader column="requester" label="Solicitante" /></TableHead>
+                  <TableHead className="hidden md:table-cell"><SortableHeader column="requester" label="Gestor" /></TableHead>
                   <TableHead className="hidden lg:table-cell"><SortableHeader column="createdAt" label="Fecha" /></TableHead>
                   <TableHead className="text-right"><SortableHeader column="amount" label="Monto" /></TableHead>
                   <TableHead><SortableHeader column="status" label="Estado" /></TableHead>
