@@ -186,7 +186,7 @@ export function RequestForm() {
              <h3 className="text-lg font-medium mb-2">Rubros del Presupuesto</h3>
              <div className="space-y-4">
                 <div className="grid grid-cols-[150px_1fr_100px_150px_150px_auto] gap-2 items-center text-sm font-medium text-muted-foreground px-1">
-                  <div>Cuenta Contable</div>
+                  <div>Cuenta presupuestaria</div>
                   <div>Nombre del Rubro</div>
                   <div>Cantidad</div>
                   <div>Precio Unit. (DOP)</div>
@@ -197,7 +197,7 @@ export function RequestForm() {
                     <div key={index} className="grid grid-cols-[150px_1fr_100px_150px_150px_auto] gap-2 items-center">
                         <Select value={item.accountId} onValueChange={(value) => handleItemChange(index, 'accountId', value)}>
                            <SelectTrigger>
-                               <SelectValue placeholder="Cuenta Contable" />
+                               <SelectValue placeholder="Cuenta presupuestaria" />
                            </SelectTrigger>
                            <SelectContent>
                                {accountingAccounts.map(acc => <SelectItem key={acc.id} value={acc.id}>{acc.id}</SelectItem>)}

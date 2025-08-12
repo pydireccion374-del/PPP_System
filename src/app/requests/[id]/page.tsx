@@ -145,7 +145,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                                 <TableRow>
                                     <TableHead>
                                         <div className="flex items-center gap-1">
-                                           <Hash className="size-3" /> Cuenta
+                                           <Hash className="size-3" /> Cuenta presupuestaria
                                         </div>
                                     </TableHead>
                                     <TableHead>Rubro</TableHead>
