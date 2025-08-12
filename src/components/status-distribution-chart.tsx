@@ -82,7 +82,7 @@ export function StatusDistributionChart({ data }: StatusDistributionChartProps) 
                   y={y}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  fill="hsl(var(--primary-foreground))"
+                  fill="white"
                   className="text-sm font-bold"
                 >
                   {`${(percent * 100).toFixed(0)}%`}
