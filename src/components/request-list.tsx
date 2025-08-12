@@ -53,7 +53,7 @@ export function RequestList({ requests }: RequestListProps) {
     return statusMatch && areaMatch;
   });
 
-  const getStatusVariant = (status: BudgetRequest['status']): "success" | "destructive" | "warning" | "pending" | "in-review" => {
+  const getStatusVariant = (status: BudgetRequest['status']): "success" | "destructive" | "warning" | "pending" | "in-review" | "archived" => {
     switch (status) {
       case 'Approved':
         return 'success';
@@ -65,6 +65,8 @@ export function RequestList({ requests }: RequestListProps) {
         return 'pending';
       case 'Requiere Modificación':
         return 'warning';
+      case 'Archived':
+        return 'archived';
       default:
         return 'pending';
     }
@@ -77,11 +79,12 @@ export function RequestList({ requests }: RequestListProps) {
       case 'Pending': return 'Pendiente';
       case 'En revisión': return 'En revisión';
       case 'Requiere Modificación': return 'Requiere Modificación';
+      case 'Archived': return 'Archivado';
       default: return status;
     }
   }
 
-  const statuses: (BudgetRequest['status'] | 'all')[] = ['all', 'En revisión', 'Pending', 'Approved', 'Rejected', 'Requiere Modificación'];
+  const statuses: (BudgetRequest['status'] | 'all')[] = ['all', 'En revisión', 'Pending', 'Approved', 'Rejected', 'Requiere Modificación', 'Archived'];
 
   return (
     <div>

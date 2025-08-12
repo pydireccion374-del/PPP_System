@@ -863,13 +863,13 @@ export const editRequest = (id: string, requestData: Omit<BudgetRequest, 'id' | 
     return updatedRequest;
 }
 
-export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected' | 'Requiere Modificación', comment: string, assignedAmount?: number) => {
+export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected' | 'Requiere Modificación' | 'Archived', comment: string, assignedAmount?: number) => {
   const request = db.requests.find(req => req.id === id);
-  if (request && (request.status === 'Pending' || request.status === 'En revisión')) { // Only allow changes if pending
+  if (request) {
     request.status = status;
     if (status === 'Approved') {
         request.assignedAmount = assignedAmount ?? request.amount;
-    } else {
+    } else if (status !== 'Archived') { // Don't delete assigned amount when archiving
         delete request.assignedAmount;
     }
     if (comment) {
@@ -883,3 +883,12 @@ export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected' 
   }
   return null;
 };
+
+export const deleteRequest = (id: string) => {
+    const requestIndex = db.requests.findIndex(req => req.id === id);
+    if (requestIndex > -1) {
+        db.requests.splice(requestIndex, 1);
+        return true;
+    }
+    return false;
+}

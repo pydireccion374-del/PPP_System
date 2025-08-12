@@ -10,15 +10,16 @@ import { Label } from './ui/label';
 import { Input } from './ui/input';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { useToast } from '@/hooks/use-toast';
+import type { BudgetRequest } from '@/lib/types';
 
 const initialState = {
   error: null,
   success: false,
 };
 
-export function UpdateStatusForm({ requestId }: { requestId: string }) {
+export function UpdateStatusForm({ requestId, currentStatus }: { requestId: string, currentStatus: BudgetRequest['status'] }) {
   const [state, formAction] = useActionState(updateRequestStatusAction.bind(null, requestId), initialState);
-  const [status, setStatus] = useState<'Approved' | 'Rejected' | 'Requiere Modificación' | null>(null);
+  const [status, setStatus] = useState<BudgetRequest['status'] | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -38,6 +39,8 @@ export function UpdateStatusForm({ requestId }: { requestId: string }) {
       setStatus(null);
     }
   }, [state, toast]);
+  
+  const showApproveReject = currentStatus === 'Pending' || currentStatus === 'En revisión';
 
   return (
     <form action={formAction} className="grid gap-4">
@@ -85,17 +88,17 @@ export function UpdateStatusForm({ requestId }: { requestId: string }) {
         </div>
       )}
 
-       <div className="flex gap-2 flex-wrap">
-        <Button name="status" value="Approved" type="submit" className="flex-1 bg-green-600 hover:bg-green-700 text-white" onClick={() => setStatus('Approved')}>
-          <CheckCircle2 className="mr-2" /> Aprobar
-        </Button>
-        <Button name="status" value="Rejected" type="submit" variant="destructive" className="flex-1" onClick={() => setStatus('Rejected')}>
-          <XCircle className="mr-2" /> Rechazar
-        </Button>
-      </div>
-      <Button name="status" value="Requiere Modificación" type="submit" variant="outline" className="w-full border-orange-500 text-orange-600 hover:bg-orange-50 hover:text-orange-700" onClick={() => setStatus('Requiere Modificación')}>
-        <ArrowLeftCircle className="mr-2" /> Devolver para Modificación
-      </Button>
+       {showApproveReject && (
+        <div className="flex gap-2 flex-wrap">
+            <Button name="status" value="Approved" type="submit" className="flex-1 bg-green-600 hover:bg-green-700 text-white" onClick={() => setStatus('Approved')}>
+            <CheckCircle2 className="mr-2" /> Aprobar
+            </Button>
+            <Button name="status" value="Rejected" type="submit" variant="destructive" className="flex-1" onClick={() => setStatus('Rejected')}>
+            <XCircle className="mr-2" /> Rechazar
+            </Button>
+        </div>
+       )}
+      
     </form>
   );
 }

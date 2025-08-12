@@ -2,7 +2,7 @@
 'use server';
 
 import { z } from 'zod';
-import { addRequest, getRequests, updateRequestStatus as updateStatus, projects, editRequest } from '@/lib/data';
+import { addRequest, getRequests, updateRequestStatus as updateStatus, projects, editRequest, deleteRequest as deleteDataRequest } from '@/lib/data';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
@@ -173,7 +173,7 @@ export async function updateRequest(prevState: any, formData: FormData) {
 
 
 export async function updateRequestStatusAction(id: string, prevState: any, formData: FormData) {
-  const status = formData.get('status') as 'Approved' | 'Rejected' | 'Requiere Modificación';
+  const status = formData.get('status') as 'Approved' | 'Rejected' | 'Requiere Modificación' | 'Archived';
   const comment = formData.get('comment') as string;
   const assignedAmountRaw = formData.get('assignedAmount') as string;
   const assignedAmount = assignedAmountRaw ? parseFloat(assignedAmountRaw) : undefined;
@@ -188,6 +188,12 @@ export async function updateRequestStatusAction(id: string, prevState: any, form
   revalidatePath(`/requests/${id}`);
   
   return { success: true };
+}
+
+export async function deleteRequestAction(id: string) {
+    deleteDataRequest(id);
+    revalidatePath('/requests');
+    redirect('/requests');
 }
 
 

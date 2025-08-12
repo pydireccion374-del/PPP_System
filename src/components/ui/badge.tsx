@@ -23,6 +23,8 @@ const badgeVariants = cva(
           "border-transparent bg-gray-500 text-primary-foreground hover:bg-gray-500/80",
         "in-review":
           "border-transparent bg-[hsl(var(--color-in-review))] text-primary-foreground hover:bg-[hsl(var(--color-in-review))]/80",
+        archived:
+            "border-transparent bg-gray-400 text-primary-foreground hover:bg-gray-400/80",
       },
     },
     defaultVariants: {

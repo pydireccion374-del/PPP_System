@@ -15,6 +15,9 @@ import {
   Briefcase,
   AlertTriangle,
   Edit,
+  Trash2,
+  Archive,
+  ArrowLeftCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -34,6 +37,7 @@ import { AiSuggestionButton } from '@/components/ai-suggestion-button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PrintRequestButton } from '@/components/print-request-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AdminActions } from '@/components/admin-actions';
 
 export default function RequestDetailPage({ params }: { params: { id: string } }) {
   const request = getRequestById(params.id);
@@ -42,7 +46,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
     notFound();
   }
 
-  const getStatusVariant = (status: BudgetRequest['status']): "success" | "destructive" | "warning" | "pending" | "in-review" => {
+  const getStatusVariant = (status: BudgetRequest['status']): "success" | "destructive" | "warning" | "pending" | "in-review" | "archived" => {
     switch (status) {
       case 'Approved':
         return 'success';
@@ -54,6 +58,8 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
         return 'pending';
       case 'Requiere Modificación':
         return 'warning';
+      case 'Archived':
+        return 'archived';
       default:
         return 'pending';
     }
@@ -66,6 +72,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
         case 'Pending': return 'Pendiente';
         case 'En revisión': return 'En revisión';
         case 'Requiere Modificación': return 'Requiere Modificación';
+        case 'Archived': return 'Archivado';
         default: return status;
     }
   }
@@ -246,11 +253,19 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                     <CardTitle className="font-headline">Acciones</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <UpdateStatusForm requestId={request.id} />
+                    <UpdateStatusForm requestId={request.id} currentStatus={request.status} />
                 </CardContent>
             </Card>
           )}
           {isActionable && <AiSuggestionButton request={request} />}
+           <Card>
+              <CardHeader>
+                  <CardTitle className="font-headline">Acciones de Administrador</CardTitle>
+              </CardHeader>
+              <CardContent>
+                  <AdminActions requestId={request.id} />
+              </CardContent>
+          </Card>
           <Card>
             <CardHeader>
               <CardTitle className="font-headline">Datos Históricos</CardTitle>
