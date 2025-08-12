@@ -15,6 +15,8 @@ export default function EditRequestPage({ params }: { params: { id: string } }) 
   const canEdit = (request.status === 'Requiere Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin';
 
   if (!canEdit) {
+      // Instead of 404, maybe redirect to request page with an error message?
+      // For now, notFound is fine.
       notFound();
   }
 

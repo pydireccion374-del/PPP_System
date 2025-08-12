@@ -19,18 +19,22 @@ import { Archive, ArrowLeftCircle, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from './ui/textarea';
 import { Label } from './ui/label';
+import type { BudgetRequest } from '@/lib/types';
+
 
 const initialState = {
   error: null,
   success: false,
 };
 
-export function AdminActions({ requestId }: { requestId: string }) {
+export function AdminActions({ requestId, currentStatus }: { requestId: string, currentStatus: BudgetRequest['status'] }) {
   const [deleteState, deleteFormAction] = useActionState(deleteRequestAction.bind(null, requestId), undefined);
   const [archiveState, archiveFormAction] = useActionState(updateRequestStatusAction.bind(null, requestId), initialState);
-    const [returnState, returnFormAction] = useActionState(updateRequestStatusAction.bind(null, requestId), initialState);
+  const [returnState, returnFormAction] = useActionState(updateRequestStatusAction.bind(null, requestId), initialState);
 
   const { toast } = useToast();
+  
+  const isArchived = currentStatus === 'Archived';
 
   useEffect(() => {
     const handleState = (state: typeof archiveState, action: string) => {
@@ -68,12 +72,14 @@ export function AdminActions({ requestId }: { requestId: string }) {
             <ArrowLeftCircle className="mr-2" /> Devolver para Modificación
         </Button>
       </form>
-      <form action={archiveFormAction}>
-        <input type="hidden" name="comment" value="Solicitud archivada por un administrador." />
-        <Button name="status" value="Archived" type="submit" variant="outline" className="w-full">
-          <Archive className="mr-2" /> Archivar Solicitud
-        </Button>
-      </form>
+       {!isArchived && (
+          <form action={archiveFormAction}>
+            <input type="hidden" name="comment" value="Solicitud archivada por un administrador." />
+            <Button name="status" value="Archived" type="submit" variant="outline" className="w-full">
+              <Archive className="mr-2" /> Archivar Solicitud
+            </Button>
+          </form>
+       )}
       
       <AlertDialog>
         <AlertDialogTrigger asChild>

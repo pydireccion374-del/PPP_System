@@ -1,13 +1,13 @@
 import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, AccountingAccount, Project } from '@/lib/types';
 
 const users: { [key: string]: User } = {
-  alice: { name: 'Alice Johnson', avatarUrl: 'https://placehold.co/100x100.png', email: 'alice@example.com', role: 'user' },
-  bob: { name: 'Bob Williams', avatarUrl: 'https://placehold.co/100x100.png', email: 'bob@example.com', role: 'user' },
-  charlie: { name: 'Charlie Brown', avatarUrl: 'https://placehold.co/100x100.png', email: 'charlie@example.com', role: 'user' },
-  diana: { name: 'Diana Prince', avatarUrl: 'https://placehold.co/100x100.png', email: 'diana@example.com', role: 'user' },
-  eve: { name: 'Eve Adams', avatarUrl: 'https://placehold.co/100x100.png', email: 'eve@example.com', role: 'user' },
-  frank: { name: 'Frank Miller', avatarUrl: 'https://placehold.co/100x100.png', email: 'frank@example.com', role: 'user' },
-  eurys: { name: 'Eurys Paredes', avatarUrl: 'https://placehold.co/100x100.png', email: 'eurys.paredes@cultura.gob.do', role: 'admin' },
+  alice: { name: 'Alice Johnson', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=A', email: 'alice@example.com', role: 'user' },
+  bob: { name: 'Bob Williams', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=B', email: 'bob@example.com', role: 'user' },
+  charlie: { name: 'Charlie Brown', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=C', email: 'charlie@example.com', role: 'user' },
+  diana: { name: 'Diana Prince', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=D', email: 'diana@example.com', role: 'user' },
+  eve: { name: 'Eve Adams', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=E', email: 'eve@example.com', role: 'user' },
+  frank: { name: 'Frank Miller', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=F', email: 'frank@example.com', role: 'user' },
+  eurys: { name: 'Eurys Paredes', avatarUrl: 'https://placehold.co/100x100/2F4D8A/FFFFFF/png?text=E', email: 'eurys.paredes@cultura.gob.do', role: 'admin' },
 };
 
 // Simulate getting the current user. In a real app, this would come from an auth provider.
@@ -850,7 +850,9 @@ export const editRequest = (id: string, requestData: Omit<BudgetRequest, 'id' | 
 
     const originalRequest = db.requests[requestIndex];
 
-    if (originalRequest.status !== 'Requiere Modificación') {
+    const canEdit = originalRequest.status === 'Requiere Modificación' || getCurrentUser().role === 'admin';
+
+    if (!canEdit) {
         return null; // O manejar como un error
     }
 

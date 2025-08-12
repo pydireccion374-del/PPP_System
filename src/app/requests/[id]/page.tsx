@@ -78,9 +78,10 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
     }
   }
   
-  const isActionable = request.status === 'Pending' || request.status === 'En revisión';
-
-  const canEdit = request.status === 'Requiere Modificación' && request.requester.email === currentUser.email;
+  const isActionableByAdmin = currentUser.role === 'admin' && request.status !== 'Archived';
+  const showAiButton = (request.status === 'Pending' || request.status === 'En revisión');
+  
+  const canEdit = (request.status === 'Requiere Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin';
 
   const showAdminActions = currentUser.role === 'admin';
 
@@ -96,7 +97,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
         {(request.status === 'Approved' || request.status === 'Archived') && <PrintRequestButton request={request} />}
       </div>
 
-       {canEdit && (
+       {canEdit && request.status === 'Requiere Modificación' && (
         <Alert variant="warning">
             <AlertTriangle className="h-4 w-4" />
             <AlertTitle>Acción Requerida</AlertTitle>
@@ -252,7 +253,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
           </Card>
         </div>
         <div className="md:col-span-1 flex flex-col gap-6">
-          {isActionable && showAdminActions && (
+          {isActionableByAdmin && (
              <Card>
                 <CardHeader>
                     <CardTitle className="font-headline">Acciones de Aprobación</CardTitle>
@@ -262,14 +263,14 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                 </CardContent>
             </Card>
           )}
-          {isActionable && <AiSuggestionButton request={request} />}
+          {showAiButton && <AiSuggestionButton request={request} />}
           {showAdminActions && (
              <Card>
                 <CardHeader>
                     <CardTitle className="font-headline">Acciones de Administrador</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <AdminActions requestId={request.id} />
+                    <AdminActions requestId={request.id} currentStatus={request.status} />
                 </CardContent>
             </Card>
            )}
