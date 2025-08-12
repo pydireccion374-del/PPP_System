@@ -1,7 +1,8 @@
 
 
 
-import { PlusCircle, CheckCircle, Hourglass, XCircle, Package, DollarSign, FileSearch } from 'lucide-react';
+
+import { PlusCircle, CheckCircle, Hourglass, XCircle, Package, DollarSign, FileSearch, BadgeCheck } from 'lucide-react';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
@@ -69,7 +70,7 @@ export default function RequestsPage() {
         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Monto Total Aprobado</CardTitle>
-                <CheckCircle className="h-6 w-6 text-green-500" />
+                <BadgeCheck className="h-6 w-6 text-green-500" />
             </CardHeader>
             <CardContent>
                 <div className="text-2xl font-bold text-green-500">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAmountApproved)}</div>
