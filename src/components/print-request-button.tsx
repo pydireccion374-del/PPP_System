@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Printer } from 'lucide-react';
@@ -31,13 +32,15 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     printWindow.document.write(`
         @import url('https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap');
         
+        @page {
+            size: letter;
+            margin: 1cm;
+        }
+
         body { 
           font-family: 'PT Sans', sans-serif;
-          margin: 1cm; /* Compact margins */
           font-size: 10pt; 
           line-height: 1.2;
-          width: 21.59cm; 
-          height: 27.94cm; 
         }
         .print-container {
             width: 100%;
@@ -150,7 +153,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                 </div>
             </div>
              <div className="mt-4">
-                <h1 className="font-bold text-xl">Formulario de Solicitud de Presupuesto</h1>
+                <h1 className="font-bold text-xl text-center">Formulario de Solicitud de Presupuesto</h1>
             </div>
         </header>
         <main>
@@ -228,22 +231,6 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                     </tbody>
                 </table>
             </div>
-
-            {request.comments.length > 0 && (
-                 <>
-                    <hr className="my-4" />
-                    <div>
-                        <h2 className="font-semibold mb-2 text-base">Comentarios</h2>
-                        {request.comments.map((comment, index) => (
-                            <div key={index} className="mb-2 text-sm field-box">
-                                <p><span className="font-semibold">{comment.user.name}:</span> {comment.text}</p>
-                                <p className="text-xs text-right">{new Date(comment.createdAt).toLocaleString()}</p>
-                            </div>
-                        ))}
-                    </div>
-                </>
-            )}
-
         </main>
         <footer className="mt-12 text-center">
              <div className="grid grid-cols-2 gap-8">
