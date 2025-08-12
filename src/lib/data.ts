@@ -693,7 +693,7 @@ export const projects: Project[] = [
     { id: 'PROJ-137', name: 'XXXI Bienal Nacional Artes Visuales RD 2025', area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 15136553.70 }
 ];
 
-export const historicalData: Record<Area, HistoricalData[]> = {
+const historicalData: Record<Area, HistoricalData[]> = {
     'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)': [
         { month: 'Enero', requested: 150000, approved: 140000 },
         { month: 'Febrero', requested: 120000, approved: 110000 },
@@ -863,7 +863,7 @@ const initialRequests: BudgetRequest[] = [
             { accountId: '2.2.9.1.01', name: 'Otros contrataciones de servicios', detail: 'Servicios de seguridad privada para el evento', quantity: 1, unitPrice: 1500000, total: 1500000 },
             { accountId: '2.2.5.2.02', name: 'Alquileres de equipos eléctricos', detail: 'Alquiler de sistemas de sonido e iluminación', quantity: 1, unitPrice: 1200000, total: 1200000 },
             { accountId: '2.2.8.7.01', name: 'Servicios Técnicos y Profesionales', detail: 'Contratación de presentadores, jurado y personal técnico', quantity: 1, unitPrice: 800000, total: 800000 },
-            { id: '2.2.8.5.03', name: 'Limpieza e higiene', detail: 'Servicio de limpieza antes, durante y después del desfile', quantity: 1, total: 500000, unitPrice: 500000 },
+            { accountId: '2.2.8.5.03', name: 'Limpieza e higiene', detail: 'Servicio de limpieza antes, durante y después del desfile', quantity: 1, total: 500000, unitPrice: 500000 },
             { accountId: '2.2.9.2.03', name: 'Servicios de catering', detail: 'Catering para personal de producción y artistas', quantity: 1, unitPrice: 400000, total: 400000 },
             { accountId: '2.2.8.3.01', name: 'Servicios sanitarios médicos y veterinarios', detail: 'Puestos de atención médica y ambulancias', quantity: 1, unitPrice: 350000, total: 350000 },
             { accountId: '2.2.2.2.01', name: 'Impresión, encuadernación y rotulación', detail: 'Impresión de material promocional y credenciales', quantity: 1, unitPrice: 300000, total: 300000 },
@@ -1157,7 +1157,3 @@ export const getMonthlyHistoricalData = (): HistoricalData[] => {
         approved: monthlyData[monthYear].approved,
     }));
 };
-
-    
-
-    

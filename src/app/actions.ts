@@ -209,7 +209,7 @@ export async function deleteRequestAction(id: string) {
     }
     deleteDataRequest(id);
     revalidatePath('/requests');
-    // No redirigir para que el usuario se mantenga en la página de detalles y vea el cambio de estado
+    redirect('/requests');
 }
 
 

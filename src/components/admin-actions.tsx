@@ -29,7 +29,7 @@ const initialState = {
   success: false,
 };
 
-type ActionStatus = Exclude<BudgetRequest['status'], 'Pending'> | 'Eliminar';
+type ActionStatus = Exclude<BudgetRequest['status'], 'Pending' | 'Approved' | 'Rejected' | 'Requiere Modificación'> | 'Aprobar' | 'Rechazar' | 'Devolver' | 'Eliminar';
 
 
 export function AdminActions({ requestId, currentStatus }: { requestId: string, currentStatus: BudgetRequest['status'] }) {
@@ -71,15 +71,15 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string, 
     )
   }
   
-  const translateAction = (action: ActionStatus | null) => {
+  const getActionDetails = (action: ActionStatus | null) => {
     switch (action) {
-      case 'Approved': return 'Aprobar';
-      case 'Rejected': return 'Rechazar';
-      case 'Requiere Modificación': return 'Devolver para Modificación';
-      case 'En revisión': return 'Marcar como "En revisión"';
-      case 'Archived': return 'Archivar';
-      case 'Eliminar': return 'Eliminar';
-      default: return '';
+      case 'Aprobar': return { label: 'Aprobar', status: 'Approved' };
+      case 'Rechazar': return { label: 'Rechazar', status: 'Rejected' };
+      case 'Devolver': return { label: 'Devolver para Modificación', status: 'Requiere Modificación' };
+      case 'En revisión': return { label: 'Marcar como "En revisión"', status: 'En revisión' };
+      case 'Archived': return { label: 'Archivar', status: 'Archived' };
+      case 'Eliminar': return { label: 'Eliminar', status: '' };
+      default: return { label: '', status: '' };
     }
   }
 
@@ -88,19 +88,21 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string, 
     return (
        <div className="grid gap-2">
             <div className="flex gap-2 flex-wrap">
-                <Button onClick={() => setSelectedAction('Approved')} className="flex-1 bg-green-600 hover:bg-green-700 text-white">
-                    <CheckCircle2 className="mr-2" /> {translateAction('Approved')}
+                <Button onClick={() => setSelectedAction('Aprobar')} className="flex-1 bg-green-600 hover:bg-green-700 text-white">
+                    <CheckCircle2 className="mr-2" /> {getActionDetails('Aprobar').label}
                 </Button>
-                <Button onClick={() => setSelectedAction('Rejected')} variant="destructive" className="flex-1">
-                    <XCircle className="mr-2" /> {translateAction('Rejected')}
+                <Button onClick={() => setSelectedAction('Rechazar')} variant="destructive" className="flex-1">
+                    <XCircle className="mr-2" /> {getActionDetails('Rechazar').label}
                 </Button>
             </div>
-                <Button onClick={() => setSelectedAction('Requiere Modificación')} variant="outline" className="w-full border-orange-500 text-orange-600 hover:bg-orange-50 hover:text-orange-700">
-                <ArrowLeftCircle className="mr-2" /> {translateAction('Requiere Modificación')}
+                <Button onClick={() => setSelectedAction('Devolver')} variant="outline" className="w-full border-orange-500 text-orange-600 hover:bg-orange-50 hover:text-orange-700">
+                <ArrowLeftCircle className="mr-2" /> {getActionDetails('Devolver').label}
             </Button>
        </div>
     );
   }
+  
+  const actionDetails = getActionDetails(selectedAction);
 
   return (
     <div className="grid gap-4">
@@ -114,10 +116,10 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string, 
 
       {selectedAction && selectedAction !== 'Eliminar' ? (
          <form action={statusUpdateFormAction} className="grid gap-4 p-4 border rounded-lg bg-muted/50">
-            <input type="hidden" name="status" value={selectedAction} />
-            <h4 className="font-semibold">Confirmar Acción: {translateAction(selectedAction)}</h4>
+            <input type="hidden" name="status" value={actionDetails.status} />
+            <h4 className="font-semibold">Confirmar Acción: {actionDetails.label}</h4>
             
-            {selectedAction === 'Approved' && (
+            {selectedAction === 'Aprobar' && (
                 <div className="space-y-2">
                     <Label htmlFor="assignedAmount">Monto Asignado (DOP)</Label>
                     <Input
@@ -135,7 +137,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string, 
                 </div>
             )}
 
-            {(selectedAction === 'Rejected' || selectedAction === 'Requiere Modificación') && (
+            {(selectedAction === 'Rechazar' || selectedAction === 'Devolver') && (
                 <div className="space-y-2">
                     <Label htmlFor="comment">Comentario (Requerido)</Label>
                     <Textarea
@@ -146,6 +148,23 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string, 
                     />
                 </div>
             )}
+            
+            {selectedAction === 'En revisión' && (
+                <div className="space-y-2">
+                    <Label htmlFor="comment-in-review">Comentario (Requerido)</Label>
+                    <Textarea
+                        id="comment-in-review"
+                        name="comment"
+                        defaultValue="La solicitud está siendo revisada por un administrador."
+                        required
+                    />
+                </div>
+            )}
+            
+            {selectedAction === 'Archived' && (
+                 <input type="hidden" name="comment" value="Solicitud archivada por un administrador." />
+            )}
+
 
             <div className="flex gap-2">
                 <Button type="submit" size="sm" className="flex-1" disabled={isPending}>{isPending ? "Confirmando..." : "Confirmar"}</Button>
@@ -161,22 +180,15 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string, 
       <div className='space-y-2'>
             <Label className="text-muted-foreground">Otras Acciones</Label>
             {showInReviewAction && (
-                <form action={statusUpdateFormAction}>
-                     <input type="hidden" name="status" value="En revisión" />
-                     <Button type="submit" variant="outline" className="w-full" disabled={isPending}>
-                        <FileSearch className="mr-2" /> {isPending && selectedAction === 'En revisión' ? 'Marcando...' : 'Marcar como "En revisión"'}
-                    </Button>
-                </form>
+                <Button onClick={() => setSelectedAction('En revisión')} variant="outline" className="w-full" disabled={isPending}>
+                    <FileSearch className="mr-2" /> {isPending && getActionDetails(selectedAction).status === 'En revisión' ? 'Marcando...' : getActionDetails('En revisión').label}
+                </Button>
             )}
 
             {!isArchived && (
-                 <form action={statusUpdateFormAction}>
-                  <input type="hidden" name="status" value="Archived" />
-                  <input type="hidden" name="comment" value="Solicitud archivada por un administrador." />
-                  <Button type="submit" variant="outline" className="w-full mt-2" disabled={isPending}>
-                    <Archive className="mr-2" /> {isPending && selectedAction === 'Archived' ? 'Archivando...' : 'Archivar Solicitud'}
-                  </Button>
-                </form>
+                 <Button onClick={() => setSelectedAction('Archived')} variant="outline" className="w-full mt-2" disabled={isPending}>
+                    <Archive className="mr-2" /> {isPending && getActionDetails(selectedAction).status === 'Archived' ? 'Archivando...' : getActionDetails('Archived').label}
+                </Button>
             )}
             
              <AlertDialog>
