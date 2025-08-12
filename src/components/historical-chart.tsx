@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Legend } from 'recharts';
@@ -16,11 +17,11 @@ export function HistoricalChart({ data }: { data: HistoricalData[] }) {
     const chartConfig = {
         requested: {
           label: 'Solicitado',
-          color: 'hsl(var(--secondary))',
+          color: 'hsl(var(--muted-foreground))',
         },
         approved: {
           label: 'Aprobado',
-          color: 'hsl(var(--primary))',
+          color: 'hsl(var(--color-approved))',
         },
       } satisfies ChartConfig;
 
