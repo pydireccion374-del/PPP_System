@@ -183,10 +183,11 @@ export function RequestList({ requests }: RequestListProps) {
                             <TableCell>
                             <Badge variant={getStatusVariant(request.status)}>{translateStatus(request.status)}</Badge>
                             </TableCell>
-                            <TableCell className="flex items-center gap-1">
+                            <TableCell>
+                              <div className="flex items-center gap-1">
                                 <Button variant="ghost" size="icon" onClick={() => router.push(`/requests/${request.id}`)}>
-                                <Eye className="h-4 w-4" />
-                                <span className="sr-only">Ver Solicitud</span>
+                                  <Eye className="h-4 w-4" />
+                                  <span className="sr-only">Ver Solicitud</span>
                                 </Button>
                                 {canEdit && (
                                 <Button variant="ghost" size="icon" onClick={() => router.push(`/requests/edit/${request.id}`)}>
@@ -194,6 +195,7 @@ export function RequestList({ requests }: RequestListProps) {
                                     <span className="sr-only">Modificar Solicitud</span>
                                 </Button>
                                 )}
+                              </div>
                             </TableCell>
                         </TableRow>
                     )
