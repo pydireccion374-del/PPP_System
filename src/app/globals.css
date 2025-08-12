@@ -31,9 +31,9 @@
     --chart-5: 280 70% 60%;
     --color-approved: 142 76% 36%; /* Verde más oscuro y agradable */
     --color-rejected: 0 84% 60%;   /* Rojo */
-    --color-pending: 45 93% 47%; /* Amarillo */
+    --color-pending: 215.4 16.3% 46.9%; /* Gris */
     --color-modification: 25 95% 53%; /* Naranja */
-    --color-in-review: 210 100% 50%; /* Azul claro */
+    --color-in-review: 45 93% 47%; /* Amarillo */
     --color-archived: 260 60% 65%; /* Morado */
     --sidebar-background: 210 82% 33%;
     --sidebar-foreground: 210 40% 98%;
@@ -72,9 +72,9 @@
     --chart-5: 280 70% 60%;
     --color-approved: 142 71% 45%; /* Verde */
     --color-rejected: 0 72% 51%;   /* Rojo */
-    --color-pending: 45 93% 47%; /* Amarillo */
+    --color-pending: 215 20.2% 65.1%; /* Gris */
     --color-modification: 25 95% 53%; /* Naranja */
-    --color-in-review: 210 100% 50%; /* Azul claro */
+    --color-in-review: 45 93% 47%; /* Amarillo */
     --color-archived: 260 60% 65%; /* Morado */
     --sidebar-background: 210 82% 33%;
     --sidebar-foreground: 210 40% 98%;

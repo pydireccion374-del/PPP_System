@@ -3,6 +3,7 @@
 
 
 
+
 import { PlusCircle, CheckCircle, Hourglass, XCircle, Package, DollarSign, FileSearch, BadgeCheck, Archive, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 
@@ -122,19 +123,19 @@ export default function RequestsPage() {
          <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">En Revisión</CardTitle>
-                <FileSearch className="h-6 w-6 text-blue-500" />
+                <FileSearch className="h-6 w-6 text-yellow-500" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold text-blue-500">{inReviewRequestsCount}</div>
+                <div className="text-2xl font-bold text-yellow-500">{inReviewRequestsCount}</div>
             </CardContent>
         </Card>
         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Pendientes</CardTitle>
-                <Hourglass className="h-6 w-6 text-yellow-500" />
+                <Hourglass className="h-6 w-6 text-gray-500" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold text-yellow-500">{pendingRequestsCount}</div>
+                <div className="text-2xl font-bold text-gray-500">{pendingRequestsCount}</div>
             </CardContent>
         </Card>
          <Card className="transition-all hover:shadow-lg hover:-translate-y-1">

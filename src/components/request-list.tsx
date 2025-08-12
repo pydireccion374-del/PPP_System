@@ -100,13 +100,13 @@ export function RequestList({ requests }: RequestListProps) {
       case 'Rejected':
         return 'bg-red-600 hover:bg-red-700 text-white';
       case 'En revisión':
-        return 'bg-blue-500 hover:bg-blue-600 text-white';
+        return 'bg-yellow-500 hover:bg-yellow-600 text-white';
       case 'Pending':
         return 'bg-gray-500 hover:bg-gray-600 text-white';
       case 'Requiere Modificación':
         return 'bg-orange-500 hover:bg-orange-600 text-white';
        case 'Archived':
-        return 'bg-gray-400 hover:bg-gray-500 text-white';
+        return 'bg-purple-500 hover:bg-purple-600 text-white';
       default:
         return '';
     }

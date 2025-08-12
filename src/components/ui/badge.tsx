@@ -20,9 +20,9 @@ const badgeVariants = cva(
         warning: 
           "border-transparent bg-orange-500 text-white hover:bg-orange-500/80",
         pending:
-          "border-transparent bg-yellow-500 text-white hover:bg-yellow-500/80",
+          "border-transparent bg-gray-500 text-white hover:bg-gray-500/80",
         "in-review":
-          "border-transparent bg-blue-500 text-white hover:bg-blue-500/80",
+          "border-transparent bg-yellow-500 text-white hover:bg-yellow-500/80",
         archived:
             "border-transparent bg-purple-500 text-white hover:bg-purple-500/80",
       },
