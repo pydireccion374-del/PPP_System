@@ -203,14 +203,12 @@ export async function updateRequestStatusAction(id: string, prevState: any, form
 export async function deleteRequestAction(id: string) {
     const currentUser = getCurrentUser();
     if (currentUser.role !== 'admin') {
-        // In a real app, you might redirect or show a proper error page.
-        // For now, we'll just prevent the action.
         console.error("Acción no autorizada: Intento de eliminar solicitud sin privilegios de administrador.");
         return;
     }
     deleteDataRequest(id);
     revalidatePath('/requests');
-    redirect('/requests');
+    // No redirigir para que el usuario se mantenga en la página de detalles y vea el cambio de estado
 }
 
 

@@ -692,19 +692,153 @@ export const projects: Project[] = [
     { id: 'PROJ-137', name: 'XXXI Bienal Nacional Artes Visuales RD 2025', area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 15136553.70 }
 ];
 
-export const historicalData: Record<Area, HistoricalData[]> = areas.reduce((acc, area, index) => {
-    const baseRequested = 100000 + (index * 15000);
-    const baseApproved = 80000 + (index * 12000);
-    acc[area] = [
-        { month: 'Enero', requested: baseRequested + 50000, approved: baseApproved + 40000 },
-        { month: 'Febrero', requested: baseRequested + 20000, approved: baseApproved + 10000 },
-        { month: 'Marzo', requested: baseRequested + 80000, approved: baseApproved + 75000 },
-        { month: 'Abril', requested: baseRequested + 60000, approved: baseApproved + 50000 },
-        { month: 'Mayo', requested: baseRequested + 110000, approved: baseApproved + 90000 },
-        { month: 'Junio', requested: baseRequested + 95000, approved: baseApproved },
-    ];
-    return acc;
-}, {} as Record<Area, HistoricalData[]>);
+export const historicalData: Record<Area, HistoricalData[]> = {
+    'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)': [
+        { month: 'Enero', requested: 150000, approved: 140000 },
+        { month: 'Febrero', requested: 120000, approved: 110000 },
+        { month: 'Marzo', requested: 180000, approved: 175000 },
+        { month: 'Abril', requested: 160000, approved: 150000 },
+        { month: 'Mayo', requested: 210000, approved: 190000 },
+        { month: 'Junio', requested: 195000, approved: 180000 },
+    ],
+    'Comisión Nacional Dominicana para la UNESCO': [
+        { month: 'Enero', requested: 165000, approved: 152000 },
+        { month: 'Febrero', requested: 135000, approved: 122000 },
+        { month: 'Marzo', requested: 195000, approved: 187000 },
+        { month: 'Abril', requested: 175000, approved: 162000 },
+        { month: 'Mayo', requested: 225000, approved: 202000 },
+        { month: 'Junio', requested: 210000, approved: 192000 },
+    ],
+    'Dirección Administrativa': [
+        { month: 'Enero', requested: 180000, approved: 164000 },
+        { month: 'Febrero', requested: 150000, approved: 134000 },
+        { month: 'Marzo', requested: 210000, approved: 199000 },
+        { month: 'Abril', requested: 190000, approved: 174000 },
+        { month: 'Mayo', requested: 240000, approved: 214000 },
+        { month: 'Junio', requested: 225000, approved: 204000 },
+    ],
+    'Dirección de Comunicaciones': [
+        { month: 'Enero', requested: 195000, approved: 176000 },
+        { month: 'Febrero', requested: 165000, approved: 146000 },
+        { month: 'Marzo', requested: 225000, approved: 211000 },
+        { month: 'Abril', requested: 205000, approved: 186000 },
+        { month: 'Mayo', requested: 255000, approved: 226000 },
+        { month: 'Junio', requested: 240000, approved: 216000 },
+    ],
+    'Dirección de Cultura Dominicana en el Exterior': [
+        { month: 'Enero', requested: 210000, approved: 188000 },
+        { month: 'Febrero', requested: 180000, approved: 158000 },
+        { month: 'Marzo', requested: 240000, approved: 223000 },
+        { month: 'Abril', requested: 220000, approved: 198000 },
+        { month: 'Mayo', requested: 270000, approved: 238000 },
+        { month: 'Junio', requested: 255000, approved: 228000 },
+    ],
+    'Dirección de Planificación y Desarrollo': [
+        { month: 'Enero', requested: 225000, approved: 200000 },
+        { month: 'Febrero', requested: 195000, approved: 170000 },
+        { month: 'Marzo', requested: 255000, approved: 235000 },
+        { month: 'Abril', requested: 235000, approved: 210000 },
+        { month: 'Mayo', requested: 285000, approved: 250000 },
+        { month: 'Junio', requested: 270000, approved: 240000 },
+    ],
+    'Dirección de Recursos Humanos': [
+        { month: 'Enero', requested: 240000, approved: 212000 },
+        { month: 'Febrero', requested: 210000, approved: 182000 },
+        { month: 'Marzo', requested: 270000, approved: 247000 },
+        { month: 'Abril', requested: 250000, approved: 222000 },
+        { month: 'Mayo', requested: 300000, approved: 262000 },
+        { month: 'Junio', requested: 285000, approved: 252000 },
+    ],
+    'Dirección de Revisión y Fiscalización': [
+        { month: 'Enero', requested: 255000, approved: 224000 },
+        { month: 'Febrero', requested: 225000, approved: 194000 },
+        { month: 'Marzo', requested: 285000, approved: 259000 },
+        { month: 'Abril', requested: 265000, approved: 234000 },
+        { month: 'Mayo', requested: 315000, approved: 274000 },
+        { month: 'Junio', requested: 300000, approved: 264000 },
+    ],
+    'Dirección de Tecnología de la Información y Comunicaciones': [
+        { month: 'Enero', requested: 270000, approved: 236000 },
+        { month: 'Febrero', requested: 240000, approved: 206000 },
+        { month: 'Marzo', requested: 300000, approved: 271000 },
+        { month: 'Abril', requested: 280000, approved: 246000 },
+        { month: 'Mayo', requested: 330000, approved: 286000 },
+        { month: 'Junio', requested: 315000, approved: 276000 },
+    ],
+    'Dirección Jurídica': [
+        { month: 'Enero', requested: 285000, approved: 248000 },
+        { month: 'Febrero', requested: 255000, approved: 218000 },
+        { month: 'Marzo', requested: 315000, approved: 283000 },
+        { month: 'Abril', requested: 295000, approved: 258000 },
+        { month: 'Mayo', requested: 345000, approved: 298000 },
+        { month: 'Junio', requested: 330000, approved: 288000 },
+    ],
+    'Gobernación Plaza de la Cultura': [
+        { month: 'Enero', requested: 300000, approved: 260000 },
+        { month: 'Febrero', requested: 270000, approved: 230000 },
+        { month: 'Marzo', requested: 330000, approved: 295000 },
+        { month: 'Abril', requested: 310000, approved: 270000 },
+        { month: 'Mayo', requested: 360000, approved: 310000 },
+        { month: 'Junio', requested: 345000, approved: 300000 },
+    ],
+    'Oficina de Acceso a la Información': [
+        { month: 'Enero', requested: 315000, approved: 272000 },
+        { month: 'Febrero', requested: 285000, approved: 242000 },
+        { month: 'Marzo', requested: 345000, approved: 307000 },
+        { month: 'Abril', requested: 325000, approved: 282000 },
+        { month: 'Mayo', requested: 375000, approved: 322000 },
+        { month: 'Junio', requested: 360000, approved: 312000 },
+    ],
+    'Viceministerio de Creatividad y Formación Artística': [
+        { month: 'Enero', requested: 330000, approved: 284000 },
+        { month: 'Febrero', requested: 300000, approved: 254000 },
+        { month: 'Marzo', requested: 360000, approved: 319000 },
+        { month: 'Abril', requested: 340000, approved: 294000 },
+        { month: 'Mayo', requested: 390000, approved: 334000 },
+        { month: 'Junio', requested: 375000, approved: 324000 },
+    ],
+    'Viceministerio de Desarrollo e Investigación Cultural': [
+        { month: 'Enero', requested: 345000, approved: 296000 },
+        { month: 'Febrero', requested: 315000, approved: 266000 },
+        { month: 'Marzo', requested: 375000, approved: 331000 },
+        { month: 'Abril', requested: 355000, approved: 306000 },
+        { month: 'Mayo', requested: 405000, approved: 346000 },
+        { month: 'Junio', requested: 390000, approved: 336000 },
+    ],
+    'Viceministerio de Identidad Cultural y Ciudadanía': [
+        { month: 'Enero', requested: 360000, approved: 308000 },
+        { month: 'Febrero', requested: 330000, approved: 278000 },
+        { month: 'Marzo', requested: 390000, approved: 343000 },
+        { month: 'Abril', requested: 370000, approved: 318000 },
+        { month: 'Mayo', requested: 420000, approved: 358000 },
+        { month: 'Junio', requested: 405000, approved: 348000 },
+    ],
+    'Viceministerio de Industrias Culturales': [
+        { month: 'Enero', requested: 375000, approved: 320000 },
+        { month: 'Febrero', requested: 345000, approved: 290000 },
+        { month: 'Marzo', requested: 405000, approved: 355000 },
+        { month: 'Abril', requested: 385000, approved: 330000 },
+        { month: 'Mayo', requested: 435000, approved: 370000 },
+        { month: 'Junio', requested: 420000, approved: 360000 },
+    ],
+    'Viceministerio de Patrimonio Cultural': [
+        { month: 'Enero', requested: 390000, approved: 332000 },
+        { month: 'Febrero', requested: 360000, approved: 302000 },
+        { month: 'Marzo', requested: 420000, approved: 367000 },
+        { month: 'Abril', requested: 400000, approved: 342000 },
+        { month: 'Mayo', requested: 450000, approved: 382000 },
+        { month: 'Junio', requested: 435000, approved: 372000 },
+    ],
+    'Viceministerio para la Descentralización y Coordinación Territorial': [
+        { month: 'Enero', requested: 405000, approved: 344000 },
+        { month: 'Febrero', requested: 375000, approved: 314000 },
+        { month: 'Marzo', requested: 435000, approved: 379000 },
+        { month: 'Abril', requested: 415000, approved: 354000 },
+        { month: 'Mayo', requested: 465000, approved: 394000 },
+        { month: 'Junio', requested: 450000, approved: 384000 },
+    ],
+};
+
 
 
 const initialRequests: BudgetRequest[] = [
@@ -906,7 +1040,14 @@ export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected' 
 export const deleteRequest = (id: string) => {
     const requestIndex = db.requests.findIndex(req => req.id === id);
     if (requestIndex > -1) {
-        db.requests.splice(requestIndex, 1);
+        // Soft delete by changing status to 'Archived' and adding a comment
+        const request = db.requests[requestIndex];
+        request.status = 'Archived';
+        request.comments.push({
+            user: getCurrentUser(),
+            text: 'Solicitud eliminada y movida a la papelera.',
+            createdAt: new Date().toISOString(),
+        });
         return true;
     }
     return false;
