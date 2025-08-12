@@ -1,7 +1,14 @@
 export function Logo() {
   return (
-    <div className="flex items-center justify-center p-2 font-headline text-lg font-bold text-sidebar-foreground group-data-[state=expanded]:w-full group-data-[state=expanded]:justify-center group-data-[state=expanded]:gap-2">
-      <img src="https://uxkit.digital.gob.do/images/gob-icon.svg" alt="Logo del Gobierno" className="h-8 w-8 transition-all group-data-[state=expanded]:h-10 group-data-[state=expanded]:w-10" />
+    <div className="flex flex-col items-center justify-center p-2 text-sidebar-foreground">
+      <img src="https://uxkit.digital.gob.do/images/gob-icon.svg" alt="Logo del Gobierno" className="h-10 w-10 transition-all group-data-[state=expanded]:h-16 group-data-[state=expanded]:w-16" />
+      <div className="hidden group-data-[state=expanded]:flex flex-col items-center text-center mt-2">
+          <span className="text-sm font-light tracking-widest text-sidebar-foreground/90">GOBIERNO DE LA</span>
+          <span className="text-lg font-bold tracking-wider text-sidebar-foreground">REPÚBLICA DOMINICANA</span>
+          <hr className="w-24 my-3 border-t-2 border-red-600" />
+          <span className="text-lg font-bold text-red-600 tracking-wide">MINISTERIO DE</span>
+          <span className="text-lg font-bold text-red-600 tracking-wide">CULTURA</span>
+      </div>
     </div>
   );
 }
