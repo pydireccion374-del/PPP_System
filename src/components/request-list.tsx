@@ -89,7 +89,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
     }
   }
 
-  const statuses: (BudgetRequest['status'] | 'all')[] = ['all', 'En revisión', 'Pending', 'Approved', 'Rejected', 'Requiere Modificación', 'Archived'];
+  const statuses: (BudgetRequest['status'] | 'all')[] = ['all', 'En revisión', 'Pending', 'Approved', 'Rejected', 'Requiere Modificación'];
 
   const getStatusFilterClass = (status: BudgetRequest['status'] | 'all') => {
     if (statusFilter !== status) return 'bg-transparent';
