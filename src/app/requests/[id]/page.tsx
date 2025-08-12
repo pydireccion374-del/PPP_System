@@ -263,7 +263,6 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                 </CardContent>
             </Card>
           )}
-          {showAiButton && <AiSuggestionButton request={request} />}
           {showAdminActions && (
              <Card>
                 <CardHeader>
@@ -274,6 +273,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                 </CardContent>
             </Card>
            )}
+          {showAiButton && <AiSuggestionButton request={request} />}
           <Card>
             <CardHeader>
               <CardTitle className="font-headline">Datos Históricos</CardTitle>
