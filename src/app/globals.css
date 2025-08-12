@@ -34,7 +34,7 @@
     --color-pending: 45 93% 47%; /* Amarillo */
     --color-modification: 25 95% 53%; /* Naranja */
     --color-in-review: 210 100% 50%; /* Azul claro */
-    --color-archived: 215 16% 47%; /* Gris */
+    --color-archived: 260 60% 65%; /* Morado */
     --sidebar-background: 210 82% 33%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 210 40% 98%;
@@ -75,7 +75,7 @@
     --color-pending: 45 93% 47%; /* Amarillo */
     --color-modification: 25 95% 53%; /* Naranja */
     --color-in-review: 210 100% 50%; /* Azul claro */
-    --color-archived: 215 16% 47%; /* Gris */
+    --color-archived: 260 60% 65%; /* Morado */
     --sidebar-background: 210 82% 33%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 210 40% 98%;
