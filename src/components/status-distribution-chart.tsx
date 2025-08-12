@@ -75,32 +75,6 @@ export function StatusDistributionChart({ data }: StatusDistributionChartProps) 
             outerRadius={100}
             innerRadius={60}
             labelLine={false}
-            label={({
-              cy,
-              cx,
-              midAngle,
-              innerRadius,
-              outerRadius,
-              percent,
-            }) => {
-              const RADIAN = Math.PI / 180
-              const radius = innerRadius + (outerRadius - innerRadius) * 0.5
-              const x = (cx || 0) + radius * Math.cos(-midAngle * RADIAN)
-              const y = (cy || 0) + radius * Math.sin(-midAngle * RADIAN)
-
-              return (
-                <text
-                  x={x}
-                  y={y}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  fill="white"
-                  className="text-sm font-bold"
-                >
-                  {`${(percent * 100).toFixed(0)}%`}
-                </text>
-              )
-            }}
           />
            <ChartLegend
             content={<ChartLegendContent nameKey="name" />}
