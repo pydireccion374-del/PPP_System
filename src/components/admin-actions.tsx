@@ -29,12 +29,12 @@ const initialState = {
   success: false,
 };
 
-type ActionStatus = BudgetRequest['status'] | 'Eliminar';
+type ActionStatus = Exclude<BudgetRequest['status'], 'Pending'> | 'Eliminar';
 
 
 export function AdminActions({ requestId, currentStatus }: { requestId: string, currentStatus: BudgetRequest['status'] }) {
   const [deleteState, deleteFormAction] = useActionState(deleteRequestAction.bind(null, requestId), undefined);
-  const [statusUpdateState, statusUpdateFormAction] = useActionState(updateRequestStatusAction.bind(null, requestId), initialState);
+  const [statusUpdateState, statusUpdateFormAction, isPending] = useActionState(updateRequestStatusAction.bind(null, requestId), initialState);
   
   const [selectedAction, setSelectedAction] = useState<ActionStatus | null>(null);
   const { toast } = useToast();
@@ -148,7 +148,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string, 
             )}
 
             <div className="flex gap-2">
-                <Button type="submit" size="sm" className="flex-1">Confirmar</Button>
+                <Button type="submit" size="sm" className="flex-1" disabled={isPending}>{isPending ? "Confirmando..." : "Confirmar"}</Button>
                 <Button type="button" variant="ghost" size="sm" onClick={() => setSelectedAction(null)} className="flex-1">Cancelar</Button>
             </div>
          </form>
@@ -163,8 +163,8 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string, 
             {showInReviewAction && (
                 <form action={statusUpdateFormAction}>
                      <input type="hidden" name="status" value="En revisión" />
-                     <Button type="submit" variant="outline" className="w-full">
-                        <FileSearch className="mr-2" /> Marcar como "En revisión"
+                     <Button type="submit" variant="outline" className="w-full" disabled={isPending}>
+                        <FileSearch className="mr-2" /> {isPending && selectedAction === 'En revisión' ? 'Marcando...' : 'Marcar como "En revisión"'}
                     </Button>
                 </form>
             )}
@@ -173,8 +173,8 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string, 
                  <form action={statusUpdateFormAction}>
                   <input type="hidden" name="status" value="Archived" />
                   <input type="hidden" name="comment" value="Solicitud archivada por un administrador." />
-                  <Button type="submit" variant="outline" className="w-full mt-2">
-                    <Archive className="mr-2" /> Archivar Solicitud
+                  <Button type="submit" variant="outline" className="w-full mt-2" disabled={isPending}>
+                    <Archive className="mr-2" /> {isPending && selectedAction === 'Archived' ? 'Archivando...' : 'Archivar Solicitud'}
                   </Button>
                 </form>
             )}

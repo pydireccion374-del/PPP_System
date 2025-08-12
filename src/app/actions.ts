@@ -197,7 +197,8 @@ export async function updateRequestStatusAction(id: string, prevState: any, form
   revalidatePath('/requests');
   revalidatePath(`/requests/${id}`);
   
-  return { success: true };
+  // Redirect to refresh the page and show the updated status
+  redirect(`/requests/${id}`);
 }
 
 export async function deleteRequestAction(id: string) {
