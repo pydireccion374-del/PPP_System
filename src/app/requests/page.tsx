@@ -34,16 +34,16 @@ export default function RequestsPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
+        <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total de Solicitudes</CardTitle>
-                <Package className="h-6 w-6 text-muted-foreground" />
+                <Package className="h-6 w-6 text-primary" />
             </CardHeader>
             <CardContent>
                 <div className="text-2xl font-bold">{totalRequests}</div>
             </CardContent>
         </Card>
-        <Card>
+        <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Aprobadas</CardTitle>
                 <CheckCircle className="h-6 w-6 text-green-500" />
@@ -52,7 +52,7 @@ export default function RequestsPage() {
                 <div className="text-2xl font-bold">{approvedRequests}</div>
             </CardContent>
         </Card>
-        <Card>
+        <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Pendientes</CardTitle>
                 <Hourglass className="h-6 w-6 text-yellow-500" />
@@ -61,7 +61,7 @@ export default function RequestsPage() {
                 <div className="text-2xl font-bold">{pendingRequests}</div>
             </CardContent>
         </Card>
-        <Card>
+        <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Rechazadas</CardTitle>
                 <XCircle className="h-6 w-6 text-red-500" />
