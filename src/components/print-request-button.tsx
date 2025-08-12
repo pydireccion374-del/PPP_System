@@ -33,11 +33,11 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         
         body { 
           font-family: 'PT Sans', sans-serif;
-          margin: 1.5cm; /* Reduced margins */
-          font-size: 10pt; /* Reduced font size */
-          line-height: 1.15;
-          width: 21.59cm; /* Letter width */
-          height: 27.94cm; /* Letter height */
+          margin: 1cm; /* Compact margins */
+          font-size: 10pt; 
+          line-height: 1.2;
+          width: 21.59cm; 
+          height: 27.94cm; 
         }
         .print-container {
             width: 100%;
@@ -56,17 +56,21 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             border-collapse: collapse;
             margin-top: 0.5rem;
             margin-bottom: 0.5rem;
+            font-size: 9pt;
         }
         th, td {
             border: 1px solid #ccc;
-            padding: 4px; /* Reduced padding */
+            padding: 4px; 
             text-align: left;
+            vertical-align: top;
         }
         th {
             background-color: #f2f2f2;
         }
         .grid { display: grid; }
         .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .gap-2 { gap: 0.5rem; }
         .gap-4 { gap: 1rem; }
         .gap-8 { gap: 2rem; }
         .mb-1 { margin-bottom: 0.25rem; }
@@ -91,6 +95,26 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .h-10 { height: 2.5rem; }
         .my-4 { margin-top: 1rem; margin-bottom: 1rem; }
         hr { border: 0; border-top: 1px solid #e5e7eb; }
+        
+        .field-group {
+            margin-bottom: 0.5rem;
+        }
+        .field-label {
+            font-size: 8pt;
+            font-weight: 600;
+            margin-bottom: 2px;
+            color: #333;
+        }
+        .field-box {
+            border: 1px solid #ccc;
+            padding: 4px 6px;
+            border-radius: 4px;
+            min-height: 20px;
+            background-color: #f9f9f9;
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
     `);
     printWindow.document.write('</style>');
     printWindow.document.write('</head><body>');
@@ -114,60 +138,66 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                 <img src="https://uxkit.digital.gob.do/images/gob-icon.svg" alt="Logo del Gobierno" className="h-full" />
             </div>
             <div className="text-right">
-                <h1 className="font-bold text-lg">Solicitud de Presupuesto</h1>
-                <p className="text-sm">{request.id}</p>
+                <h1 className="font-bold text-lg">Formulario de Solicitud de Presupuesto</h1>
             </div>
         </header>
         <main>
-            <div className="grid grid-cols-2 gap-4 mb-4">
-                <div>
-                    <h2 className="font-semibold mb-1">Área Solicitante</h2>
-                    <p className="text-sm">{request.area}</p>
+            <div className="grid grid-cols-3 gap-2 mb-4">
+                 <div className="field-group">
+                    <div className="field-label">ID de Solicitud</div>
+                    <div className="field-box">{request.id}</div>
                 </div>
-                 <div className="text-right">
-                    <h2 className="font-semibold mb-1">Fecha de Solicitud</h2>
-                    <p className="text-sm">{new Date(request.createdAt).toLocaleDateString()}</p>
+                 <div className="field-group">
+                    <div className="field-label">Fecha de Solicitud</div>
+                    <div className="field-box">{new Date(request.createdAt).toLocaleDateString()}</div>
                 </div>
-                 <div>
-                    <h2 className="font-semibold mb-1">Solicitante</h2>
-                    <p className="text-sm">{request.requester.name}</p>
+                 <div className="field-group">
+                    <div className="field-label">Estado</div>
+                    <div className="field-box">{request.status}</div>
                 </div>
-                <div className="text-right">
-                    <h2 className="font-semibold mb-1">Estado</h2>
-                    <p className="text-sm">{request.status}</p>
+                 <div className="field-group full-width">
+                    <div className="field-label">Área Solicitante</div>
+                    <div className="field-box">{request.area}</div>
+                </div>
+                 <div className="field-group full-width">
+                    <div className="field-label">Proyecto</div>
+                    <div className="field-box">{request.proyecto || 'N/A'}</div>
+                </div>
+                <div className="field-group full-width">
+                    <div className="field-label">Solicitante</div>
+                    <div className="field-box">{request.requester.name}</div>
                 </div>
             </div>
 
             <hr className="my-4" />
-
-            <div className="grid grid-cols-2 gap-4 mb-4">
-                 <div>
-                    <h2 className="font-semibold mb-1">Monto Solicitado</h2>
-                    <p className="font-bold text-base">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.amount)}</p>
+            
+             <div className="grid grid-cols-2 gap-2 mb-4">
+                 <div className="field-group">
+                    <div className="field-label">Monto Solicitado (DOP)</div>
+                    <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.amount)}</div>
                 </div>
                 {request.assignedAmount != null && (
-                     <div className="text-right">
-                        <h2 className="font-semibold mb-1">Monto Asignado</h2>
-                        <p className="font-bold text-base">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.assignedAmount)}</p>
+                     <div className="field-group">
+                        <div className="field-label">Monto Asignado (DOP)</div>
+                        <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.assignedAmount)}</div>
                     </div>
                 )}
             </div>
 
-             <div>
-                <h2 className="font-semibold mb-1">Justificación</h2>
-                <p className="text-sm">{request.justification}</p>
+             <div className="field-group full-width mb-4">
+                <div className="field-label">Justificación</div>
+                <div className="field-box" style={{minHeight: '60px'}}>{request.justification}</div>
             </div>
 
-             <hr className="my-4" />
-
             <div>
-                <h2 className="font-semibold mb-2">Rubros Solicitados</h2>
+                <h2 className="font-semibold mb-2 text-base">Desglose de Rubros</h2>
                  <table>
                     <thead>
                         <tr>
                             <th>Cuenta presupuestaria</th>
                             <th>Rubro</th>
                             <th className="text-center">Cantidad</th>
+                            <th className="text-right">Precio Unit. (DOP)</th>
                             <th className="text-right">Total (DOP)</th>
                         </tr>
                     </thead>
@@ -177,6 +207,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                                 <td className="text-xs">{item.accountId}</td>
                                 <td>{item.name}</td>
                                 <td className="text-center">{item.quantity}</td>
+                                <td className="text-right">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.unitPrice)}</td>
                                 <td className="text-right">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}</td>
                             </tr>
                         ))}
@@ -188,12 +219,11 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                  <>
                     <hr className="my-4" />
                     <div>
-                        <h2 className="font-semibold mb-2">Comentarios</h2>
+                        <h2 className="font-semibold mb-2 text-base">Comentarios</h2>
                         {request.comments.map((comment, index) => (
-                            <div key={index} className="mb-2">
-                                <p className="font-semibold">{comment.user.name}</p>
-                                <p className="text-sm">{comment.text}</p>
-                                <p className="text-xs">{new Date(comment.createdAt).toLocaleString()}</p>
+                            <div key={index} className="mb-2 text-sm field-box">
+                                <p><span className="font-semibold">{comment.user.name}:</span> {comment.text}</p>
+                                <p className="text-xs text-right">{new Date(comment.createdAt).toLocaleString()}</p>
                             </div>
                         ))}
                     </div>
@@ -231,7 +261,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             <DialogTitle>Previsualización de Impresión</DialogTitle>
             </DialogHeader>
             <div className="flex-grow overflow-auto border rounded-lg p-4 bg-gray-100">
-               <div className="bg-white shadow-lg mx-auto" style={{width: '21.59cm', height: '27.94cm'}}>
+               <div className="bg-white shadow-lg mx-auto" style={{width: '21.59cm', height: '27.94cm', padding: '1cm'}}>
                   <PrintContent />
                </div>
             </div>
