@@ -6,7 +6,6 @@ import { RequestList } from '@/components/request-list';
 import { getRequests } from '@/lib/data';
 import type { BudgetRequest } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { StatusDistributionChart } from '@/components/status-distribution-chart';
 
 export default function RequestsPage() {
   const requests: BudgetRequest[] = getRequests();
@@ -16,23 +15,6 @@ export default function RequestsPage() {
   const pendingRequests = requests.filter(r => r.status === 'Pending').length;
   const rejectedRequests = requests.filter(r => r.status === 'Rejected').length;
   
-  const approvedAmount = requests
-    .filter(r => r.status === 'Approved')
-    .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
-  const pendingAmount = requests
-    .filter(r => r.status === 'Pending')
-    .reduce((sum, r) => sum + r.amount, 0);
-  const rejectedAmount = requests
-    .filter(r => r.status === 'Rejected')
-    .reduce((sum, r) => sum + r.amount, 0);
-
-  const chartData = [
-    { name: 'Aprobadas', value: approvedAmount, fill: 'var(--color-approved)' },
-    { name: 'Pendientes', value: pendingAmount, fill: 'var(--color-pending)' },
-    { name: 'Rechazadas', value: rejectedAmount, fill: 'var(--color-rejected)' },
-  ];
-
-
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
@@ -97,15 +79,6 @@ export default function RequestsPage() {
             </CardHeader>
             <CardContent>
                 <RequestList requests={requests} />
-            </CardContent>
-        </Card>
-        <Card>
-            <CardHeader>
-                <CardTitle>Distribución por Presupuesto</CardTitle>
-                <CardDescription>Visualización de la distribución del presupuesto por estado.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <StatusDistributionChart data={chartData} />
             </CardContent>
         </Card>
       </div>
