@@ -54,7 +54,6 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [popoverOpen, setPopoverOpen] = useState<boolean[]>(items.map(() => false));
   const [denominacionPopoverOpen, setDenominacionPopoverOpen] = useState<boolean[]>(items.map(() => false));
-  const [showNoFundsAlert, setShowNoFundsAlert] = useState(false);
   const [searchQueries, setSearchQueries] = useState<string[]>(items.map(() => ''));
 
 
@@ -100,6 +99,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 
 
   const budgetExceeded = availableProjectBudget != null && totalAmount > availableProjectBudget;
+  const [showNoFundsAlert, setShowNoFundsAlert] = useState(false);
 
   useEffect(() => {
     if (state?.errors) {
@@ -294,7 +294,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
           <div>
              <h3 className="text-lg font-medium mb-2">Rubros del Presupuesto</h3>
              <div className="space-y-4">
-                <div className="grid grid-cols-[150px_minmax(0,1.5fr)_minmax(0,1.5fr)_100px_150px_150px_auto] gap-2 items-center text-sm font-medium text-muted-foreground px-1">
+                <div className="grid grid-cols-[120px_minmax(0,1.5fr)_minmax(0,1.5fr)_100px_150px_150px_auto] gap-2 items-center text-sm font-medium text-muted-foreground px-1">
                   <div>Código</div>
                   <div>Denominación</div>
                   <div>Detalle del Rubro</div>
@@ -309,7 +309,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                     );
 
                     return (
-                    <div key={index} className="grid grid-cols-[150px_minmax(0,1.5fr)_minmax(0,1.5fr)_100px_150px_150px_auto] gap-2 items-center">
+                    <div key={index} className="grid grid-cols-[120px_minmax(0,1.5fr)_minmax(0,1.5fr)_100px_150px_150px_auto] gap-2 items-center">
                         <Popover open={popoverOpen[index]} onOpenChange={(open) => togglePopover(index, open, 'codigo')}>
                              <Tooltip>
                                 <TooltipTrigger asChild>
@@ -390,32 +390,32 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                             </Tooltip>
                             <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                                 <Command>
-                                <Input 
-                                  placeholder="Buscar denominación..."
-                                  value={searchQueries[index]}
-                                  onChange={(e) => handleSearchQueryChange(index, e.target.value)}
-                                  className="m-1 w-[calc(100%-0.5rem)]"
-                                />
-                                <CommandEmpty>No se encontró la denominación.</CommandEmpty>
-                                <CommandList>
-                                <CommandGroup>
-                                    {filteredAccounts.map((account) => (
-                                    <CommandItem
-                                        key={account.name}
-                                        value={account.name}
-                                        onSelect={(currentValue) => {
-                                            handleItemChange(index, 'name', currentValue === item.name ? '' : currentValue);
-                                            togglePopover(index, false, 'denominacion');
-                                        }}
-                                    >
-                                        <Check
-                                            className={`mr-2 h-4 w-4 ${item.name === account.name ? "opacity-100" : "opacity-0"}`}
-                                        />
-                                        <span>{account.name}</span>
-                                    </CommandItem>
-                                    ))}
-                                </CommandGroup>
-                                </CommandList>
+                                  <Input 
+                                    placeholder="Buscar denominación..."
+                                    value={searchQueries[index]}
+                                    onChange={(e) => handleSearchQueryChange(index, e.target.value)}
+                                    className="m-1 w-[calc(100%-0.5rem)]"
+                                  />
+                                  <CommandList>
+                                    <CommandEmpty>No se encontró la denominación.</CommandEmpty>
+                                    <CommandGroup>
+                                        {filteredAccounts.map((account) => (
+                                        <CommandItem
+                                            key={account.name}
+                                            value={account.name}
+                                            onSelect={(currentValue) => {
+                                                handleItemChange(index, 'name', currentValue === item.name ? '' : currentValue);
+                                                togglePopover(index, false, 'denominacion');
+                                            }}
+                                        >
+                                            <Check
+                                                className={`mr-2 h-4 w-4 ${item.name === account.name ? "opacity-100" : "opacity-0"}`}
+                                            />
+                                            <span>{account.name}</span>
+                                        </CommandItem>
+                                        ))}
+                                    </CommandGroup>
+                                  </CommandList>
                                 </Command>
                             </PopoverContent>
                         </Popover>
@@ -593,3 +593,5 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     </TooltipProvider>
   );
 }
+
+    
