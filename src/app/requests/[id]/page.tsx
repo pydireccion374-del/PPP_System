@@ -93,7 +93,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
             Volver a Solicitudes
           </Link>
         </Button>
-        {request.status === 'Approved' && <PrintRequestButton request={request} />}
+        {(request.status === 'Approved' || request.status === 'Archived') && <PrintRequestButton request={request} />}
       </div>
 
        {canEdit && (
