@@ -40,7 +40,7 @@ export default function RequestsPage() {
                 <Package className="h-6 w-6 text-primary" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">{totalRequests}</div>
+                <div className="text-2xl font-bold text-primary">{totalRequests}</div>
             </CardContent>
         </Card>
         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
@@ -49,7 +49,7 @@ export default function RequestsPage() {
                 <CheckCircle className="h-6 w-6 text-green-500" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">{approvedRequests}</div>
+                <div className="text-2xl font-bold text-green-500">{approvedRequests}</div>
             </CardContent>
         </Card>
         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
@@ -58,7 +58,7 @@ export default function RequestsPage() {
                 <Hourglass className="h-6 w-6 text-yellow-500" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">{pendingRequests}</div>
+                <div className="text-2xl font-bold text-yellow-500">{pendingRequests}</div>
             </CardContent>
         </Card>
         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
@@ -67,7 +67,7 @@ export default function RequestsPage() {
                 <XCircle className="h-6 w-6 text-red-500" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">{rejectedRequests}</div>
+                <div className="text-2xl font-bold text-red-500">{rejectedRequests}</div>
             </CardContent>
         </Card>
       </div>
