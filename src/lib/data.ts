@@ -217,7 +217,7 @@ export const historicalData: Record<Area, HistoricalData[]> = areas.reduce((acc,
 }, {} as Record<Area, HistoricalData[]>);
 
 
-export const requests: BudgetRequest[] = [
+const initialRequests: BudgetRequest[] = [
     {
       id: 'REQ-001',
       area: 'Dirección de Comunicaciones',
@@ -314,7 +314,7 @@ export const requests: BudgetRequest[] = [
 
 // Simulate a database
 let db = {
-  requests,
+  requests: [...initialRequests],
   projects
 };
 
