@@ -33,8 +33,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
   }
   
   const selectedProject = request.proyecto ? projects.find(p => p.name === request.proyecto) : null;
-  const committedBudgetForProject = 0; // In a real scenario, this would be calculated.
-
+  
   const handlePrint = () => {
     const printContent = document.getElementById('print-content-wrapper');
     if (!printContent) return;
@@ -90,7 +89,8 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .grid { display: grid; }
         .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .gap-1 { gap: 0.25rem; }
+        .gap-x-2 { column-gap: 0.5rem; }
+        .gap-y-1 { row-gap: 0.25rem; }
         .gap-2 { gap: 0.5rem; }
         .gap-4 { gap: 1rem; }
         .gap-8 { gap: 2rem; }
@@ -120,13 +120,12 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .flex { display: flex; }
         .flex-col { flex-direction: column; }
         .justify-between { justify-content: space-between; }
-        .items-center { align-items: center; }
-        .h-10 { height: 2.5rem; }
-        .w-10 { width: 2.5rem; }
+        .items-center { align-items-center; }
+        .items-start { align-items: flex-start; }
         .h-16 { height: 4rem; }
         .w-16 { width: 4rem; }
+        .my-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
         .my-2 { margin-top: 0.5rem; margin-bottom: 0.5rem; }
-        .my-4 { margin-top: 1rem; margin-bottom: 1rem; }
         .text-red-600 { color: #DC2626; }
         hr { border: 0; border-top-width: 2px; border-top-style: solid; border-color: #e5e7eb; }
         
@@ -168,14 +167,14 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
   const PrintContent = () => (
      <div className="print-container">
         <header className="mb-2">
-             <div className="flex items-center gap-4">
-                <div className="h-16 w-16">
+             <div className="flex items-start gap-4">
+                <div className="h-16 w-16 flex-shrink-0">
                     <img src="https://uxkit.digital.gob.do/images/gob-icon.svg" alt="Logo del Gobierno" className="h-full w-full" />
                 </div>
                 <div className="flex flex-col text-left">
                     <span className="text-xs font-light tracking-wider">GOBIERNO DE LA</span>
                     <span className="text-base font-bold tracking-wide">REPÚBLICA DOMINICANA</span>
-                    <hr className="w-full my-1" style={{borderColor: '#DC2626', borderTopWidth: '2px'}} />
+                    <hr className="w-full my-1" style={{borderColor: '#DC2626', borderTopWidth: '2px', borderTopStyle: 'solid'}} />
                     <span className="text-base font-bold text-red-600">MINISTERIO DE</span>
                     <span className="text-base font-bold text-red-600">CULTURA</span>
                 </div>
