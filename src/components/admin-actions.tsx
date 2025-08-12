@@ -49,7 +49,6 @@ function SubmitButton({ action }: { action: ActionStatus | null }) {
 
 
 export function AdminActions({ requestId, currentStatus }: { requestId: string; currentStatus: BudgetRequest['status'] }) {
-  const [deleteState, deleteFormAction] = useActionState(deleteRequestAction.bind(null, requestId), undefined);
   const [updateState, updateFormAction] = useActionState(updateRequestStatusAction.bind(null, requestId), undefined);
   
   const [selectedAction, setSelectedAction] = useState<ActionStatus | null>(null);
@@ -203,7 +202,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                     <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <form action={deleteFormAction}>
+                    <form action={deleteRequestAction.bind(null, requestId)}>
                         <AlertDialogAction type="submit">Continuar</AlertDialogAction>
                     </form>
                     </AlertDialogFooter>
