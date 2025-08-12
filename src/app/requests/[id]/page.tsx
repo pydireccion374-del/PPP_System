@@ -42,7 +42,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
     notFound();
   }
 
-  const getStatusVariant = (status: BudgetRequest['status']) => {
+  const getStatusVariant = (status: BudgetRequest['status']): "success" | "destructive" | "warning" | "pending" => {
     switch (status) {
       case 'Approved':
         return 'success';
@@ -50,11 +50,11 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
         return 'destructive';
       case 'Pending':
       case 'En revisión':
-        return 'secondary';
+        return 'pending';
       case 'Requiere Modificación':
         return 'warning';
       default:
-        return 'secondary';
+        return 'pending';
     }
   };
   

@@ -29,9 +29,10 @@
     --chart-3: 30 80% 50%;
     --chart-4: 0 70% 60%;
     --chart-5: 280 70% 60%;
-    --color-approved: 142.1 76.2% 36.3%; /* Verde */
-    --color-pending: 47.9 95.8% 53.1%;  /* Amarillo */
-    --color-rejected: 0 84.2% 60.2%;   /* Rojo */
+    --color-approved: 120 100% 35%; /* Verde */
+    --color-rejected: 0 100% 50%;   /* Rojo */
+    --color-pending: 210 10% 60%; /* Gris */
+    --color-modification: 30 100% 50%; /* Naranja */
     --sidebar-background: 210 82% 33%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 210 40% 98%;
@@ -67,9 +68,10 @@
     --chart-3: 30 80% 50%;
     --chart-4: 0 70% 60%;
     --chart-5: 280 70% 60%;
-    --color-approved: 142.1 76.2% 36.3%; /* Verde */
-    --color-pending: 47.9 95.8% 53.1%;  /* Amarillo */
-    --color-rejected: 0 84.2% 60.2%;   /* Rojo */
+    --color-approved: 120 100% 35%; /* Verde */
+    --color-rejected: 0 100% 50%;   /* Rojo */
+    --color-pending: 210 10% 60%; /* Gris */
+    --color-modification: 30 100% 50%; /* Naranja */
     --sidebar-background: 210 82% 33%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 210 40% 98%;

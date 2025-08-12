@@ -53,7 +53,7 @@ export function RequestList({ requests }: RequestListProps) {
     return statusMatch && areaMatch;
   });
 
-  const getStatusVariant = (status: BudgetRequest['status']) => {
+  const getStatusVariant = (status: BudgetRequest['status']): "success" | "destructive" | "warning" | "pending" => {
     switch (status) {
       case 'Approved':
         return 'success';
@@ -61,11 +61,11 @@ export function RequestList({ requests }: RequestListProps) {
         return 'destructive';
       case 'Pending':
       case 'En revisión':
-        return 'secondary';
+        return 'pending';
       case 'Requiere Modificación':
         return 'warning';
       default:
-        return 'secondary';
+        return 'pending';
     }
   };
 
