@@ -110,6 +110,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .mb-4 { margin-bottom: 1rem; }
         .mt-2 { margin-top: 0.5rem; }
         .mt-4 { margin-top: 1rem; }
+        .mt-8 { margin-top: 2rem; }
         .mt-12 { margin-top: 3rem; }
         .font-bold { font-weight: 700; }
         .font-semibold { font-weight: 600; }
@@ -125,12 +126,14 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .text-center { text-align: center; }
         .mx-auto { margin-left: auto; margin-right: auto; }
         .pt-2 { padding-top: 0.5rem; }
+        .pt-4 { padding-top: 1rem; }
         .border-t { border-top-width: 1px; border-top-style: solid; border-top-color: black; }
         .w-1\\/2 { width: 50%; }
         .w-20 { width: 5rem; }
         .flex { display: flex; }
         .flex-col { flex-direction: column; }
         .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
         .items-center { align-items: center; }
         .items-start { align-items: flex-start; }
         .h-16 { height: 4rem; }
@@ -139,6 +142,8 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .my-2 { margin-top: 0.5rem; margin-bottom: 0.5rem; }
         .text-red-600 { color: #EE2A24; }
         .text-gob-blue { color: #003876; }
+        .text-gob-grey { color: #555; }
+        .text-gob-orange { color: #F58220; }
         
         .field-group {
             margin-bottom: 0.25rem;
@@ -280,6 +285,15 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                     <div className="border-t w-1/2 mx-auto pt-2 text-xs">Gestor del Presupuesto</div>
                 </div>
              </div>
+            <div className="text-center text-xs mt-8 pt-4 border-t">
+                <p className="text-gob-blue">
+                    Av. George Washington esq. Presidente Vicini Burgos, Santo Domingo, República Dominicana.
+                </p>
+                <div className="flex justify-center items-center gap-2">
+                    <p className="text-gob-grey">Teléfono: 809-221-4141</p>
+                    <p className="font-bold text-gob-orange">CULTURA.GOB.DO</p>
+                </div>
+            </div>
         </footer>
     </div>
   )
@@ -323,3 +337,4 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     
 
     
+
