@@ -10,13 +10,13 @@ import { areas, areaDetails } from '@/lib/data';
 import type { BudgetItem } from '@/lib/types';
 
 const BudgetItemSchema = z.object({
-  accountId: z.string().min(1, "La cuenta presupuestaria es requerida."),
-  name: z.string().min(1, "El nombre del rubro es requerido."),
+  accountId: z.string().min(1, "El código es requerido."),
+  name: z.string().min(1, "La denominación es requerida."),
   quantity: z.coerce.number().min(1, "La cantidad debe ser al menos 1."),
   unitPrice: z.coerce.number().min(0.01, "El precio unitario debe ser al menos 0.01."),
   total: z.coerce.number(),
 }).refine(item => accountingAccounts.some(acc => acc.id === item.accountId), {
-  message: "La cuenta presupuestaria no es válida.",
+  message: "El código no es válido.",
   path: ['accountId'],
 });
 

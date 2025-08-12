@@ -156,10 +156,10 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                                 <TableRow>
                                     <TableHead>
                                         <div className="flex items-center gap-1">
-                                           <Hash className="size-3" /> Cuenta presupuestaria
+                                           <Hash className="size-3" /> Código
                                         </div>
                                     </TableHead>
-                                    <TableHead>Rubro</TableHead>
+                                    <TableHead>Denominación</TableHead>
                                     <TableHead className="text-center">Cantidad</TableHead>
                                     <TableHead className="text-right">Total (DOP)</TableHead>
                                 </TableRow>

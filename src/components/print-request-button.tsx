@@ -194,8 +194,8 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                  <table>
                     <thead>
                         <tr>
-                            <th>Cuenta presupuestaria</th>
-                            <th>Rubro</th>
+                            <th>Código</th>
+                            <th>Denominación</th>
                             <th className="text-center">Cantidad</th>
                             <th className="text-right">Precio Unit. (DOP)</th>
                             <th className="text-right">Total (DOP)</th>
