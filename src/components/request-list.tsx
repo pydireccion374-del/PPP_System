@@ -28,9 +28,10 @@ import { Label } from './ui/label';
 
 interface RequestListProps {
   requests: BudgetRequest[];
+  disableStatusFilter?: boolean;
 }
 
-export function RequestList({ requests }: RequestListProps) {
+export function RequestList({ requests, disableStatusFilter = false }: RequestListProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -52,7 +53,7 @@ export function RequestList({ requests }: RequestListProps) {
   };
 
   const filteredRequests = requests.filter(request => {
-    const statusMatch = statusFilter === 'all' || request.status === statusFilter;
+    const statusMatch = disableStatusFilter || statusFilter === 'all' || request.status === statusFilter;
     const areaMatch = areaFilter === 'all' || request.area === areaFilter;
     return statusMatch && areaMatch;
   });
@@ -130,20 +131,22 @@ export function RequestList({ requests }: RequestListProps) {
                 </Select>
             </div>
          </div>
-         <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm font-medium text-muted-foreground">Estado:</span>
-            {statuses.map(s => (
-                <Button
-                key={s}
-                variant={'outline'}
-                size="sm"
-                onClick={() => handleFilterChange('status', s)}
-                className={cn('capitalize h-8 px-3', getStatusFilterClass(s))}
-                >
-                {s === 'all' ? 'Todos' : translateStatus(s as BudgetRequest['status'])}
-                </Button>
-            ))}
-         </div>
+         {!disableStatusFilter && (
+            <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-sm font-medium text-muted-foreground">Estado:</span>
+                {statuses.map(s => (
+                    <Button
+                    key={s}
+                    variant={'outline'}
+                    size="sm"
+                    onClick={() => handleFilterChange('status', s)}
+                    className={cn('capitalize h-8 px-3', getStatusFilterClass(s))}
+                    >
+                    {s === 'all' ? 'Todos' : translateStatus(s as BudgetRequest['status'])}
+                    </Button>
+                ))}
+            </div>
+         )}
       </div>
 
        <div className="rounded-lg border">

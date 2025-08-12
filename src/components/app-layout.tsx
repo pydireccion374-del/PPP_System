@@ -18,6 +18,7 @@ import {
 import {
   LayoutDashboard,
   PlusCircle,
+  Trash2,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
@@ -38,8 +39,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const currentUser = getCurrentUser();
 
-  const isDashboardActive = (pathname === '/requests' || pathname.startsWith('/requests/')) ;
+  const isDashboardActive = (pathname === '/requests' || pathname.startsWith('/requests/')) && !pathname.startsWith('/requests/trash');
   const isNewRequestActive = pathname === '/requests/new';
+  const isTrashActive = pathname === '/requests/trash';
 
   return (
     <SidebarProvider>
@@ -77,6 +79,18 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <Link href="/requests/new">
                   <PlusCircle />
                   <span>Nueva Solicitud</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem className="mx-2">
+              <SidebarMenuButton
+                asChild
+                isActive={isTrashActive}
+                tooltip="Papelera"
+              >
+                <Link href="/requests/trash">
+                  <Trash2 />
+                  <span>Papelera</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
