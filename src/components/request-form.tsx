@@ -24,7 +24,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { File, Plus, Save, Trash2, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { areas, areaDetails, getRequests, accountingAccounts, getProjectsByArea } from '@/lib/data';
+import { areas, areaDetails, getRequests, accountingAccounts, getProjectsByArea, getCurrentUser } from '@/lib/data';
 import type { Area, BudgetItem, Project, BudgetRequest } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
@@ -40,6 +40,8 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const formAction = isEditing ? updateRequest : createRequest;
   const [state, dispatchFormAction] = useActionState(formAction, initialState);
   const { toast } = useToast();
+
+  const currentUser = getCurrentUser();
 
   const [selectedArea, setSelectedArea] = useState<Area | null>(request?.area || null);
   const [projects, setProjects] = useState<Project[]>([]);
@@ -184,7 +186,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
         <CardHeader>
           <CardTitle className="font-headline">{isEditing ? 'Modificar Solicitud de Presupuesto' : 'Nueva Solicitud de Presupuesto'}</CardTitle>
           <CardDescription>
-            {isEditing ? 'Ajuste los detalles de la solicitud y vuelva a enviarla.' : 'Complete el siguiente formulario para enviar una nueva solicitud de presupuesto.'}
+            {isEditing ? `Ajuste los detalles de la solicitud y vuelva a enviarla. (Usuario: ${currentUser.name})` : `Complete el siguiente formulario para enviar una nueva solicitud de presupuesto. (Usuario: ${currentUser.name})`}
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-6">

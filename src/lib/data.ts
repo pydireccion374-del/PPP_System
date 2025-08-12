@@ -1,13 +1,21 @@
 import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, AccountingAccount, Project } from '@/lib/types';
 
 const users: { [key: string]: User } = {
-  alice: { name: 'Alice Johnson', avatarUrl: 'https://placehold.co/100x100.png' },
-  bob: { name: 'Bob Williams', avatarUrl: 'https://placehold.co/100x100.png' },
-  charlie: { name: 'Charlie Brown', avatarUrl: 'https://placehold.co/100x100.png' },
-  diana: { name: 'Diana Prince', avatarUrl: 'https://placehold.co/100x100.png' },
-  eve: { name: 'Eve Adams', avatarUrl: 'https://placehold.co/100x100.png' },
-  frank: { name: 'Frank Miller', avatarUrl: 'https://placehold.co/100x100.png' },
+  alice: { name: 'Alice Johnson', avatarUrl: 'https://placehold.co/100x100.png', email: 'alice@example.com', role: 'user' },
+  bob: { name: 'Bob Williams', avatarUrl: 'https://placehold.co/100x100.png', email: 'bob@example.com', role: 'user' },
+  charlie: { name: 'Charlie Brown', avatarUrl: 'https://placehold.co/100x100.png', email: 'charlie@example.com', role: 'user' },
+  diana: { name: 'Diana Prince', avatarUrl: 'https://placehold.co/100x100.png', email: 'diana@example.com', role: 'user' },
+  eve: { name: 'Eve Adams', avatarUrl: 'https://placehold.co/100x100.png', email: 'eve@example.com', role: 'user' },
+  frank: { name: 'Frank Miller', avatarUrl: 'https://placehold.co/100x100.png', email: 'frank@example.com', role: 'user' },
+  eurys: { name: 'Eurys Paredes', avatarUrl: 'https://placehold.co/100x100.png', email: 'eurys.paredes@cultura.gob.do', role: 'admin' },
 };
+
+// Simulate getting the current user. In a real app, this would come from an auth provider.
+export const getCurrentUser = (): User => {
+    // For now, let's assume the admin is logged in to show admin actions.
+    // Change this to a different user to see the regular user view.
+    return users.eurys;
+}
 
 export const areas: Area[] = [
     'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)',
@@ -711,7 +719,7 @@ const initialRequests: BudgetRequest[] = [
       status: 'Approved',
       supportingDocumentationUrls: ['https://example.com/web-proposal.pdf'],
       comments: [
-        { user: users.diana, text: 'Aprobado. Proceder según lo planeado.', createdAt: '2024-07-29T11:00:00Z' },
+        { user: users.eurys, text: 'Aprobado. Proceder según lo planeado.', createdAt: '2024-07-29T11:00:00Z' },
       ],
       items: [
           { accountId: '1504', name: 'Equipo de Cómputo y Software', detail: '', quantity: 1, total: 350000, unitPrice: 350000 },
@@ -764,7 +772,7 @@ const initialRequests: BudgetRequest[] = [
       status: 'Approved',
       supportingDocumentationUrls: ['https://example.com/training-venue-quotes.pdf'],
       comments: [
-        { user: users.diana, text: 'Aprobado con reducción. Priorizar capacitaciones esenciales.', createdAt: '2024-07-16T10:00:00Z' },
+        { user: users.eurys, text: 'Aprobado con reducción. Priorizar capacitaciones esenciales.', createdAt: '2024-07-16T10:00:00Z' },
       ],
       items: [
           { accountId: '5103', name: 'Alquileres y Arrendamientos', detail: '', quantity: 1, total: 150000, unitPrice: 150000 },
@@ -783,7 +791,7 @@ const initialRequests: BudgetRequest[] = [
       status: 'Rejected',
       supportingDocumentationUrls: ['https://example.com/fenart-budget.xlsx'],
       comments: [
-        { user: users.diana, text: 'Rechazado por falta de presupuesto en el trimestre actual. Por favor, volver a someter la solicitud en el próximo ciclo presupuestario.', createdAt: '2024-07-13T12:00:00Z' },
+        { user: users.eurys, text: 'Rechazado por falta de presupuesto en el trimestre actual. Por favor, volver a someter la solicitud en el próximo ciclo presupuestario.', createdAt: '2024-07-13T12:00:00Z' },
       ],
       items: [
          { accountId: '5102', name: 'Publicidad y Propaganda', detail: '', quantity: 1, total: 300000, unitPrice: 300000 },
@@ -828,7 +836,7 @@ export const addRequest = (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'st
     createdAt: new Date().toISOString(),
     status: 'En revisión',
     comments: [],
-    requester: users.diana, // Assume current user is Diana
+    requester: getCurrentUser(),
   };
   db.requests.unshift(newRequest);
   return newRequest;
@@ -853,7 +861,7 @@ export const editRequest = (id: string, requestData: Omit<BudgetRequest, 'id' | 
         comments: [
             ...originalRequest.comments,
             {
-                user: users.diana, // Asumiendo que el usuario que modifica es Diana
+                user: getCurrentUser(),
                 text: 'Solicitud modificada y reenviada para aprobación.',
                 createdAt: new Date().toISOString(),
             },
@@ -874,7 +882,7 @@ export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected' 
     }
     if (comment) {
         request.comments.push({
-          user: users.diana, // Assume current user is Diana
+          user: getCurrentUser(), 
           text: comment,
           createdAt: new Date().toISOString(),
         });

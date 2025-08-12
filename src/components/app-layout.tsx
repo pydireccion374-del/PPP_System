@@ -31,9 +31,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
+import { getCurrentUser } from '@/lib/data';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const currentUser = getCurrentUser();
 
   const isDashboardActive = (pathname === '/requests' || pathname.startsWith('/requests/')) ;
   const isNewRequestActive = pathname === '/requests/new';
@@ -88,14 +90,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="rounded-full">
                 <Avatar>
-                  <AvatarImage src="https://placehold.co/100x100.png" alt="@diana" data-ai-hint="woman smiling" />
-                  <AvatarFallback>DP</AvatarFallback>
+                  <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} data-ai-hint="person" />
+                  <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <span className="sr-only">Menú de usuario</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
+              <DropdownMenuLabel>{currentUser.name}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem>Configuración</DropdownMenuItem>
               <DropdownMenuItem>Soporte</DropdownMenuItem>

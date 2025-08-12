@@ -37,6 +37,8 @@ export type BudgetRequest = {
 export type User = {
   name: string;
   avatarUrl: string;
+  email: string;
+  role: 'admin' | 'user';
 };
 
 export type Comment = {

@@ -2,7 +2,7 @@
 'use server';
 
 import { z } from 'zod';
-import { addRequest, getRequests, updateRequestStatus as updateStatus, projects, editRequest, deleteRequest as deleteDataRequest } from '@/lib/data';
+import { addRequest, getRequests, updateRequestStatus as updateStatus, projects, editRequest, deleteRequest as deleteDataRequest, getCurrentUser } from '@/lib/data';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
@@ -173,6 +173,11 @@ export async function updateRequest(prevState: any, formData: FormData) {
 
 
 export async function updateRequestStatusAction(id: string, prevState: any, formData: FormData) {
+  const currentUser = getCurrentUser();
+  if (currentUser.role !== 'admin') {
+      return { error: 'No tiene permisos para realizar esta acción.' };
+  }
+
   const status = formData.get('status') as 'Approved' | 'Rejected' | 'Requiere Modificación' | 'Archived';
   const comment = formData.get('comment') as string;
   const assignedAmountRaw = formData.get('assignedAmount') as string;
@@ -191,6 +196,13 @@ export async function updateRequestStatusAction(id: string, prevState: any, form
 }
 
 export async function deleteRequestAction(id: string) {
+    const currentUser = getCurrentUser();
+    if (currentUser.role !== 'admin') {
+        // In a real app, you might redirect or show a proper error page.
+        // For now, we'll just prevent the action.
+        console.error("Acción no autorizada: Intento de eliminar solicitud sin privilegios de administrador.");
+        return;
+    }
     deleteDataRequest(id);
     revalidatePath('/requests');
     redirect('/requests');

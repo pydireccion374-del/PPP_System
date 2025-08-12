@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation';
-import { getRequestById, historicalData } from '@/lib/data';
+import { getRequestById, historicalData, getCurrentUser } from '@/lib/data';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -41,6 +41,7 @@ import { AdminActions } from '@/components/admin-actions';
 
 export default function RequestDetailPage({ params }: { params: { id: string } }) {
   const request = getRequestById(params.id);
+  const currentUser = getCurrentUser();
 
   if (!request) {
     notFound();
@@ -79,6 +80,10 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
   
   const isActionable = request.status === 'Pending' || request.status === 'En revisión';
 
+  const canEdit = request.status === 'Requiere Modificación' && request.requester.email === currentUser.email;
+
+  const showAdminActions = currentUser.role === 'admin';
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
@@ -91,7 +96,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
         {request.status === 'Approved' && <PrintRequestButton request={request} />}
       </div>
 
-       {request.status === 'Requiere Modificación' && (
+       {canEdit && (
         <Alert variant="warning">
             <AlertTriangle className="h-4 w-4" />
             <AlertTitle>Acción Requerida</AlertTitle>
@@ -247,10 +252,10 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
           </Card>
         </div>
         <div className="md:col-span-1 flex flex-col gap-6">
-          {isActionable && (
+          {isActionable && showAdminActions && (
              <Card>
                 <CardHeader>
-                    <CardTitle className="font-headline">Acciones</CardTitle>
+                    <CardTitle className="font-headline">Acciones de Aprobación</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <UpdateStatusForm requestId={request.id} currentStatus={request.status} />
@@ -258,14 +263,16 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
             </Card>
           )}
           {isActionable && <AiSuggestionButton request={request} />}
-           <Card>
-              <CardHeader>
-                  <CardTitle className="font-headline">Acciones de Administrador</CardTitle>
-              </CardHeader>
-              <CardContent>
-                  <AdminActions requestId={request.id} />
-              </CardContent>
-          </Card>
+          {showAdminActions && (
+             <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline">Acciones de Administrador</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <AdminActions requestId={request.id} />
+                </CardContent>
+            </Card>
+           )}
           <Card>
             <CardHeader>
               <CardTitle className="font-headline">Datos Históricos</CardTitle>
