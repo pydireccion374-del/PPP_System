@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -88,24 +89,33 @@ export function RequestList({ requests }: RequestListProps) {
 
   return (
     <div>
-      <div className="mb-4 flex items-center gap-4">
-        <Select value={statusFilter} onValueChange={(value) => handleFilterChange('status', value)}>
-          <SelectTrigger className="w-full sm:w-[180px]">
-            <SelectValue placeholder="Filtrar por estado" />
-          </SelectTrigger>
-          <SelectContent>
-            {statuses.map(s => <SelectItem key={s} value={s}>{s === 'all' ? 'Todos los Estados' : translateStatus(s as BudgetRequest['status'])}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Select value={areaFilter} onValueChange={(value) => handleFilterChange('area', value)}>
-          <SelectTrigger className="w-full sm:w-[220px]">
-            <SelectValue placeholder="Filtrar por área" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todas las Áreas</SelectItem>
-            {areas.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
-          </SelectContent>
-        </Select>
+       <div className="mb-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+         <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-sm font-medium text-muted-foreground">Estado:</span>
+            {statuses.map(s => (
+                <Button
+                key={s}
+                variant={statusFilter === s ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => handleFilterChange('status', s)}
+                className="capitalize h-8 px-3"
+                >
+                {s === 'all' ? 'Todos' : translateStatus(s as BudgetRequest['status'])}
+                </Button>
+            ))}
+         </div>
+         <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-auto">
+            <span className="text-sm font-medium text-muted-foreground">Área:</span>
+            <Select value={areaFilter} onValueChange={(value) => handleFilterChange('area', value)}>
+                <SelectTrigger className="w-full sm:w-[220px] h-9">
+                    <SelectValue placeholder="Filtrar por área" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="all">Todas las Áreas</SelectItem>
+                    {areas.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                </SelectContent>
+            </Select>
+         </div>
       </div>
 
        <div className="rounded-lg border">
