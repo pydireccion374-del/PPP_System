@@ -176,7 +176,8 @@ export async function updateRequest(prevState: any, formData: FormData) {
 export async function updateRequestStatusAction(id: string, formData: FormData) {
   const currentUser = getCurrentUser();
   if (currentUser.role !== 'admin') {
-      return { error: 'No tiene permisos para realizar esta acción.' };
+      console.error("Acción no autorizada: Intento de actualizar estado sin privilegios de administrador.");
+      return;
   }
 
   const status = formData.get('status') as 'Approved' | 'Rejected' | 'Requiere Modificación' | 'Archived' | 'En revisión';
@@ -186,7 +187,8 @@ export async function updateRequestStatusAction(id: string, formData: FormData) 
 
 
   if (!status || ((status === 'Rejected' || status === 'Requiere Modificación') && !comment)) {
-    return { error: 'El comentario es requerido para rechazar o devolver la solicitud.' };
+    console.error("Error de validación: El comentario es requerido para rechazar o devolver la solicitud.");
+    return;
   }
   
   if (status === 'En revisión' && !comment) {

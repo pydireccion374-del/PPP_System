@@ -144,7 +144,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                         <AlertDialogHeader>
                             <AlertDialogTitle>Devolver para Modificación</AlertDialogTitle>
                             <AlertDialogDescription>
-                                La solicitud será devuelta al usuario para que realice ajustes. Proporcione un comentario claro.
+                                La solicitud será devuelta al usuario para que realice los ajustes. Proporcione un comentario claro.
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                         <div className="space-y-2 my-4">
@@ -201,7 +201,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                     </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
-                    <form action={() => deleteRequestAction(requestId)}>
+                    <form action={deleteRequestAction.bind(null, requestId)}>
                         <AlertDialogHeader>
                         <AlertDialogTitle>¿Está absolutamente seguro?</AlertDialogTitle>
                         <AlertDialogDescription>
