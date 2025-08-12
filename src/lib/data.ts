@@ -834,7 +834,7 @@ export const addRequest = (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'st
     ...request,
     id: `REQ-${String(db.requests.length + 1).padStart(3, '0')}`,
     createdAt: new Date().toISOString(),
-    status: 'En revisión',
+    status: 'Pending',
     comments: [],
     requester: getCurrentUser(),
   };
