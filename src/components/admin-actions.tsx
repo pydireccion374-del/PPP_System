@@ -2,7 +2,7 @@
 'use client';
 
 import React from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import { deleteRequestAction, updateRequestStatusAction } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,29 +26,18 @@ import { Separator } from './ui/separator';
 function SubmitButton({ children }: { children: React.ReactNode }) {
     const { pending } = useFormStatus();
     return (
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} aria-disabled={pending}>
             {pending ? 'Confirmando...' : children}
         </Button>
     )
 }
 
-function UpdateStatusForm({
-    requestId,
-    status,
-    children,
-    className
-}: {
-    requestId: string,
-    status: BudgetRequest['status'],
-    children: React.ReactNode,
-    className?: string,
-}) {
-    const action = updateRequestStatusAction.bind(null, requestId);
+function DeleteSubmitButton({ children }: { children: React.ReactNode }) {
+    const { pending } = useFormStatus();
     return (
-        <form action={action} className={className}>
-            <input type="hidden" name="status" value={status} />
-            {children}
-        </form>
+        <Button asChild variant="destructive" disabled={pending} aria-disabled={pending}>
+           <AlertDialogAction type="submit">{pending ? 'Eliminando...' : children}</AlertDialogAction>
+        </Button>
     )
 }
 
@@ -66,7 +55,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
     <div className="grid gap-4">
       {showPrimaryActions && (
          <div className="grid gap-2">
-             {/* Approve Action */}
+            {/* Approve Action */}
             <AlertDialog>
                 <AlertDialogTrigger asChild>
                     <Button className="flex-1 bg-green-600 hover:bg-green-700 text-white">
@@ -74,7 +63,8 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                     </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
-                     <UpdateStatusForm requestId={requestId} status="Approved">
+                    <form action={updateRequestStatusAction.bind(null, requestId)}>
+                        <input type="hidden" name="status" value="Approved" />
                         <AlertDialogHeader>
                             <AlertDialogTitle>Aprobar Solicitud</AlertDialogTitle>
                             <AlertDialogDescription>
@@ -104,7 +94,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                             <AlertDialogCancel>Cancelar</AlertDialogCancel>
                             <SubmitButton>Confirmar Aprobación</SubmitButton>
                         </AlertDialogFooter>
-                    </UpdateStatusForm>
+                    </form>
                 </AlertDialogContent>
             </AlertDialog>
             
@@ -116,7 +106,8 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                     </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
-                     <UpdateStatusForm requestId={requestId} status="Rejected">
+                    <form action={updateRequestStatusAction.bind(null, requestId)}>
+                        <input type="hidden" name="status" value="Rejected" />
                         <AlertDialogHeader>
                             <AlertDialogTitle>Rechazar Solicitud</AlertDialogTitle>
                             <AlertDialogDescription>
@@ -136,7 +127,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                             <AlertDialogCancel>Cancelar</AlertDialogCancel>
                              <SubmitButton>Confirmar Rechazo</SubmitButton>
                         </AlertDialogFooter>
-                    </UpdateStatusForm>
+                    </form>
                 </AlertDialogContent>
             </AlertDialog>
             
@@ -148,7 +139,8 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                     </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
-                    <UpdateStatusForm requestId={requestId} status="Requiere Modificación">
+                    <form action={updateRequestStatusAction.bind(null, requestId)}>
+                         <input type="hidden" name="status" value="Requiere Modificación" />
                         <AlertDialogHeader>
                             <AlertDialogTitle>Devolver para Modificación</AlertDialogTitle>
                             <AlertDialogDescription>
@@ -168,7 +160,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                             <AlertDialogCancel>Cancelar</AlertDialogCancel>
                             <SubmitButton>Confirmar Devolución</SubmitButton>
                         </AlertDialogFooter>
-                    </UpdateStatusForm>
+                    </form>
                 </AlertDialogContent>
             </AlertDialog>
        </div>
@@ -181,22 +173,24 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
             
             {/* Mark as In Review Action */}
             {currentStatus === 'Pending' && (
-                <UpdateStatusForm requestId={requestId} status="En revisión">
+                <form action={updateRequestStatusAction.bind(null, requestId)}>
+                    <input type="hidden" name="status" value="En revisión" />
                     <input type="hidden" name="comment" value="La solicitud está siendo revisada por un administrador." />
                     <SubmitButton>
                         <FileSearch className="mr-2" /> Marcar como "En revisión"
                     </SubmitButton>
-                </UpdateStatusForm>
+                </form>
             )}
 
             {/* Archive Action */}
             {!isArchived && (
-                 <UpdateStatusForm requestId={requestId} status="Archived" className="mt-2">
+                 <form action={updateRequestStatusAction.bind(null, requestId)} className="mt-2">
+                     <input type="hidden" name="status" value="Archived" />
                      <input type="hidden" name="comment" value="Solicitud archivada por un administrador." />
                      <Button type="submit" variant="outline" className="w-full">
                          <Archive className="mr-2" /> Archivar
                      </Button>
-                 </UpdateStatusForm>
+                 </form>
             )}
             
             {/* Delete Action */}
@@ -217,9 +211,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                         <AlertDialogCancel type="button">Cancelar</AlertDialogCancel>
-                        <Button asChild variant="destructive">
-                           <AlertDialogAction type="submit">Sí, eliminar</AlertDialogAction>
-                        </Button>
+                        <DeleteSubmitButton>Sí, eliminar</DeleteSubmitButton>
                         </AlertDialogFooter>
                     </form>
                 </AlertDialogContent>
