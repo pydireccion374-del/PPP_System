@@ -19,6 +19,18 @@ import { Logo } from './logo';
 
 export function PrintRequestButton({ request }: { request: BudgetRequest }) {
 
+  const translateStatus = (status: BudgetRequest['status']) => {
+    switch (status) {
+        case 'Approved': return 'Aprobado';
+        case 'Rejected': return 'Rechazado';
+        case 'Pending': return 'Pendiente';
+        case 'En revisión': return 'En revisión';
+        case 'Requiere Modificación': return 'Requiere Modificación';
+        case 'Archived': return 'Archivado';
+        default: return status;
+    }
+  }
+
   const handlePrint = () => {
     const printContent = document.getElementById('print-content-wrapper');
     if (!printContent) return;
@@ -179,15 +191,17 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                 </div>
                  <div className="field-group">
                     <div className="field-label">Estado</div>
-                    <div className="field-box">{request.status}</div>
+                    <div className="field-box">{translateStatus(request.status)}</div>
                 </div>
-                 <div className="field-group" style={{gridColumn: '1 / span 2'}}>
-                    <div className="field-label">Área Solicitante</div>
-                    <div className="field-box">{request.area}</div>
-                </div>
-                 <div className="field-group">
-                    <div className="field-label">Solicitante</div>
-                    <div className="field-box">{request.requester.name}</div>
+                <div className="grid grid-cols-2 gap-2 full-width">
+                    <div className="field-group">
+                        <div className="field-label">Área Solicitante</div>
+                        <div className="field-box">{request.area}</div>
+                    </div>
+                    <div className="field-group">
+                        <div className="field-label">Solicitante</div>
+                        <div className="field-box">{request.requester.name}</div>
+                    </div>
                 </div>
                  <div className="field-group full-width">
                     <div className="field-label">Proyecto</div>
@@ -289,4 +303,3 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     </>
   );
 }
-
