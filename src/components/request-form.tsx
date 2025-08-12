@@ -369,7 +369,11 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                 )}
                             </Tooltip>
                             <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                                <Command>
+                                <Command filter={(value, search, keywords) => {
+                                    const extendValue = value + " " + keywords?.join(" ");
+                                    if (extendValue.toLowerCase().includes(search.toLowerCase())) return 1;
+                                    return 0;
+                                }}>
                                 <CommandInput placeholder="Buscar denominación..." />
                                 <CommandEmpty>No se encontró la denominación.</CommandEmpty>
                                 <CommandList>
@@ -378,6 +382,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                     <CommandItem
                                         key={account.name}
                                         value={account.name}
+                                        keywords={[account.id]}
                                         onSelect={(currentValue) => {
                                             handleItemChange(index, 'name', currentValue === item.name ? '' : currentValue);
                                             togglePopover(index, false, 'denominacion');
@@ -568,6 +573,8 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     </TooltipProvider>
   );
 }
+
+    
 
     
 
