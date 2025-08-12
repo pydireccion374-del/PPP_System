@@ -30,6 +30,7 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { ChevronsUpDown } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
 
 const initialState = {
   errors: {},
@@ -331,21 +332,30 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                         </Popover>
                         
                         <Popover open={denominacionPopoverOpen[index]} onOpenChange={(open) => togglePopover(index, open, 'denominacion')}>
-                            <PopoverTrigger asChild>
-                                <Button
-                                variant="outline"
-                                role="combobox"
-                                aria-expanded={denominacionPopoverOpen[index]}
-                                className="w-full justify-between"
-                                >
-                                <span className="truncate">
-                                {item.name
-                                    ? item.name
-                                    : "Seleccione"}
-                                </span>
-                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                </Button>
-                            </PopoverTrigger>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <PopoverTrigger asChild>
+                                        <Button
+                                        variant="outline"
+                                        role="combobox"
+                                        aria-expanded={denominacionPopoverOpen[index]}
+                                        className="w-full justify-between"
+                                        >
+                                        <span className="truncate">
+                                        {item.name
+                                            ? item.name
+                                            : "Seleccione"}
+                                        </span>
+                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                        </Button>
+                                    </PopoverTrigger>
+                                </TooltipTrigger>
+                                {item.name && (
+                                    <TooltipContent>
+                                        <p>{item.name}</p>
+                                    </TooltipContent>
+                                )}
+                            </Tooltip>
                             <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                                 <Command>
                                 <CommandInput placeholder="Buscar denominación..." />
@@ -364,7 +374,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                         <Check
                                             className={`mr-2 h-4 w-4 ${item.name === account.name ? "opacity-100" : "opacity-0"}`}
                                         />
-                                        {account.name}
+                                        <span className="truncate">{account.name}</span>
                                     </CommandItem>
                                     ))}
                                 </CommandGroup>
@@ -535,3 +545,5 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     </form>
   );
 }
+
+    
