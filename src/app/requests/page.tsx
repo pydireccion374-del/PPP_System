@@ -1,9 +1,4 @@
 
-
-
-
-
-
 import { PlusCircle, CheckCircle, Hourglass, XCircle, Package, DollarSign, FileSearch, BadgeCheck, Archive, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 
@@ -16,7 +11,8 @@ import { HistoricalChart } from '@/components/historical-chart';
 import { StatusDistributionChart } from '@/components/status-distribution-chart';
 
 export default function RequestsPage() {
-  const requests: BudgetRequest[] = getRequests();
+  const allRequests: BudgetRequest[] = getRequests();
+  const requests = allRequests.filter(r => r.status !== 'Archived');
   const historicalData = getMonthlyHistoricalData();
 
   const totalRequests = requests.length;
@@ -25,7 +21,6 @@ export default function RequestsPage() {
   const rejectedRequestsCount = requests.filter(r => r.status === 'Rejected').length;
   const inReviewRequestsCount = requests.filter(r => r.status === 'En revisión').length;
   const modificationRequestsCount = requests.filter(r => r.status === 'Requiere Modificación').length;
-  const archivedRequestsCount = requests.filter(r => r.status === 'Archived').length;
   
   const totalAmountRequested = requests.reduce((sum, r) => sum + r.amount, 0);
   
@@ -49,7 +44,7 @@ export default function RequestsPage() {
     .filter(r => r.status === 'Requiere Modificación')
     .reduce((sum, r) => sum + r.amount, 0);
 
-  const totalAmountArchived = requests
+  const totalAmountArchived = allRequests
     .filter(r => r.status === 'Archived')
     .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
 
@@ -101,7 +96,7 @@ export default function RequestsPage() {
         </Card>
        </div>
        
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total Solicitudes</CardTitle>
@@ -136,15 +131,6 @@ export default function RequestsPage() {
             </CardHeader>
             <CardContent>
                 <div className="text-2xl font-bold text-gray-500">{pendingRequestsCount}</div>
-            </CardContent>
-        </Card>
-         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Requiere Modificación</CardTitle>
-                <AlertCircle className="h-6 w-6 text-orange-500" />
-            </CardHeader>
-            <CardContent>
-                <div className="text-2xl font-bold text-orange-500">{modificationRequestsCount}</div>
             </CardContent>
         </Card>
         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
