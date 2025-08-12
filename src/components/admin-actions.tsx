@@ -88,6 +88,12 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string, 
               type="number"
               placeholder="Dejar en blanco para usar el monto solicitado"
             />
+             <Label htmlFor="comment-approve" className="!mt-4">Comentario (Opcional)</Label>
+            <Textarea
+              id="comment-approve"
+              name="comment"
+              placeholder="Añada un comentario opcional..."
+            />
           </div>
         )}
 
@@ -103,65 +109,46 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string, 
           </div>
         )}
         
-        {status === 'Approved' && (
-          <div className="space-y-2">
-            <Label htmlFor="comment-approve">Comentario (Opcional)</Label>
-            <Textarea
-              id="comment-approve"
-              name="comment"
-              placeholder="Añada un comentario opcional..."
-            />
-          </div>
-        )}
-
         {showApproveReject && (
-          <div className="flex gap-2 flex-wrap">
-              <Button name="status" value="Approved" type="submit" className="flex-1 bg-green-600 hover:bg-green-700 text-white" onClick={() => setStatus('Approved')}>
-              <CheckCircle2 className="mr-2" /> Aprobar
-              </Button>
-              <Button name="status" value="Rejected" type="submit" variant="destructive" className="flex-1" onClick={() => setStatus('Rejected')}>
-              <XCircle className="mr-2" /> Rechazar
-              </Button>
-          </div>
-        )}
-
-        {showInReview && (
-          <Button name="status" value="En revisión" type="submit" variant="outline" className="w-full" onClick={() => setStatus('En revisión')}>
-              <FileSearch className="mr-2" /> Marcar como "En revisión"
-          </Button>
-        )}
-      </form>
-      
-      <Separator />
-
-       <form action={statusUpdateFormAction} className="space-y-2">
-         <div className="space-y-2 mb-2">
-            <Label htmlFor="return-comment">Comentario de Devolución (Requerido)</Label>
-            <Textarea
-                id="return-comment"
-                name="comment"
-                placeholder="Explique por qué devuelve la solicitud para modificación..."
-                required
-            />
-         </div>
-        <Button name="status" value="Requiere Modificación" type="submit" variant="outline" className="w-full border-orange-500 text-orange-600 hover:bg-orange-50 hover:text-orange-700" onClick={() => setStatus('Requiere Modificación')}>
-            <ArrowLeftCircle className="mr-2" /> Devolver para Modificación
-        </Button>
-      </form>
-
-      <Separator />
-      
-      <div className="space-y-2">
-        {!isArchived && (
-            <form action={statusUpdateFormAction}>
-              <input type="hidden" name="status" value="Archived" />
-              <input type="hidden" name="comment" value="Solicitud archivada por un administrador." />
-              <Button type="submit" variant="outline" className="w-full" onClick={() => setStatus('Archived')}>
-                <Archive className="mr-2" /> Archivar Solicitud
-              </Button>
-            </form>
+            <div className="grid gap-2">
+                <div className="flex gap-2 flex-wrap">
+                    <Button name="status" value="Approved" type="submit" className="flex-1 bg-green-600 hover:bg-green-700 text-white" onClick={() => setStatus('Approved')}>
+                        <CheckCircle2 className="mr-2" /> Aprobar
+                    </Button>
+                    <Button name="status" value="Rejected" type="submit" variant="destructive" className="flex-1" onClick={() => setStatus('Rejected')}>
+                        <XCircle className="mr-2" /> Rechazar
+                    </Button>
+                </div>
+                 <Button name="status" value="Requiere Modificación" type="submit" variant="outline" className="w-full border-orange-500 text-orange-600 hover:bg-orange-50 hover:text-orange-700" onClick={() => setStatus('Requiere Modificación')}>
+                    <ArrowLeftCircle className="mr-2" /> Devolver para Modificación
+                </Button>
+            </div>
         )}
         
+        <Separator className="my-2" />
+        
+        <div className='space-y-2'>
+            <Label className="text-muted-foreground">Otras Acciones</Label>
+            {showInReview && (
+              <Button name="status" value="En revisión" type="submit" variant="outline" className="w-full" onClick={() => setStatus('En revisión')}>
+                  <FileSearch className="mr-2" /> Marcar como "En revisión"
+              </Button>
+            )}
+
+            {!isArchived && (
+                <>
+                  <input type="hidden" name="status" value="Archived" />
+                  <input type="hidden" name="comment" value="Solicitud archivada por un administrador." />
+                  <Button type="submit" variant="outline" className="w-full" onClick={() => setStatus('Archived')}>
+                    <Archive className="mr-2" /> Archivar Solicitud
+                  </Button>
+                </>
+            )}
+        </div>
+      </form>
+      
+      
+      <div className="space-y-2">
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="destructive" className="w-full">
