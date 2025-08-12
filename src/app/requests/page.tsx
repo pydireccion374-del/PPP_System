@@ -54,8 +54,8 @@ export default function RequestsPage() {
         </Button>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-6">
-         <Card className="transition-all hover:shadow-lg hover:-translate-y-1 lg:col-span-2">
+       <div className="grid gap-4 md:grid-cols-2">
+         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Monto Total Solicitado</CardTitle>
                 <DollarSign className="h-6 w-6 text-muted-foreground" />
@@ -64,7 +64,7 @@ export default function RequestsPage() {
                 <div className="text-2xl font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAmountRequested)}</div>
             </CardContent>
         </Card>
-        <Card className="transition-all hover:shadow-lg hover:-translate-y-1 lg:col-span-2">
+        <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Monto Total Aprobado</CardTitle>
                 <CheckCircle className="h-6 w-6 text-green-500" />
@@ -73,6 +73,9 @@ export default function RequestsPage() {
                 <div className="text-2xl font-bold text-green-500">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAmountApproved)}</div>
             </CardContent>
         </Card>
+       </div>
+       
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total Solicitudes</CardTitle>
