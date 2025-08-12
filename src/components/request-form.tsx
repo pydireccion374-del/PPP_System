@@ -30,7 +30,7 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { ChevronsUpDown } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from './ui/tooltip';
 
 const initialState = {
   errors: {},
@@ -205,6 +205,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   };
 
   return (
+    <TooltipProvider>
     <form action={dispatchFormAction}>
       {isEditing && <input type="hidden" name="requestId" value={request.id} />}
       <Card>
@@ -278,7 +279,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
           <div>
              <h3 className="text-lg font-medium mb-2">Rubros del Presupuesto</h3>
              <div className="space-y-4">
-                <div className="grid grid-cols-[150px_minmax(0,1.5fr)_minmax(0,1fr)_100px_150px_150px_auto] gap-2 items-center text-sm font-medium text-muted-foreground px-1">
+                <div className="grid grid-cols-[150px_minmax(0,1.5fr)_minmax(0,1.5fr)_100px_150px_150px_auto] gap-2 items-center text-sm font-medium text-muted-foreground px-1">
                   <div>Código</div>
                   <div>Denominación</div>
                   <div>Detalle del Rubro</div>
@@ -288,22 +289,33 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                   <div></div>
                 </div>
                 {items.map((item, index) => (
-                    <div key={index} className="grid grid-cols-[150px_minmax(0,1.5fr)_minmax(0,1fr)_100px_150px_150px_auto] gap-2 items-center">
+                    <div key={index} className="grid grid-cols-[150px_minmax(0,1.5fr)_minmax(0,1.5fr)_100px_150px_150px_auto] gap-2 items-center">
                         <Popover open={popoverOpen[index]} onOpenChange={(open) => togglePopover(index, open, 'codigo')}>
-                            <PopoverTrigger asChild>
-                                <Button
-                                variant="outline"
-                                role="combobox"
-                                aria-expanded={popoverOpen[index]}
-                                className="w-full justify-between"
-                                onClick={() => item.accountId && copyToClipboard(item.accountId)}
-                                >
-                                {item.accountId
-                                    ? accountingAccounts.find((account) => account.id === item.accountId)?.id
-                                    : "Seleccione"}
-                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                </Button>
-                            </PopoverTrigger>
+                             <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <PopoverTrigger asChild>
+                                        <Button
+                                        variant="outline"
+                                        role="combobox"
+                                        aria-expanded={popoverOpen[index]}
+                                        className="w-full justify-between"
+                                        onClick={() => item.accountId && copyToClipboard(item.accountId)}
+                                        >
+                                         <span className="truncate">
+                                            {item.accountId
+                                                ? accountingAccounts.find((account) => account.id === item.accountId)?.id
+                                                : "Seleccione"}
+                                         </span>
+                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                        </Button>
+                                    </PopoverTrigger>
+                                </TooltipTrigger>
+                                {item.accountId && (
+                                    <TooltipContent>
+                                        <p>{item.accountId}</p>
+                                    </TooltipContent>
+                                )}
+                            </Tooltip>
                             <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                                 <Command>
                                 <CommandInput placeholder="Buscar código..." />
@@ -382,12 +394,22 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                 </Command>
                             </PopoverContent>
                         </Popover>
+                         
+                         <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Input 
+                                    placeholder="Detalle del Rubro" 
+                                    value={item.detail || ''} 
+                                    onChange={(e) => handleItemChange(index, 'detail', e.target.value)}
+                                />
+                            </TooltipTrigger>
+                            {item.detail && (
+                                <TooltipContent>
+                                    <p>{item.detail}</p>
+                                </TooltipContent>
+                            )}
+                        </Tooltip>
 
-                         <Input 
-                            placeholder="Detalle del Rubro" 
-                            value={item.detail || ''} 
-                            onChange={(e) => handleItemChange(index, 'detail', e.target.value)}
-                        />
                         <Input 
                             type="number" 
                             placeholder="Cantidad" 
@@ -543,7 +565,10 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
         </CardFooter>
       </Card>
     </form>
+    </TooltipProvider>
   );
 }
+
+    
 
     
