@@ -154,10 +154,11 @@ export function RequestForm() {
                     <Label htmlFor="proyecto">Proyecto</Label>
                     <Select name="proyecto" onValueChange={handleProjectChange} value={selectedProject?.name || ''}>
                         <SelectTrigger id="proyecto">
-                        <SelectValue placeholder="Seleccione un proyecto" />
+                        <SelectValue placeholder="Seleccione un proyecto (opcional)" />
                         </SelectTrigger>
                         <SelectContent>
-                        {projects.map(project => <SelectItem key={project.id} value={project.name}>{project.name}</SelectItem>)}
+                          <SelectItem value="">Sin proyecto específico</SelectItem>
+                          {projects.map(project => <SelectItem key={project.id} value={project.name}>{project.name}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>
@@ -268,7 +269,7 @@ export function RequestForm() {
              <Alert variant="destructive">
                 <AlertTitle>Error de Presupuesto</AlertTitle>
                 <AlertDescription>
-                    {state.errors.amount}
+                    {Array.isArray(state.errors.amount) ? state.errors.amount.join(', ') : state.errors.amount}
                 </AlertDescription>
              </Alert>
           )}

@@ -58,27 +58,6 @@ export async function createRequest(prevState: any, formData: FormData) {
   
   const { supportingDocumentationUrls, items: itemsJson, area, proyecto, ...rest } = validatedFields.data;
 
-  let items: BudgetItem[] = [];
-  try {
-    const parsedItems = JSON.parse(itemsJson);
-    const validatedItems = z.array(BudgetItemSchema).safeParse(parsedItems);
-    if (!validatedItems.success) {
-        // Flatten errors for better display
-        const itemErrors = validatedItems.error.errors.map((err, index) => {
-            const path = err.path.join('.');
-            return `Rubro #${index + 1} (${path}): ${err.message}`;
-        }).join('\n');
-      return {
-        errors: { items: [itemErrors || "Formato de rubros inválido."] }
-      };
-    }
-    items = validatedItems.data;
-  } catch (e) {
-    return {
-        errors: { items: ["Formato de rubros inválido."] }
-    }
-  }
-
   // Validate budget at the project level if a project is selected
   if (proyecto) {
     const selectedProject = projects.find(p => p.name === proyecto);
@@ -100,6 +79,26 @@ export async function createRequest(prevState: any, formData: FormData) {
     }
   }
 
+  let items: BudgetItem[] = [];
+  try {
+    const parsedItems = JSON.parse(itemsJson);
+    const validatedItems = z.array(BudgetItemSchema).safeParse(parsedItems);
+    if (!validatedItems.success) {
+        // Flatten errors for better display
+        const itemErrors = validatedItems.error.errors.map((err, index) => {
+            const path = err.path.join('.');
+            return `Rubro #${index + 1} (${path}): ${err.message}`;
+        }).join('\n');
+      return {
+        errors: { items: [itemErrors || "Formato de rubros inválido."] }
+      };
+    }
+    items = validatedItems.data;
+  } catch (e) {
+    return {
+        errors: { items: ["Formato de rubros inválido."] }
+    }
+  }
 
   const urls = supportingDocumentationUrls ? supportingDocumentationUrls.split(',').map(url => url.trim()).filter(url => url) : [];
   
