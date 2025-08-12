@@ -237,7 +237,9 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                     <div className="p-4 bg-muted rounded-lg col-span-1">
                         <h4 className="font-semibold text-sm">Información del Proyecto</h4>
                         <p className="text-sm">Presupuesto Asignado: <span className="font-normal">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount!)}</span></p>
-                        <p className="text-sm">Presupuesto Comprometido: <span className="font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(committedProjectBudget || 0)}</span></p>
+                        {committedProjectBudget !== null && (
+                           <p className="text-sm">Presupuesto Comprometido: <span className="font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(committedProjectBudget)}</span></p>
+                        )}
                     </div>
                 )}
               </div>
