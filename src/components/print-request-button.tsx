@@ -110,7 +110,6 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .mb-4 { margin-bottom: 1rem; }
         .mt-2 { margin-top: 0.5rem; }
         .mt-4 { margin-top: 1rem; }
-        .mt-8 { margin-top: 2rem; }
         .mt-12 { margin-top: 3rem; }
         .font-bold { font-weight: 700; }
         .font-semibold { font-weight: 600; }
@@ -285,14 +284,16 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                     <div className="border-t w-1/2 mx-auto pt-2 text-xs">Gestor del Presupuesto</div>
                 </div>
              </div>
-            <div className="text-center text-xs mt-8 pt-4 border-t">
-                <p className="text-gob-blue">
-                    Av. George Washington esq. Presidente Vicini Burgos, Santo Domingo, República Dominicana.
-                </p>
-                <div className="flex justify-center items-center gap-2">
-                    <p className="text-gob-grey">Teléfono: 809-221-4141</p>
-                    <p className="font-bold text-gob-orange">CULTURA.GOB.DO</p>
-                </div>
+            <div className="text-center text-xs pt-4 border-t">
+                 <div className="flex flex-col justify-center items-center gap-1">
+                    <p className="text-gob-blue">
+                        Av. George Washington esq. Presidente Vicini Burgos, Santo Domingo, República Dominicana.
+                    </p>
+                    <div className="flex justify-center items-center gap-2">
+                        <p className="text-gob-grey">Teléfono: 809-221-4141</p>
+                        <p className="font-bold text-gob-orange">CULTURA.GOB.DO</p>
+                    </div>
+                 </div>
             </div>
         </footer>
     </div>
@@ -338,3 +339,6 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
 
     
 
+
+
+    
