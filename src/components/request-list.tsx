@@ -20,9 +20,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { areas } from '@/lib/data';
+import { areas, getCurrentUser } from '@/lib/data';
 import { Button } from './ui/button';
-import { Eye } from 'lucide-react';
+import { Eye, Edit } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Label } from './ui/label';
 
@@ -34,6 +34,7 @@ export function RequestList({ requests }: RequestListProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const currentUser = getCurrentUser();
 
   const statusFilter = searchParams.get('status') || 'all';
   const areaFilter = searchParams.get('area') || 'all';
@@ -90,8 +91,8 @@ export function RequestList({ requests }: RequestListProps) {
   const statuses: (BudgetRequest['status'] | 'all')[] = ['all', 'En revisión', 'Pending', 'Approved', 'Rejected', 'Requiere Modificación', 'Archived'];
 
   const getStatusFilterClass = (status: BudgetRequest['status'] | 'all') => {
-    if (statusFilter !== status) return '';
-    if (status === 'all' && statusFilter === 'all') return 'bg-primary text-primary-foreground';
+    if (statusFilter !== status) return 'bg-transparent';
+    if (status === 'all' && statusFilter === 'all') return 'bg-primary text-primary-foreground hover:bg-primary/90';
     
     switch (status) {
       case 'Approved':
@@ -134,7 +135,7 @@ export function RequestList({ requests }: RequestListProps) {
             {statuses.map(s => (
                 <Button
                 key={s}
-                variant={statusFilter === s ? 'default' : 'outline'}
+                variant={'outline'}
                 size="sm"
                 onClick={() => handleFilterChange('status', s)}
                 className={cn('capitalize h-8 px-3', getStatusFilterClass(s))}
@@ -161,32 +162,42 @@ export function RequestList({ requests }: RequestListProps) {
           </TableHeader>
           <TableBody>
               {filteredRequests.length > 0 ? (
-                  filteredRequests.map(request => (
-                  <TableRow key={request.id}>
-                      <TableCell className="font-medium">{request.id}</TableCell>
-                      <TableCell className="hidden md:table-cell">{request.proyecto || '-'}</TableCell>
-                      <TableCell className="hidden lg:table-cell">{request.area}</TableCell>
-                      <TableCell className="hidden md:table-cell">{request.requester.name}</TableCell>
-                      <TableCell className="hidden lg:table-cell">
-                      {new Date(request.createdAt).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell className="text-right">
-                      {new Intl.NumberFormat('es-DO', {
-                          style: 'currency',
-                          currency: request.currency,
-                      }).format(request.amount)}
-                      </TableCell>
-                      <TableCell>
-                      <Badge variant={getStatusVariant(request.status)}>{translateStatus(request.status)}</Badge>
-                      </TableCell>
-                      <TableCell>
-                          <Button variant="ghost" size="icon" onClick={() => router.push(`/requests/${request.id}`)}>
-                            <Eye className="h-4 w-4" />
-                            <span className="sr-only">Ver Solicitud</span>
-                          </Button>
-                      </TableCell>
-                  </TableRow>
-                  ))
+                  filteredRequests.map(request => {
+                    const canEdit = (request.status === 'Requiere Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin';
+                    
+                    return (
+                        <TableRow key={request.id}>
+                            <TableCell className="font-medium">{request.id}</TableCell>
+                            <TableCell className="hidden md:table-cell">{request.proyecto || '-'}</TableCell>
+                            <TableCell className="hidden lg:table-cell">{request.area}</TableCell>
+                            <TableCell className="hidden md:table-cell">{request.requester.name}</TableCell>
+                            <TableCell className="hidden lg:table-cell">
+                            {new Date(request.createdAt).toLocaleDateString()}
+                            </TableCell>
+                            <TableCell className="text-right">
+                            {new Intl.NumberFormat('es-DO', {
+                                style: 'currency',
+                                currency: request.currency,
+                            }).format(request.amount)}
+                            </TableCell>
+                            <TableCell>
+                            <Badge variant={getStatusVariant(request.status)}>{translateStatus(request.status)}</Badge>
+                            </TableCell>
+                            <TableCell className="flex gap-1">
+                                <Button variant="ghost" size="icon" onClick={() => router.push(`/requests/${request.id}`)}>
+                                <Eye className="h-4 w-4" />
+                                <span className="sr-only">Ver Solicitud</span>
+                                </Button>
+                                {canEdit && (
+                                <Button variant="ghost" size="icon" onClick={() => router.push(`/requests/edit/${request.id}`)}>
+                                    <Edit className="h-4 w-4" />
+                                    <span className="sr-only">Modificar Solicitud</span>
+                                </Button>
+                                )}
+                            </TableCell>
+                        </TableRow>
+                    )
+                  })
               ) : (
                   <TableRow>
                       <TableCell colSpan={8} className="text-center h-24">
