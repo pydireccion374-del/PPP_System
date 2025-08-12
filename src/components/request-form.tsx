@@ -52,6 +52,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [committedProjectBudget, setCommittedProjectBudget] = useState<number | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [popoverOpen, setPopoverOpen] = useState<boolean[]>([]);
+  const [denominacionPopoverOpen, setDenominacionPopoverOpen] = useState<boolean[]>([]);
   const [showNoFundsAlert, setShowNoFundsAlert] = useState(false);
 
 
@@ -115,11 +116,12 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     const newTotal = items.reduce((sum, item) => sum + (item.total || 0), 0);
     setTotalAmount(newTotal);
     setPopoverOpen(items.map(() => false));
+    setDenominacionPopoverOpen(items.map(() => false));
   }, [items]);
 
   const handleItemChange = (index: number, field: keyof BudgetItem, value: string | number) => {
     const newItems = [...items];
-    const item = newItems[index];
+    const item = { ...newItems[index] }; // Create a shallow copy of the item
     
     if (typeof value === 'string') {
         (item as any)[field] = value;
@@ -129,9 +131,12 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     
     if (field === 'accountId') {
         const account = accountingAccounts.find(acc => acc.id === value);
-        if (account) {
-            item.name = account.name;
-        }
+        item.name = account ? account.name : '';
+    }
+
+    if(field === 'name') {
+        const account = accountingAccounts.find(acc => acc.name === value);
+        item.accountId = account ? account.id : '';
     }
 
     if (field === 'quantity' || field === 'unitPrice') {
@@ -144,6 +149,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     }
 
     item.total = item.quantity * item.unitPrice;
+    newItems[index] = item;
     setItems(newItems);
   };
 
@@ -171,10 +177,16 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     }
   };
 
-  const togglePopover = (index: number, open: boolean) => {
-    const newPopoverOpen = [...popoverOpen];
-    newPopoverOpen[index] = open;
-    setPopoverOpen(newPopoverOpen);
+  const togglePopover = (index: number, open: boolean, type: 'codigo' | 'denominacion') => {
+    if (type === 'codigo') {
+        const newPopoverOpen = [...popoverOpen];
+        newPopoverOpen[index] = open;
+        setPopoverOpen(newPopoverOpen);
+    } else {
+        const newDenominacionPopoverOpen = [...denominacionPopoverOpen];
+        newDenominacionPopoverOpen[index] = open;
+        setDenominacionPopoverOpen(newDenominacionPopoverOpen);
+    }
   };
   
   const currentAvailableBudget = availableProjectBudget !== null ? availableProjectBudget - totalAmount : null;
@@ -276,7 +288,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                 </div>
                 {items.map((item, index) => (
                     <div key={index} className="grid grid-cols-[150px_1fr_1fr_100px_150px_150px_auto] gap-2 items-center">
-                        <Popover open={popoverOpen[index]} onOpenChange={(open) => togglePopover(index, open)}>
+                        <Popover open={popoverOpen[index]} onOpenChange={(open) => togglePopover(index, open, 'codigo')}>
                             <PopoverTrigger asChild>
                                 <Button
                                 variant="outline"
@@ -287,7 +299,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                 >
                                 {item.accountId
                                     ? accountingAccounts.find((account) => account.id === item.accountId)?.id
-                                    : "Seleccione código"}
+                                    : "Seleccione"}
                                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                 </Button>
                             </PopoverTrigger>
@@ -303,7 +315,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                         value={account.id}
                                         onSelect={(currentValue) => {
                                             handleItemChange(index, 'accountId', currentValue === item.accountId ? '' : currentValue);
-                                            togglePopover(index, false);
+                                            togglePopover(index, false, 'codigo');
                                         }}
                                     >
                                         <Check
@@ -317,12 +329,50 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                 </Command>
                             </PopoverContent>
                         </Popover>
-                        <Input
-                            placeholder="Denominación"
-                            value={item.name}
-                            readOnly
-                            className="bg-muted"
-                        />
+                        
+                        <Popover open={denominacionPopoverOpen[index]} onOpenChange={(open) => togglePopover(index, open, 'denominacion')}>
+                            <PopoverTrigger asChild>
+                                <Button
+                                variant="outline"
+                                role="combobox"
+                                aria-expanded={denominacionPopoverOpen[index]}
+                                className="w-full justify-between"
+                                >
+                                <span className="truncate">
+                                {item.name
+                                    ? item.name
+                                    : "Seleccione"}
+                                </span>
+                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                <Command>
+                                <CommandInput placeholder="Buscar denominación..." />
+                                <CommandEmpty>No se encontró la denominación.</CommandEmpty>
+                                <CommandList>
+                                <CommandGroup>
+                                    {accountingAccounts.map((account) => (
+                                    <CommandItem
+                                        key={account.name}
+                                        value={account.name}
+                                        onSelect={(currentValue) => {
+                                            handleItemChange(index, 'name', currentValue === item.name ? '' : currentValue);
+                                            togglePopover(index, false, 'denominacion');
+                                        }}
+                                    >
+                                        <Check
+                                            className={`mr-2 h-4 w-4 ${item.name === account.name ? "opacity-100" : "opacity-0"}`}
+                                        />
+                                        {account.name}
+                                    </CommandItem>
+                                    ))}
+                                </CommandGroup>
+                                </CommandList>
+                                </Command>
+                            </PopoverContent>
+                        </Popover>
+
                          <Input 
                             placeholder="Detalle del Rubro" 
                             value={item.detail || ''} 
