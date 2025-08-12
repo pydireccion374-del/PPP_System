@@ -91,7 +91,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
         setCommittedProjectBudget(null);
         setShowNoFundsAlert(false);
     }
-  }, [selectedProject, request?.id]);
+  }, [selectedProject, request?.id, totalAmount]);
 
 
   const budgetExceeded = availableProjectBudget != null && totalAmount > availableProjectBudget;
