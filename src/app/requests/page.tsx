@@ -1,5 +1,4 @@
 
-
 import { PlusCircle, CheckCircle, Hourglass, XCircle, Package } from 'lucide-react';
 import Link from 'next/link';
 
@@ -9,16 +8,33 @@ import { getRequests, getMonthlyHistoricalData } from '@/lib/data';
 import type { BudgetRequest } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { HistoricalChart } from '@/components/historical-chart';
+import { StatusDistributionChart } from '@/components/status-distribution-chart';
 
 export default function RequestsPage() {
   const requests: BudgetRequest[] = getRequests();
   const historicalData = getMonthlyHistoricalData();
 
   const totalRequests = requests.length;
-  const approvedRequests = requests.filter(r => r.status === 'Approved').length;
-  const pendingRequests = requests.filter(r => r.status === 'Pending').length;
-  const rejectedRequests = requests.filter(r => r.status === 'Rejected').length;
-  
+  const approvedRequestsCount = requests.filter(r => r.status === 'Approved').length;
+  const pendingRequestsCount = requests.filter(r => r.status === 'Pending').length;
+  const rejectedRequestsCount = requests.filter(r => r.status === 'Rejected').length;
+
+  const totalAmountApproved = requests
+    .filter(r => r.status === 'Approved')
+    .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
+  const totalAmountPending = requests
+    .filter(r => r.status === 'Pending' || r.status === 'En revisión')
+    .reduce((sum, r) => sum + r.amount, 0);
+  const totalAmountRejected = requests
+    .filter(r => r.status === 'Rejected')
+    .reduce((sum, r) => sum + r.amount, 0);
+
+    const statusDistributionData = [
+        { name: 'Aprobadas', value: totalAmountApproved, fill: 'hsl(var(--color-approved))' },
+        { name: 'Pendientes', value: totalAmountPending, fill: 'hsl(var(--color-pending))' },
+        { name: 'Rechazadas', value: totalAmountRejected, fill: 'hsl(var(--color-rejected))' },
+    ].filter(item => item.value > 0);
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
@@ -52,7 +68,7 @@ export default function RequestsPage() {
                 <CheckCircle className="h-6 w-6 text-green-500" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold text-green-500">{approvedRequests}</div>
+                <div className="text-2xl font-bold text-green-500">{approvedRequestsCount}</div>
             </CardContent>
         </Card>
         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
@@ -61,7 +77,7 @@ export default function RequestsPage() {
                 <Hourglass className="h-6 w-6 text-yellow-500" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold text-yellow-500">{pendingRequests}</div>
+                <div className="text-2xl font-bold text-yellow-500">{pendingRequestsCount}</div>
             </CardContent>
         </Card>
         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
@@ -70,7 +86,7 @@ export default function RequestsPage() {
                 <XCircle className="h-6 w-6 text-red-500" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold text-red-500">{rejectedRequests}</div>
+                <div className="text-2xl font-bold text-red-500">{rejectedRequestsCount}</div>
             </CardContent>
         </Card>
       </div>
@@ -86,15 +102,26 @@ export default function RequestsPage() {
             </CardContent>
         </Card>
 
-        <Card>
-            <CardHeader>
-                <CardTitle>Datos Históricos Generales (Mensual)</CardTitle>
-                <CardDescription>Montos solicitados vs. aprobados en los últimos meses.</CardDescription>
-            </CardHeader>
-            <CardContent className="h-[300px]">
-                <HistoricalChart data={historicalData} />
-            </CardContent>
-        </Card>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+             <Card>
+                <CardHeader>
+                    <CardTitle>Distribución de Presupuesto por Estado</CardTitle>
+                    <CardDescription>Comparación de los montos totales por estado de solicitud.</CardDescription>
+                </CardHeader>
+                <CardContent className="h-[300px]">
+                    <StatusDistributionChart data={statusDistributionData} />
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Datos Históricos Generales (Mensual)</CardTitle>
+                    <CardDescription>Montos solicitados vs. aprobados en los últimos meses.</CardDescription>
+                </CardHeader>
+                <CardContent className="h-[300px]">
+                    <HistoricalChart data={historicalData} />
+                </CardContent>
+            </Card>
+        </div>
       </div>
     </div>
   );
