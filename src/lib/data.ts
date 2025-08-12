@@ -131,7 +131,6 @@ export const accountingAccounts: AccountingAccount[] = [
     { id: '2.1.2.215', name: 'Compensación extraordinaria anual' },
     { id: '2.1.2.216', name: 'Incentivo por labor humanitaria' },
     { id: '2.1.2.217', name: 'Compensación por misión diplomática' },
-    { id: '2.1.2.3.01', name: 'Especialismos' },
     { id: '2.1.3.1.01', name: 'Dietas en el país' },
     { id: '2.1.3.1.02', name: 'Dietas en el exterior' },
     { id: '2.1.3.2.01', name: 'Gastos de representación en el país' },
@@ -775,24 +774,20 @@ const initialRequests: BudgetRequest[] = [
         id: 'VICC-001',
         area: 'Viceministerio de Identidad Cultural y Ciudadanía',
         proyecto: 'Desfile Nacional de Carnaval',
-        amount: 29575000,
-        assignedAmount: 29575000,
+        amount: 1675000,
+        assignedAmount: 1675000,
         currency: 'DOP',
-        justification: 'Solicitud de fondos para la organización y ejecución del Desfile Nacional de Carnaval. El presupuesto cubre la contratación de comparsas de todas las regiones, logística de montaje de escenarios y gradas, seguridad, promoción nacional, y premios para las categorías participantes. El objetivo es garantizar un evento de alta calidad que celebre la diversidad y riqueza de nuestra cultura.',
+        justification: 'Presupuesto ajustado para la logística del Desfile Nacional de Carnaval, enfocándose en elementos esenciales para asegurar la viabilidad del evento con un presupuesto reducido. Cubre principalmente el alquiler de sonido y la contratación de jurados y presentadores, que son cruciales para el desarrollo del desfile.',
         requester: users.charlie,
         createdAt: '2024-08-15T10:00:00Z',
         status: 'Approved',
         supportingDocumentationUrls: [],
         comments: [
-            { user: users.eurys, text: 'Aprobado. Proceder con el monto solicitado.', createdAt: '2024-08-16T11:00:00Z' },
+            { user: users.eurys, text: 'Aprobado con el monto ajustado.', createdAt: '2024-08-16T11:00:00Z' },
         ],
         items: [
-            { accountId: '2.2.8.6.04', name: 'Actuaciones artísticas', detail: 'Pago a 50 comparsas nacionales', quantity: 50, unitPrice: 500000, total: 25000000 },
-            { accountId: '2.2.5.8.01', name: 'Otros alquileres', detail: 'Alquiler de tarima y vallas de seguridad', quantity: 1, unitPrice: 1500000, total: 1500000 },
-            { accountId: '2.2.2.1.01', name: 'Publicidad y propaganda', detail: 'Campaña publicitaria en medios digitales', quantity: 1, unitPrice: 1000000, total: 1000000 },
-            { accountId: '2.2.9.1.01', name: 'Otros contrataciones de servicios', detail: 'Servicios de seguridad privada para el evento', quantity: 1, unitPrice: 500000, total: 500000 },
-            { accountId: '2.2.5.2.02', name: 'Alquileres de equipos eléctricos', detail: 'Alquiler de sistema de sonido', quantity: 1, unitPrice: 125000, total: 125000 },
-            { accountId: '2.2.8.7.01', name: 'Servicios Técnicos y Profesionales', detail: 'Contratación de presentadores y jurado', quantity: 1, unitPrice: 200000, total: 200000 },
+            { accountId: '2.2.5.2.02', name: 'Alquileres de equipos eléctricos', detail: 'Alquiler de sistema de sonido para el desfile', quantity: 1, unitPrice: 125000, total: 125000 },
+            { accountId: '2.2.8.7.01', name: 'Servicios Técnicos y Profesionales', detail: 'Contratación de presentadores y jurado calificador', quantity: 1, unitPrice: 300000, total: 300000 },
             { accountId: '2.4.1.3.01', name: 'Premios literarios, deportivos y culturales', detail: 'Premios para comparsas ganadoras', quantity: 1, unitPrice: 1250000, total: 1250000 },
         ]
     },
@@ -800,7 +795,7 @@ const initialRequests: BudgetRequest[] = [
         id: 'VIC-001',
         area: 'Viceministerio de Industrias Culturales',
         proyecto: 'Feria Nacional de Artesanía FENART',
-        amount: 1350000,
+        amount: 1325000,
         currency: 'DOP',
         justification: 'Solicitud de fondos para la organización de la Feria Nacional de Artesanía (FENART), incluyendo alquiler de espacio, logística, promoción y premios para los artesanos destacados. Este evento es clave para la visibilidad y comercialización del sector artesanal del país.',
         requester: users.diana,
@@ -815,7 +810,7 @@ const initialRequests: BudgetRequest[] = [
             { accountId: '2.4.1.3.01', name: 'Premios literarios, deportivos y culturales', detail: 'Premios en metálico para artesanos ganadores', quantity: 1, total: 150000, unitPrice: 150000 },
             { accountId: '2.2.8.6.01', name: 'Eventos generales', detail: 'Logística de evento (sonido, luces, seguridad)', quantity: 1, total: 100000, unitPrice: 100000 },
             { accountId: '2.2.9.2.03', name: 'Servicios de catering', detail: 'Catering para acto de inauguración y personal', quantity: 1, total: 75000, unitPrice: 75000 },
-            { accountId: '2.2.2.2.01', name: 'Impresión, encuadernación y rotulación', detail: 'Material impreso (afiches, volantes, catálogos)', quantity: 1, total: 75000, unitPrice: 75000 },
+            { accountId: '2.2.2.2.01', name: 'Impresión, encuadernación y rotulación', detail: 'Material impreso (afiches, volantes, catálogos)', quantity: 1, total: 50000, unitPrice: 50000 },
         ],
     },
     {
@@ -963,7 +958,6 @@ const globalForDb = global as unknown as {
   };
 };
 
-// Simulate a database
 const db =
   globalForDb.db ||
   (globalForDb.db = {

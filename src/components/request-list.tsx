@@ -263,7 +263,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
                     
                     return (
                         <TableRow key={request.id}>
-                            <TableCell className="font-medium">{request.id}</TableCell>
+                            <TableCell className="font-medium min-w-[120px]">{request.id}</TableCell>
                             <TableCell className="hidden md:table-cell">{request.proyecto || '-'}</TableCell>
                             <TableCell className="hidden lg:table-cell">{request.area}</TableCell>
                             <TableCell className="hidden md:table-cell">{request.requester.name}</TableCell>
