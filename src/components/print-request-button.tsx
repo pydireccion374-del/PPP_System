@@ -76,10 +76,13 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .mb-1 { margin-bottom: 0.25rem; }
         .mb-2 { margin-bottom: 0.5rem; }
         .mb-4 { margin-bottom: 1rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-4 { margin-top: 1rem; }
         .mt-12 { margin-top: 3rem; }
         .font-bold { font-weight: 700; }
         .font-semibold { font-weight: 600; }
         .text-lg { font-size: 1.125rem; }
+        .text-xl { font-size: 1.25rem; }
         .text-base { font-size: 1rem; }
         .text-sm { font-size: 0.875rem; }
         .text-xs { font-size: 0.75rem; }
@@ -93,6 +96,8 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .justify-between { justify-content: space-between; }
         .items-center { align-items: center; }
         .h-10 { height: 2.5rem; }
+        .w-16 { width: 4rem; }
+        .h-16 { height: 4rem; }
         .my-4 { margin-top: 1rem; margin-bottom: 1rem; }
         hr { border: 0; border-top: 1px solid #e5e7eb; }
         
@@ -133,12 +138,19 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
 
   const PrintContent = () => (
      <div className="print-container">
-        <header className="flex justify-between items-center mb-4">
-            <div className="h-10">
-                <img src="https://uxkit.digital.gob.do/images/gob-icon.svg" alt="Logo del Gobierno" className="h-full" />
+        <header className="mb-4">
+             <div className="flex items-center gap-4">
+                <div className="h-16 w-16">
+                    <img src="https://uxkit.digital.gob.do/images/gob-icon.svg" alt="Logo del Gobierno" className="h-full w-full" />
+                </div>
+                <div>
+                    <h1 className="font-bold text-lg">Ministerio de Cultura</h1>
+                    <p className="text-sm">Dirección de Planificación y Desarrollo</p>
+                    <p className="text-xs">Sistema de Presupuesto</p>
+                </div>
             </div>
-            <div className="text-right">
-                <h1 className="font-bold text-lg">Formulario de Solicitud de Presupuesto</h1>
+             <div className="mt-4">
+                <h1 className="font-bold text-xl">Formulario de Solicitud de Presupuesto</h1>
             </div>
         </header>
         <main>
