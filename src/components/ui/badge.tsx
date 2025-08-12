@@ -13,18 +13,18 @@ const badgeVariants = cva(
         secondary:
           "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
         destructive:
-          "border-transparent bg-red-600 text-primary-foreground hover:bg-red-600/80",
+          "border-transparent bg-red-600 text-white hover:bg-red-600/80",
         outline: "text-foreground",
         success:
-          "border-transparent bg-green-600 text-primary-foreground hover:bg-green-600/80",
+          "border-transparent bg-green-600 text-white hover:bg-green-600/80",
         warning: 
-          "border-transparent bg-orange-500 text-primary-foreground hover:bg-orange-500/80",
+          "border-transparent bg-orange-500 text-white hover:bg-orange-500/80",
         pending:
-          "border-transparent bg-gray-500 text-primary-foreground hover:bg-gray-500/80",
+          "border-transparent bg-gray-500 text-white hover:bg-gray-500/80",
         "in-review":
-          "border-transparent bg-[hsl(var(--color-in-review))] text-primary-foreground hover:bg-[hsl(var(--color-in-review))]/80",
+          "border-transparent bg-[hsl(var(--color-in-review))] text-white hover:bg-[hsl(var(--color-in-review))]/80",
         archived:
-            "border-transparent bg-gray-400 text-primary-foreground hover:bg-gray-400/80",
+            "border-transparent bg-gray-400 text-white hover:bg-gray-400/80",
       },
     },
     defaultVariants: {
