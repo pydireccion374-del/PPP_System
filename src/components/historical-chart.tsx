@@ -37,7 +37,7 @@ export function HistoricalChart({ data }: { data: HistoricalData[] }) {
         />
         <YAxis tickFormatter={(value) => `$${Number(value) / 1000}k`} />
         <Tooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
-        <Legend verticalAlign="top" content={<ChartLegendContent />} wrapperStyle={{paddingTop: '1rem'}}/>
+        <Legend content={<ChartLegendContent />} />
         <Bar dataKey="requested" fill="var(--color-pending)" radius={4} />
         <Bar dataKey="approved" fill="var(--color-approved)" radius={4} />
       </BarChart>
