@@ -158,7 +158,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                 <div className="flex flex-col">
                     <span className="text-xs font-light tracking-wider">GOBIERNO DE LA</span>
                     <span className="text-base font-bold tracking-wide">REPÚBLICA DOMINICANA</span>
-                    <hr className="w-20 my-2" style={{borderColor: '#DC2626', borderTopWidth: '2px'}} />
+                    <hr className="w-full my-2" style={{borderColor: '#DC2626', borderTopWidth: '2px'}} />
                     <span className="text-base font-bold text-red-600">MINISTERIO DE</span>
                     <span className="text-base font-bold text-red-600">CULTURA</span>
                 </div>
@@ -181,42 +181,40 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                     <div className="field-label">Estado</div>
                     <div className="field-box">{request.status}</div>
                 </div>
-                 <div className="field-group full-width">
+                 <div className="field-group" style={{gridColumn: '1 / span 2'}}>
                     <div className="field-label">Área Solicitante</div>
                     <div className="field-box">{request.area}</div>
+                </div>
+                 <div className="field-group">
+                    <div className="field-label">Solicitante</div>
+                    <div className="field-box">{request.requester.name}</div>
                 </div>
                  <div className="field-group full-width">
                     <div className="field-label">Proyecto</div>
                     <div className="field-box">{request.proyecto || 'N/A'}</div>
                 </div>
-                <div className="field-group full-width">
-                    <div className="field-label">Solicitante</div>
-                    <div className="field-box">{request.requester.name}</div>
+                 <div className="field-group full-width">
+                    <div className="field-label">Justificación</div>
+                    <div className="field-box" style={{minHeight: '40px'}}>{request.justification}</div>
                 </div>
             </div>
 
-            <hr className="my-4" />
+            <hr className="my-2" />
             
-             <div className="grid grid-cols-2 gap-2 mb-4">
-                 <div className="field-group">
-                    <div className="field-label">Monto Solicitado (DOP)</div>
-                    <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.amount)}</div>
-                </div>
-                {request.assignedAmount != null && (
-                     <div className="field-group">
-                        <div className="field-label">Monto Asignado (DOP)</div>
-                        <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.assignedAmount)}</div>
-                    </div>
-                )}
-            </div>
-
-             <div className="field-group full-width mb-4">
-                <div className="field-label">Justificación</div>
-                <div className="field-box" style={{minHeight: '60px'}}>{request.justification}</div>
-            </div>
-
             <div>
                 <h2 className="font-semibold mb-2 text-base">Desglose de Rubros</h2>
+                 <div className="grid grid-cols-2 gap-2 mb-2">
+                     <div className="field-group">
+                        <div className="field-label">Monto Solicitado (DOP)</div>
+                        <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.amount)}</div>
+                    </div>
+                    {request.assignedAmount != null && (
+                         <div className="field-group">
+                            <div className="field-label">Monto Asignado (DOP)</div>
+                            <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.assignedAmount)}</div>
+                        </div>
+                    )}
+                </div>
                  <table>
                     <thead>
                         <tr>
@@ -291,3 +289,4 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     </>
   );
 }
+
