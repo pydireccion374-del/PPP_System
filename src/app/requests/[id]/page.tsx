@@ -83,6 +83,9 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
   const canEdit = (request.status === 'Requiere Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin';
 
   const showAdminActions = currentUser.role === 'admin';
+  
+  // Use project-specific historical data if available, otherwise fall back to area data, then general data.
+  const chartData = historicalData[request.proyecto || ''] || historicalData[request.area] || historicalData['general'];
 
   return (
     <div className="flex flex-col gap-6">
@@ -280,11 +283,15 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
             <CardHeader>
               <CardTitle className="font-headline">Datos Históricos</CardTitle>
               <CardDescription>
-                Comparación de presupuesto para {request.area}
+                Comparación de presupuesto para {request.proyecto || request.area}
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <HistoricalChart data={historicalData[request.area]} />
+              {chartData ? (
+                  <HistoricalChart data={chartData} />
+              ) : (
+                  <p className="text-sm text-muted-foreground">No hay datos históricos disponibles.</p>
+              )}
             </CardContent>
           </Card>
         </div>
