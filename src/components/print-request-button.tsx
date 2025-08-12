@@ -41,6 +41,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
           font-family: 'PT Sans', sans-serif;
           font-size: 10pt; 
           line-height: 1.2;
+          color: black;
         }
         .print-container {
             width: 100%;
@@ -84,6 +85,9 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .mt-12 { margin-top: 3rem; }
         .font-bold { font-weight: 700; }
         .font-semibold { font-weight: 600; }
+        .font-light { font-weight: 300; }
+        .tracking-wider { letter-spacing: 0.05em; }
+        .tracking-wide { letter-spacing: 0.025em; }
         .text-lg { font-size: 1.125rem; }
         .text-xl { font-size: 1.25rem; }
         .text-base { font-size: 1rem; }
@@ -95,13 +99,18 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .pt-2 { padding-top: 0.5rem; }
         .border-t { border-top: 1px solid black; }
         .w-1\\/2 { width: 50%; }
+        .w-20 { width: 5rem; }
         .flex { display: flex; }
+        .flex-col { flex-direction: column; }
         .justify-between { justify-content: space-between; }
         .items-center { align-items: center; }
         .h-10 { height: 2.5rem; }
-        .w-16 { width: 4rem; }
+        .w-10 { width: 2.5rem; }
         .h-16 { height: 4rem; }
+        .w-16 { width: 4rem; }
+        .my-2 { margin-top: 0.5rem; margin-bottom: 0.5rem; }
         .my-4 { margin-top: 1rem; margin-bottom: 1rem; }
+        .text-red-600 { color: #DC2626; }
         hr { border: 0; border-top: 1px solid #e5e7eb; }
         
         .field-group {
@@ -146,10 +155,12 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                 <div className="h-16 w-16">
                     <img src="https://uxkit.digital.gob.do/images/gob-icon.svg" alt="Logo del Gobierno" className="h-full w-full" />
                 </div>
-                <div>
-                    <h1 className="font-bold text-lg">Ministerio de Cultura</h1>
-                    <p className="text-sm">Dirección de Planificación y Desarrollo</p>
-                    <p className="text-xs">Sistema de Presupuesto</p>
+                <div className="flex flex-col">
+                    <span className="text-xs font-light tracking-wider">GOBIERNO DE LA</span>
+                    <span className="text-base font-bold tracking-wide">REPÚBLICA DOMINICANA</span>
+                    <hr className="w-20 my-2 border-t border-red-600" style={{borderColor: '#DC2626'}} />
+                    <span className="text-base font-bold text-red-600">MINISTERIO DE</span>
+                    <span className="text-base font-bold text-red-600">CULTURA</span>
                 </div>
             </div>
              <div className="mt-4">
@@ -262,7 +273,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             <DialogTitle>Previsualización de Impresión</DialogTitle>
             </DialogHeader>
             <div className="flex-grow overflow-auto border rounded-lg p-4 bg-gray-100">
-               <div className="bg-white shadow-lg mx-auto" style={{width: '21.59cm', height: '27.94cm', padding: '1cm'}}>
+               <div className="bg-white shadow-lg mx-auto" style={{width: '21.59cm', minHeight: '27.94cm', padding: '1cm'}}>
                   <PrintContent />
                </div>
             </div>
