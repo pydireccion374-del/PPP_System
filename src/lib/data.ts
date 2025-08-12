@@ -39,6 +39,27 @@ export const areas: Area[] = [
     'Viceministerio para la Descentralización y Coordinación Territorial',
 ]
 
+const areaAcronyms: Record<Area, string> = {
+    'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)': 'CIGCN',
+    'Comisión Nacional Dominicana para la UNESCO': 'CNDU',
+    'Dirección Administrativa': 'DA',
+    'Dirección de Comunicaciones': 'DCOM',
+    'Dirección de Cultura Dominicana en el Exterior': 'DCDE',
+    'Dirección de Planificación y Desarrollo': 'DPD',
+    'Dirección de Recursos Humanos': 'DRH',
+    'Dirección de Revisión y Fiscalización': 'DRF',
+    'Dirección de Tecnología de la Información y Comunicaciones': 'DTIC',
+    'Dirección Jurídica': 'DJ',
+    'Gobernación Plaza de la Cultura': 'GPC',
+    'Oficina de Acceso a la Información': 'OAI',
+    'Viceministerio de Creatividad y Formación Artística': 'VCFA',
+    'Viceministerio de Desarrollo e Investigación Cultural': 'VDIC',
+    'Viceministerio de Identidad Cultural y Ciudadanía': 'VICC',
+    'Viceministerio de Industrias Culturales': 'VIC',
+    'Viceministerio de Patrimonio Cultural': 'VPC',
+    'Viceministerio para la Descentralización y Coordinación Territorial': 'VDCT',
+};
+
 export const areaDetails: Record<Area, AreaDetails> = {
     'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)': { manager: users.alice, budget: 100000 },
     'Comisión Nacional Dominicana para la UNESCO': { manager: users.bob, budget: 120000 },
@@ -752,7 +773,7 @@ export const historicalData: Record<string, HistoricalData[]> = {
 
 const initialRequests: BudgetRequest[] = [
     {
-        id: 'DPYD-008',
+        id: 'VICC-001',
         area: 'Viceministerio de Identidad Cultural y Ciudadanía',
         proyecto: 'Desfile Nacional de Carnaval',
         amount: 29575000,
@@ -782,12 +803,12 @@ const initialRequests: BudgetRequest[] = [
             { accountId: '2.3.9.4.01', name: 'Útiles destinados a actividades deportivas, culturales y recreativas', detail: 'Compra de confeti, serpentinas y otros artículos de animación', quantity: 1, unitPrice: 100000, total: 100000 },
             { accountId: '2.6.2.3.01', name: 'Cámaras fotográficas y de video', detail: 'Contratación de equipo de filmación para transmisión en vivo', quantity: 1, unitPrice: 250000, total: 250000 },
             { accountId: '2.3.9.1.01', name: 'Útiles y materiales de limpieza e higiene', detail: 'Compra de zafacones y material de limpieza', quantity: 1, unitPrice: 75000, total: 75000 },
-            { accountId: '2.3.1.1.01', name: 'Alimentos y bebidas para personas', detail: 'Puestos de hidratación para participantes', quantity: 1, unitPrice: 100000, total: 100000 },
-            { accountId: '2.2.6.9.01', name: 'Otros seguros', detail: 'Póliza de seguro de responsabilidad civil para el evento', quantity: 1, unitPrice: 200000, total: 200000 },
+            { id: '2.3.1.1.01', name: 'Alimentos y bebidas para personas', detail: 'Puestos de hidratación para participantes', quantity: 1, unitPrice: 100000, total: 100000 },
+            { id: '2.2.6.9.01', name: 'Otros seguros', detail: 'Póliza de seguro de responsabilidad civil para el evento', quantity: 1, unitPrice: 200000, total: 200000 },
         ]
     },
     {
-        id: 'DPYD-007',
+        id: 'VIC-001',
         area: 'Viceministerio de Industrias Culturales',
         proyecto: 'Feria Nacional de Artesanía FENART',
         amount: 1350000,
@@ -810,7 +831,7 @@ const initialRequests: BudgetRequest[] = [
         ],
     },
     {
-      id: 'DPYD-006',
+      id: 'VPC-001',
       area: 'Viceministerio de Patrimonio Cultural',
       proyecto: 'Puesta en Valor Ingenio Boca de Nigua',
       amount: 3408600,
@@ -833,7 +854,7 @@ const initialRequests: BudgetRequest[] = [
       ]
     },
     {
-      id: 'DPYD-001',
+      id: 'DCOM-001',
       area: 'Dirección de Comunicaciones',
       proyecto: 'Crear página web para la iniciativa "El poder de las buenas palabras"',
       amount: 550000,
@@ -848,12 +869,12 @@ const initialRequests: BudgetRequest[] = [
         { user: users.eurys, text: 'Aprobado. Proceder según lo planeado.', createdAt: '2024-07-29T11:00:00Z' },
       ],
       items: [
-          { accountId: '1504', name: 'Equipo de Cómputo y Software', detail: '', quantity: 1, total: 350000, unitPrice: 350000 },
-          { accountId: '5203', name: 'Honorarios Profesionales', detail: '', quantity: 1, total: 200000, unitPrice: 200000 },
+          { accountId: '2.6.8.3.01', name: 'Programas de informática', detail: 'Desarrollo de página web', quantity: 1, total: 350000, unitPrice: 350000 },
+          { accountId: '2.2.8.7.06', name: 'Otros servicios técnicos profesionales', detail: 'Contratación de diseñador y creador de contenido', quantity: 1, total: 200000, unitPrice: 200000 },
       ]
     },
     {
-      id: 'DPYD-002',
+      id: 'DTIC-001',
       area: 'Dirección de Tecnología de la Información y Comunicaciones',
       proyecto: 'Restructuración y Mejora del Data Center - SEDE',
       amount: 450000,
@@ -865,11 +886,11 @@ const initialRequests: BudgetRequest[] = [
       supportingDocumentationUrls: ['https://example.com/server-quotes.xlsx'],
       comments: [],
       items: [
-          { accountId: '1504', name: 'Equipo de Cómputo y Software', detail: '', quantity: 2, total: 450000, unitPrice: 225000 },
+          { accountId: '2.6.1.3.01', name: 'Equipos de tecnología de la información y comunicación', detail: '2 Servidores Dell PowerEdge', quantity: 2, total: 450000, unitPrice: 225000 },
       ]
     },
     {
-      id: 'DPYD-003',
+      id: 'VICC-002',
       area: 'Viceministerio de Identidad Cultural y Ciudadanía',
       proyecto: 'Desfile Nacional de Carnaval',
       amount: 1500000,
@@ -881,12 +902,12 @@ const initialRequests: BudgetRequest[] = [
       supportingDocumentationUrls: ['https://example.com/carnaval-plan.pdf'],
       comments: [],
       items: [
-          { accountId: '5203', name: 'Honorarios Profesionales', detail: '', quantity: 10, total: 1000000, unitPrice: 100000 },
-          { accountId: '5102', name: 'Publicidad y Propaganda', detail: '', quantity: 1, total: 500000, unitPrice: 500000 },
+          { accountId: '2.2.8.6.04', name: 'Actuaciones artísticas', detail: 'Contratación de 10 comparsas', quantity: 10, total: 1000000, unitPrice: 100000 },
+          { accountId: '2.2.2.1.01', name: 'Publicidad y propaganda', detail: 'Pauta publicitaria en radio y TV', quantity: 1, total: 500000, unitPrice: 500000 },
       ]
     },
     {
-      id: 'DPYD-004',
+      id: 'DRH-001',
       area: 'Dirección de Recursos Humanos',
       proyecto: 'Detección, planificación y ejecución del Plan Anual de Capacitacion (PAC) MINC 2025',
       amount: 250000,
@@ -901,8 +922,8 @@ const initialRequests: BudgetRequest[] = [
         { user: users.eurys, text: 'Aprobado con reducción. Priorizar capacitaciones esenciales.', createdAt: '2024-06-16T10:00:00Z' },
       ],
       items: [
-          { accountId: '5103', name: 'Alquileres y Arrendamientos', detail: '', quantity: 1, total: 150000, unitPrice: 150000 },
-          { accountId: '5201', name: 'Viáticos y Gastos de Viaje', detail: '', quantity: 1, total: 50000, unitPrice: 50000 },
+          { accountId: '2.2.5.1.01', name: 'Alquileres y rentas de edificaciones y locales', detail: 'Alquiler de salón de conferencias', quantity: 1, total: 150000, unitPrice: 150000 },
+          { accountId: '2.2.9.2.03', name: 'Servicios de catering', detail: 'Servicio de catering para 50 personas', quantity: 1, total: 50000, unitPrice: 50000 },
       ],
     },
   ];
@@ -945,9 +966,13 @@ export const getProjectsByArea = (area: Area) => {
 }
 
 export const addRequest = (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'status' | 'comments' | 'requester'>) => {
+  const acronym = areaAcronyms[request.area] || 'DPD';
+  const areaRequestsCount = db.requests.filter(r => r.area === request.area).length;
+  const newId = `${acronym}-${String(areaRequestsCount + 1).padStart(3, '0')}`;
+  
   const newRequest: BudgetRequest = {
     ...request,
-    id: `DPYD-${String(db.requests.length + 1).padStart(3, '0')}`,
+    id: newId,
     createdAt: new Date().toISOString(),
     status: 'Pending',
     comments: [],
@@ -1019,14 +1044,7 @@ export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected' 
 export const deleteRequest = (id: string) => {
     const requestIndex = db.requests.findIndex(req => req.id === id);
     if (requestIndex > -1) {
-        // Soft delete by changing status to 'Archived' and adding a comment
-        const request = db.requests[requestIndex];
-        request.status = 'Archived';
-        request.comments.push({
-            user: getCurrentUser(),
-            text: 'Solicitud eliminada y movida a la papelera.',
-            createdAt: new Date().toISOString(),
-        });
+        db.requests.splice(requestIndex, 1);
         return true;
     }
     return false;
@@ -1066,3 +1084,4 @@ export const getMonthlyHistoricalData = (): HistoricalData[] => {
     }));
 };
 
+    
