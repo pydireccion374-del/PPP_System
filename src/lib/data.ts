@@ -100,7 +100,7 @@ export const projects: Project[] = [
     { id: 'PROJ-033', name: 'Creación de acuerdos y ejecución de los monitoreos y evaluaciones MINC 2025', area: 'Dirección de Recursos Humanos' },
     { id: 'PROJ-034', name: 'Creación del Centro de Documentación MINC', area: 'Dirección Administrativa', assignedAmount: 10000000.00 },
     { id: 'PROJ-035', name: 'Creación del sistema de monitoreo y seguimiento de planes programas y proyectos', area: 'Dirección de Planificación y Desarrollo' },
-    { id: 'PROJ-036', name: 'Crear campaña institucional de sensibilización y promoción transversal de los valores  institucionales por una cultura de integridad', area: 'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)', assignedAmount: 35000.00 },
+    { id: 'PROJ-036', name: '"Crear campaña institucional de sensibilización y promoción transversal de los valores  institucionales por una cultura de integridad"', area: 'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)', assignedAmount: 35000.00 },
     { id: 'PROJ-037', name: '"Crear página web para la iniciativa ""El poder de las buenas palabras"""', area: 'Dirección de Comunicaciones', assignedAmount: 550000.00 },
     { id: 'PROJ-038', name: 'Crear programa interno de formación para la integridad', area: 'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)', assignedAmount: 20000.00 },
     { id: 'PROJ-039', name: 'Cultura y Patrimonio Cultural fortalecidos en el Calendario Escolar del MINERD 2025-2026', area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 100000.00 },
@@ -204,6 +204,18 @@ export const projects: Project[] = [
     { id: 'PROJ-137', name: 'XXXI Bienal Nacional Artes Visuales RD 2025', area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 15136553.70 }
 ];
 
+export const historicalData: Record<Area, HistoricalData[]> = areas.reduce((acc, area) => {
+    acc[area] = [
+        { month: 'Enero', approved: Math.floor(Math.random() * 500000), requested: Math.floor(Math.random() * 700000) },
+        { month: 'Febrero', approved: Math.floor(Math.random() * 500000), requested: Math.floor(Math.random() * 700000) },
+        { month: 'Marzo', approved: Math.floor(Math.random() * 500000), requested: Math.floor(Math.random() * 700000) },
+        { month: 'Abril', approved: Math.floor(Math.random() * 500000), requested: Math.floor(Math.random() * 700000) },
+        { month: 'Mayo', approved: Math.floor(Math.random() * 500000), requested: Math.floor(Math.random() * 700000) },
+        { month: 'Junio', approved: Math.floor(Math.random() * 500000), requested: Math.floor(Math.random() * 700000) },
+    ];
+    return acc;
+}, {} as Record<Area, HistoricalData[]>);
+
 
 export const requests: BudgetRequest[] = [
     {
@@ -300,60 +312,9 @@ export const requests: BudgetRequest[] = [
     },
   ];
 
-export const historicalData: { [key: string]: HistoricalData[] } = {
-  'Dirección de Comunicaciones': [
-    { month: 'Jan', requested: 10000, approved: 8000 },
-    { month: 'Feb', requested: 12000, approved: 12000 },
-    { month: 'Mar', requested: 9000, approved: 7000 },
-    { month: 'Apr', requested: 15000, approved: 13000 },
-    { month: 'May', requested: 11000, approved: 11000 },
-    { month: 'Jun', requested: 13000, approved: 10000 },
-  ],
-  'Dirección de Tecnología de la Información y Comunicaciones': [
-    { month: 'Jan', requested: 20000, approved: 20000 },
-    { month: 'Feb', requested: 25000, approved: 22000 },
-    { month: 'Mar', requested: 18000, approved: 18000 },
-    { month: 'Apr', requested: 30000, approved: 28000 },
-    { month: 'May', requested: 22000, approved: 22000 },
-    { month: 'Jun', requested: 28000, approved: 25000 },
-  ],
-  'Viceministerio de Industrias Culturales': [
-    { month: 'Jan', requested: 8000, approved: 8000 },
-    { month: 'Feb', requested: 7000, approved: 6000 },
-    { month: 'Mar', requested: 10000, approved: 10000 },
-    { month: 'Apr', requested: 9000, approved: 9000 },
-    { month: 'May', requested: 11000, approved: 10000 },
-    { month: 'Jun', requested: 8500, approved: 8500 },
-  ],
-  'Dirección de Recursos Humanos': [
-    { month: 'Jan', requested: 5000, approved: 5000 },
-    { month: 'Feb', requested: 6000, approved: 5000 },
-    { month: 'Mar', requested: 4000, approved: 4000 },
-    { month: 'Apr', requested: 7000, approved: 6000 },
-    { month: 'May', requested: 5500, approved: 5500 },
-    { month: 'Jun', requested: 9000, approved: 0 },
-  ],
-  // Adding default empty data for other areas
-  'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)': [],
-  'Comisión Nacional Dominicana para la UNESCO': [],
-  'Dirección Administrativa': [],
-  'Dirección de Cultura Dominicana en el Exterior': [],
-  'Dirección de Planificación y Desarrollo': [],
-  'Dirección de Revisión y Fiscalización': [],
-  'Dirección Jurídica': [],
-  'Gobernación Plaza de la Cultura': [],
-  'Oficina de Acceso a la Información': [],
-  'Viceministerio de Creatividad y Formación Artística': [],
-  'Viceministerio de Desarrollo e Investigación Cultural': [],
-  'Viceministerio de Identidad Cultural y Ciudadanía': [],
-  'Viceministerio de Patrimonio Cultural': [],
-  'Viceministerio para la Descentralización y Coordinación Territorial': [],
-};
-
 // Simulate a database
 let db = {
   requests,
-  historicalData,
   projects
 };
 
@@ -374,7 +335,7 @@ export const addRequest = (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'st
     ...request,
     id: `REQ-${String(db.requests.length + 1).padStart(3, '0')}`,
     createdAt: new Date().toISOString(),
-    status: 'Pending',
+    status: 'En revisión',
     comments: [],
     requester: users.diana, // Assume current user is Diana
   };
@@ -384,7 +345,7 @@ export const addRequest = (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'st
 
 export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected', comment: string, assignedAmount?: number) => {
   const request = db.requests.find(req => req.id === id);
-  if (request && request.status === 'Pending') { // Only allow changes if pending
+  if (request && (request.status === 'Pending' || request.status === 'En revisión')) { // Only allow changes if pending
     request.status = status;
     if (status === 'Approved') {
         request.assignedAmount = assignedAmount ?? request.amount;

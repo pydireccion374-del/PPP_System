@@ -46,10 +46,21 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
       case 'Rejected':
         return 'destructive';
       case 'Pending':
+      case 'En revisión':
       default:
         return 'secondary';
     }
   };
+  
+  const translateStatus = (status: BudgetRequest['status']) => {
+    switch (status) {
+        case 'Approved': return 'Aprobado';
+        case 'Rejected': return 'Rechazado';
+        case 'Pending': return 'Pendiente';
+        case 'En revisión': return 'En revisión';
+        default: return status;
+    }
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -74,7 +85,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                 </CardDescription>
               </div>
               <Badge variant={getStatusVariant(request.status)} className="text-base px-4 py-1">
-                {request.status === 'Approved' ? 'Aprobado' : request.status === 'Rejected' ? 'Rechazado' : 'Pendiente'}
+                {translateStatus(request.status)}
               </Badge>
             </CardHeader>
             <CardContent className="grid gap-4">
@@ -201,7 +212,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
           </Card>
         </div>
         <div className="md:col-span-1 flex flex-col gap-6">
-          {request.status === 'Pending' && (
+          {(request.status === 'Pending' || request.status === 'En revisión') && (
              <Card>
                 <CardHeader>
                     <CardTitle className="font-headline">Acciones</CardTitle>

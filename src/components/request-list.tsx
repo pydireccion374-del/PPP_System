@@ -60,6 +60,7 @@ export function RequestList({ requests }: RequestListProps) {
       case 'Rejected':
         return 'destructive';
       case 'Pending':
+      case 'En revisión':
       default:
         return 'secondary';
     }
@@ -70,11 +71,12 @@ export function RequestList({ requests }: RequestListProps) {
       case 'Approved': return 'Aprobado';
       case 'Rejected': return 'Rechazado';
       case 'Pending': return 'Pendiente';
+      case 'En revisión': return 'En revisión';
       default: return status;
     }
   }
 
-  const statuses: (BudgetRequest['status'] | 'all')[] = ['all', 'Pending', 'Approved', 'Rejected'];
+  const statuses: (BudgetRequest['status'] | 'all')[] = ['all', 'En revisión', 'Pending', 'Approved', 'Rejected'];
 
   return (
     <div>
