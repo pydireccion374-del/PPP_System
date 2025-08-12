@@ -47,6 +47,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [items, setItems] = useState<BudgetItem[]>(request?.items || [{ accountId: '', name: '', detail: '', quantity: 1, total: 0, unitPrice: 0 }]);
   const [totalAmount, setTotalAmount] = useState(request?.amount || 0);
   const [availableProjectBudget, setAvailableProjectBudget] = useState<number | null>(null);
+  const [committedProjectBudget, setCommittedProjectBudget] = useState<number | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [popoverOpen, setPopoverOpen] = useState<boolean[]>([]);
   const [showNoFundsAlert, setShowNoFundsAlert] = useState(false);
@@ -63,12 +64,14 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
       if (!isEditing) {
         setSelectedProject(null); 
         setAvailableProjectBudget(null);
+        setCommittedProjectBudget(null);
         setShowNoFundsAlert(false);
       }
     } else {
         setProjects([]);
         setSelectedProject(null);
         setAvailableProjectBudget(null);
+        setCommittedProjectBudget(null);
         setShowNoFundsAlert(false);
     }
   }, [selectedArea, request, isEditing]);
@@ -81,9 +84,11 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
             .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
         const available = selectedProject.assignedAmount - committedBudget;
         setAvailableProjectBudget(available);
+        setCommittedProjectBudget(committedBudget);
         setShowNoFundsAlert(available <= 0);
     } else {
         setAvailableProjectBudget(null);
+        setCommittedProjectBudget(null);
         setShowNoFundsAlert(false);
     }
   }, [selectedProject, request?.id]);
@@ -232,7 +237,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                     <div className="p-4 bg-muted rounded-lg col-span-1">
                         <h4 className="font-semibold text-sm">Información del Proyecto</h4>
                         <p className="text-sm">Presupuesto Asignado: <span className="font-normal">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount!)}</span></p>
-                        <p className="text-sm">Presupuesto Comprometido: <span className="font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount! - availableProjectBudget)}</span></p>
+                        <p className="text-sm">Presupuesto Comprometido: <span className="font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(committedProjectBudget || 0)}</span></p>
                     </div>
                 )}
               </div>
