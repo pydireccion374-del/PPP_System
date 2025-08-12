@@ -180,7 +180,7 @@ export async function updateRequestStatusAction(id: string, prevState: any, form
 
 
   if (!status || ((status === 'Rejected' || status === 'Requiere Modificación') && !comment)) {
-    return { error: 'El comentario es requerido para rechazar o devolver.' };
+    return { error: 'El comentario es requerido para rechazar o devolver la solicitud.' };
   }
 
   updateStatus(id, status, comment, assignedAmount);
