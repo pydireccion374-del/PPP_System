@@ -17,6 +17,7 @@ import { Separator } from './ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Logo } from './logo';
 import { projects } from '@/lib/data';
+import { format } from 'date-fns';
 
 export function PrintRequestButton({ request }: { request: BudgetRequest }) {
 
@@ -211,7 +212,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                 </div>
                 <div className="field-group">
                     <div className="field-label">Fecha de Solicitud</div>
-                    <div className="field-box">{new Date(request.createdAt).toLocaleDateString()}</div>
+                    <div className="field-box">{format(new Date(request.createdAt), 'dd/MM/yyyy')}</div>
                 </div>
                  <div className="grid grid-cols-2 gap-2 full-width">
                     <div className="field-group">

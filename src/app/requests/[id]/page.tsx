@@ -37,6 +37,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { PrintRequestButton } from '@/components/print-request-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AdminActions } from '@/components/admin-actions';
+import { format } from 'date-fns';
 
 export default function RequestDetailPage({ params }: { params: { id: string } }) {
   const request = getRequestById(params.id);
@@ -118,7 +119,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
               <div>
                 <CardTitle className="font-headline text-2xl">{request.id}: {request.proyecto || request.area}</CardTitle>
                 <CardDescription>
-                  Solicitado el {new Date(request.createdAt).toLocaleDateString()}
+                  Solicitado el {format(new Date(request.createdAt), 'dd/MM/yyyy')}
                 </CardDescription>
               </div>
               <Badge variant={getStatusVariant(request.status)} className="text-base px-4 py-1">
@@ -251,7 +252,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                             {comment.text}
                           </p>
                           <p className="text-xs text-muted-foreground mt-1">
-                            {new Date(comment.createdAt).toLocaleString()}
+                            {format(new Date(comment.createdAt), 'dd/MM/yyyy HH:mm')}
                           </p>
                         </div>
                       </li>

@@ -25,6 +25,7 @@ import { Button } from './ui/button';
 import { Eye, Edit, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Label } from './ui/label';
+import { format } from 'date-fns';
 
 interface RequestListProps {
   requests: BudgetRequest[];
@@ -267,7 +268,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
                             <TableCell className="hidden lg:table-cell">{request.area}</TableCell>
                             <TableCell className="hidden md:table-cell">{request.requester.name}</TableCell>
                             <TableCell className="hidden lg:table-cell">
-                            {new Date(request.createdAt).toLocaleDateString()}
+                              {format(new Date(request.createdAt), 'dd/MM/yyyy')}
                             </TableCell>
                             <TableCell className="text-right">
                             {new Intl.NumberFormat('es-DO', {
