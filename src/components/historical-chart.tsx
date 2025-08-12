@@ -16,11 +16,11 @@ export function HistoricalChart({ data }: { data: HistoricalData[] }) {
     const chartConfig = {
         requested: {
           label: 'Solicitado',
-          color: 'hsl(var(--secondary-foreground))',
+          color: 'hsl(var(--secondary))',
         },
         approved: {
           label: 'Aprobado',
-          color: 'hsl(var(--accent))',
+          color: 'hsl(var(--primary))',
         },
       } satisfies ChartConfig;
 

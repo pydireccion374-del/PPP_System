@@ -768,11 +768,11 @@ const initialRequests: BudgetRequest[] = [
       currency: 'DOP',
       justification: 'Contratación de servicios de catering y alquiler de locación para las jornadas de capacitación del personal. Se ha reducido el alcance para ajustar el presupuesto.',
       requester: users.alice,
-      createdAt: '2024-07-15T11:00:00Z',
+      createdAt: '2024-06-15T11:00:00Z',
       status: 'Approved',
       supportingDocumentationUrls: ['https://example.com/training-venue-quotes.pdf'],
       comments: [
-        { user: users.eurys, text: 'Aprobado con reducción. Priorizar capacitaciones esenciales.', createdAt: '2024-07-16T10:00:00Z' },
+        { user: users.eurys, text: 'Aprobado con reducción. Priorizar capacitaciones esenciales.', createdAt: '2024-06-16T10:00:00Z' },
       ],
       items: [
           { accountId: '5103', name: 'Alquileres y Arrendamientos', detail: '', quantity: 1, total: 150000, unitPrice: 150000 },
@@ -787,11 +787,11 @@ const initialRequests: BudgetRequest[] = [
       currency: 'DOP',
       justification: 'Solicitud de fondos para el montaje de stands y promoción de la Feria Nacional de Artesanía. La feria fue cancelada el año pasado y es crucial para los artesanos.',
       requester: users.eve,
-      createdAt: '2024-07-12T16:00:00Z',
+      createdAt: '2024-05-12T16:00:00Z',
       status: 'Rejected',
       supportingDocumentationUrls: ['https://example.com/fenart-budget.xlsx'],
       comments: [
-        { user: users.eurys, text: 'Rechazado por falta de presupuesto en el trimestre actual. Por favor, volver a someter la solicitud en el próximo ciclo presupuestario.', createdAt: '2024-07-13T12:00:00Z' },
+        { user: users.eurys, text: 'Rechazado por falta de presupuesto en el trimestre actual. Por favor, volver a someter la solicitud en el próximo ciclo presupuestario.', createdAt: '2024-05-13T12:00:00Z' },
       ],
       items: [
          { accountId: '5102', name: 'Publicidad y Propaganda', detail: '', quantity: 1, total: 300000, unitPrice: 300000 },
@@ -880,7 +880,7 @@ export const editRequest = (id: string, requestData: Omit<BudgetRequest, 'id' | 
     return updatedRequest;
 }
 
-export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected' | 'Requiere Modificación' | 'Archived', comment: string, assignedAmount?: number) => {
+export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected' | 'Requiere Modificación' | 'Archived' | 'En revisión', comment: string, assignedAmount?: number) => {
   const request = db.requests.find(req => req.id === id);
   if (request) {
     request.status = status;
@@ -909,3 +909,37 @@ export const deleteRequest = (id: string) => {
     }
     return false;
 }
+
+export const getMonthlyHistoricalData = (): HistoricalData[] => {
+    const requests = getRequests();
+    const monthlyData: { [key: string]: { requested: number; approved: number } } = {};
+    const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+    requests.forEach(req => {
+        const date = new Date(req.createdAt);
+        const monthYear = `${monthNames[date.getMonth()]} ${date.getFullYear()}`;
+        
+        if (!monthlyData[monthYear]) {
+            monthlyData[monthYear] = { requested: 0, approved: 0 };
+        }
+        
+        monthlyData[monthYear].requested += req.amount;
+        if (req.status === 'Approved' && req.assignedAmount) {
+            monthlyData[monthYear].approved += req.assignedAmount;
+        }
+    });
+
+    const sortedMonths = Object.keys(monthlyData).sort((a, b) => {
+        const [monthA, yearA] = a.split(' ');
+        const [monthB, yearB] = b.split(' ');
+        const dateA = new Date(`${monthA} 1, ${yearA}`);
+        const dateB = new Date(`${monthB} 1, ${yearB}`);
+        return dateA.getTime() - dateB.getTime();
+    });
+
+    return sortedMonths.map(monthYear => ({
+        month: monthYear.split(' ')[0],
+        requested: monthlyData[monthYear].requested,
+        approved: monthlyData[monthYear].approved,
+    }));
+};
