@@ -175,8 +175,8 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                     <span className="text-xs font-light tracking-wider text-gob-blue">GOBIERNO DE LA</span>
                     <span className="text-base font-bold tracking-wide text-gob-blue">REPÚBLICA DOMINICANA</span>
                     <div className="w-20 my-1" style={{borderTop: '2px solid #EE2A24'}}></div>
-                    <span className="text-base font-bold text-red-600">MINISTERIO DE</span>
-                    <span className="text-base font-bold text-red-600">CULTURA</span>
+                    <span className="text-base font-bold text-red-600 tracking-wide">MINISTERIO DE</span>
+                    <span className="text-base font-bold text-red-600 tracking-wide">CULTURA</span>
                 </div>
             </div>
              <div className="mt-4">
@@ -307,5 +307,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     </>
   );
 }
+
+    
 
     
