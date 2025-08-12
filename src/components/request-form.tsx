@@ -298,8 +298,8 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                   <div>Código</div>
                   <div>Denominación</div>
                   <div>Detalle del Rubro</div>
-                  <div>Cantidad</div>
-                  <div>Precio Unit. (DOP)</div>
+                  <div className="text-center">Cantidad</div>
+                  <div className="text-right">Precio Unit. (DOP)</div>
                   <div className="text-right">Total</div>
                   <div></div>
                 </div>
@@ -442,6 +442,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                             onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
                             min="1"
                             required
+                            className="text-center"
                         />
                         <Input 
                             type="number" 
@@ -451,6 +452,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                             min="1"
                             step="1"
                             required
+                            className="text-right"
                         />
                         <div className="text-right font-medium">
                             {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}
@@ -595,4 +597,6 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 }
 
     
+    
+
     
