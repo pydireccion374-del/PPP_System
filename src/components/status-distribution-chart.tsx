@@ -19,17 +19,17 @@ interface StatusDistributionChartProps {
 }
 
 const chartConfig = {
-    approved: {
+    Aprobadas: {
       label: 'Aprobadas',
-      color: 'hsl(var(--chart-2))',
+      color: 'hsl(var(--color-approved))',
     },
-    pending: {
+    Pendientes: {
       label: 'Pendientes',
-      color: 'hsl(var(--chart-3))',
+      color: 'hsl(var(--color-pending))',
     },
-    rejected: {
+    Rechazadas: {
       label: 'Rechazadas',
-      color: 'hsl(var(--chart-4))',
+      color: 'hsl(var(--color-rejected))',
     },
 } satisfies ChartConfig;
 
