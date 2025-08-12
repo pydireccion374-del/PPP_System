@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/select';
 import { areas, getCurrentUser } from '@/lib/data';
 import { Button } from './ui/button';
-import { Eye, Edit } from 'lucide-react';
+import { Eye, Edit, ArrowUpDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Label } from './ui/label';
 
@@ -39,6 +39,8 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
 
   const statusFilter = searchParams.get('status') || 'all';
   const areaFilter = searchParams.get('area') || 'all';
+  const sort = searchParams.get('sort') || 'createdAt';
+  const order = searchParams.get('order') || 'desc';
 
   const handleFilterChange = (type: 'status' | 'area', value: string) => {
     const current = new URLSearchParams(Array.from(searchParams.entries()));
@@ -51,8 +53,70 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
     const query = search ? `?${search}` : '';
     router.push(`${pathname}${query}`, { scroll: false });
   };
+  
+  const handleSort = (column: string) => {
+    const current = new URLSearchParams(Array.from(searchParams.entries()));
+    const currentSort = current.get('sort');
+    const currentOrder = current.get('order');
 
-  const filteredRequests = requests.filter(request => {
+    if (currentSort === column && currentOrder === 'asc') {
+      current.set('order', 'desc');
+    } else {
+      current.set('sort', column);
+      current.set('order', 'asc');
+    }
+     const search = current.toString();
+    const query = search ? `?${search}` : '';
+    router.push(`${pathname}${query}`, { scroll: false });
+  }
+
+  const sortedRequests = React.useMemo(() => {
+    const sortableRequests = [...requests];
+    sortableRequests.sort((a, b) => {
+      let valA: any;
+      let valB: any;
+
+      switch (sort) {
+        case 'proyecto':
+          valA = a.proyecto || '';
+          valB = b.proyecto || '';
+          break;
+        case 'area':
+          valA = a.area;
+          valB = b.area;
+          break;
+        case 'requester':
+          valA = a.requester.name;
+          valB = b.requester.name;
+          break;
+        case 'createdAt':
+          valA = new Date(a.createdAt).getTime();
+          valB = new Date(b.createdAt).getTime();
+          break;
+        case 'amount':
+          valA = a.amount;
+          valB = b.amount;
+          break;
+        case 'status':
+            valA = a.status;
+            valB = b.status;
+            break;
+        default:
+          return 0;
+      }
+      
+      if (valA < valB) {
+        return order === 'asc' ? -1 : 1;
+      }
+      if (valA > valB) {
+        return order === 'asc' ? 1 : -1;
+      }
+      return 0;
+    });
+    return sortableRequests;
+  }, [requests, sort, order]);
+
+  const filteredRequests = sortedRequests.filter(request => {
     const statusMatch = disableStatusFilter || statusFilter === 'all' || request.status === statusFilter;
     const areaMatch = areaFilter === 'all' || request.area === areaFilter;
     return statusMatch && areaMatch;
@@ -76,6 +140,13 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
         return 'pending';
     }
   };
+  
+  const SortableHeader = ({ column, label }: { column: string; label: string }) => (
+    <Button variant="ghost" onClick={() => handleSort(column)} className="px-1">
+      {label}
+      <ArrowUpDown className={cn("ml-2 h-4 w-4", sort === column ? 'text-foreground' : 'text-muted-foreground/50')} />
+    </Button>
+  );
 
   const translateStatus = (status: BudgetRequest['status']) => {
     switch (status) {
@@ -154,12 +225,12 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
           <TableHeader>
               <TableRow>
                   <TableHead>ID de Solicitud</TableHead>
-                  <TableHead className="hidden md:table-cell">Proyecto</TableHead>
-                  <TableHead className="hidden lg:table-cell">Area</TableHead>
-                  <TableHead className="hidden md:table-cell">Solicitante</TableHead>
-                  <TableHead className="hidden lg:table-cell">Fecha</TableHead>
-                  <TableHead className="text-right">Monto</TableHead>
-                  <TableHead>Estado</TableHead>
+                  <TableHead className="hidden md:table-cell"><SortableHeader column="proyecto" label="Proyecto" /></TableHead>
+                  <TableHead className="hidden lg:table-cell"><SortableHeader column="area" label="Area" /></TableHead>
+                  <TableHead className="hidden md:table-cell"><SortableHeader column="requester" label="Solicitante" /></TableHead>
+                  <TableHead className="hidden lg:table-cell"><SortableHeader column="createdAt" label="Fecha" /></TableHead>
+                  <TableHead className="text-right"><SortableHeader column="amount" label="Monto" /></TableHead>
+                  <TableHead><SortableHeader column="status" label="Estado" /></TableHead>
                   <TableHead>Acciones</TableHead>
               </TableRow>
           </TableHeader>
