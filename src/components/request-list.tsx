@@ -49,7 +49,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
     }
     const search = current.toString();
     const query = search ? `?${search}` : '';
-    router.push(`${pathname}${query}`);
+    router.push(`${pathname}${query}`, { scroll: false });
   };
 
   const filteredRequests = requests.filter(request => {
