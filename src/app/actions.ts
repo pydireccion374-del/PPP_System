@@ -2,7 +2,7 @@
 'use server';
 
 import { z } from 'zod';
-import { addRequest, getRequests, updateRequestStatus as updateStatus, accountingAccounts, projects } from '@/lib/data';
+import { addRequest, getRequests, updateRequestStatus as updateStatus, projects } from '@/lib/data';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
@@ -12,12 +12,10 @@ import type { BudgetItem } from '@/lib/types';
 const BudgetItemSchema = z.object({
   accountId: z.string().min(1, "El código es requerido."),
   name: z.string().min(1, "La denominación es requerida."),
+  detail: z.string().optional(),
   quantity: z.coerce.number().min(1, "La cantidad debe ser al menos 1."),
   unitPrice: z.coerce.number().min(0.01, "El precio unitario debe ser al menos 0.01."),
   total: z.coerce.number(),
-}).refine(item => accountingAccounts.some(acc => acc.id === item.accountId), {
-  message: "El código no es válido.",
-  path: ['accountId'],
 });
 
 const requestSchema = z.object({

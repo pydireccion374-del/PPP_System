@@ -160,6 +160,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                                         </div>
                                     </TableHead>
                                     <TableHead>Denominación</TableHead>
+                                    <TableHead>Detalle</TableHead>
                                     <TableHead className="text-center">Cantidad</TableHead>
                                     <TableHead className="text-right">Total (DOP)</TableHead>
                                 </TableRow>
@@ -169,6 +170,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                                     <TableRow key={index}>
                                         <TableCell className="font-mono text-xs">{item.accountId}</TableCell>
                                         <TableCell className="font-medium">{item.name}</TableCell>
+                                        <TableCell>{item.detail}</TableCell>
                                         <TableCell className="text-center">{item.quantity}</TableCell>
                                         <TableCell className="text-right">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}</TableCell>
                                     </TableRow>

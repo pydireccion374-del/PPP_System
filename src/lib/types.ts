@@ -59,6 +59,7 @@ export type AreaDetails = {
 export type BudgetItem = {
   accountId: string;
   name: string;
+  detail?: string;
   quantity: number;
   unitPrice: number;
   total: number;

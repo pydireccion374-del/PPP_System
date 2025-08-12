@@ -39,7 +39,7 @@ export function RequestForm() {
   const [selectedArea, setSelectedArea] = useState<Area | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [items, setItems] = useState<BudgetItem[]>([{ accountId: '', name: '', quantity: 1, total: 0, unitPrice: 0 }]);
+  const [items, setItems] = useState<BudgetItem[]>([{ accountId: '', name: '', detail: '', quantity: 1, total: 0, unitPrice: 0 }]);
   const [totalAmount, setTotalAmount] = useState(0);
   const [availableProjectBudget, setAvailableProjectBudget] = useState<number | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -92,21 +92,13 @@ export function RequestForm() {
   const handleItemChange = (index: number, field: keyof BudgetItem, value: string | number) => {
     const newItems = [...items];
     const item = newItems[index];
+    
+    (item as any)[field] = value;
 
-    if (field === 'name') {
-        item.name = value as string;
-        const matchingAccount = accountingAccounts.find(acc => acc.name === value);
-        item.accountId = matchingAccount ? matchingAccount.id : '';
-
-    } else if (field === 'accountId') {
-        item.accountId = value as string;
-        const matchingAccount = accountingAccounts.find(acc => acc.id === value);
-        item.name = matchingAccount ? matchingAccount.name : '';
-
-    } else {
-      const numValue = Number(value) || 0;
-      if (field === 'quantity') item.quantity = numValue;
-      if (field === 'unitPrice') item.unitPrice = numValue;
+    if (field === 'quantity' || field === 'unitPrice') {
+        const numValue = Number(value) || 0;
+        if (field === 'quantity') item.quantity = numValue;
+        if (field === 'unitPrice') item.unitPrice = numValue;
     }
 
     item.total = item.quantity * item.unitPrice;
@@ -123,7 +115,7 @@ export function RequestForm() {
   }
 
   const addItem = () => {
-    setItems([...items, { accountId: '', name: '', quantity: 1, total: 0, unitPrice: 0 }]);
+    setItems([...items, { accountId: '', name: '', detail: '', quantity: 1, total: 0, unitPrice: 0 }]);
   };
 
   const removeItem = (index: number) => {
@@ -197,34 +189,34 @@ export function RequestForm() {
           <div>
              <h3 className="text-lg font-medium mb-2">Rubros del Presupuesto</h3>
              <div className="space-y-4">
-                <div className="grid grid-cols-[150px_1fr_100px_150px_150px_auto] gap-2 items-center text-sm font-medium text-muted-foreground px-1">
+                <div className="grid grid-cols-[150px_1fr_1fr_100px_150px_150px_auto] gap-2 items-center text-sm font-medium text-muted-foreground px-1">
                   <div>Código</div>
                   <div>Denominación</div>
+                  <div>Detalle del Rubro</div>
                   <div>Cantidad</div>
                   <div>Precio Unit. (DOP)</div>
                   <div className="text-right">Total</div>
                   <div></div>
                 </div>
                 {items.map((item, index) => (
-                    <div key={index} className="grid grid-cols-[150px_1fr_100px_150px_150px_auto] gap-2 items-center">
-                        <Select value={item.accountId} onValueChange={(value) => handleItemChange(index, 'accountId', value)}>
-                           <SelectTrigger>
-                               <SelectValue placeholder="Código" />
-                           </SelectTrigger>
-                           <SelectContent>
-                               {accountingAccounts.map(acc => <SelectItem key={acc.id} value={acc.id}>{acc.id}</SelectItem>)}
-                           </SelectContent>
-                        </Select>
+                    <div key={index} className="grid grid-cols-[150px_1fr_1fr_100px_150px_150px_auto] gap-2 items-center">
+                        <Input 
+                            placeholder="Código" 
+                            value={item.accountId} 
+                            onChange={(e) => handleItemChange(index, 'accountId', e.target.value)}
+                            required
+                        />
                         <Input 
                             placeholder="Denominación" 
                             value={item.name} 
                             onChange={(e) => handleItemChange(index, 'name', e.target.value)}
-                            list="account-names"
                             required
                         />
-                        <datalist id="account-names">
-                           {accountingAccounts.map(acc => <option key={acc.id} value={acc.name} />)}
-                        </datalist>
+                         <Input 
+                            placeholder="Detalle del Rubro" 
+                            value={item.detail} 
+                            onChange={(e) => handleItemChange(index, 'detail', e.target.value)}
+                        />
                         <Input 
                             type="number" 
                             placeholder="Cantidad" 

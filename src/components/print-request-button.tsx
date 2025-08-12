@@ -196,6 +196,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                         <tr>
                             <th>Código</th>
                             <th>Denominación</th>
+                            <th>Detalle</th>
                             <th className="text-center">Cantidad</th>
                             <th className="text-right">Precio Unit. (DOP)</th>
                             <th className="text-right">Total (DOP)</th>
@@ -206,6 +207,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                             <tr key={index}>
                                 <td className="text-xs">{item.accountId}</td>
                                 <td>{item.name}</td>
+                                <td>{item.detail}</td>
                                 <td className="text-center">{item.quantity}</td>
                                 <td className="text-right">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.unitPrice)}</td>
                                 <td className="text-right">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}</td>
