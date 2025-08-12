@@ -16,7 +16,7 @@ import {
   SidebarSeparator,
 } from '@/components/ui/sidebar';
 import {
-  LayoutDashboard,
+  Home,
   PlusCircle,
   Trash2,
 } from 'lucide-react';
@@ -62,11 +62,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <SidebarMenuButton
                 asChild
                 isActive={isDashboardActive}
-                tooltip="Dashboard"
+                tooltip="Inicio"
               >
                 <Link href="/requests">
-                  <LayoutDashboard />
-                  <span>Dashboard</span>
+                  <Home />
+                  <span>Inicio</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
