@@ -386,7 +386,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                         <Check
                                             className={`mr-2 h-4 w-4 ${item.name === account.name ? "opacity-100" : "opacity-0"}`}
                                         />
-                                        <span className="truncate">{account.name}</span>
+                                        <span>{account.name}</span>
                                     </CommandItem>
                                     ))}
                                 </CommandGroup>
@@ -568,6 +568,8 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     </TooltipProvider>
   );
 }
+
+    
 
     
 
