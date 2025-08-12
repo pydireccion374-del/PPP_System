@@ -182,7 +182,7 @@ export async function updateRequestStatusAction(id: string, prevState: any, form
   const status = formData.get('status') as 'Approved' | 'Rejected' | 'Requiere Modificación' | 'Archived' | 'En revisión';
   let comment = formData.get('comment') as string;
   const assignedAmountRaw = formData.get('assignedAmount') as string;
-  const assignedAmount = assignedAmountRaw ? parseFloat(assignedAmountRaw) : undefined;
+  const assignedAmount = assignedAmountRaw ? parseFloat(assignedAmountRaw.replace(/[^0-9.-]+/g,"")) : undefined;
 
 
   if (!status || ((status === 'Rejected' || status === 'Requiere Modificación') && !comment)) {

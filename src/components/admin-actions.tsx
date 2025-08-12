@@ -25,19 +25,29 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import type { BudgetRequest } from '@/lib/types';
 import { Separator } from './ui/separator';
 
-type ActionStatus = 'Aprobar' | 'Rechazar' | 'Devolver' | 'En revisión' | 'Archivar' | 'Eliminar';
+type ActionType = 'Aprobar' | 'Rechazar' | 'Devolver' | 'En revisión' | 'Archivar' | 'Eliminar';
 
-function SubmitButton({ action }: { action: ActionStatus | null }) {
+function SubmitButton({ action }: { action: ActionType | null }) {
     const { pending } = useFormStatus();
     
-    const getActionLabel = (action: ActionStatus | null) => {
-        switch (action) {
-            case 'Aprobar': return pending ? 'Aprobando...' : 'Confirmar Aprobación';
-            case 'Rechazar': return pending ? 'Rechazando...' : 'Confirmar Rechazo';
-            case 'Devolver': return pending ? 'Devolviendo...' : 'Confirmar Devolución';
-            case 'En revisión': return pending ? 'Marcando...' : 'Marcar como En revisión';
-            case 'Archivar': return pending ? 'Archivando...' : 'Confirmar Archivo';
-            default: return pending ? 'Confirmando...' : 'Confirmar';
+    const getActionLabel = (action: ActionType | null) => {
+        if (pending) {
+            switch (action) {
+                case 'Aprobar': return 'Aprobando...';
+                case 'Rechazar': return 'Rechazando...';
+                case 'Devolver': return 'Devolviendo...';
+                case 'En revisión': return 'Marcando...';
+                case 'Archivar': return 'Archivando...';
+                default: return 'Confirmando...';
+            }
+        }
+         switch (action) {
+            case 'Aprobar': return 'Confirmar Aprobación';
+            case 'Rechazar': return 'Confirmar Rechazo';
+            case 'Devolver': return 'Confirmar Devolución';
+            case 'En revisión': return 'Marcar como En revisión';
+            case 'Archivar': return 'Confirmar Archivo';
+            default: return 'Confirmar';
         }
     }
     return (
@@ -49,9 +59,9 @@ function SubmitButton({ action }: { action: ActionStatus | null }) {
 
 
 export function AdminActions({ requestId, currentStatus }: { requestId: string; currentStatus: BudgetRequest['status'] }) {
-  const [updateState, updateFormAction] = useActionState(updateRequestStatusAction.bind(null, requestId), undefined);
+  const [updateState, updateFormAction, isPending] = useActionState(updateRequestStatusAction.bind(null, requestId), undefined);
   
-  const [selectedAction, setSelectedAction] = useState<ActionStatus | null>(null);
+  const [selectedAction, setSelectedAction] = useState<ActionType | null>(null);
   const { toast } = useToast();
   
   const isArchived = currentStatus === 'Archived';
@@ -60,8 +70,9 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
   const isActionable = currentStatus !== 'Archived';
 
   useEffect(() => {
+      // Clear previous form errors when a new action is selected
       if(selectedAction) {
-        // Reset form state if a new action is selected
+        // Here you could reset the useActionState if needed, but for now we just handle UI
       }
   }, [selectedAction])
 
@@ -71,7 +82,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
     );
   }
   
-  const getActionDetails = (action: ActionStatus | null): { label: string; status?: BudgetRequest['status'] } => {
+  const getActionDetails = (action: ActionType | null): { label: string; status?: BudgetRequest['status'] } => {
     switch (action) {
       case 'Aprobar': return { label: 'Aprobar', status: 'Approved' };
       case 'Rechazar': return { label: 'Rechazar', status: 'Rejected' };
@@ -101,12 +112,14 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                     name="assignedAmount"
                     type="number"
                     placeholder="Dejar en blanco para usar el monto solicitado"
+                    disabled={isPending}
                 />
                 <Label htmlFor="comment-approve" className="!mt-4">Comentario (Opcional)</Label>
                 <Textarea
                     id="comment-approve"
                     name="comment"
                     placeholder="Añada un comentario opcional..."
+                    disabled={isPending}
                 />
             </div>
         )}
@@ -119,6 +132,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                 name="comment"
                 placeholder="Añada un comentario explicando la razón..."
                 required
+                disabled={isPending}
                 />
             </div>
         )}
@@ -131,6 +145,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                     name="comment"
                     defaultValue="La solicitud está siendo revisada por un administrador."
                     required
+                    disabled={isPending}
                 />
             </div>
         )}
@@ -140,8 +155,10 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
         )}
 
         <div className="flex gap-2">
-            <SubmitButton action={selectedAction} />
-            <Button type="button" variant="ghost" size="sm" onClick={() => setSelectedAction(null)} className="flex-1">Cancelar</Button>
+           <Button type="submit" size="sm" className="flex-1" disabled={isPending}>
+                {isPending ? `${getActionDetails(selectedAction).label}...` : `Confirmar ${getActionDetails(selectedAction).label}`}
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setSelectedAction(null)} className="flex-1" disabled={isPending}>Cancelar</Button>
         </div>
       </form>
     )
@@ -168,19 +185,19 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
 
   return (
     <div className="grid gap-4">
-      {selectedAction ? renderActionForm() : renderActionButtons()}
+      {selectedAction && selectedAction !== 'Eliminar' ? renderActionForm() : renderActionButtons()}
         
       <Separator className="my-2" />
         
       <div className='space-y-2'>
             <Label className="text-muted-foreground">Otras Acciones</Label>
-            {showInReviewAction && (
+            {showInReviewAction && (!selectedAction || selectedAction !== 'En revisión') && (
                 <Button onClick={() => setSelectedAction('En revisión')} variant="outline" className="w-full">
                     <FileSearch className="mr-2" /> {getActionDetails('En revisión').label}
                 </Button>
             )}
 
-            {!isArchived && (
+            {!isArchived && (!selectedAction || selectedAction !== 'Archivar') && (
                  <Button onClick={() => setSelectedAction('Archivar')} variant="outline" className="w-full mt-2">
                     <Archive className="mr-2" /> {getActionDetails('Archivar').label}
                 </Button>
@@ -203,7 +220,9 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                     <AlertDialogFooter>
                     <AlertDialogCancel>Cancelar</AlertDialogCancel>
                     <form action={deleteRequestAction.bind(null, requestId)}>
-                        <AlertDialogAction type="submit">Continuar</AlertDialogAction>
+                        <Button asChild variant="destructive">
+                           <AlertDialogAction type="submit">Continuar</AlertDialogAction>
+                        </Button>
                     </form>
                     </AlertDialogFooter>
                 </AlertDialogContent>
