@@ -52,9 +52,10 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [availableProjectBudget, setAvailableProjectBudget] = useState<number | null>(null);
   const [committedProjectBudget, setCommittedProjectBudget] = useState<number | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [popoverOpen, setPopoverOpen] = useState<boolean[]>([]);
-  const [denominacionPopoverOpen, setDenominacionPopoverOpen] = useState<boolean[]>([]);
+  const [popoverOpen, setPopoverOpen] = useState<boolean[]>(items.map(() => false));
+  const [denominacionPopoverOpen, setDenominacionPopoverOpen] = useState<boolean[]>(items.map(() => false));
   const [showNoFundsAlert, setShowNoFundsAlert] = useState(false);
+  const [searchQueries, setSearchQueries] = useState<string[]>(items.map(() => ''));
 
 
   useEffect(() => {
@@ -116,13 +117,11 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   useEffect(() => {
     const newTotal = items.reduce((sum, item) => sum + (item.total || 0), 0);
     setTotalAmount(newTotal);
-    setPopoverOpen(items.map(() => false));
-    setDenominacionPopoverOpen(items.map(() => false));
   }, [items]);
 
   const handleItemChange = (index: number, field: keyof BudgetItem, value: string | number) => {
     const newItems = [...items];
-    const item = { ...newItems[index] }; // Create a shallow copy of the item
+    const item = { ...newItems[index] };
     
     if (typeof value === 'string') {
         (item as any)[field] = value;
@@ -165,11 +164,16 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 
   const addItem = () => {
     setItems([...items, { accountId: '', name: '', detail: '', quantity: 1, total: 0, unitPrice: 0 }]);
+    setPopoverOpen(prev => [...prev, false]);
+    setDenominacionPopoverOpen(prev => [...prev, false]);
+    setSearchQueries(prev => [...prev, '']);
   };
 
   const removeItem = (index: number) => {
-    const newItems = items.filter((_, i) => i !== index);
-    setItems(newItems);
+    setItems(items.filter((_, i) => i !== index));
+    setPopoverOpen(popoverOpen.filter((_, i) => i !== index));
+    setDenominacionPopoverOpen(denominacionPopoverOpen.filter((_, i) => i !== index));
+    setSearchQueries(searchQueries.filter((_, i) => i !== index));
   };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -180,16 +184,27 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 
   const togglePopover = (index: number, open: boolean, type: 'codigo' | 'denominacion') => {
     if (type === 'codigo') {
-        const newPopoverOpen = [...popoverOpen];
+        const newPopoverOpen = items.map(() => false); // Close all
         newPopoverOpen[index] = open;
         setPopoverOpen(newPopoverOpen);
     } else {
-        const newDenominacionPopoverOpen = [...denominacionPopoverOpen];
+        const newDenominacionPopoverOpen = items.map(() => false); // Close all
         newDenominacionPopoverOpen[index] = open;
         setDenominacionPopoverOpen(newDenominacionPopoverOpen);
+        if(!open) {
+          const newQueries = [...searchQueries];
+          newQueries[index] = '';
+          setSearchQueries(newQueries);
+        }
     }
   };
-  
+
+  const handleSearchQueryChange = (index: number, query: string) => {
+    const newQueries = [...searchQueries];
+    newQueries[index] = query;
+    setSearchQueries(newQueries);
+  }
+
   const currentAvailableBudget = availableProjectBudget !== null ? availableProjectBudget - totalAmount : null;
 
   const copyToClipboard = (text: string) => {
@@ -288,7 +303,12 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                   <div className="text-right">Total</div>
                   <div></div>
                 </div>
-                {items.map((item, index) => (
+                {items.map((item, index) => {
+                    const filteredAccounts = accountingAccounts.filter(account => 
+                        account.name.toLowerCase().includes(searchQueries[index].toLowerCase())
+                    );
+
+                    return (
                     <div key={index} className="grid grid-cols-[150px_minmax(0,1.5fr)_minmax(0,1.5fr)_100px_150px_150px_auto] gap-2 items-center">
                         <Popover open={popoverOpen[index]} onOpenChange={(open) => togglePopover(index, open, 'codigo')}>
                              <Tooltip>
@@ -370,11 +390,16 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                             </Tooltip>
                             <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                                 <Command>
-                                <CommandInput placeholder="Buscar denominación..." />
+                                <Input 
+                                  placeholder="Buscar denominación..."
+                                  value={searchQueries[index]}
+                                  onChange={(e) => handleSearchQueryChange(index, e.target.value)}
+                                  className="m-1 w-[calc(100%-0.5rem)]"
+                                />
                                 <CommandEmpty>No se encontró la denominación.</CommandEmpty>
                                 <CommandList>
                                 <CommandGroup>
-                                    {accountingAccounts.map((account) => (
+                                    {filteredAccounts.map((account) => (
                                     <CommandItem
                                         key={account.name}
                                         value={account.name}
@@ -434,7 +459,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                             <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                     </div>
-                ))}
+                )})}
              </div>
              <Button variant="outline" size="sm" onClick={addItem} className="mt-4" type="button">
                 <Plus className="mr-2 h-4 w-4" /> Añadir Rubro
@@ -568,13 +593,3 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     </TooltipProvider>
   );
 }
-
-    
-
-    
-
-    
-
-    
-
-    
