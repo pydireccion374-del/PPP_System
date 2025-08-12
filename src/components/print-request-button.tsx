@@ -103,7 +103,6 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .gap-x-2 { column-gap: 0.5rem; }
         .gap-y-1 { row-gap: 0.25rem; }
         .gap-2 { gap: 0.5rem; }
-        .gap-4 { gap: 1rem; }
         .gap-8 { gap: 2rem; }
         .mb-0 { margin-bottom: 0; }
         .mb-1 { margin-bottom: 0.25rem; }
@@ -242,12 +241,12 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                     {selectedProject && selectedProject.assignedAmount != null && (
                          <div className="field-group">
                             <div className="field-label">Presupuesto Asignado del Proyecto (DOP)</div>
-                            <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount)}</div>
+                            <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(selectedProject.assignedAmount)}</div>
                         </div>
                     )}
                      <div className="field-group">
                         <div className="field-label">Monto Solicitado (DOP)</div>
-                        <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.amount)}</div>
+                        <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(request.amount)}</div>
                     </div>
                 </div>
                  <table>
@@ -268,8 +267,8 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                                 <td>{item.name}</td>
                                 <td>{item.detail}</td>
                                 <td className="text-center">{item.quantity}</td>
-                                <td className="text-right">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.unitPrice)}</td>
-                                <td className="text-right">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}</td>
+                                <td className="text-right">{new Intl.NumberFormat('es-DO', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(item.unitPrice)}</td>
+                                <td className="text-right">{new Intl.NumberFormat('es-DO', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(item.total)}</td>
                             </tr>
                         ))}
                     </tbody>
