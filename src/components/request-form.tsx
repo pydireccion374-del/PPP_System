@@ -63,11 +63,13 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
       if (!isEditing) {
         setSelectedProject(null); 
         setAvailableProjectBudget(null);
+        setShowNoFundsAlert(false);
       }
     } else {
         setProjects([]);
         setSelectedProject(null);
         setAvailableProjectBudget(null);
+        setShowNoFundsAlert(false);
     }
   }, [selectedArea, request, isEditing]);
 
@@ -112,7 +114,11 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     const newItems = [...items];
     const item = newItems[index];
     
-    (item as any)[field] = value;
+    if (typeof value === 'string') {
+        (item as any)[field] = value;
+    } else {
+         (item as any)[field] = value;
+    }
     
     if (field === 'accountId') {
         const account = accountingAccounts.find(acc => acc.id === value);
@@ -205,7 +211,8 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                 </div>
             )}
           </div>
-          {showNoFundsAlert && (
+          
+          {showNoFundsAlert && selectedProject && (
              <Alert variant="warning" className="md:col-span-2">
                 <AlertTriangle className="h-4 w-4" />
                 <AlertTitle>Sin Fondos Disponibles</AlertTitle>
@@ -214,6 +221,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                 </AlertDescription>
              </Alert>
           )}
+
             {selectedArea && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-4 bg-muted rounded-lg col-span-1">
@@ -292,7 +300,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                         />
                          <Input 
                             placeholder="Detalle del Rubro" 
-                            value={item.detail} 
+                            value={item.detail || ''} 
                             onChange={(e) => handleItemChange(index, 'detail', e.target.value)}
                         />
                         <Input 
