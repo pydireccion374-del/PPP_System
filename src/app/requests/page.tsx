@@ -2,7 +2,8 @@
 
 
 
-import { PlusCircle, CheckCircle, Hourglass, XCircle, Package, DollarSign, FileSearch, BadgeCheck } from 'lucide-react';
+
+import { PlusCircle, CheckCircle, Hourglass, XCircle, Package, DollarSign, FileSearch, BadgeCheck, Archive, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
@@ -22,22 +23,43 @@ export default function RequestsPage() {
   const pendingRequestsCount = requests.filter(r => r.status === 'Pending').length;
   const rejectedRequestsCount = requests.filter(r => r.status === 'Rejected').length;
   const inReviewRequestsCount = requests.filter(r => r.status === 'En revisión').length;
+  const modificationRequestsCount = requests.filter(r => r.status === 'Requiere Modificación').length;
+  const archivedRequestsCount = requests.filter(r => r.status === 'Archived').length;
   
   const totalAmountRequested = requests.reduce((sum, r) => sum + r.amount, 0);
+  
   const totalAmountApproved = requests
     .filter(r => r.status === 'Approved')
     .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
+    
   const totalAmountPending = requests
-    .filter(r => r.status === 'Pending' || r.status === 'En revisión')
+    .filter(r => r.status === 'Pending')
     .reduce((sum, r) => sum + r.amount, 0);
+    
+  const totalAmountInReview = requests
+    .filter(r => r.status === 'En revisión')
+    .reduce((sum, r) => sum + r.amount, 0);
+
   const totalAmountRejected = requests
     .filter(r => r.status === 'Rejected')
     .reduce((sum, r) => sum + r.amount, 0);
+    
+  const totalAmountModification = requests
+    .filter(r => r.status === 'Requiere Modificación')
+    .reduce((sum, r) => sum + r.amount, 0);
+
+  const totalAmountArchived = requests
+    .filter(r => r.status === 'Archived')
+    .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
+
 
     const statusDistributionData = [
         { name: 'Aprobadas', value: totalAmountApproved, fill: 'hsl(var(--color-approved))' },
         { name: 'Pendientes', value: totalAmountPending, fill: 'hsl(var(--color-pending))' },
+        { name: 'En revisión', value: totalAmountInReview, fill: 'hsl(var(--color-in-review))' },
         { name: 'Rechazadas', value: totalAmountRejected, fill: 'hsl(var(--color-rejected))' },
+        { name: 'Modificación', value: totalAmountModification, fill: 'hsl(var(--color-modification))' },
+        { name: 'Archivadas', value: totalAmountArchived, fill: 'hsl(var(--color-archived))' },
     ].filter(item => item.value > 0);
 
   return (
@@ -78,7 +100,7 @@ export default function RequestsPage() {
         </Card>
        </div>
        
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total Solicitudes</CardTitle>
@@ -113,6 +135,15 @@ export default function RequestsPage() {
             </CardHeader>
             <CardContent>
                 <div className="text-2xl font-bold text-yellow-500">{pendingRequestsCount}</div>
+            </CardContent>
+        </Card>
+         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Requiere Modificación</CardTitle>
+                <AlertCircle className="h-6 w-6 text-orange-500" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold text-orange-500">{modificationRequestsCount}</div>
             </CardContent>
         </Card>
         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">

@@ -28,10 +28,22 @@ const chartConfig = {
       label: 'Pendientes',
       color: 'hsl(var(--color-pending))',
     },
+    'En revisión': {
+        label: 'En revisión',
+        color: 'hsl(var(--color-in-review))',
+    },
     Rechazadas: {
       label: 'Rechazadas',
       color: 'hsl(var(--color-rejected))',
     },
+    Modificación: {
+        label: 'Modificación',
+        color: 'hsl(var(--color-modification))',
+    },
+    Archivadas: {
+        label: 'Archivadas',
+        color: 'hsl(var(--color-archived))',
+    }
 } satisfies ChartConfig;
 
 export function StatusDistributionChart({ data }: StatusDistributionChartProps) {
