@@ -13,6 +13,7 @@ import {
   SidebarInset,
   SidebarTrigger,
   SidebarRail,
+  SidebarSeparator,
 } from '@/components/ui/sidebar';
 import {
   LayoutDashboard,
@@ -42,6 +43,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <Sidebar collapsible="icon">
         <SidebarHeader className="p-0">
           <Logo />
+           <div className="hidden group-data-[state=expanded]:flex flex-col items-center text-center p-2">
+              <h1 className="font-semibold text-sidebar-foreground">Ministerio de Cultura</h1>
+              <p className="text-sm text-sidebar-foreground/80">Dirección de Planificación y Desarrollo</p>
+              <p className="text-xs text-sidebar-foreground/70 mt-2">Sistema de Presupuesto</p>
+           </div>
+           <SidebarSeparator />
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
