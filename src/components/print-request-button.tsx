@@ -105,6 +105,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .gap-2 { gap: 0.5rem; }
         .gap-4 { gap: 1rem; }
         .gap-8 { gap: 2rem; }
+        .mb-0 { margin-bottom: 0; }
         .mb-1 { margin-bottom: 0.25rem; }
         .mb-2 { margin-bottom: 0.5rem; }
         .mb-4 { margin-bottom: 1rem; }
@@ -126,7 +127,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .mx-auto { margin-left: auto; margin-right: auto; }
         .pt-2 { padding-top: 0.5rem; }
         .pt-4 { padding-top: 1rem; }
-        .border-t { border-top-width: 1px; border-top-style: solid; border-top-color: black; }
+        .border-t { border-top-width: 1px; border-top-style: solid; border-top-color: #ccc; }
         .w-1\\/2 { width: 50%; }
         .w-20 { width: 5rem; }
         .flex { display: flex; }
@@ -274,9 +275,9 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                 </table>
             </div>
         </main>
-        <footer className="mt-12 text-center">
+        <footer className="text-center">
              <div className="page-number"></div>
-             <div className="grid grid-cols-2 gap-8">
+             <div className="grid grid-cols-2 gap-8 mt-12">
                 <div>
                     <div className="border-t w-1/2 mx-auto pt-2 text-xs">Firma Aprobador</div>
                 </div>
@@ -286,7 +287,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
              </div>
             <div className="text-center text-xs pt-2 border-t mt-4">
                  <div className="flex flex-col justify-center items-center">
-                    <p className="text-gob-blue">
+                    <p className="text-gob-blue mb-0">
                         Av. George Washington esq. Presidente Vicini Burgos, Santo Domingo, República Dominicana.
                     </p>
                     <div className="flex justify-center items-center gap-2">
