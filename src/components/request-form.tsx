@@ -122,7 +122,10 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     }
 
     if (field === 'quantity' || field === 'unitPrice') {
-        const numValue = Number(value) || 0;
+        let numValue = Number(value) || 0;
+        if(field === 'unitPrice'){
+            numValue = Math.floor(numValue);
+        }
         if (field === 'quantity') item.quantity = numValue;
         if (field === 'unitPrice') item.unitPrice = numValue;
     }
@@ -305,8 +308,8 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                             placeholder="Precio Unit. (DOP)" 
                             value={item.unitPrice} 
                             onChange={(e) => handleItemChange(index, 'unitPrice', e.target.value)}
-                            min="0.01"
-                            step="0.01"
+                            min="1"
+                            step="1"
                             required
                         />
                         <div className="text-right font-medium">

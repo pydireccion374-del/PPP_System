@@ -15,7 +15,7 @@ const BudgetItemSchema = z.object({
   name: z.string().min(1, "La denominación es requerida."),
   detail: z.string().optional(),
   quantity: z.coerce.number().min(1, "La cantidad debe ser al menos 1."),
-  unitPrice: z.coerce.number().min(0.01, "El precio unitario debe ser al menos 0.01."),
+  unitPrice: z.coerce.number().int("El precio unitario debe ser un número entero.").min(1, "El precio unitario debe ser al menos 1."),
   total: z.coerce.number(),
 });
 
@@ -38,7 +38,7 @@ const requestSchema = z.object({
                 item.accountId && 
                 item.name && 
                 item.quantity >= 1 && 
-                item.unitPrice >= 0.01 &&
+                item.unitPrice >= 1 &&
                 accountingAccounts.some(acc => acc.id === item.accountId) // Check if accountId is valid
             );
         } catch {
