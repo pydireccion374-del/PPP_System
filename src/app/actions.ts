@@ -74,7 +74,7 @@ async function validateAndProcessRequest(formData: FormData) {
     if (selectedProject && selectedProject.assignedAmount != null) {
         const allRequests = getRequests();
         const committedBudgetForProject = allRequests
-            .filter(r => r.proyecto === proyecto && (r.status === 'Approved' || r.status === 'Pending') && r.id !== requestId)
+            .filter(r => r.proyecto === proyecto && (r.status === 'Approved' || r.status === 'Pending' || r.status === 'En revisión') && r.id !== requestId)
             .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
         
         const availableBudget = selectedProject.assignedAmount - committedBudgetForProject;

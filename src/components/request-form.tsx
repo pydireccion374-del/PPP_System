@@ -74,7 +74,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     if (selectedProject?.assignedAmount != null) {
         const allRequests = getRequests();
         const committedBudget = allRequests
-            .filter(r => r.proyecto === selectedProject.name && (r.status === 'Approved' || r.status === 'Pending') && r.id !== request?.id)
+            .filter(r => r.proyecto === selectedProject.name && (r.status === 'Approved' || r.status === 'Pending' || r.status === 'En revisión') && r.id !== request?.id)
             .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
         setAvailableProjectBudget(selectedProject.assignedAmount - committedBudget);
     } else {
