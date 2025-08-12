@@ -714,8 +714,8 @@ const initialRequests: BudgetRequest[] = [
         { user: users.diana, text: 'Aprobado. Proceder según lo planeado.', createdAt: '2024-07-29T11:00:00Z' },
       ],
       items: [
-          { accountId: '1504', name: 'Equipo de Cómputo y Software', quantity: 1, total: 350000, unitPrice: 350000 },
-          { accountId: '5203', name: 'Honorarios Profesionales', quantity: 1, total: 200000, unitPrice: 200000 },
+          { accountId: '1504', name: 'Equipo de Cómputo y Software', detail: '', quantity: 1, total: 350000, unitPrice: 350000 },
+          { accountId: '5203', name: 'Honorarios Profesionales', detail: '', quantity: 1, total: 200000, unitPrice: 200000 },
       ]
     },
     {
@@ -731,7 +731,7 @@ const initialRequests: BudgetRequest[] = [
       supportingDocumentationUrls: ['https://example.com/server-quotes.xlsx'],
       comments: [],
       items: [
-          { accountId: '1504', name: 'Equipo de Cómputo y Software', quantity: 2, total: 450000, unitPrice: 225000 },
+          { accountId: '1504', name: 'Equipo de Cómputo y Software', detail: '', quantity: 2, total: 450000, unitPrice: 225000 },
       ]
     },
     {
@@ -747,8 +747,8 @@ const initialRequests: BudgetRequest[] = [
       supportingDocumentationUrls: ['https://example.com/carnaval-plan.pdf'],
       comments: [],
       items: [
-          { accountId: '5203', name: 'Honorarios Profesionales', quantity: 10, total: 1000000, unitPrice: 100000 },
-          { accountId: '5102', name: 'Publicidad y Propaganda', quantity: 1, total: 500000, unitPrice: 500000 },
+          { accountId: '5203', name: 'Honorarios Profesionales', detail: '', quantity: 10, total: 1000000, unitPrice: 100000 },
+          { accountId: '5102', name: 'Publicidad y Propaganda', detail: '', quantity: 1, total: 500000, unitPrice: 500000 },
       ]
     },
     {
@@ -767,8 +767,8 @@ const initialRequests: BudgetRequest[] = [
         { user: users.diana, text: 'Aprobado con reducción. Priorizar capacitaciones esenciales.', createdAt: '2024-07-16T10:00:00Z' },
       ],
       items: [
-          { accountId: '5103', name: 'Alquileres y Arrendamientos', quantity: 1, total: 150000, unitPrice: 150000 },
-          { accountId: '5201', name: 'Viáticos y Gastos de Viaje', quantity: 1, total: 50000, unitPrice: 50000 },
+          { accountId: '5103', name: 'Alquileres y Arrendamientos', detail: '', quantity: 1, total: 150000, unitPrice: 150000 },
+          { accountId: '5201', name: 'Viáticos y Gastos de Viaje', detail: '', quantity: 1, total: 50000, unitPrice: 50000 },
       ],
     },
     {
@@ -786,17 +786,28 @@ const initialRequests: BudgetRequest[] = [
         { user: users.diana, text: 'Rechazado por falta de presupuesto en el trimestre actual. Por favor, volver a someter la solicitud en el próximo ciclo presupuestario.', createdAt: '2024-07-13T12:00:00Z' },
       ],
       items: [
-         { accountId: '5102', name: 'Publicidad y Propaganda', quantity: 1, total: 300000, unitPrice: 300000 },
-         { accountId: '5103', name: 'Alquileres y Arrendamientos', quantity: 1, total: 500000, unitPrice: 500000 },
+         { accountId: '5102', name: 'Publicidad y Propaganda', detail: '', quantity: 1, total: 300000, unitPrice: 300000 },
+         { accountId: '5103', name: 'Alquileres y Arrendamientos', detail: '', quantity: 1, total: 500000, unitPrice: 500000 },
       ],
     },
   ];
 
-// Simulate a database
-let db = {
-  requests: [...initialRequests],
-  projects
+// To persist data across hot reloads in development, we use a global variable
+const globalForDb = global as unknown as {
+  db: {
+    requests: BudgetRequest[];
+    projects: Project[];
+  };
 };
+
+// Simulate a database
+const db =
+  globalForDb.db ||
+  (globalForDb.db = {
+    requests: [...initialRequests],
+    projects
+  });
+
 
 export const getRequests = () => {
   return db.requests.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
