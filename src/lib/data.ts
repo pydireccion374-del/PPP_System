@@ -1,3 +1,4 @@
+
 import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, AccountingAccount, Project } from '@/lib/types';
 
 const users: { [key: string]: User } = {
@@ -843,7 +844,7 @@ export const historicalData: Record<Area, HistoricalData[]> = {
 
 const initialRequests: BudgetRequest[] = [
     {
-      id: 'REQ-001',
+      id: 'DPYD-001',
       area: 'Dirección de Comunicaciones',
       proyecto: 'Crear página web para la iniciativa "El poder de las buenas palabras"',
       amount: 550000,
@@ -863,7 +864,7 @@ const initialRequests: BudgetRequest[] = [
       ]
     },
     {
-      id: 'REQ-002',
+      id: 'DPYD-002',
       area: 'Dirección de Tecnología de la Información y Comunicaciones',
       proyecto: 'Restructuración y Mejora del Data Center - SEDE',
       amount: 450000,
@@ -879,7 +880,7 @@ const initialRequests: BudgetRequest[] = [
       ]
     },
     {
-      id: 'REQ-003',
+      id: 'DPYD-003',
       area: 'Viceministerio de Identidad Cultural y Ciudadanía',
       proyecto: 'Desfile Nacional de Carnaval',
       amount: 1500000,
@@ -896,7 +897,7 @@ const initialRequests: BudgetRequest[] = [
       ]
     },
     {
-      id: 'REQ-004',
+      id: 'DPYD-004',
       area: 'Dirección de Recursos Humanos',
       proyecto: 'Detección, planificación y ejecución del Plan Anual de Capacitacion (PAC) MINC 2025',
       amount: 250000,
@@ -913,25 +914,6 @@ const initialRequests: BudgetRequest[] = [
       items: [
           { accountId: '5103', name: 'Alquileres y Arrendamientos', detail: '', quantity: 1, total: 150000, unitPrice: 150000 },
           { accountId: '5201', name: 'Viáticos y Gastos de Viaje', detail: '', quantity: 1, total: 50000, unitPrice: 50000 },
-      ],
-    },
-    {
-      id: 'REQ-005',
-      area: 'Viceministerio de Industrias Culturales',
-      proyecto: 'Feria Nacional de Artesanía FENART',
-      amount: 800000,
-      currency: 'DOP',
-      justification: 'Solicitud de fondos para el montaje de stands y promoción de la Feria Nacional de Artesanía. La feria fue cancelada el año pasado y es crucial para los artesanos.',
-      requester: users.eve,
-      createdAt: '2024-05-12T16:00:00Z',
-      status: 'Rejected',
-      supportingDocumentationUrls: ['https://example.com/fenart-budget.xlsx'],
-      comments: [
-        { user: users.eurys, text: 'Rechazado por falta de presupuesto en el trimestre actual. Por favor, volver a someter la solicitud en el próximo ciclo presupuestario.', createdAt: '2024-05-13T12:00:00Z' },
-      ],
-      items: [
-         { accountId: '5102', name: 'Publicidad y Propaganda', detail: '', quantity: 1, total: 300000, unitPrice: 300000 },
-         { accountId: '5103', name: 'Alquileres y Arrendamientos', detail: '', quantity: 1, total: 500000, unitPrice: 500000 },
       ],
     },
   ];
@@ -968,7 +950,7 @@ export const getProjectsByArea = (area: Area) => {
 export const addRequest = (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'status' | 'comments' | 'requester'>) => {
   const newRequest: BudgetRequest = {
     ...request,
-    id: `REQ-${String(db.requests.length + 1).padStart(3, '0')}`,
+    id: `DPYD-${String(db.requests.length + 1).padStart(3, '0')}`,
     createdAt: new Date().toISOString(),
     status: 'Pending',
     comments: [],
@@ -1086,3 +1068,5 @@ export const getMonthlyHistoricalData = (): HistoricalData[] => {
         approved: monthlyData[monthYear].approved,
     }));
 };
+
+    
