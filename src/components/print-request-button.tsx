@@ -120,13 +120,14 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .flex { display: flex; }
         .flex-col { flex-direction: column; }
         .justify-between { justify-content: space-between; }
-        .items-center { align-items-center; }
+        .items-center { align-items: center; }
         .items-start { align-items: flex-start; }
         .h-16 { height: 4rem; }
         .w-16 { width: 4rem; }
         .my-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
         .my-2 { margin-top: 0.5rem; margin-bottom: 0.5rem; }
         .text-red-600 { color: #DC2626; }
+        .text-gob-blue { color: #003876; }
         hr { border: 0; border-top-width: 2px; border-top-style: solid; border-color: #e5e7eb; }
         
         .field-group {
@@ -172,8 +173,8 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                     <img src="https://uxkit.digital.gob.do/images/gob-icon.svg" alt="Logo del Gobierno" className="h-full w-full" />
                 </div>
                 <div className="flex flex-col text-left">
-                    <span className="text-xs font-light tracking-wider">GOBIERNO DE LA</span>
-                    <span className="text-base font-bold tracking-wide">REPÚBLICA DOMINICANA</span>
+                    <span className="text-xs font-light tracking-wider text-gob-blue">GOBIERNO DE LA</span>
+                    <span className="text-base font-bold tracking-wide text-gob-blue">REPÚBLICA DOMINICANA</span>
                     <hr className="w-full my-1" style={{borderColor: '#DC2626', borderTopWidth: '2px', borderTopStyle: 'solid'}} />
                     <span className="text-base font-bold text-red-600">MINISTERIO DE</span>
                     <span className="text-base font-bold text-red-600">CULTURA</span>
