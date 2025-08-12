@@ -2,7 +2,7 @@
 'use client';
 
 import { notFound, redirect } from 'next/navigation';
-import { getRequestById, historicalData, getCurrentUser } from '@/lib/data';
+import { getRequestById, historicalData, getCurrentUser, projects } from '@/lib/data';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -126,8 +126,9 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
 
   const showAdminActions = currentUser.role === 'admin';
   
-  // Use project-specific historical data if available, otherwise fall back to area data, then general data.
-  const chartData = historicalData[request.proyecto || ''] || historicalData[request.area] || historicalData['general'];
+  const project = projects.find(p => p.name === request.proyecto);
+  const chartData = (project && historicalData[project.id]) || historicalData[request.area] || historicalData['general'];
+
 
   const SortableHeader = ({ column, label }: { column: keyof BudgetItem; label: string }) => (
     <Button variant="ghost" onClick={() => requestSort(column)} className="px-1 w-full justify-start">

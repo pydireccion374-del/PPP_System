@@ -715,58 +715,58 @@ export const projects: Project[] = [
 ];
 
 export const historicalData: Record<string, HistoricalData[]> = {
-    general: [
-        { month: 'Enero', requested: 5500000, approved: 5200000 },
-        { month: 'Febrero', requested: 4800000, approved: 4500000 },
-        { month: 'Marzo', requested: 6200000, approved: 6000000 },
-        { month: 'Abril', requested: 5800000, approved: 5600000 },
-        { month: 'Mayo', requested: 6500000, approved: 6300000 },
-        { month: 'Junio', requested: 6100000, approved: 5900000 },
-    ],
-    'Desfile Nacional de Carnaval': [
-        { month: 'Enero', requested: 28000000, approved: 27500000 },
-        { month: 'Febrero', requested: 31000000, approved: 30000000 },
-    ],
-    'Feria Nacional de Artesanía FENART': [
-        { month: 'Marzo', requested: 1200000, approved: 1100000 },
-        { month: 'Abril', requested: 1400000, approved: 1350000 },
-    ],
-    'Puesta en Valor Ingenio Boca de Nigua': [
-        { month: 'Mayo', requested: 3500000, approved: 3400000 },
-        { month: 'Junio', requested: 3200000, approved: 3100000 },
-    ],
-    'Dirección de Comunicaciones': [
-        { month: 'Enero', requested: 195000, approved: 176000 },
-        { month: 'Febrero', requested: 165000, approved: 146000 },
-        { month: 'Marzo', requested: 225000, approved: 211000 },
-        { month: 'Abril', requested: 205000, approved: 186000 },
-        { month: 'Mayo', requested: 255000, approved: 226000 },
-        { month: 'Junio', requested: 240000, approved: 216000 },
-    ],
-    'Dirección de Tecnología de la Información y Comunicaciones': [
-        { month: 'Enero', requested: 270000, approved: 236000 },
-        { month: 'Febrero', requested: 240000, approved: 206000 },
-        { month: 'Marzo', requested: 300000, approved: 271000 },
-        { month: 'Abril', requested: 280000, approved: 246000 },
-        { month: 'Mayo', requested: 330000, approved: 286000 },
-        { month: 'Junio', requested: 315000, approved: 276000 },
-    ],
-    'Viceministerio de Identidad Cultural y Ciudadanía': [
-        { month: 'Enero', requested: 360000, approved: 308000 },
-        { month: 'Febrero', requested: 330000, approved: 278000 },
-        { month: 'Marzo', requested: 390000, approved: 343000 },
-        { month: 'Abril', requested: 370000, approved: 318000 },
-        { month: 'Mayo', requested: 420000, approved: 358000 },
-        { month: 'Junio', requested: 405000, approved: 348000 },
-    ],
-    'Dirección de Recursos Humanos': [
-        { month: 'Enero', requested: 240000, approved: 212000 },
-        { month: 'Febrero', requested: 210000, approved: 182000 },
-        { month: 'Marzo', requested: 270000, approved: 247000 },
-        { month: 'Abril', requested: 250000, approved: 222000 },
-        { month: 'Mayo', requested: 300000, approved: 262000 },
-        { month: 'Junio', requested: 285000, approved: 252000 },
-    ],
+  general: [
+    { month: 'Enero', requested: 5500000, approved: 5200000 },
+    { month: 'Febrero', requested: 4800000, approved: 4500000 },
+    { month: 'Marzo', requested: 6200000, approved: 6000000 },
+    { month: 'Abril', requested: 5800000, approved: 5600000 },
+    { month: 'Mayo', requested: 6500000, approved: 6300000 },
+    { month: 'Junio', requested: 6100000, approved: 5900000 },
+  ],
+  'PROJ-041': [
+    { month: 'Enero', requested: 28000000, approved: 27500000 },
+    { month: 'Febrero', requested: 31000000, approved: 30000000 },
+  ],
+  'PROJ-055': [
+    { month: 'Marzo', requested: 1200000, approved: 1100000 },
+    { month: 'Abril', requested: 1400000, approved: 1350000 },
+  ],
+  'PROJ-120': [
+    { month: 'Mayo', requested: 3500000, approved: 3400000 },
+    { month: 'Junio', requested: 3200000, approved: 3100000 },
+  ],
+  'Dirección de Comunicaciones': [
+    { month: 'Enero', requested: 195000, approved: 176000 },
+    { month: 'Febrero', requested: 165000, approved: 146000 },
+    { month: 'Marzo', requested: 225000, approved: 211000 },
+    { month: 'Abril', requested: 205000, approved: 186000 },
+    { month: 'Mayo', requested: 255000, approved: 226000 },
+    { month: 'Junio', requested: 240000, approved: 216000 },
+  ],
+  'Dirección de Tecnología de la Información y Comunicaciones': [
+    { month: 'Enero', requested: 270000, approved: 236000 },
+    { month: 'Febrero', requested: 240000, approved: 206000 },
+    { month: 'Marzo', requested: 300000, approved: 271000 },
+    { month: 'Abril', requested: 280000, approved: 246000 },
+    { month: 'Mayo', requested: 330000, approved: 286000 },
+    { month: 'Junio', requested: 315000, approved: 276000 },
+  ],
+  'Viceministerio de Identidad Cultural y Ciudadanía': [
+    { month: 'Enero', requested: 360000, approved: 308000 },
+    { month: 'Febrero', requested: 330000, approved: 278000 },
+    { month: 'Marzo', requested: 390000, approved: 343000 },
+    { month: 'Abril', requested: 370000, approved: 318000 },
+    { month: 'Mayo', requested: 420000, approved: 358000 },
+    { month: 'Junio', requested: 405000, approved: 348000 },
+  ],
+  'Dirección de Recursos Humanos': [
+    { month: 'Enero', requested: 240000, approved: 212000 },
+    { month: 'Febrero', requested: 210000, approved: 182000 },
+    { month: 'Marzo', requested: 270000, approved: 247000 },
+    { month: 'Abril', requested: 250000, approved: 222000 },
+    { month: 'Mayo', requested: 300000, approved: 262000 },
+    { month: 'Junio', requested: 285000, approved: 252000 },
+  ],
 };
 
 
@@ -1012,8 +1012,9 @@ export const editRequest = (id: string, requestData: Omit<BudgetRequest, 'id' | 
 }
 
 export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected' | 'Requiere Modificación' | 'Archived' | 'En revisión', comment: string, assignedAmount?: number) => {
-  const request = db.requests.find(req => req.id === id);
-  if (request) {
+  const requestIndex = db.requests.findIndex(req => req.id === id);
+  if (requestIndex > -1) {
+    const request = db.requests[requestIndex];
     request.status = status;
     if (status === 'Approved') {
         request.assignedAmount = assignedAmount ?? request.amount;
@@ -1027,6 +1028,7 @@ export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected' 
           createdAt: new Date().toISOString(),
         });
     }
+    db.requests[requestIndex] = request;
     return request;
   }
   return null;
@@ -1074,5 +1076,3 @@ export const getMonthlyHistoricalData = (): HistoricalData[] => {
         approved: monthlyData[monthYear].approved,
     }));
 };
-
-    
