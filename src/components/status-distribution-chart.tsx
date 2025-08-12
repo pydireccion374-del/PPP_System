@@ -40,10 +40,6 @@ const chartConfig = {
         label: 'Modificación',
         color: 'hsl(var(--color-modification))',
     },
-    Archivadas: {
-        label: 'Archivadas',
-        color: 'hsl(var(--color-archived))',
-    }
 } satisfies ChartConfig;
 
 export function StatusDistributionChart({ data }: StatusDistributionChartProps) {
@@ -78,7 +74,7 @@ export function StatusDistributionChart({ data }: StatusDistributionChartProps) 
           />
            <ChartLegend
             content={<ChartLegendContent nameKey="name" />}
-            className="flex-wrap gap-2 [&>*]:basis-1/4 [&>*]:justify-center"
+            className="flex-wrap gap-x-4 gap-y-2"
           />
         </PieChart>
     </ChartContainer>
