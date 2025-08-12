@@ -16,6 +16,7 @@ import type { BudgetRequest } from '@/lib/types';
 import { Separator } from './ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Logo } from './logo';
+import { projects } from '@/lib/data';
 
 export function PrintRequestButton({ request }: { request: BudgetRequest }) {
 
@@ -30,6 +31,9 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         default: return status;
     }
   }
+  
+  const selectedProject = request.proyecto ? projects.find(p => p.name === request.proyecto) : null;
+  const committedBudgetForProject = 0; // In a real scenario, this would be calculated.
 
   const handlePrint = () => {
     const printContent = document.getElementById('print-content-wrapper');
@@ -86,6 +90,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .grid { display: grid; }
         .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .gap-1 { gap: 0.25rem; }
         .gap-2 { gap: 0.5rem; }
         .gap-4 { gap: 1rem; }
         .gap-8 { gap: 2rem; }
@@ -126,7 +131,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         hr { border: 0; border-top-width: 2px; border-top-style: solid; border-color: #e5e7eb; }
         
         .field-group {
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.25rem;
         }
         .field-label {
             font-size: 8pt;
@@ -162,15 +167,15 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
 
   const PrintContent = () => (
      <div className="print-container">
-        <header className="mb-4">
+        <header className="mb-2">
              <div className="flex items-center gap-4">
                 <div className="h-16 w-16">
                     <img src="https://uxkit.digital.gob.do/images/gob-icon.svg" alt="Logo del Gobierno" className="h-full w-full" />
                 </div>
-                <div className="flex flex-col">
+                <div className="flex flex-col text-left">
                     <span className="text-xs font-light tracking-wider">GOBIERNO DE LA</span>
                     <span className="text-base font-bold tracking-wide">REPÚBLICA DOMINICANA</span>
-                    <hr className="w-full my-2" style={{borderColor: '#DC2626', borderTopWidth: '2px'}} />
+                    <hr className="w-full my-1" style={{borderColor: '#DC2626', borderTopWidth: '2px'}} />
                     <span className="text-base font-bold text-red-600">MINISTERIO DE</span>
                     <span className="text-base font-bold text-red-600">CULTURA</span>
                 </div>
@@ -180,7 +185,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             </div>
         </header>
         <main>
-            <div className="grid grid-cols-3 gap-2 mb-4">
+            <div className="grid grid-cols-3 gap-2 mb-2">
                  <div className="field-group">
                     <div className="field-label">ID de Solicitud</div>
                     <div className="field-box">{request.id}</div>
@@ -193,12 +198,12 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                     <div className="field-label">Estado</div>
                     <div className="field-box">{translateStatus(request.status)}</div>
                 </div>
-                <div className="grid grid-cols-2 gap-2 full-width">
+                 <div className="grid grid-cols-2 gap-2 full-width">
                     <div className="field-group">
                         <div className="field-label">Área Solicitante</div>
                         <div className="field-box">{request.area}</div>
                     </div>
-                    <div className="field-group">
+                     <div className="field-group">
                         <div className="field-label">Gestor del Presupuesto</div>
                         <div className="field-box">{request.requester.name}</div>
                     </div>
@@ -212,11 +217,31 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                     <div className="field-box" style={{minHeight: '40px'}}>{request.justification}</div>
                 </div>
             </div>
+            
+             {selectedProject && selectedProject.assignedAmount != null && (
+                <>
+                <hr className="my-2" />
+                <div>
+                     <h2 className="font-semibold mb-1 text-base">Información del Proyecto</h2>
+                     <div className="grid grid-cols-2 gap-2">
+                        <div className="field-group">
+                            <div className="field-label">Presupuesto Asignado al Proyecto (DOP)</div>
+                            <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount)}</div>
+                        </div>
+                        <div className="field-group">
+                            <div className="field-label">Presupuesto Comprometido (DOP)</div>
+                            <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(committedBudgetForProject)}</div>
+                        </div>
+                    </div>
+                </div>
+                </>
+             )}
+
 
             <hr className="my-2" />
             
             <div>
-                <h2 className="font-semibold mb-2 text-base">Desglose de Rubros</h2>
+                <h2 className="font-semibold mb-1 text-base">Desglose de Rubros</h2>
                  <div className="grid grid-cols-2 gap-2 mb-2">
                      <div className="field-group">
                         <div className="field-label">Monto Solicitado (DOP)</div>
@@ -303,3 +328,5 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     </>
   );
 }
+
+    
