@@ -183,7 +183,7 @@ export function RequestList({ requests }: RequestListProps) {
                             <TableCell>
                             <Badge variant={getStatusVariant(request.status)}>{translateStatus(request.status)}</Badge>
                             </TableCell>
-                            <TableCell className="flex gap-1">
+                            <TableCell className="flex items-center gap-1">
                                 <Button variant="ghost" size="icon" onClick={() => router.push(`/requests/${request.id}`)}>
                                 <Eye className="h-4 w-4" />
                                 <span className="sr-only">Ver Solicitud</span>
