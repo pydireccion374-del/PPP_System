@@ -230,19 +230,32 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
             <CardContent>
               {request.comments.length > 0 ? (
                 <ul className="space-y-4">
-                  {request.comments.map((comment, i) => (
-                    <li key={i} className="flex items-start gap-3">
-                      <Avatar>
-                         <AvatarImage src={comment.user.avatarUrl} alt={comment.user.name} data-ai-hint="person" />
-                        <AvatarFallback>{comment.user.name.charAt(0)}</AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <p className="font-semibold">{comment.user.name}</p>
-                        <p className="text-sm text-muted-foreground">{comment.text}</p>
-                         <p className="text-xs text-muted-foreground mt-1">{new Date(comment.createdAt).toLocaleString()}</p>
-                      </div>
-                    </li>
-                  ))}
+                  {request.comments
+                    .slice()
+                    .reverse()
+                    .map((comment, i) => (
+                      <li key={i} className="flex items-start gap-3">
+                        <Avatar>
+                          <AvatarImage
+                            src={comment.user.avatarUrl}
+                            alt={comment.user.name}
+                            data-ai-hint="person"
+                          />
+                          <AvatarFallback>
+                            {comment.user.name.charAt(0)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="font-semibold">{comment.user.name}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {comment.text}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {new Date(comment.createdAt).toLocaleString()}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
                 </ul>
               ) : (
                 <p className="text-muted-foreground text-sm">Aún no hay comentarios.</p>
