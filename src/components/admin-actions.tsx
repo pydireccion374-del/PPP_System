@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { deleteRequestAction, updateRequestStatusAction } from '@/app/actions';
 import { Button } from '@/components/ui/button';
@@ -49,7 +49,8 @@ function SubmitButton({ action }: { action: ActionStatus | null }) {
 
 
 export function AdminActions({ requestId, currentStatus }: { requestId: string; currentStatus: BudgetRequest['status'] }) {
-  const [deleteState, deleteFormAction] = React.useActionState(deleteRequestAction.bind(null, requestId), undefined);
+  const [deleteState, deleteFormAction] = useActionState(deleteRequestAction.bind(null, requestId), undefined);
+  const [updateState, updateFormAction] = useActionState(updateRequestStatusAction.bind(null, requestId), undefined);
   
   const [selectedAction, setSelectedAction] = useState<ActionStatus | null>(null);
   const { toast } = useToast();
@@ -89,7 +90,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
     if (!selectedAction || selectedAction === 'Eliminar') return null;
 
     return (
-      <form action={updateRequestStatusAction.bind(null, requestId)} className="grid gap-4 p-4 border rounded-lg bg-muted/50">
+      <form action={updateFormAction} className="grid gap-4 p-4 border rounded-lg bg-muted/50">
         <input type="hidden" name="status" value={actionDetails.status} />
         <h4 className="font-semibold">Confirmar Acción: {actionDetails.label}</h4>
         
