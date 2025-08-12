@@ -29,11 +29,14 @@ const initialState = {
   success: false,
 };
 
+type ActionStatus = BudgetRequest['status'] | 'Eliminar';
+
+
 export function AdminActions({ requestId, currentStatus }: { requestId: string, currentStatus: BudgetRequest['status'] }) {
   const [deleteState, deleteFormAction] = useActionState(deleteRequestAction.bind(null, requestId), undefined);
   const [statusUpdateState, statusUpdateFormAction] = useActionState(updateRequestStatusAction.bind(null, requestId), initialState);
   
-  const [selectedAction, setSelectedAction] = useState<BudgetRequest['status'] | null>(null);
+  const [selectedAction, setSelectedAction] = useState<ActionStatus | null>(null);
   const { toast } = useToast();
   
   const isArchived = currentStatus === 'Archived';
@@ -68,20 +71,32 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string, 
     )
   }
   
+  const translateAction = (action: ActionStatus | null) => {
+    switch (action) {
+      case 'Approved': return 'Aprobar';
+      case 'Rejected': return 'Rechazar';
+      case 'Requiere Modificación': return 'Devolver para Modificación';
+      case 'En revisión': return 'Marcar como "En revisión"';
+      case 'Archived': return 'Archivar';
+      case 'Eliminar': return 'Eliminar';
+      default: return '';
+    }
+  }
+
   const renderActionButtons = () => {
     if (!showPrimaryActions) return null;
     return (
        <div className="grid gap-2">
             <div className="flex gap-2 flex-wrap">
                 <Button onClick={() => setSelectedAction('Approved')} className="flex-1 bg-green-600 hover:bg-green-700 text-white">
-                    <CheckCircle2 className="mr-2" /> Aprobar
+                    <CheckCircle2 className="mr-2" /> {translateAction('Approved')}
                 </Button>
                 <Button onClick={() => setSelectedAction('Rejected')} variant="destructive" className="flex-1">
-                    <XCircle className="mr-2" /> Rechazar
+                    <XCircle className="mr-2" /> {translateAction('Rejected')}
                 </Button>
             </div>
                 <Button onClick={() => setSelectedAction('Requiere Modificación')} variant="outline" className="w-full border-orange-500 text-orange-600 hover:bg-orange-50 hover:text-orange-700">
-                <ArrowLeftCircle className="mr-2" /> Devolver para Modificación
+                <ArrowLeftCircle className="mr-2" /> {translateAction('Requiere Modificación')}
             </Button>
        </div>
     );
@@ -97,10 +112,10 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string, 
         </Alert>
       )}
 
-      {selectedAction ? (
+      {selectedAction && selectedAction !== 'Eliminar' ? (
          <form action={statusUpdateFormAction} className="grid gap-4 p-4 border rounded-lg bg-muted/50">
             <input type="hidden" name="status" value={selectedAction} />
-            <h4 className="font-semibold">Confirmar Acción: {selectedAction === 'Requiere Modificación' ? 'Devolver' : selectedAction}</h4>
+            <h4 className="font-semibold">Confirmar Acción: {translateAction(selectedAction)}</h4>
             
             {selectedAction === 'Approved' && (
                 <div className="space-y-2">
@@ -190,4 +205,3 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string, 
     </div>
   );
 }
-
