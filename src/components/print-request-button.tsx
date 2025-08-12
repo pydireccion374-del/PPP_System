@@ -233,12 +233,6 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                         <div className="field-label">Monto Solicitado (DOP)</div>
                         <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.amount)}</div>
                     </div>
-                    {request.assignedAmount != null && (
-                         <div className="field-group">
-                            <div className="field-label">Monto Asignado (DOP)</div>
-                            <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.assignedAmount)}</div>
-                        </div>
-                    )}
                 </div>
                  <table>
                     <thead>
@@ -314,3 +308,4 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     </>
   );
 }
+
