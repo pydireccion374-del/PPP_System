@@ -138,7 +138,6 @@ export const accountingAccounts: AccountingAccount[] = [
     { id: '2.1.3.2.02', name: 'Gastos de representación en el exterior' },
     { id: '2.1.4.1.01', name: 'Bonificaciones' },
     { id: '2.1.4.2.01', name: 'Bono escolar' },
-    { id: '2.1.4.2.02', name: 'Gratificaciones por pasanitas' },
     { id: '2.1.4.2.03', name: 'Gratificaciones por aniversario de institución' },
     { id: '2.1.4.2.04', name: 'Otras gratificaciones' },
     { id: '2.1.5.1.01', name: 'Contribuciones al seguro de salud' },
@@ -785,7 +784,7 @@ const initialRequests: BudgetRequest[] = [
         status: 'Approved',
         supportingDocumentationUrls: [],
         comments: [
-            { user: users.eurys, text: 'Aprobado. Proceder con el monto ajustado.', createdAt: '2024-08-16T11:00:00Z' },
+            { user: users.eurys, text: 'Aprobado. Proceder con el monto solicitado.', createdAt: '2024-08-16T11:00:00Z' },
         ],
         items: [
             { accountId: '2.2.8.6.04', name: 'Actuaciones artísticas', detail: 'Pago a 5 comparsas nacionales', quantity: 5, unitPrice: 100000, total: 500000 },
@@ -817,7 +816,6 @@ const initialRequests: BudgetRequest[] = [
             { accountId: '2.2.8.6.01', name: 'Eventos generales', detail: 'Logística de evento (sonido, luces, seguridad)', quantity: 1, total: 100000, unitPrice: 100000 },
             { accountId: '2.2.9.2.03', name: 'Servicios de catering', detail: 'Catering para acto de inauguración y personal', quantity: 1, total: 50000, unitPrice: 50000 },
             { accountId: '2.2.2.2.01', name: 'Impresión, encuadernación y rotulación', detail: 'Material impreso (afiches, volantes, catálogos)', quantity: 1, total: 75000, unitPrice: 75000 },
-            { accountId: '2.2.8.7.01', name: 'Servicios Técnicos y Profesionales', detail: 'Contratación de maestro de ceremonias y jurado', quantity: 1, total: 25000, unitPrice: 25000 },
         ],
     },
     {
@@ -872,9 +870,11 @@ const initialRequests: BudgetRequest[] = [
       justification: 'Adquisición de nuevos servidores para mejorar la capacidad y rendimiento del Data Center. El hardware actual está llegando al final de su vida útil y necesitamos asegurar la continuidad del servicio.',
       requester: users.bob,
       createdAt: '2024-07-25T14:30:00Z',
-      status: 'Pending',
+      status: 'En revisión',
       supportingDocumentationUrls: ['https://example.com/server-quotes.xlsx'],
-      comments: [],
+      comments: [
+        { user: users.eurys, text: 'La solicitud está siendo revisada por un administrador.', createdAt: '2024-07-26T10:00:00Z' }
+      ],
       items: [
           { accountId: '2.6.1.3.01', name: 'Equipos de tecnología de la información y comunicación', detail: '2 Servidores Dell PowerEdge', quantity: 2, total: 450000, unitPrice: 225000 },
       ]
@@ -882,18 +882,20 @@ const initialRequests: BudgetRequest[] = [
     {
       id: 'VICC-002',
       area: 'Viceministerio de Identidad Cultural y Ciudadanía',
-      proyecto: 'Desfile Nacional de Carnaval',
-      amount: 1500000,
+      proyecto: 'XXVII Feria Internacional del Libro de Santo Domingo 2025',
+      amount: 2500000,
       currency: 'DOP',
-      justification: 'Presupuesto para la contratación de comparsas, logística y seguridad para el Desfile Nacional de Carnaval. Este es nuestro evento cultural más grande del año.',
+      justification: 'Presupuesto inicial para la contratación de pabellones y logística básica para la Feria del Libro. Se necesita aprobación para iniciar los contratos con proveedores internacionales.',
       requester: users.charlie,
       createdAt: '2024-07-20T09:00:00Z',
-      status: 'Pending',
-      supportingDocumentationUrls: ['https://example.com/carnaval-plan.pdf'],
-      comments: [],
+      status: 'Requiere Modificación',
+      supportingDocumentationUrls: [],
+      comments: [
+        { user: users.eurys, text: 'Se necesita un desglose más detallado de los costos de los pabellones y un plan de contingencia. Por favor, adjuntar cotizaciones de al menos 3 proveedores.', createdAt: '2024-07-21T15:00:00Z'}
+      ],
       items: [
-          { accountId: '2.2.8.6.04', name: 'Actuaciones artísticas', detail: 'Contratación de 10 comparsas', quantity: 10, total: 1000000, unitPrice: 100000 },
-          { accountId: '2.2.2.1.01', name: 'Publicidad y propaganda', detail: 'Pauta publicitaria en radio y TV', quantity: 1, total: 500000, unitPrice: 500000 },
+          { accountId: '2.2.5.8.01', name: 'Otros alquileres', detail: 'Alquiler de pabellones internacionales', quantity: 5, total: 2000000, unitPrice: 400000 },
+          { accountId: '2.2.8.6.01', name: 'Eventos generales', detail: 'Logística y coordinación general', quantity: 1, total: 500000, unitPrice: 500000 },
       ]
     },
     {
@@ -914,6 +916,42 @@ const initialRequests: BudgetRequest[] = [
       items: [
           { accountId: '2.2.5.1.01', name: 'Alquileres y rentas de edificaciones y locales', detail: 'Alquiler de salón de conferencias', quantity: 1, total: 150000, unitPrice: 150000 },
           { accountId: '2.2.9.2.03', name: 'Servicios de catering', detail: 'Servicio de catering para 50 personas', quantity: 1, total: 50000, unitPrice: 50000 },
+      ],
+    },
+    {
+      id: 'DRH-002',
+      area: 'Dirección de Recursos Humanos',
+      proyecto: '',
+      amount: 500000,
+      currency: 'DOP',
+      justification: 'Implementación de un nuevo programa de bonificación por desempeño para todos los empleados. Se busca incentivar la productividad y el cumplimiento de metas.',
+      requester: users.alice,
+      createdAt: '2024-05-10T09:00:00Z',
+      status: 'Rejected',
+      supportingDocumentationUrls: [],
+      comments: [
+        { user: users.eurys, text: 'Rechazado. La política de bonificación actual sigue vigente. No hay presupuesto aprobado para un nuevo programa este año fiscal.', createdAt: '2024-05-10T14:00:00Z' },
+      ],
+      items: [
+          { accountId: '2.1.4.1.01', name: 'Bonificaciones', detail: 'Fondo para bonos por desempeño', quantity: 1, total: 500000, unitPrice: 500000 },
+      ],
+    },
+     {
+      id: 'DA-001',
+      area: 'Dirección Administrativa',
+      proyecto: '',
+      amount: 150000,
+      currency: 'DOP',
+      justification: 'Renovación de mobiliario para el área de recepción. Completado el año pasado.',
+      requester: users.charlie,
+      createdAt: '2023-11-20T11:00:00Z',
+      status: 'Archived',
+      supportingDocumentationUrls: [],
+      comments: [
+          { user: users.eurys, text: 'Solicitud aprobada y completada. Archivando registro.', createdAt: '2023-11-22T10:00:00Z' }
+      ],
+      items: [
+          { accountId: '2.6.1.1.01', name: 'Muebles, equipos de oficina y estantería', detail: 'Compra de 5 sillas y 2 escritorios', quantity: 1, total: 150000, unitPrice: 150000 },
       ],
     },
   ];
