@@ -157,6 +157,8 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     setPopoverOpen(newPopoverOpen);
   };
   
+  const currentAvailableBudget = availableProjectBudget !== null ? availableProjectBudget - totalAmount : null;
+
   return (
     <form action={dispatchFormAction}>
       {isEditing && <input type="hidden" name="requestId" value={request.id} />}
@@ -206,7 +208,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                     <div className="p-4 bg-muted rounded-lg col-span-1">
                         <h4 className="font-semibold text-sm">Información del Proyecto</h4>
                         <p className="text-sm">Presupuesto Asignado: <span className="font-normal">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount!)}</span></p>
-                        <p className="text-sm">Presupuesto Disponible: <span className="font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(availableProjectBudget)}</span></p>
+                        <p className="text-sm">Presupuesto Comprometido: <span className="font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount! - availableProjectBudget)}</span></p>
                     </div>
                 )}
               </div>
@@ -315,15 +317,22 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 
           {selectedArea && (
              <div className="p-4 bg-muted rounded-lg text-right">
-                <p className="text-xl font-bold">Monto Total Solicitado: {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAmount)}</p>
+                <p className="text-sm font-medium">Monto Total Solicitado:</p>
+                <p className="text-2xl font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAmount)}</p>
+                {currentAvailableBudget !== null && (
+                    <>
+                        <p className="text-sm font-medium mt-2">Presupuesto Disponible del Proyecto:</p>
+                        <p className={`text-lg font-bold ${currentAvailableBudget < 0 ? 'text-destructive' : ''}`}>{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(currentAvailableBudget)}</p>
+                    </>
+                )}
              </div>
           )}
 
-          {budgetExceeded && availableProjectBudget != null && (
+          {budgetExceeded && currentAvailableBudget != null && (
              <Alert variant="destructive">
                 <AlertTitle>Error: Presupuesto Excedido</AlertTitle>
                 <AlertDescription>
-                    El monto solicitado de {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAmount)} excede el presupuesto disponible de {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(availableProjectBudget)} para este proyecto.
+                    El monto solicitado excede el presupuesto disponible para este proyecto.
                 </AlertDescription>
              </Alert>
           )}
