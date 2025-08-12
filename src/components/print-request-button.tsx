@@ -33,8 +33,8 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         
         body { 
           font-family: 'PT Sans', sans-serif;
-          margin: 2.54cm; /* Normal margins */
-          font-size: 12pt; /* Equivalent to 12pt */
+          margin: 1.5cm; /* Reduced margins */
+          font-size: 10pt; /* Reduced font size */
           line-height: 1.15;
           width: 21.59cm; /* Letter width */
           height: 27.94cm; /* Letter height */
@@ -54,12 +54,12 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 1rem;
-            margin-bottom: 1rem;
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
         }
         th, td {
             border: 1px solid #ccc;
-            padding: 8px;
+            padding: 4px; /* Reduced padding */
             text-align: left;
         }
         th {
@@ -67,15 +67,16 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         }
         .grid { display: grid; }
         .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .gap-4 { gap: 1rem; }
         .gap-8 { gap: 2rem; }
-        .gap-16 { gap: 4rem; }
+        .mb-1 { margin-bottom: 0.25rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
         .mb-4 { margin-bottom: 1rem; }
-        .mb-8 { margin-bottom: 2rem; }
-        .mt-16 { margin-top: 4rem; }
+        .mt-12 { margin-top: 3rem; }
         .font-bold { font-weight: 700; }
         .font-semibold { font-weight: 600; }
-        .text-2xl { font-size: 1.5rem; }
-        .text-xl { font-size: 1.25rem; }
+        .text-lg { font-size: 1.125rem; }
+        .text-base { font-size: 1rem; }
         .text-sm { font-size: 0.875rem; }
         .text-xs { font-size: 0.75rem; }
         .text-right { text-align: right; }
@@ -88,7 +89,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .justify-between { justify-content: space-between; }
         .items-center { align-items: center; }
         .h-10 { height: 2.5rem; }
-        .my-8 { margin-top: 2rem; margin-bottom: 2rem; }
+        .my-4 { margin-top: 1rem; margin-bottom: 1rem; }
         hr { border: 0; border-top: 1px solid #e5e7eb; }
     `);
     printWindow.document.write('</style>');
@@ -108,57 +109,59 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
 
   const PrintContent = () => (
      <div className="print-container">
-        <header className="flex justify-between items-center mb-8">
-            <Logo />
+        <header className="flex justify-between items-center mb-4">
+            <div className="h-10">
+                <img src="https://uxkit.digital.gob.do/images/gob-icon.svg" alt="Logo del Gobierno" className="h-full" />
+            </div>
             <div className="text-right">
-                <h1 className="font-bold text-2xl">Solicitud de Presupuesto</h1>
-                <p>{request.id}</p>
+                <h1 className="font-bold text-lg">Solicitud de Presupuesto</h1>
+                <p className="text-sm">{request.id}</p>
             </div>
         </header>
         <main>
-            <div className="grid grid-cols-2 gap-8 mb-8">
+            <div className="grid grid-cols-2 gap-4 mb-4">
                 <div>
-                    <h2 className="font-semibold mb-2">Área Solicitante</h2>
-                    <p>{request.area}</p>
+                    <h2 className="font-semibold mb-1">Área Solicitante</h2>
+                    <p className="text-sm">{request.area}</p>
                 </div>
                  <div className="text-right">
-                    <h2 className="font-semibold mb-2">Fecha de Solicitud</h2>
-                    <p>{new Date(request.createdAt).toLocaleDateString()}</p>
+                    <h2 className="font-semibold mb-1">Fecha de Solicitud</h2>
+                    <p className="text-sm">{new Date(request.createdAt).toLocaleDateString()}</p>
                 </div>
                  <div>
-                    <h2 className="font-semibold mb-2">Solicitante</h2>
-                    <p>{request.requester.name}</p>
+                    <h2 className="font-semibold mb-1">Solicitante</h2>
+                    <p className="text-sm">{request.requester.name}</p>
                 </div>
                 <div className="text-right">
-                    <h2 className="font-semibold mb-2">Estado</h2>
-                    <p>{request.status}</p>
+                    <h2 className="font-semibold mb-1">Estado</h2>
+                    <p className="text-sm">{request.status}</p>
                 </div>
             </div>
 
-            <hr className="my-8" />
+            <hr className="my-4" />
 
-            <div className="grid grid-cols-2 gap-8 mb-8">
+            <div className="grid grid-cols-2 gap-4 mb-4">
                  <div>
-                    <h2 className="font-semibold mb-2">Monto Solicitado</h2>
-                    <p className="font-bold text-xl">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.amount)}</p>
+                    <h2 className="font-semibold mb-1">Monto Solicitado</h2>
+                    <p className="font-bold text-base">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.amount)}</p>
                 </div>
                 {request.assignedAmount != null && (
                      <div className="text-right">
-                        <h2 className="font-semibold mb-2">Monto Asignado</h2>
-                        <p className="font-bold text-xl">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.assignedAmount)}</p>
+                        <h2 className="font-semibold mb-1">Monto Asignado</h2>
+                        <p className="font-bold text-base">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.assignedAmount)}</p>
                     </div>
                 )}
             </div>
 
              <div>
-                <h2 className="font-semibold mb-2">Justificación</h2>
-                <p>{request.justification}</p>
+                <h2 className="font-semibold mb-1">Justificación</h2>
+                <p className="text-sm">{request.justification}</p>
             </div>
 
-             <hr className="my-8" />
+             <hr className="my-4" />
 
             <div>
-                <h2 className="font-semibold mb-4">Rubros Solicitados</h2>
+                <h2 className="font-semibold mb-2">Rubros Solicitados</h2>
                  <table>
                     <thead>
                         <tr>
@@ -171,7 +174,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                     <tbody>
                         {request.items.map((item, index) => (
                             <tr key={index}>
-                                <td>{item.accountId}</td>
+                                <td className="text-xs">{item.accountId}</td>
                                 <td>{item.name}</td>
                                 <td className="text-center">{item.quantity}</td>
                                 <td className="text-right">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}</td>
@@ -183,11 +186,11 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
 
             {request.comments.length > 0 && (
                  <>
-                    <hr className="my-8" />
+                    <hr className="my-4" />
                     <div>
-                        <h2 className="font-semibold mb-4">Comentarios</h2>
+                        <h2 className="font-semibold mb-2">Comentarios</h2>
                         {request.comments.map((comment, index) => (
-                            <div key={index} className="mb-4">
+                            <div key={index} className="mb-2">
                                 <p className="font-semibold">{comment.user.name}</p>
                                 <p className="text-sm">{comment.text}</p>
                                 <p className="text-xs">{new Date(comment.createdAt).toLocaleString()}</p>
@@ -198,13 +201,13 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             )}
 
         </main>
-        <footer className="mt-16 text-center">
-             <div className="grid grid-cols-2 gap-16">
+        <footer className="mt-12 text-center">
+             <div className="grid grid-cols-2 gap-8">
                 <div>
-                    <div className="border-t w-1/2 mx-auto pt-2">Firma Aprobador</div>
+                    <div className="border-t w-1/2 mx-auto pt-2 text-xs">Firma Aprobador</div>
                 </div>
                  <div>
-                    <div className="border-t w-1/2 mx-auto pt-2">Firma Solicitante</div>
+                    <div className="border-t w-1/2 mx-auto pt-2 text-xs">Firma Solicitante</div>
                 </div>
              </div>
         </footer>
@@ -227,8 +230,10 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             <DialogHeader>
             <DialogTitle>Previsualización de Impresión</DialogTitle>
             </DialogHeader>
-            <div className="flex-grow overflow-auto border rounded-lg p-4">
-               <PrintContent />
+            <div className="flex-grow overflow-auto border rounded-lg p-4 bg-gray-100">
+               <div className="bg-white shadow-lg mx-auto" style={{width: '21.59cm', height: '27.94cm'}}>
+                  <PrintContent />
+               </div>
             </div>
             <DialogFooter className="no-print">
             <DialogClose asChild>
