@@ -205,13 +205,13 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                     <div className="field-label">ID de Solicitud</div>
                     <div className="field-box">{request.id}</div>
                 </div>
-                 <div className="field-group">
-                    <div className="field-label">Fecha de Solicitud</div>
-                    <div className="field-box">{new Date(request.createdAt).toLocaleDateString()}</div>
-                </div>
-                 <div className="field-group">
+                <div className="field-group">
                     <div className="field-label">Estado</div>
                     <div className="field-box">{translateStatus(request.status)}</div>
+                </div>
+                <div className="field-group">
+                    <div className="field-label">Fecha de Solicitud</div>
+                    <div className="field-box">{new Date(request.createdAt).toLocaleDateString()}</div>
                 </div>
                  <div className="grid grid-cols-2 gap-2 full-width">
                     <div className="field-group">
@@ -275,7 +275,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                 </table>
             </div>
         </main>
-        <footer className="text-center">
+        <footer className="text-center pt-2">
              <div className="page-number"></div>
              <div className="grid grid-cols-2 gap-8 mt-12">
                 <div>
