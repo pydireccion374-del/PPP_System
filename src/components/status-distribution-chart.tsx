@@ -69,7 +69,7 @@ export function StatusDistributionChart({ data }: StatusDistributionChartProps) 
               percent,
             }) => {
               const RADIAN = Math.PI / 180
-              const radius = 25 + innerRadius + (outerRadius - innerRadius)
+              const radius = innerRadius + (outerRadius - innerRadius) * 0.5
               const x = (cy || 0) + radius * Math.cos(-midAngle * RADIAN)
               const y = (cy || 0) + radius * Math.sin(-midAngle * RADIAN)
 
@@ -77,9 +77,9 @@ export function StatusDistributionChart({ data }: StatusDistributionChartProps) 
                 <text
                   x={x}
                   y={y}
-                  textAnchor={x > (cy || 0) ? "start" : "end"}
+                  textAnchor="middle"
                   dominantBaseline="central"
-                  className="fill-foreground text-xs"
+                  className="fill-primary-foreground text-xs font-bold"
                 >
                   {`${(percent * 100).toFixed(0)}%`}
                 </text>
