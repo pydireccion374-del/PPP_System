@@ -349,20 +349,27 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                 )}
                 {!accountsLoading && items.map((item, index) => {
                     const codeQuery = searchCodeQueries[index]?.toLowerCase() ?? '';
-                    const filteredCodeAccounts = accountingAccounts.find(a => a.id.toLowerCase() === codeQuery)
-                        ? accountingAccounts.filter(a => a.id.toLowerCase() === codeQuery)
-                        : accountingAccounts.filter(account => 
+                    const filteredCodeAccounts = (() => {
+                        if (!codeQuery) return accountingAccounts;
+                        const exactMatch = accountingAccounts.find(a => a.id.toLowerCase() === codeQuery);
+                        if (exactMatch) return [exactMatch];
+                        return accountingAccounts.filter(account => 
                             account.id.toLowerCase().includes(codeQuery) ||
                             account.name.toLowerCase().includes(codeQuery)
                         );
+                    })();
 
                     const nameQuery = searchNameQueries[index]?.toLowerCase() ?? '';
-                    const filteredNameAccounts = accountingAccounts.find(a => a.name.toLowerCase() === nameQuery)
-                        ? accountingAccounts.filter(a => a.name.toLowerCase() === nameQuery)
-                        : accountingAccounts.filter(account => 
+                    const filteredNameAccounts = (() => {
+                         if (!nameQuery) return accountingAccounts;
+                        const exactMatch = accountingAccounts.find(a => a.name.toLowerCase() === nameQuery);
+                        if (exactMatch) return [exactMatch];
+                        return accountingAccounts.filter(account => 
                             account.name.toLowerCase().includes(nameQuery) ||
                             account.id.toLowerCase().includes(nameQuery)
                         );
+                    })();
+
 
                     return (
                     <div key={index} className="grid grid-cols-[1.5fr_2fr_2fr_1fr_1.2fr_1.4fr_auto] gap-2 items-start">
@@ -461,10 +468,12 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                 <CommandGroup>
                                     {filteredNameAccounts.map((account) => (
                                     <CommandItem
-                                        key={account.name}
-                                        value={account.name}
+                                        key={account.id}
                                         onSelect={(currentValue) => {
-                                            handleItemChange(index, 'name', currentValue === item.name ? '' : currentValue);
+                                            const selectedAccount = accountingAccounts.find(acc => acc.name.toLowerCase() === currentValue)
+                                            if (selectedAccount) {
+                                              handleItemChange(index, 'name', selectedAccount.name);
+                                            }
                                             togglePopover('name', index, false);
                                         }}
                                     >
