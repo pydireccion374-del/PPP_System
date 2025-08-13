@@ -191,10 +191,6 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   };
 
   const handleProjectChange = (projectName: string) => {
-    if (projectName === '__none__') {
-      setSelectedProject(null);
-      return;
-    }
     const project = projects.find(p => p.name === projectName) || null;
     setSelectedProject(project);
   }
@@ -295,12 +291,11 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
              {selectedArea && (
                 <div>
                     <Label htmlFor="proyecto">Proyecto</Label>
-                    <Select name="proyecto" onValueChange={handleProjectChange} value={selectedProject?.name || '__none__'}>
+                    <Select name="proyecto" required onValueChange={handleProjectChange} value={selectedProject?.name}>
                         <SelectTrigger id="proyecto">
-                        <SelectValue placeholder="Seleccione un proyecto (opcional)" />
+                        <SelectValue placeholder="Seleccione un proyecto (Requerido)" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="__none__">Sin proyecto específico</SelectItem>
                           {projects.map(project => <SelectItem key={project.id} value={project.name}>{project.name}</SelectItem>)}
                         </SelectContent>
                     </Select>
@@ -484,60 +479,63 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                             </PopoverContent>
                         </Popover>
                         
-                        <Popover open={popoverNameOpen[index]} onOpenChange={(open) => togglePopover('name', index, open)}>
-                             <Tooltip>
-                                <TooltipTrigger asChild>
-                                     <PopoverTrigger asChild>
-                                        <Button
-                                            variant="outline"
-                                            role="combobox"
-                                            aria-expanded={popoverNameOpen[index]}
-                                            className="w-full justify-between text-left"
-                                            disabled={accountsLoading}
-                                        >
-                                            <span className="truncate">{item.name || "Seleccione"}</span>
-                                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                        </Button>
-                                    </PopoverTrigger>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>{item.name}</p>
-                                </TooltipContent>
-                            </Tooltip>
-
-                            <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                                <Command shouldFilter={false}>
-                                <CommandInput 
-                                    placeholder="Buscar nombre o auxiliar..." 
-                                    value={searchNameQueries[index]}
-                                    onValueChange={(query) => handleSearchQueryChange('name', index, query)}
-                                />
-                                <CommandEmpty>No se encontró la denominación.</CommandEmpty>
-                                <CommandList>
-                                <CommandGroup>
-                                    {filteredNameAccounts.map((account) => (
-                                    <CommandItem
-                                        key={account.id}
-                                        value={account.name}
-                                        onSelect={() => {
-                                            handleItemChange(index, 'name', account.name);
-                                            togglePopover('name', index, false);
-                                        }}
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Popover open={popoverNameOpen[index]} onOpenChange={(open) => togglePopover('name', index, open)}>
+                                    <PopoverTrigger asChild>
+                                    <Button
+                                        variant="outline"
+                                        role="combobox"
+                                        aria-expanded={popoverNameOpen[index]}
+                                        className="w-full justify-between text-left"
+                                        disabled={accountsLoading}
+                                        style={{display: 'block'}}
                                     >
-                                        <Check
-                                            className={`mr-2 h-4 w-4 ${item.name === account.name ? "opacity-100" : "opacity-0"}`}
+                                        <span className="truncate">{item.name || "Seleccione"}</span>
+                                        <span className="absolute right-2 top-1/2 -translate-y-1/2">
+                                            <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
+                                        </span>
+                                    </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                        <Command shouldFilter={false}>
+                                        <CommandInput 
+                                            placeholder="Buscar nombre o auxiliar..." 
+                                            value={searchNameQueries[index]}
+                                            onValueChange={(query) => handleSearchQueryChange('name', index, query)}
                                         />
-                                        <div className='flex flex-col'>
-                                           <span className='font-bold'>{account.name}</span>
-                                           <span className='text-xs text-muted-foreground'>{account.id}</span>
-                                        </div>
-                                    </CommandItem>
-                                    ))}
-                                </CommandGroup>
-                                </CommandList>
-                                </Command>
-                            </PopoverContent>
-                        </Popover>
+                                        <CommandEmpty>No se encontró la denominación.</CommandEmpty>
+                                        <CommandList>
+                                        <CommandGroup>
+                                            {filteredNameAccounts.map((account) => (
+                                            <CommandItem
+                                                key={account.id}
+                                                value={account.name}
+                                                onSelect={() => {
+                                                    handleItemChange(index, 'name', account.name);
+                                                    togglePopover('name', index, false);
+                                                }}
+                                            >
+                                                <Check
+                                                    className={`mr-2 h-4 w-4 ${item.name === account.name ? "opacity-100" : "opacity-0"}`}
+                                                />
+                                                <div className='flex flex-col'>
+                                                <span className='font-bold'>{account.name}</span>
+                                                <span className='text-xs text-muted-foreground'>{account.id}</span>
+                                                </div>
+                                            </CommandItem>
+                                            ))}
+                                        </CommandGroup>
+                                        </CommandList>
+                                        </Command>
+                                    </PopoverContent>
+                                </Popover>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>{item.name}</p>
+                            </TooltipContent>
+                        </Tooltip>
+
                          
                         <Textarea
                             placeholder="Detalle del Rubro"

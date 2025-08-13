@@ -23,7 +23,7 @@ const requestSchema = z.object({
   area: z.custom<string>(val => areas.includes(val as any), {
     message: "Área inválida.",
   }),
-  proyecto: z.string().optional(),
+  proyecto: z.string().min(1, "El proyecto es requerido."),
   amount: z.coerce.number().positive('El monto debe ser positivo.'),
   justification: z.string().min(10, 'La justificación debe tener al menos 10 caracteres.'),
   supportingDocumentationUrls: z.string().optional(), // Mantener este campo opcional por ahora
