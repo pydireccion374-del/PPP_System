@@ -35,6 +35,7 @@ import { Calendar } from "@/components/ui/calendar"
 import { format, addDays } from "date-fns"
 import { DateRange } from "react-day-picker"
 import { cn } from '@/lib/utils';
+import { Separator } from './ui/separator';
 
 
 const initialState = {
@@ -725,6 +726,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
 
 
           <div className="space-y-4">
+             {isOffSchedule && <Separator />}
             <div>
                 <Label htmlFor="justification">Justificación</Label>
                 <Textarea
@@ -748,6 +750,22 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                 />
                 {state.errors?.antecedentes && <p className="text-destructive text-sm mt-1">{state.errors.antecedentes}</p>}
             </div>
+             {isOffSchedule && (
+              <>
+                <div>
+                  <Label htmlFor="vinculacionPPP">Vinculación a otros PPP</Label>
+                  <Textarea
+                    id="vinculacionPPP"
+                    name="vinculacionPPP"
+                    placeholder="¿Cómo se alinea este proyecto a los Objetivos de Desarrollo Sostenibles (ODS), Estrategia Nacional de Desarrollo (END), Plan de Gobierno, Plan Nacional Plurianual del Sectorial Público (PNPSP), Plan Estratégico Institucional (PEI) u otra política pública vigente?"
+                    rows={5}
+                    defaultValue={request?.vinculacionPPP}
+                  />
+                   {state.errors?.vinculacionPPP && <p className="text-destructive text-sm mt-1">{state.errors.vinculacionPPP as string}</p>}
+                </div>
+                <Separator />
+              </>
+            )}
           </div>
           <div>
             <Label htmlFor="supportingDocumentation">

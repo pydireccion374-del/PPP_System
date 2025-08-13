@@ -29,6 +29,7 @@ const requestSchema = z.object({
   amount: z.coerce.number().positive('El monto debe ser positivo.'),
   justification: z.string().min(10, 'La justificación debe tener al menos 10 caracteres.'),
   antecedentes: z.string().optional(),
+  vinculacionPPP: z.string().optional(),
   supportingDocumentationUrls: z.string().optional(),
   startDate: z.string().min(1, 'La fecha de inicio es requerida.'),
   endDate: z.string().min(1, 'La fecha de finalización es requerida.'),
@@ -98,7 +99,7 @@ async function validateAndProcessRequest(formData: FormData) {
     };
   }
   
-  const { supportingDocumentationUrls, items: itemsJson, area, proyecto, requestId, projectName, ...rest } = validatedFields.data;
+  const { supportingDocumentationUrls, items: itemsJson, area, proyecto, requestId, projectName, poaProduct, ...rest } = validatedFields.data;
 
   // Validate budget at the project level if a project is selected
   if (proyecto) {
@@ -163,6 +164,7 @@ async function validateAndProcessRequest(formData: FormData) {
     area: area as any,
     proyecto: rest.offSchedule ? undefined : proyecto,
     projectName: rest.offSchedule ? projectName : undefined,
+    poaProduct: rest.offSchedule ? poaProduct : undefined,
     currency: 'DOP' as const,
     supportingDocumentationUrls: urls,
     items,

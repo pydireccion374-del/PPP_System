@@ -29,6 +29,7 @@ export type BudgetRequest = {
   currency: 'DOP';
   justification: string;
   antecedentes?: string;
+  vinculacionPPP?: string;
   requester: User;
   createdAt: string;
   startDate?: string;

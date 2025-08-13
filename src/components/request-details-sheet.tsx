@@ -20,6 +20,7 @@ import {
   Sparkles,
   CalendarDays,
   FileQuestion,
+  Link2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -49,7 +50,7 @@ type SortConfig = {
 };
 
 function CommentItem({ comment }: { comment: Comment }) {
-  const [formattedDate, setFormattedDate] = useState(comment.createdAt);
+  const [formattedDate, setFormattedDate] = useState('');
 
   useEffect(() => {
     // Format date on the client to avoid hydration mismatch
@@ -257,6 +258,14 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                                 <FileQuestion className="size-5" /> Antecedentes
                             </h3>
                             <p className="text-sm text-muted-foreground">{request.antecedentes}</p>
+                        </div>
+                    )}
+                    {request.vinculacionPPP && (
+                        <div>
+                           <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
+                                <Link2 className="size-5" /> Vinculación a otros PPP
+                            </h3>
+                            <p className="text-sm text-muted-foreground">{request.vinculacionPPP}</p>
                         </div>
                     )}
                 </div>
