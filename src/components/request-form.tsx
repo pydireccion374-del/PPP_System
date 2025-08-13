@@ -308,7 +308,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                 </div>
             )}
             <div className="md:col-span-2">
-                <Label htmlFor="date">Período de Ejecución</Label>
+                <Label htmlFor="date">Período de Ejecución (Requerido)</Label>
                 <Popover>
                 <PopoverTrigger asChild>
                     <Button
@@ -345,6 +345,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                     />
                 </PopoverContent>
                 </Popover>
+                 {(state.errors?.startDate || state.errors?.endDate) && <p className="text-destructive text-sm mt-1">{ (state.errors.startDate || state.errors.endDate) as any }</p>}
             </div>
             {showNoFundsAlert && (
                 <div className="md:col-span-2">
@@ -486,26 +487,25 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                         <Popover open={popoverNameOpen[index]} onOpenChange={(open) => togglePopover('name', index, open)}>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <PopoverTrigger asChild>
+                                    <div className="w-full overflow-hidden">
                                         <Button
-                                        variant="outline"
-                                        role="combobox"
-                                        aria-expanded={popoverNameOpen[index]}
-                                        className="w-full justify-between text-left"
-                                        disabled={accountsLoading}
-                                        style={{ display: 'block' }}
+                                            variant="outline"
+                                            role="combobox"
+                                            aria-expanded={popoverNameOpen[index]}
+                                            className="w-full justify-between text-left"
+                                            disabled={accountsLoading}
+                                            style={{ display: 'block' }}
                                         >
                                             <span className="truncate">{item.name || "Seleccione"}</span>
                                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)' }} />
                                         </Button>
-                                    </PopoverTrigger>
+                                    </div>
                                 </TooltipTrigger>
-                                {item.name && (
                                 <TooltipContent>
                                     <p>{item.name}</p>
                                 </TooltipContent>
-                                )}
                             </Tooltip>
+
                             <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                                 <Command shouldFilter={false}>
                                 <CommandInput 

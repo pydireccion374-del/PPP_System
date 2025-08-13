@@ -27,8 +27,8 @@ const requestSchema = z.object({
   amount: z.coerce.number().positive('El monto debe ser positivo.'),
   justification: z.string().min(10, 'La justificación debe tener al menos 10 caracteres.'),
   supportingDocumentationUrls: z.string().optional(), // Mantener este campo opcional por ahora
-  startDate: z.string().optional(),
-  endDate: z.string().optional(),
+  startDate: z.string().min(1, 'La fecha de inicio es requerida.'),
+  endDate: z.string().min(1, 'La fecha de finalización es requerida.'),
   items: z.string()
     .min(1, 'Se requiere al menos un rubro.')
     .refine(val => {
