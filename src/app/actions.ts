@@ -24,9 +24,11 @@ const requestSchema = z.object({
     message: "Área inválida.",
   }),
   proyecto: z.string().optional(),
+  projectName: z.string().optional(),
+  poaProduct: z.string().optional(),
   amount: z.coerce.number().positive('El monto debe ser positivo.'),
   justification: z.string().min(10, 'La justificación debe tener al menos 10 caracteres.'),
-  supportingDocumentationUrls: z.string().optional(), // Mantener este campo opcional por ahora
+  supportingDocumentationUrls: z.string().optional(),
   startDate: z.string().min(1, 'La fecha de inicio es requerida.'),
   endDate: z.string().min(1, 'La fecha de finalización es requerida.'),
   items: z.string()
@@ -48,9 +50,24 @@ const requestSchema = z.object({
         }
     }, 'Se requiere al menos un rubro con todos los campos válidos.'),
   offSchedule: z.boolean().optional(),
-}).refine(data => data.offSchedule || (!!data.proyecto && data.proyecto.length > 0), {
-    message: "El proyecto es requerido para solicitudes dentro de la programación.",
-    path: ["proyecto"],
+}).superRefine((data, ctx) => {
+    if (data.offSchedule) {
+        if (!data.projectName || data.projectName.trim().length === 0) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: "El nombre del proyecto es requerido para solicitudes fuera de programación.",
+                path: ["projectName"],
+            });
+        }
+    } else {
+        if (!data.proyecto || data.proyecto.length === 0) {
+             ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: "El proyecto es requerido para solicitudes dentro de la programación.",
+                path: ["proyecto"],
+            });
+        }
+    }
 });
 
 
@@ -68,6 +85,9 @@ async function validateAndProcessRequest(formData: FormData) {
   if (rawData.proyecto === '__none__' || !rawData.proyecto) {
     rawData.proyecto = undefined;
   }
+   if (rawData.poaProduct === '__none__' || !rawData.poaProduct) {
+    rawData.poaProduct = undefined;
+  }
   
   const validatedFields = createOrUpdateRequestSchema.safeParse(rawData);
   
@@ -77,7 +97,7 @@ async function validateAndProcessRequest(formData: FormData) {
     };
   }
   
-  const { supportingDocumentationUrls, items: itemsJson, area, proyecto, requestId, ...rest } = validatedFields.data;
+  const { supportingDocumentationUrls, items: itemsJson, area, proyecto, requestId, projectName, ...rest } = validatedFields.data;
 
   // Validate budget at the project level if a project is selected
   if (proyecto) {
@@ -141,6 +161,7 @@ async function validateAndProcessRequest(formData: FormData) {
     ...rest,
     area: area as any,
     proyecto: rest.offSchedule ? undefined : proyecto,
+    projectName: rest.offSchedule ? projectName : undefined,
     currency: 'DOP' as const,
     supportingDocumentationUrls: urls,
     items,

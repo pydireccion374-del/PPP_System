@@ -24,7 +24,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send, Check, Loader2, Calendar as CalendarIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { areas, areaDetails, getRequests, getProjectsByArea, getCurrentUser } from '@/lib/data';
+import { areas, areaDetails, getRequests, getProjectsByArea, getCurrentUser, projects as allProjects } from '@/lib/data';
 import type { Area, BudgetItem, Project, BudgetRequest, AccountingAccount } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
@@ -288,7 +288,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
         <CardContent className="grid gap-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="area">Área</Label>
+              <Label htmlFor="area">Área Solicitante</Label>
               <Select name="area" required onValueChange={(value: Area) => setSelectedArea(value)} defaultValue={request?.area}>
                 <SelectTrigger id="area">
                   <SelectValue placeholder="Seleccione un área" />
@@ -299,10 +299,38 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
               </Select>
                {state.errors?.area && <p className="text-destructive text-sm mt-1">{state.errors.area}</p>}
             </div>
-             {selectedArea && !isOffSchedule && (
+
+            {isOffSchedule ? (
+                <>
+                    <div>
+                        <Label htmlFor="projectName">Nombre del Proyecto (Requerido)</Label>
+                        <Input 
+                            id="projectName"
+                            name="projectName"
+                            placeholder="Escriba el nombre del proyecto" 
+                            defaultValue={request?.projectName}
+                            required 
+                        />
+                        {state.errors?.projectName && <p className="text-destructive text-sm mt-1">{state.errors.projectName}</p>}
+                    </div>
+                    <div>
+                        <Label htmlFor="poaProduct">Producto POA (Opcional)</Label>
+                        <Select name="poaProduct" defaultValue={request?.poaProduct}>
+                            <SelectTrigger id="poaProduct">
+                                <SelectValue placeholder="Vincular a un producto POA existente" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {allProjects.map(project => <SelectItem key={project.id} value={project.name}>{project.name}</SelectItem>)}
+                            </SelectContent>
+                        </Select>
+                        {state.errors?.poaProduct && <p className="text-destructive text-sm mt-1">{state.errors.poaProduct}</p>}
+                    </div>
+                </>
+            ) : (
+                selectedArea && (
                 <div>
                     <Label htmlFor="proyecto">Proyecto</Label>
-                    <Select name="proyecto" required={!isOffSchedule} onValueChange={handleProjectChange} value={selectedProject?.name}>
+                    <Select name="proyecto" required onValueChange={handleProjectChange} value={selectedProject?.name}>
                         <SelectTrigger id="proyecto">
                         <SelectValue placeholder="Seleccione un proyecto (Requerido)" />
                         </SelectTrigger>
@@ -312,7 +340,10 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                     </Select>
                      {state.errors?.proyecto && <p className="text-destructive text-sm mt-1">{state.errors.proyecto}</p>}
                 </div>
+                )
             )}
+
+
             <div className="md:col-span-2">
                 <Label htmlFor="date">Período de Ejecución (Requerido)</Label>
                 <Popover>
@@ -490,61 +521,59 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                             </PopoverContent>
                         </Popover>
                         
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Popover open={popoverNameOpen[index]} onOpenChange={(open) => togglePopover('name', index, open)}>
+                        <Popover open={popoverNameOpen[index]} onOpenChange={(open) => togglePopover('name', index, open)}>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
                                     <PopoverTrigger asChild>
-                                    <Button
+                                        <Button
                                         variant="outline"
                                         role="combobox"
                                         aria-expanded={popoverNameOpen[index]}
                                         className="w-full justify-between text-left"
                                         disabled={accountsLoading}
-                                    >
-                                         <span className="truncate">{item.name || "Seleccione"}</span>
-                                        <span className="absolute right-2 top-1/2 -translate-y-1/2">
-                                            <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
-                                        </span>
-                                    </Button>
+                                        >
+                                        <span className="truncate">{item.name || "Seleccione"}</span>
+                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50 absolute right-2 top-1/2 -translate-y-1/2" />
+                                        </Button>
                                     </PopoverTrigger>
-                                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                                        <Command shouldFilter={false}>
-                                        <CommandInput 
-                                            placeholder="Buscar nombre o auxiliar..." 
-                                            value={searchNameQueries[index]}
-                                            onValueChange={(query) => handleSearchQueryChange('name', index, query)}
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>{item.name}</p>
+                                </TooltipContent>
+                            </Tooltip>
+                            <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                <Command shouldFilter={false}>
+                                <CommandInput 
+                                    placeholder="Buscar nombre o auxiliar..." 
+                                    value={searchNameQueries[index]}
+                                    onValueChange={(query) => handleSearchQueryChange('name', index, query)}
+                                />
+                                <CommandEmpty>No se encontró la denominación.</CommandEmpty>
+                                <CommandList>
+                                <CommandGroup>
+                                    {filteredNameAccounts.map((account) => (
+                                    <CommandItem
+                                        key={account.id}
+                                        value={account.name}
+                                        onSelect={() => {
+                                            handleItemChange(index, 'name', account.name);
+                                            togglePopover('name', index, false);
+                                        }}
+                                    >
+                                        <Check
+                                            className={`mr-2 h-4 w-4 ${item.name === account.name ? "opacity-100" : "opacity-0"}`}
                                         />
-                                        <CommandEmpty>No se encontró la denominación.</CommandEmpty>
-                                        <CommandList>
-                                        <CommandGroup>
-                                            {filteredNameAccounts.map((account) => (
-                                            <CommandItem
-                                                key={account.id}
-                                                value={account.name}
-                                                onSelect={() => {
-                                                    handleItemChange(index, 'name', account.name);
-                                                    togglePopover('name', index, false);
-                                                }}
-                                            >
-                                                <Check
-                                                    className={`mr-2 h-4 w-4 ${item.name === account.name ? "opacity-100" : "opacity-0"}`}
-                                                />
-                                                <div className='flex flex-col'>
-                                                <span className='font-bold'>{account.name}</span>
-                                                <span className='text-xs text-muted-foreground'>{account.id}</span>
-                                                </div>
-                                            </CommandItem>
-                                            ))}
-                                        </CommandGroup>
-                                        </CommandList>
-                                        </Command>
-                                    </PopoverContent>
-                                </Popover>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>{item.name}</p>
-                            </TooltipContent>
-                        </Tooltip>
+                                        <div className='flex flex-col'>
+                                        <span className='font-bold'>{account.name}</span>
+                                        <span className='text-xs text-muted-foreground'>{account.id}</span>
+                                        </div>
+                                    </CommandItem>
+                                    ))}
+                                </CommandGroup>
+                                </CommandList>
+                                </Command>
+                            </PopoverContent>
+                        </Popover>
 
                          
                         <Textarea

@@ -22,6 +22,8 @@ export type BudgetRequest = {
   id: string;
   area: Area;
   proyecto?: string;
+  projectName?: string;
+  poaProduct?: string;
   amount: number;
   assignedAmount?: number;
   currency: 'DOP';
