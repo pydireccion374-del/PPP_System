@@ -7,7 +7,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -22,10 +21,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send, Check } from 'lucide-react';
+import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send, Check, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { areas, areaDetails, getRequests, accountingAccounts, getProjectsByArea, getCurrentUser } from '@/lib/data';
-import type { Area, BudgetItem, Project, BudgetRequest } from '@/lib/types';
+import { areas, areaDetails, getRequests, getProjectsByArea, getCurrentUser } from '@/lib/data';
+import type { Area, BudgetItem, Project, BudgetRequest, AccountingAccount } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
@@ -36,6 +35,13 @@ const initialState = {
   errors: {},
 };
 
+// Lazy load the accounting accounts
+const getAccountingAccounts = async (): Promise<AccountingAccount[]> => {
+    const dataModule = await import('@/lib/data');
+    return dataModule.accountingAccounts;
+};
+
+
 export function RequestForm({ request }: { request?: BudgetRequest }) {
   const isEditing = !!request;
   const formAction = isEditing ? updateRequest : createRequest;
@@ -43,6 +49,9 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const { toast } = useToast();
 
   const currentUser = getCurrentUser();
+
+  const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
+  const [accountsLoading, setAccountsLoading] = useState(true);
 
   const [selectedArea, setSelectedArea] = useState<Area | undefined>(request?.area);
   
@@ -63,6 +72,13 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [popoverOpen, setPopoverOpen] = useState<boolean[]>(items.map(() => false));
   const [denominacionPopoverOpen, setDenominacionPopoverOpen] = useState<boolean[]>(items.map(() => false));
   const [searchQueries, setSearchQueries] = useState<string[]>(items.map(() => ''));
+
+  useEffect(() => {
+    getAccountingAccounts().then(accounts => {
+        setAccountingAccounts(accounts);
+        setAccountsLoading(false);
+    });
+  }, []);
 
   // Effect to update projects list and clear selected project when area changes
   useEffect(() => {
@@ -307,7 +323,13 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                   <div className="text-right">Total</div>
                   <div></div>
                 </div>
-                {items.map((item, index) => {
+                {accountsLoading && (
+                    <div className="flex items-center gap-2 text-muted-foreground p-2">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>Cargando cuentas...</span>
+                    </div>
+                )}
+                {!accountsLoading && items.map((item, index) => {
                     const filteredAccounts = accountingAccounts.filter(account => 
                         account.name.toLowerCase().includes(searchQueries[index].toLowerCase())
                     );
@@ -324,6 +346,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                         aria-expanded={popoverOpen[index]}
                                         className="w-full justify-between"
                                         onClick={() => item.accountId && copyToClipboard(item.accountId)}
+                                        disabled={accountsLoading}
                                         >
                                          <span className="truncate">
                                             {item.accountId
@@ -376,6 +399,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                         role="combobox"
                                         aria-expanded={denominacionPopoverOpen[index]}
                                         className="w-full justify-between"
+                                        disabled={accountsLoading}
                                         >
                                         <span className="truncate">
                                         {item.name
@@ -430,6 +454,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                     placeholder="Detalle del Rubro" 
                                     value={item.detail || ''} 
                                     onChange={(e) => handleItemChange(index, 'detail', e.target.value)}
+                                    disabled={accountsLoading}
                                 />
                             </TooltipTrigger>
                             {item.detail && (
@@ -447,6 +472,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                             min="1"
                             required
                             className="text-center"
+                            disabled={accountsLoading}
                         />
                         <Input 
                             type="number" 
@@ -457,17 +483,18 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                             step="1"
                             required
                             className="text-right"
+                            disabled={accountsLoading}
                         />
                         <div className="text-right font-medium">
                             {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}
                         </div>
-                        <Button variant="ghost" size="icon" onClick={() => removeItem(index)} type="button">
+                        <Button variant="ghost" size="icon" onClick={() => removeItem(index)} type="button" disabled={accountsLoading}>
                             <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                     </div>
                 )})}
              </div>
-             <Button variant="outline" size="sm" onClick={addItem} className="mt-4" type="button">
+             <Button variant="outline" size="sm" onClick={addItem} className="mt-4" type="button" disabled={accountsLoading}>
                 <Plus className="mr-2 h-4 w-4" /> Añadir Rubro
              </Button>
              {state.errors?.items && (
@@ -589,8 +616,8 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 
         </CardContent>
         <CardFooter>
-          <Button type="submit" disabled={budgetExceeded}>
-            <Save className="mr-2" />
+          <Button type="submit" disabled={budgetExceeded || accountsLoading}>
+            {accountsLoading ? <Loader2 className="mr-2 animate-spin" /> : <Save className="mr-2" />}
             {isEditing ? 'Guardar Cambios y Reenviar' : 'Enviar Solicitud'}
           </Button>
         </CardFooter>
@@ -599,3 +626,5 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     </TooltipProvider>
   );
 }
+
+    
