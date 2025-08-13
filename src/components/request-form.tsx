@@ -381,15 +381,10 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                             </PopoverContent>
                         </Popover>
                         
-                        <Textarea
+                        <Input
                             placeholder="Denominación del Rubro"
                             value={item.name || ''}
-                            rows={1}
-                            className="resize-none overflow-hidden"
-                            onChange={(e) => {
-                                handleItemChange(index, 'name', e.target.value);
-                                handleAutoGrow(e);
-                            }}
+                            onChange={(e) => handleItemChange(index, 'name', e.target.value)}
                             disabled={accountsLoading}
                         />
                          
