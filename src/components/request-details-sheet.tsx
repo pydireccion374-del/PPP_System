@@ -31,13 +31,13 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import type { BudgetItem, BudgetRequest } from '@/lib/types';
+import type { BudgetItem, BudgetRequest, Comment } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { PrintRequestButton } from '@/components/print-request-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AdminActions } from '@/components/admin-actions';
 import { format } from 'date-fns';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { getCurrentUser, projects } from '@/lib/data';
 import { SheetHeader, SheetTitle, SheetDescription } from './ui/sheet';
@@ -46,6 +46,39 @@ type SortConfig = {
   key: keyof BudgetItem | null;
   direction: 'ascending' | 'descending';
 };
+
+function CommentItem({ comment }: { comment: Comment }) {
+  const [formattedDate, setFormattedDate] = useState(comment.createdAt);
+
+  useEffect(() => {
+    // Format date on the client to avoid hydration mismatch
+    setFormattedDate(format(new Date(comment.createdAt), 'dd/MM/yyyy HH:mm'));
+  }, [comment.createdAt]);
+
+  return (
+    <li className="flex items-start gap-3">
+      <Avatar className="size-8">
+        <AvatarImage
+          src={comment.user.avatarUrl}
+          alt={comment.user.name}
+          data-ai-hint="person"
+        />
+        <AvatarFallback>
+          {comment.user.name.charAt(0)}
+        </AvatarFallback>
+      </Avatar>
+      <div>
+        <p className="font-semibold text-sm">{comment.user.name}</p>
+        <p className="text-sm text-muted-foreground">
+          {comment.text}
+        </p>
+        <p className="text-xs text-muted-foreground mt-1">
+          {formattedDate}
+        </p>
+      </div>
+    </li>
+  );
+}
 
 export function RequestDetailsSheet({ request, isPage = false }: { request: BudgetRequest, isPage?: boolean }) {
   const currentUser = getCurrentUser();
@@ -281,27 +314,7 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                 .slice()
                 .reverse()
                 .map((comment, i) => (
-                  <li key={i} className="flex items-start gap-3">
-                    <Avatar className="size-8">
-                      <AvatarImage
-                        src={comment.user.avatarUrl}
-                        alt={comment.user.name}
-                        data-ai-hint="person"
-                      />
-                      <AvatarFallback>
-                        {comment.user.name.charAt(0)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p className="font-semibold text-sm">{comment.user.name}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {comment.text}
-                      </p>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {format(new Date(comment.createdAt), 'dd/MM/yyyy HH:mm')}
-                      </p>
-                    </div>
-                  </li>
+                  <CommentItem key={i} comment={comment} />
                 ))}
             </ul>
           ) : (
