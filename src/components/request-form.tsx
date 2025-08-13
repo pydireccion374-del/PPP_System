@@ -440,10 +440,10 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                         variant="outline"
                                         role="combobox"
                                         aria-expanded={popoverNameOpen[index]}
-                                        className="w-full justify-between"
+                                        className="w-full justify-between text-left"
                                         disabled={accountsLoading}
                                         >
-                                         <span className="truncate text-left">
+                                         <span className="truncate">
                                             {item.name || "Seleccione"}
                                          </span>
                                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
