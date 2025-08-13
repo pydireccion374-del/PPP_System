@@ -31,7 +31,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import type { BudgetItem, BudgetRequest } from '@/lib/types';
-import { AiSuggestionButton } from '@/components/ai-suggestion-button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { PrintRequestButton } from '@/components/print-request-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -112,8 +111,6 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
         default: return status;
     }
   }
-  
-  const showAiButton = (request.status === 'Pending' || request.status === 'En revisión');
   
   const canEdit = (request.status === 'Requiere Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin';
 
