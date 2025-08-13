@@ -10,9 +10,9 @@ export default function EditRequestPage({ params }: { params: { id: string } }) 
     notFound();
   }
 
-  // Allow editing if the status is 'Requiere Modificación' and the current user is the requester
+  // Allow editing if the status is 'Modificación' and the current user is the requester
   // OR if the current user is an admin.
-  const canEdit = (request.status === 'Requiere Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin';
+  const canEdit = (request.status === 'Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin';
 
   if (!canEdit) {
       // Instead of 404, maybe redirect to request page with an error message?

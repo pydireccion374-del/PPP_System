@@ -177,7 +177,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
         return 'in-review';
       case 'Pending':
         return 'pending';
-      case 'Requiere Modificación':
+      case 'Modificación':
         return 'warning';
       case 'Archived':
         return 'archived';
@@ -199,13 +199,13 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
       case 'Rejected': return 'Rechazado';
       case 'Pending': return 'Pendiente';
       case 'En revisión': return 'En revisión';
-      case 'Requiere Modificación': return 'Requiere Modificación';
+      case 'Modificación': return 'Modificación';
       case 'Archived': return 'Archivado';
       default: return status;
     }
   }
 
-  const statuses: (BudgetRequest['status'] | 'all')[] = ['all', 'En revisión', 'Pending', 'Approved', 'Rejected', 'Requiere Modificación'];
+  const statuses: (BudgetRequest['status'] | 'all')[] = ['all', 'En revisión', 'Pending', 'Approved', 'Rejected', 'Modificación'];
 
   const getStatusFilterClass = (status: BudgetRequest['status'] | 'all') => {
     if (statusFilter !== status) return 'bg-transparent';
@@ -220,7 +220,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
         return 'bg-yellow-500 hover:bg-yellow-600 text-white';
       case 'Pending':
         return 'bg-gray-500 hover:bg-gray-600 text-white';
-      case 'Requiere Modificación':
+      case 'Modificación':
         return 'bg-orange-500 hover:bg-orange-600 text-white';
        case 'Archived':
         return 'bg-purple-500 hover:bg-purple-600 text-white';
@@ -297,7 +297,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
           <TableBody>
               {paginatedRequests.length > 0 ? (
                   paginatedRequests.map(request => {
-                    const canEdit = (request.status === 'Requiere Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin';
+                    const canEdit = (request.status === 'Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin';
                     
                     return (
                         <TableRow key={request.id} onClick={() => router.push(`/requests/${request.id}`)} className="cursor-pointer">

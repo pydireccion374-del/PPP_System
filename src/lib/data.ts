@@ -881,7 +881,7 @@ const initialRequests: BudgetRequest[] = [
       justification: 'Presupuesto inicial para la contratación de pabellones y logística básica para la Feria del Libro. Se necesita aprobación para iniciar los contratos con proveedores internacionales.',
       requester: users.charlie,
       createdAt: '2024-07-20T09:00:00Z',
-      status: 'Requiere Modificación',
+      status: 'Modificación',
       supportingDocumentationUrls: [],
       comments: [
         { user: users.eurys, text: 'Se necesita un desglose más detallado de los costos de los pabellones y un plan de contingencia. Por favor, adjuntar cotizaciones de al menos 3 proveedores.', createdAt: '2024-07-21T15:00:00Z'}
@@ -1004,7 +1004,7 @@ export const editRequest = (id: string, requestData: Omit<BudgetRequest, 'id' | 
     const originalRequest = db.requests[requestIndex];
     const currentUser = getCurrentUser();
 
-    const canEdit = (originalRequest.status === 'Requiere Modificación' && originalRequest.requester.email === currentUser.email) || currentUser.role === 'admin';
+    const canEdit = (originalRequest.status === 'Modificación' && originalRequest.requester.email === currentUser.email) || currentUser.role === 'admin';
 
     if (!canEdit) {
         return null; // O manejar como un error
@@ -1033,7 +1033,7 @@ export const editRequest = (id: string, requestData: Omit<BudgetRequest, 'id' | 
     return updatedRequest;
 }
 
-export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected' | 'Requiere Modificación' | 'Archived' | 'En revisión', comment: string, assignedAmount?: number) => {
+export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected' | 'Modificación' | 'Archived' | 'En revisión', comment: string, assignedAmount?: number) => {
   const requestIndex = db.requests.findIndex(req => req.id === id);
   if (requestIndex > -1) {
     const request = db.requests[requestIndex];

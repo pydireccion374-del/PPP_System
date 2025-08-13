@@ -91,7 +91,7 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
         return 'in-review';
       case 'Pending':
         return 'pending';
-      case 'Requiere Modificación':
+      case 'Modificación':
         return 'warning';
       case 'Archived':
         return 'archived';
@@ -106,13 +106,13 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
         case 'Rejected': return 'Rechazado';
         case 'Pending': return 'Pendiente';
         case 'En revisión': return 'En revisión';
-        case 'Requiere Modificación': return 'Requiere Modificación';
+        case 'Modificación': return 'Modificación';
         case 'Archived': return 'Archivado';
         default: return status;
     }
   }
   
-  const canEdit = (request.status === 'Requiere Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin';
+  const canEdit = (request.status === 'Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin';
 
   const showAdminActions = currentUser.role === 'admin';
   
@@ -133,7 +133,7 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
   return (
     <div className="flex flex-col gap-6 p-1">
       
-       {canEdit && request.status === 'Requiere Modificación' && (
+       {canEdit && request.status === 'Modificación' && (
         <Alert variant="warning">
             <AlertTriangle className="h-4 w-4" />
             <AlertTitle>Acción Requerida</AlertTitle>

@@ -173,7 +173,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                 </Tooltip>
                 <AlertDialogContent>
                     <form action={updateRequestStatusAction.bind(null, requestId)}>
-                         <input type="hidden" name="status" value="Requiere Modificación" />
+                         <input type="hidden" name="status" value="Modificación" />
                         <AlertDialogHeader>
                             <AlertDialogTitle>Devolver para Modificación</AlertDialogTitle>
                             <AlertDialogDescription>

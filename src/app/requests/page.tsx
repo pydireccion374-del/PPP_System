@@ -20,7 +20,7 @@ export default function RequestsPage() {
   const pendingRequestsCount = requests.filter(r => r.status === 'Pending').length;
   const rejectedRequestsCount = requests.filter(r => r.status === 'Rejected').length;
   const inReviewRequestsCount = requests.filter(r => r.status === 'En revisión').length;
-  const modificationRequestsCount = requests.filter(r => r.status === 'Requiere Modificación').length;
+  const modificationRequestsCount = requests.filter(r => r.status === 'Modificación').length;
   
   const totalAmountRequested = requests.reduce((sum, r) => sum + r.amount, 0);
   
@@ -41,7 +41,7 @@ export default function RequestsPage() {
     .reduce((sum, r) => sum + r.amount, 0);
     
   const totalAmountModification = requests
-    .filter(r => r.status === 'Requiere Modificación')
+    .filter(r => r.status === 'Modificación')
     .reduce((sum, r) => sum + r.amount, 0);
 
 

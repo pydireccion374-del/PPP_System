@@ -187,13 +187,13 @@ export async function updateRequestStatusAction(id: string, formData: FormData) 
       return;
   }
 
-  const status = formData.get('status') as 'Approved' | 'Rejected' | 'Requiere Modificación' | 'Archived' | 'En revisión';
+  const status = formData.get('status') as 'Approved' | 'Rejected' | 'Modificación' | 'Archived' | 'En revisión';
   let comment = formData.get('comment') as string;
   const assignedAmountRaw = formData.get('assignedAmount') as string;
   const assignedAmount = assignedAmountRaw ? parseFloat(assignedAmountRaw.replace(/[^0-9.-]+/g,"")) : undefined;
 
 
-  if (!status || ((status === 'Rejected' || status === 'Requiere Modificación') && !comment)) {
+  if (!status || ((status === 'Rejected' || status === 'Modificación') && !comment)) {
     console.error("Error de validación: El comentario es requerido para rechazar o devolver la solicitud.");
     return;
   }
