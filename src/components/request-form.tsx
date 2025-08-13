@@ -45,8 +45,16 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const currentUser = getCurrentUser();
 
   const [selectedArea, setSelectedArea] = useState<Area | undefined>(request?.area);
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  
+  // Robust initialization for projects and selectedProject
+  const initialProjects = isEditing && request?.area ? getProjectsByArea(request.area) : [];
+  const [projects, setProjects] = useState<Project[]>(initialProjects);
+  
+  const initialSelectedProject = isEditing && request?.proyecto && initialProjects.length > 0
+    ? initialProjects.find(p => p.name === request.proyecto) || null
+    : null;
+  const [selectedProject, setSelectedProject] = useState<Project | null>(initialSelectedProject);
+
   const [items, setItems] = useState<BudgetItem[]>(request?.items || [{ accountId: '', name: '', detail: '', quantity: 1, total: 0, unitPrice: 0 }]);
   const [totalAmount, setTotalAmount] = useState(request?.amount || 0);
   const [availableProjectBudget, setAvailableProjectBudget] = useState<number | null>(null);
@@ -56,24 +64,20 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [denominacionPopoverOpen, setDenominacionPopoverOpen] = useState<boolean[]>(items.map(() => false));
   const [searchQueries, setSearchQueries] = useState<string[]>(items.map(() => ''));
 
-
-  // Effect to load projects when the area changes
+  // Effect to update projects list and clear selected project when area changes
   useEffect(() => {
     if (selectedArea) {
       const areaProjects = getProjectsByArea(selectedArea);
       setProjects(areaProjects);
-      
-      if (isEditing && request?.proyecto) {
-        const currentProject = areaProjects.find(p => p.name === request.proyecto);
-        setSelectedProject(currentProject || null);
-      } else {
+      // If we are not editing, or if the new area doesn't have the previously selected project, reset it.
+      if (!isEditing || (isEditing && request?.area !== selectedArea)) {
         setSelectedProject(null);
       }
     } else {
       setProjects([]);
       setSelectedProject(null);
     }
-  }, [selectedArea, isEditing, request?.proyecto]);
+  }, [selectedArea, isEditing, request?.area]);
 
 
   useEffect(() => {
