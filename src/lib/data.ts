@@ -970,7 +970,7 @@ export const getRequests = () => {
 };
 
 export const getRequestById = (id: string) => {
-  return db.requests.find(req => req.id === id);
+  return db.requests.find(req => req.id.trim() === id.trim());
 };
 
 export const getProjectsByArea = (area: Area) => {
@@ -979,6 +979,7 @@ export const getProjectsByArea = (area: Area) => {
 
 export const addRequest = (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'status' | 'comments' | 'requester'>) => {
   const acronym = areaAcronyms[request.area] || 'DPD';
+  // Count requests only for the specific area to generate a new sequential ID
   const areaRequestsCount = db.requests.filter(r => r.area === request.area).length;
   const newId = `${acronym}-${String(areaRequestsCount + 1).padStart(3, '0')}`;
   
