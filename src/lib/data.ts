@@ -964,7 +964,8 @@ const db =
     projects
   });
 
-export const getRequests = () => {
+export const getRequests = (): BudgetRequest[] => {
+  // Always return a direct reference to the "live" data, sorted as required.
   return db.requests.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 };
 
@@ -1097,5 +1098,3 @@ export const getMonthlyHistoricalData = (): HistoricalData[] => {
         approved: monthlyData[monthYear].approved,
     }));
 };
-
-    
