@@ -247,22 +247,6 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
             </CardContent>
           </Card>
 
-        </div>
-
-        {/* Columna Derecha */}
-        <div className="lg:col-span-1 flex flex-col gap-6">
-          {showAdminActions && (
-             <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline text-base">Acciones de Administrador</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <AdminActions requestId={request.id} currentStatus={request.status} />
-                </CardContent>
-            </Card>
-           )}
-          {showAiButton && <AiSuggestionButton request={request} />}
-
           <Card>
             <CardHeader>
               <CardTitle className="font-headline flex items-center gap-2 text-base">
@@ -304,11 +288,23 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
               )}
             </CardContent>
           </Card>
+        </div>
 
+        {/* Columna Derecha */}
+        <div className="lg:col-span-1 flex flex-col gap-6">
+          {showAdminActions && (
+             <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline text-base">Acciones de Administrador</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <AdminActions requestId={request.id} currentStatus={request.status} />
+                </CardContent>
+            </Card>
+           )}
+          {showAiButton && <AiSuggestionButton request={request} />}
         </div>
       </div>
     </div>
   );
 }
-
-    
