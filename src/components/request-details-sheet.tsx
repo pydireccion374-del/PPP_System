@@ -217,48 +217,6 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
               </div>
             </CardContent>
           </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="font-headline flex items-center gap-2 text-base">
-                <MessageSquare className="size-5" /> Comentarios e Historial
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {request.comments.length > 0 ? (
-                <ul className="space-y-4">
-                  {request.comments
-                    .slice()
-                    .reverse()
-                    .map((comment, i) => (
-                      <li key={i} className="flex items-start gap-3">
-                        <Avatar className="size-8">
-                          <AvatarImage
-                            src={comment.user.avatarUrl}
-                            alt={comment.user.name}
-                            data-ai-hint="person"
-                          />
-                          <AvatarFallback>
-                            {comment.user.name.charAt(0)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <p className="font-semibold text-sm">{comment.user.name}</p>
-                          <p className="text-sm text-muted-foreground">
-                            {comment.text}
-                          </p>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            {format(new Date(comment.createdAt), 'dd/MM/yyyy HH:mm')}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                </ul>
-              ) : (
-                <p className="text-muted-foreground text-sm">Aún no hay comentarios.</p>
-              )}
-            </CardContent>
-          </Card>
         </div>
 
         {/* Columna Derecha */}
@@ -310,8 +268,48 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
           </Table>
         </CardContent>
       </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline flex items-center gap-2 text-base">
+            <MessageSquare className="size-5" /> Comentarios e Historial
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {request.comments.length > 0 ? (
+            <ul className="space-y-4">
+              {request.comments
+                .slice()
+                .reverse()
+                .map((comment, i) => (
+                  <li key={i} className="flex items-start gap-3">
+                    <Avatar className="size-8">
+                      <AvatarImage
+                        src={comment.user.avatarUrl}
+                        alt={comment.user.name}
+                        data-ai-hint="person"
+                      />
+                      <AvatarFallback>
+                        {comment.user.name.charAt(0)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className="font-semibold text-sm">{comment.user.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {comment.text}
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {format(new Date(comment.createdAt), 'dd/MM/yyyy HH:mm')}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+            </ul>
+          ) : (
+            <p className="text-muted-foreground text-sm">Aún no hay comentarios.</p>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
-
-    
