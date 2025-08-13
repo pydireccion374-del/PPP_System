@@ -191,7 +191,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         <header className="mb-2">
              <div className="flex items-start gap-4">
                 <div className="h-16 w-16 flex-shrink-0">
-                    <img src="https://uxkit.digital.gob.do/images/gob-icon.svg" alt="Logo del Gobierno" className="h-full w-full" />
+                    <img src="https://www.cultura.gob.do/images/theme/logo-cultura-fondo-claro.png" alt="Logo del Ministerio de Cultura" className="h-full w-full" />
                 </div>
                 <div className="flex flex-col text-left">
                     <span className="text-xs font-light tracking-wider text-gob-blue">GOBIERNO DE LA</span>
@@ -360,7 +360,5 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     </>
   );
 }
-
-    
 
     
