@@ -34,6 +34,7 @@ export type BudgetRequest = {
   supportingDocumentationUrls: string[];
   comments: Comment[];
   items: BudgetItem[];
+  offSchedule?: boolean;
 };
 
 export type User = {

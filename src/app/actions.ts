@@ -23,7 +23,7 @@ const requestSchema = z.object({
   area: z.custom<string>(val => areas.includes(val as any), {
     message: "Área inválida.",
   }),
-  proyecto: z.string().min(1, "El proyecto es requerido."),
+  proyecto: z.string().optional(),
   amount: z.coerce.number().positive('El monto debe ser positivo.'),
   justification: z.string().min(10, 'La justificación debe tener al menos 10 caracteres.'),
   supportingDocumentationUrls: z.string().optional(), // Mantener este campo opcional por ahora
@@ -47,7 +47,12 @@ const requestSchema = z.object({
             return false;
         }
     }, 'Se requiere al menos un rubro con todos los campos válidos.'),
+  offSchedule: z.boolean().optional(),
+}).refine(data => data.offSchedule || (!!data.proyecto && data.proyecto.length > 0), {
+    message: "El proyecto es requerido para solicitudes dentro de la programación.",
+    path: ["proyecto"],
 });
+
 
 const createOrUpdateRequestSchema = requestSchema.extend({
   requestId: z.string().optional(),
@@ -57,10 +62,13 @@ const createOrUpdateRequestSchema = requestSchema.extend({
 async function validateAndProcessRequest(formData: FormData) {
   const rawData = Object.fromEntries(formData.entries());
   
-  if (rawData.proyecto === '__none__') {
-    rawData.proyecto = '';
-  }
+  // Handle checkbox value for offSchedule
+  rawData.offSchedule = rawData.offSchedule === 'true';
 
+  if (rawData.proyecto === '__none__' || !rawData.proyecto) {
+    rawData.proyecto = undefined;
+  }
+  
   const validatedFields = createOrUpdateRequestSchema.safeParse(rawData);
   
   if (!validatedFields.success) {
@@ -132,7 +140,7 @@ async function validateAndProcessRequest(formData: FormData) {
   const requestData = {
     ...rest,
     area: area as any,
-    proyecto,
+    proyecto: rest.offSchedule ? undefined : proyecto,
     currency: 'DOP' as const,
     supportingDocumentationUrls: urls,
     items,

@@ -48,7 +48,7 @@ const getAccountingAccounts = async (): Promise<AccountingAccount[]> => {
 };
 
 
-export function RequestForm({ request }: { request?: BudgetRequest }) {
+export function RequestForm({ request, isOffSchedule = false }: { request?: BudgetRequest, isOffSchedule?: boolean }) {
   const isEditing = !!request;
   const formAction = isEditing ? updateRequest : createRequest;
   const [state, dispatchFormAction] = useActionState(formAction, initialState);
@@ -267,11 +267,22 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
       {isEditing && <input type="hidden" name="requestId" value={request.id} />}
        <input type="hidden" name="startDate" value={date?.from?.toISOString() || ''} />
        <input type="hidden" name="endDate" value={date?.to?.toISOString() || ''} />
+       <input type="hidden" name="offSchedule" value={String(isOffSchedule)} />
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">{isEditing ? 'Modificar Solicitud de Presupuesto' : 'Nueva Solicitud de Presupuesto'}</CardTitle>
+          <CardTitle className="font-headline">
+            {isEditing 
+                ? 'Modificar Solicitud de Presupuesto' 
+                : isOffSchedule 
+                    ? 'Nueva Solicitud Fuera de Programación'
+                    : 'Nueva Solicitud de Presupuesto'}
+          </CardTitle>
           <CardDescription>
-            {isEditing ? `Ajuste los detalles de la solicitud y vuelva a enviarla. (Usuario: ${currentUser.name})` : `Complete el siguiente formulario para enviar una nueva solicitud de presupuesto. (Usuario: ${currentUser.name})`}
+            {isEditing 
+                ? `Ajuste los detalles de la solicitud y vuelva a enviarla. (Usuario: ${currentUser.name})` 
+                : isOffSchedule
+                    ? `Complete el formulario para una solicitud que no está en la programación financiera. (Usuario: ${currentUser.name})`
+                    : `Complete el siguiente formulario para enviar una nueva solicitud de presupuesto. (Usuario: ${currentUser.name})`}
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-6">
@@ -288,10 +299,10 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
               </Select>
                {state.errors?.area && <p className="text-destructive text-sm mt-1">{state.errors.area}</p>}
             </div>
-             {selectedArea && (
+             {selectedArea && !isOffSchedule && (
                 <div>
                     <Label htmlFor="proyecto">Proyecto</Label>
-                    <Select name="proyecto" required onValueChange={handleProjectChange} value={selectedProject?.name}>
+                    <Select name="proyecto" required={!isOffSchedule} onValueChange={handleProjectChange} value={selectedProject?.name}>
                         <SelectTrigger id="proyecto">
                         <SelectValue placeholder="Seleccione un proyecto (Requerido)" />
                         </SelectTrigger>
@@ -342,7 +353,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                 </Popover>
                  {(state.errors?.startDate || state.errors?.endDate) && <p className="text-destructive text-sm mt-1">{ (state.errors.startDate || state.errors.endDate) as any }</p>}
             </div>
-            {showNoFundsAlert && (
+            {showNoFundsAlert && !isOffSchedule && (
                 <div className="md:col-span-2">
                     <Alert variant="warning">
                         <AlertTriangle className="h-4 w-4" />
@@ -361,7 +372,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                   <h4 className="font-semibold text-sm">Información del Área</h4>
                   <p className="text-sm">Gestor: <span className="font-normal">{areaDetails[selectedArea].manager.name}</span></p>
                 </div>
-                 {selectedProject && selectedProject.assignedAmount != null && (
+                 {selectedProject && selectedProject.assignedAmount != null && !isOffSchedule && (
                     <div className="p-4 bg-muted rounded-lg col-span-1">
                         <h4 className="font-semibold text-sm">Información del Proyecto</h4>
                         <p className="text-sm">Presupuesto Asignado: <span className="font-normal">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount!)}</span></p>
@@ -489,9 +500,8 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                         aria-expanded={popoverNameOpen[index]}
                                         className="w-full justify-between text-left"
                                         disabled={accountsLoading}
-                                        style={{display: 'block'}}
                                     >
-                                        <span className="truncate">{item.name || "Seleccione"}</span>
+                                         <span className="truncate">{item.name || "Seleccione"}</span>
                                         <span className="absolute right-2 top-1/2 -translate-y-1/2">
                                             <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
                                         </span>
@@ -593,7 +603,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
              <div className="p-4 bg-muted rounded-lg text-right">
                 <p className="text-sm font-medium">Monto Total Solicitado:</p>
                 <p className="text-2xl font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAmount)}</p>
-                {currentAvailableBudget !== null && (
+                {currentAvailableBudget !== null && !isOffSchedule && (
                     <>
                         <p className="text-sm font-medium mt-2">Presupuesto Disponible del Proyecto:</p>
                         <p className={`text-lg font-bold ${currentAvailableBudget < 0 ? 'text-destructive' : ''}`}>{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(currentAvailableBudget)}</p>
@@ -602,7 +612,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
              </div>
           )}
 
-          {currentAvailableBudget !== null && currentAvailableBudget < 0 && (
+          {currentAvailableBudget !== null && currentAvailableBudget < 0 && !isOffSchedule && (
              <Alert variant="destructive">
                 <AlertTitle>Error: Presupuesto Excedido</AlertTitle>
                 <AlertDescription>
@@ -701,7 +711,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 
         </CardContent>
         <CardFooter>
-          <Button type="submit" disabled={(currentAvailableBudget !== null && currentAvailableBudget < 0) || accountsLoading || !hasAssignedBudget}>
+          <Button type="submit" disabled={(!isOffSchedule && currentAvailableBudget !== null && currentAvailableBudget < 0) || accountsLoading || (!isOffSchedule && !hasAssignedBudget)}>
             {accountsLoading ? <Loader2 className="mr-2 animate-spin" /> : <Save className="mr-2" />}
             {isEditing ? 'Guardar Cambios y Reenviar' : 'Enviar Solicitud'}
           </Button>
