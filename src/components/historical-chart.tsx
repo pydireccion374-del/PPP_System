@@ -44,3 +44,4 @@ export function HistoricalChart({ data }: { data: HistoricalData[] }) {
     </ChartContainer>
   );
 }
+
