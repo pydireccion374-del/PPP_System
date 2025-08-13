@@ -433,22 +433,29 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                         </Popover>
                         
                         <Popover open={popoverNameOpen[index]} onOpenChange={(open) => togglePopover('name', index, open)}>
-                            <div className="w-full overflow-hidden">
-                                <PopoverTrigger asChild>
-                                    <Button
-                                    variant="outline"
-                                    role="combobox"
-                                    aria-expanded={popoverNameOpen[index]}
-                                    className="w-full justify-between text-left"
-                                    disabled={accountsLoading}
-                                    >
-                                        <span className="truncate">
-                                        {item.name || "Seleccione"}
-                                        </span>
-                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                    </Button>
-                                </PopoverTrigger>
-                            </div>
+                             <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <PopoverTrigger asChild>
+                                        <Button
+                                            variant="outline"
+                                            role="combobox"
+                                            aria-expanded={popoverNameOpen[index]}
+                                            className="w-full justify-between text-left"
+                                            style={{ display: 'block' }}
+                                            disabled={accountsLoading}
+                                        >
+                                            <span className="truncate">
+                                            {item.name || "Seleccione"}
+                                            </span>
+                                        </Button>
+                                    </PopoverTrigger>
+                                </TooltipTrigger>
+                                 {item.name && (
+                                    <TooltipContent>
+                                        <p>{item.name}</p>
+                                    </TooltipContent>
+                                )}
+                            </Tooltip>
                             <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                                 <Command shouldFilter={false}>
                                 <CommandInput 
