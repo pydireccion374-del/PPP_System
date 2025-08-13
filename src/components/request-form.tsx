@@ -361,7 +361,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 
                     const nameQuery = searchNameQueries[index]?.toLowerCase() ?? '';
                     const filteredNameAccounts = (() => {
-                         if (!nameQuery) return accountingAccounts;
+                        if (!nameQuery) return accountingAccounts;
                         const exactMatch = accountingAccounts.find(a => a.name.toLowerCase() === nameQuery);
                         if (exactMatch) return [exactMatch];
                         return accountingAccounts.filter(account => 
@@ -433,29 +433,22 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                         </Popover>
                         
                         <Popover open={popoverNameOpen[index]} onOpenChange={(open) => togglePopover('name', index, open)}>
-                             <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <PopoverTrigger asChild>
-                                        <Button
-                                        variant="outline"
-                                        role="combobox"
-                                        aria-expanded={popoverNameOpen[index]}
-                                        className="w-full justify-between text-left"
-                                        disabled={accountsLoading}
-                                        >
-                                         <span className="truncate">
-                                            {item.name || "Seleccione"}
-                                         </span>
-                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                        </Button>
-                                    </PopoverTrigger>
-                                </TooltipTrigger>
-                                {item.name && (
-                                    <TooltipContent>
-                                        <p>{item.name}</p>
-                                    </TooltipContent>
-                                )}
-                            </Tooltip>
+                            <div className="w-full overflow-hidden">
+                                <PopoverTrigger asChild>
+                                    <Button
+                                    variant="outline"
+                                    role="combobox"
+                                    aria-expanded={popoverNameOpen[index]}
+                                    className="w-full justify-between text-left"
+                                    disabled={accountsLoading}
+                                    >
+                                        <span className="truncate">
+                                        {item.name || "Seleccione"}
+                                        </span>
+                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                    </Button>
+                                </PopoverTrigger>
+                            </div>
                             <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                                 <Command shouldFilter={false}>
                                 <CommandInput 
