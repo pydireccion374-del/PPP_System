@@ -23,10 +23,11 @@ import {
 } from '@/components/ui/select';
 import { areas, getCurrentUser } from '@/lib/data';
 import { Button } from './ui/button';
-import { Edit, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Edit, ArrowUpDown, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Label } from './ui/label';
 import { format } from 'date-fns';
+import { Input } from './ui/input';
 
 interface RequestListProps {
   requests: BudgetRequest[];
@@ -43,6 +44,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
 
   const statusFilter = searchParams.get('status') || 'all';
   const areaFilter = searchParams.get('area') || 'all';
+  const searchQuery = searchParams.get('q') || '';
   const sort = searchParams.get('sort') || 'createdAt';
   const order = searchParams.get('order') || 'desc';
   const currentPage = Number(searchParams.get('page')) || 1;
@@ -60,6 +62,20 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
     router.push(`${pathname}${query}`, { scroll: false });
   };
   
+  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const current = new URLSearchParams(Array.from(searchParams.entries()));
+    const value = event.target.value;
+    if (value) {
+        current.set('q', value);
+    } else {
+        current.delete('q');
+    }
+    current.set('page', '1');
+    const search = current.toString();
+    const query = search ? `?${search}` : '';
+    router.push(`${pathname}${query}`, { scroll: false });
+  };
+
   const handleSort = (column: string) => {
     const current = new URLSearchParams(Array.from(searchParams.entries()));
     const currentSort = current.get('sort');
@@ -134,7 +150,13 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
   const filteredRequests = sortedRequests.filter(request => {
     const statusMatch = disableStatusFilter || statusFilter === 'all' || request.status === statusFilter;
     const areaMatch = areaFilter === 'all' || request.area === areaFilter;
-    return statusMatch && areaMatch;
+    const searchMatch = !searchQuery || 
+        request.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (request.proyecto && request.proyecto.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        request.area.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        request.requester.name.toLowerCase().includes(searchQuery.toLowerCase());
+
+    return statusMatch && areaMatch && searchMatch;
   });
 
   const totalPages = Math.ceil(filteredRequests.length / ITEMS_PER_PAGE);
@@ -223,6 +245,20 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
                         {areas.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
                     </SelectContent>
                 </Select>
+            </div>
+            <div className="sm:col-span-3">
+                <Label htmlFor="search-filter" className="text-sm font-medium text-muted-foreground">Búsqueda Rápida:</Label>
+                <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input 
+                        id="search-filter"
+                        type="search"
+                        placeholder="Buscar por ID, proyecto, área, gestor..."
+                        value={searchQuery}
+                        onChange={handleSearchChange}
+                        className="pl-9 h-9"
+                    />
+                </div>
             </div>
          </div>
          {!disableStatusFilter && (
