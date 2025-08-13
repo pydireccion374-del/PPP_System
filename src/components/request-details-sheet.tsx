@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import Link from 'next/link';
@@ -133,7 +134,6 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
 
   return (
     <div className="flex flex-col gap-6 p-1">
-      {/* Remove HeaderComponent and its contents to move title to Card */}
       
        {canEdit && request.status === 'Requiere Modificación' && (
         <Alert variant="warning">
@@ -151,101 +151,97 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
         </Alert>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main content column */}
-        <div className="lg:col-span-2 flex flex-col gap-6">
-           <Card>
-            <CardHeader>
-                <div className="flex items-center justify-between">
+      <Card>
+        <CardHeader>
+            <div className="flex items-start justify-between gap-4">
+                <div>
                     <TitleComponent>
                         Solicitud: {request.id}
                     </TitleComponent>
-                    <div className="flex items-center gap-2">
-                        <Badge variant={getStatusVariant(request.status)} className="text-sm px-3 py-1">
-                            {translateStatus(request.status)}
-                        </Badge>
-                         <PrintRequestButton request={request} />
-                    </div>
+                    <DescriptionComponent>
+                      Solicitado el {format(new Date(request.createdAt), 'dd/MM/yyyy')} por {request.requester.name}
+                    </DescriptionComponent>
                 </div>
-                 <DescriptionComponent>
-                  Solicitado el {format(new Date(request.createdAt), 'dd/MM/yyyy')} por {request.requester.name}
-                </DescriptionComponent>
-            </CardHeader>
-            <CardContent>
-              <div className="grid gap-4">
-                <div className="grid sm:grid-cols-2 gap-4 text-sm">
-                  <div className="flex items-center gap-2">
-                    <DollarSign className="size-4 text-muted-foreground" />
-                    <div>
-                      <span className="font-semibold text-base">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.amount)}</span>
-                      <div className="text-xs text-muted-foreground">Solicitado</div>
-                    </div>
-                  </div>
-                  {request.assignedAmount != null && (
-                    <div className="flex items-center gap-2">
-                      <CheckCircle className="size-4 text-green-500" />
-                      <div>
-                        <span className="font-semibold text-base">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.assignedAmount)}</span>
-                        <div className="text-xs text-muted-foreground">Asignado</div>
-                      </div>
-                    </div>
-                  )}
+                <div className="flex items-center gap-2 flex-shrink-0">
+                     <Badge variant={getStatusVariant(request.status)} className="text-sm px-3 py-1">
+                        {translateStatus(request.status)}
+                    </Badge>
+                    <PrintRequestButton request={request} />
+                    {showAdminActions && <AdminActions requestId={request.id} currentStatus={request.status} />}
                 </div>
-                <Separator />
-                <div className="grid sm:grid-cols-2 gap-4 text-sm">
-                    <div className="flex items-start gap-2">
-                        <Building className="size-4 text-muted-foreground mt-1" />
-                        <div>
-                            <div className="font-semibold">Área</div>
-                            <div className="text-muted-foreground">{request.area}</div>
-                        </div>
-                    </div>
-                    {request.proyecto && (
-                        <div className="flex items-start gap-2">
-                            <Briefcase className="size-4 text-muted-foreground mt-1" />
-                            <div>
-                                <div className="font-semibold">Proyecto</div>
-                                <div className="text-muted-foreground">{request.proyecto}</div>
-                            </div>
-                        </div>
-                    )}
-                </div>
+            </div>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+              <div className="flex items-center gap-2">
+                <DollarSign className="size-4 text-muted-foreground" />
                 <div>
-                  <h3 className="font-semibold mb-2 text-base">Justificación</h3>
-                  <p className="text-sm text-muted-foreground">{request.justification}</p>
+                  <span className="font-semibold text-base">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.amount)}</span>
+                  <div className="text-xs text-muted-foreground">Solicitado</div>
                 </div>
-                 {showAdminActions && (
-                    <>
-                      <Separator />
-                      <div>
-                        <h3 className="font-semibold mb-2 text-base">Acciones de Administrador</h3>
-                        <AdminActions requestId={request.id} currentStatus={request.status} />
-                      </div>
-                    </>
-                  )}
-                {request.supportingDocumentationUrls.length > 0 && (
-                  <div>
-                    <h3 className="font-semibold mb-2 text-base">Documentos de Soporte</h3>
-                    <div className="flex flex-col gap-2">
-                      {request.supportingDocumentationUrls.map((url, i) => (
-                        <a href={url} target="_blank" rel="noopener noreferrer" key={i} className="flex items-center gap-2 text-primary hover:underline text-sm">
-                          <FileText className="size-4" />
-                          <span>Documento {i + 1}</span>
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
-            </CardContent>
-          </Card>
-        </div>
+              {request.assignedAmount != null && (
+                <div className="flex items-center gap-2">
+                  <CheckCircle className="size-4 text-green-500" />
+                  <div>
+                    <span className="font-semibold text-base">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.assignedAmount)}</span>
+                    <div className="text-xs text-muted-foreground">Asignado</div>
+                  </div>
+                </div>
+              )}
+            </div>
+            <Separator />
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+                <div className="flex items-start gap-2">
+                    <Building className="size-4 text-muted-foreground mt-1" />
+                    <div>
+                        <div className="font-semibold">Área</div>
+                        <div className="text-muted-foreground">{request.area}</div>
+                    </div>
+                </div>
+                {request.proyecto && (
+                    <div className="flex items-start gap-2">
+                        <Briefcase className="size-4 text-muted-foreground mt-1" />
+                        <div>
+                            <div className="font-semibold">Proyecto</div>
+                            <div className="text-muted-foreground">{request.proyecto}</div>
+                        </div>
+                    </div>
+                )}
+            </div>
+            <Separator />
+            <div>
+              <h3 className="font-semibold mb-2 text-base">Justificación</h3>
+              <p className="text-sm text-muted-foreground">{request.justification}</p>
+            </div>
+             
+            {showAiButton && (
+                <>
+                <Separator />
+                <div className="max-w-xs">
+                  <AiSuggestionButton request={request} />
+                </div>
+                </>
+            )}
 
-        {/* Right Sidebar Column */}
-        <div className="lg:col-span-1 flex flex-col gap-6">
-          {showAiButton && <AiSuggestionButton request={request} />}
-        </div>
-      </div>
+            {request.supportingDocumentationUrls.length > 0 && (
+              <div>
+                 <Separator />
+                <h3 className="font-semibold mb-2 mt-4 text-base">Documentos de Soporte</h3>
+                <div className="flex flex-col gap-2">
+                  {request.supportingDocumentationUrls.map((url, i) => (
+                    <a href={url} target="_blank" rel="noopener noreferrer" key={i} className="flex items-center gap-2 text-primary hover:underline text-sm">
+                      <FileText className="size-4" />
+                      <span>Documento {i + 1}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
       
       {/* Full-width cards below the columns */}
        <Card>
