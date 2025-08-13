@@ -12,8 +12,8 @@ import { LogIn } from 'lucide-react';
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40">
-        <div className="absolute top-8 flex flex-col items-center">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">
+        <div className="flex flex-col items-center mb-8">
             <Link href="/requests">
                 <div className="flex flex-col items-center justify-center p-2">
                     <img src="https://uxkit.digital.gob.do/images/gob-icon.svg" alt="Logo del Gobierno" className="h-16 w-16" />
