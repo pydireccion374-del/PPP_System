@@ -1,5 +1,6 @@
 
-import { PlusCircle, CheckCircle, Hourglass, XCircle, Files, FileSearch, BadgeCheck, AlertCircle, DollarSign } from 'lucide-react';
+
+import { PlusCircle, CheckCircle, Hourglass, XCircle, Files, FileSearch, BadgeCheck, AlertCircle, DollarSign, CalendarOff } from 'lucide-react';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
@@ -62,12 +63,18 @@ export default function RequestsPage() {
             Vea, gestione y dé seguimiento a todas las solicitudes de presupuesto.
           </p>
         </div>
-        <Button asChild>
-          <Link href="/requests/new">
-            <PlusCircle />
-            Nueva Solicitud
-          </Link>
-        </Button>
+        <div className="flex gap-2">
+            <Button asChild>
+                <Link href="/requests/new">
+                    <PlusCircle />
+                    Nueva Solicitud
+                </Link>
+            </Button>
+            <Button variant="outline" disabled>
+                <CalendarOff />
+                Fuera de Programación
+            </Button>
+        </div>
       </div>
 
        <div className="grid gap-4 md:grid-cols-2">
