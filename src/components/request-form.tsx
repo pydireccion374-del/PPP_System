@@ -44,7 +44,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 
   const currentUser = getCurrentUser();
 
-  const [selectedArea, setSelectedArea] = useState<Area | null>(request?.area || null);
+  const [selectedArea, setSelectedArea] = useState<Area | undefined>(request?.area);
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [items, setItems] = useState<BudgetItem[]>(request?.items || [{ accountId: '', name: '', detail: '', quantity: 1, total: 0, unitPrice: 0 }]);
@@ -62,22 +62,18 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     if (selectedArea) {
       const areaProjects = getProjectsByArea(selectedArea);
       setProjects(areaProjects);
-      setSelectedProject(null); // Reset project when area changes
+      
+      if (isEditing && request?.proyecto) {
+        const currentProject = areaProjects.find(p => p.name === request.proyecto);
+        setSelectedProject(currentProject || null);
+      } else {
+        setSelectedProject(null);
+      }
     } else {
       setProjects([]);
       setSelectedProject(null);
     }
-  }, [selectedArea]);
-
-  // Effect to select the correct project once the project list is loaded
-  useEffect(() => {
-    if (isEditing && request?.proyecto && projects.length > 0) {
-      const currentProject = projects.find(p => p.name === request.proyecto);
-      setSelectedProject(currentProject || null);
-    } else if (!isEditing) {
-       setSelectedProject(null);
-    }
-  }, [projects, isEditing, request?.proyecto]);
+  }, [selectedArea, isEditing, request?.proyecto]);
 
 
   useEffect(() => {
