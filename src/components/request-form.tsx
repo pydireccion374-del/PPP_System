@@ -269,8 +269,8 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     <TooltipProvider>
     <form action={dispatchFormAction}>
       {isEditing && <input type="hidden" name="requestId" value={request.id} />}
-       <input type="hidden" name="startDate" value={date?.from?.toISOString()} />
-       <input type="hidden" name="endDate" value={date?.to?.toISOString()} />
+       <input type="hidden" name="startDate" value={date?.from?.toISOString() || ''} />
+       <input type="hidden" name="endDate" value={date?.to?.toISOString() || ''} />
       <Card>
         <CardHeader>
           <CardTitle className="font-headline">{isEditing ? 'Modificar Solicitud de Presupuesto' : 'Nueva Solicitud de Presupuesto'}</CardTitle>
