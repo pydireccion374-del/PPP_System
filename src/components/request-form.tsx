@@ -349,16 +349,20 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                 )}
                 {!accountsLoading && items.map((item, index) => {
                     const codeQuery = searchCodeQueries[index]?.toLowerCase() ?? '';
-                    const filteredCodeAccounts = accountingAccounts.filter(account => 
-                        account.id.toLowerCase().includes(codeQuery) ||
-                        account.name.toLowerCase().includes(codeQuery)
-                    );
+                    const filteredCodeAccounts = accountingAccounts.find(a => a.id.toLowerCase() === codeQuery)
+                        ? accountingAccounts.filter(a => a.id.toLowerCase() === codeQuery)
+                        : accountingAccounts.filter(account => 
+                            account.id.toLowerCase().includes(codeQuery) ||
+                            account.name.toLowerCase().includes(codeQuery)
+                        );
 
                     const nameQuery = searchNameQueries[index]?.toLowerCase() ?? '';
-                    const filteredNameAccounts = accountingAccounts.filter(account => 
-                        account.name.toLowerCase().includes(nameQuery) ||
-                        account.id.toLowerCase().includes(nameQuery)
-                    );
+                    const filteredNameAccounts = accountingAccounts.find(a => a.name.toLowerCase() === nameQuery)
+                        ? accountingAccounts.filter(a => a.name.toLowerCase() === nameQuery)
+                        : accountingAccounts.filter(account => 
+                            account.name.toLowerCase().includes(nameQuery) ||
+                            account.id.toLowerCase().includes(nameQuery)
+                        );
 
                     return (
                     <div key={index} className="grid grid-cols-[1.5fr_2fr_2fr_1fr_1.2fr_1.4fr_auto] gap-2 items-start">
@@ -653,3 +657,5 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     </TooltipProvider>
   );
 }
+
+    
