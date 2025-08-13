@@ -726,79 +726,93 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
 
 
           <div className="space-y-4">
-             {isOffSchedule && <Separator />}
-            <div>
-                <Label htmlFor="justification">Justificación</Label>
-                <Textarea
-                id="justification"
-                name="justification"
-                placeholder="¿Por qué queremos lograr esto?"
-                required
-                rows={3}
-                defaultValue={request?.justification}
-                />
-                {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification}</p>}
-            </div>
-             {isOffSchedule && (
-              <>
+             {isOffSchedule ? (
+                <>
+                    <Separator />
+                    <div>
+                        <div className="font-medium">Justificación</div>
+                        <p className="text-sm italic text-muted-foreground mb-2">¿Por qué queremos lograr esto?</p>
+                        <Textarea
+                            id="justification"
+                            name="justification"
+                            required
+                            rows={3}
+                            defaultValue={request?.justification}
+                        />
+                        {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification}</p>}
+                    </div>
+                     <div>
+                         <div className="font-medium">Antecedentes</div>
+                         <p className="text-sm italic text-muted-foreground mb-2">¿Qué se ha hecho anteriormente con relación a este tema?</p>
+                         <Textarea
+                            id="antecedentes"
+                            name="antecedentes"
+                            rows={3}
+                            defaultValue={request?.antecedentes}
+                         />
+                         {state.errors?.antecedentes && <p className="text-destructive text-sm mt-1">{state.errors.antecedentes}</p>}
+                     </div>
+                    <div>
+                      <div className="font-medium">Vinculación a otros PPP</div>
+                      <p className="text-sm italic text-muted-foreground mb-2">¿Cómo se alinea este proyecto a los Objetivos de Desarrollo Sostenibles (ODS), Estrategia Nacional de Desarrollo (END), Plan de Gobierno, Plan Nacional Plurianual del Sectorial Público (PNPSP), Plan Estratégico Institucional (PEI) u otra política pública vigente?</p>
+                      <Textarea
+                        id="vinculacionPPP"
+                        name="vinculacionPPP"
+                        rows={3}
+                        defaultValue={request?.vinculacionPPP}
+                      />
+                       {state.errors?.vinculacionPPP && <p className="text-destructive text-sm mt-1">{state.errors.vinculacionPPP as string}</p>}
+                    </div>
+                    <Separator />
+                    <div>
+                      <div className="font-medium">Objetivos</div>
+                      <p className="text-sm italic text-muted-foreground mb-2">¿Qué queremos lograr?</p>
+                      <Textarea
+                        id="objetivos"
+                        name="objetivos"
+                        rows={3}
+                        defaultValue={request?.objetivos}
+                      />
+                       {state.errors?.objetivos && <p className="text-destructive text-sm mt-1">{state.errors.objetivos as string}</p>}
+                    </div>
+                    <div>
+                      <div className="font-medium">General</div>
+                      <p className="text-sm italic text-muted-foreground mb-2">¿Cuál es la finalidad última de este proyecto?</p>
+                      <Textarea
+                        id="general"
+                        name="general"
+                        rows={3}
+                        defaultValue={request?.general}
+                      />
+                       {state.errors?.general && <p className="text-destructive text-sm mt-1">{state.errors.general as string}</p>}
+                    </div>
+                    <div>
+                      <div className="font-medium">Específicos</div>
+                      <p className="text-sm italic text-muted-foreground mb-2">¿Cuáles son las metas concretas y medibles que se pretenden alcanzar?</p>
+                      <Textarea
+                        id="especificos"
+                        name="especificos"
+                        rows={3}
+                        defaultValue={request?.especificos}
+                      />
+                       {state.errors?.especificos && <p className="text-destructive text-sm mt-1">{state.errors.especificos as string}</p>}
+                    </div>
+                    <Separator />
+                </>
+             ) : (
                 <div>
-                    <Label htmlFor="antecedentes">Antecedentes</Label>
+                    <Label htmlFor="justification">Justificación</Label>
                     <Textarea
-                    id="antecedentes"
-                    name="antecedentes"
-                    placeholder="¿Qué se ha hecho anteriormente con relación a este tema?"
+                    id="justification"
+                    name="justification"
+                    placeholder="¿Por qué queremos lograr esto?"
+                    required
                     rows={3}
-                    defaultValue={request?.antecedentes}
+                    defaultValue={request?.justification}
                     />
-                    {state.errors?.antecedentes && <p className="text-destructive text-sm mt-1">{state.errors.antecedentes}</p>}
+                    {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification}</p>}
                 </div>
-                <div>
-                  <Label htmlFor="vinculacionPPP">Vinculación a otros PPP</Label>
-                  <Textarea
-                    id="vinculacionPPP"
-                    name="vinculacionPPP"
-                    placeholder="¿Cómo se alinea este proyecto a los Objetivos de Desarrollo Sostenibles (ODS), Estrategia Nacional de Desarrollo (END), Plan de Gobierno, Plan Nacional Plurianual del Sectorial Público (PNPSP), Plan Estratégico Institucional (PEI) u otra política pública vigente?"
-                    rows={3}
-                    defaultValue={request?.vinculacionPPP}
-                  />
-                   {state.errors?.vinculacionPPP && <p className="text-destructive text-sm mt-1">{state.errors.vinculacionPPP as string}</p>}
-                </div>
-                <div>
-                  <Label htmlFor="objetivos">Objetivos</Label>
-                  <Textarea
-                    id="objetivos"
-                    name="objetivos"
-                    placeholder="¿Qué queremos lograr?"
-                    rows={3}
-                    defaultValue={request?.objetivos}
-                  />
-                   {state.errors?.objetivos && <p className="text-destructive text-sm mt-1">{state.errors.objetivos as string}</p>}
-                </div>
-                <div>
-                  <Label htmlFor="general">General</Label>
-                  <Textarea
-                    id="general"
-                    name="general"
-                    placeholder="¿Cuál es la finalidad última de este proyecto?"
-                    rows={3}
-                    defaultValue={request?.general}
-                  />
-                   {state.errors?.general && <p className="text-destructive text-sm mt-1">{state.errors.general as string}</p>}
-                </div>
-                 <div>
-                  <Label htmlFor="especificos">Específicos</Label>
-                  <Textarea
-                    id="especificos"
-                    name="especificos"
-                    placeholder="¿Cuáles son las metas concretas y medibles que se pretenden alcanzar?"
-                    rows={3}
-                    defaultValue={request?.especificos}
-                  />
-                   {state.errors?.especificos && <p className="text-destructive text-sm mt-1">{state.errors.especificos as string}</p>}
-                </div>
-                <Separator />
-              </>
-            )}
+             )}
           </div>
           <div>
             <Label htmlFor="supportingDocumentation">
