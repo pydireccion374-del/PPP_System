@@ -217,46 +217,6 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
               </div>
             </CardContent>
           </Card>
-           
-          <Card className="col-span-full">
-            <CardHeader>
-              <CardTitle>Rubros Solicitados</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {request.items && request.items.length > 0 ? (
-                <div className="rounded-lg border">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="text-xs">Código</TableHead>
-                        <TableHead className="text-xs">
-                          <SortableHeader column="name" label="Denominación" />
-                        </TableHead>
-                        <TableHead className="text-xs">Detalle</TableHead>
-                        <TableHead className="text-center text-xs">Cant.</TableHead>
-                        <TableHead className="text-right text-xs">
-                          <SortableHeader column="total" label="Total (DOP)" />
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {sortedItems.map((item, index) => (
-                        <TableRow key={index} className="text-sm">
-                          <TableCell className="font-mono text-xs">{item.accountId}</TableCell>
-                          <TableCell className="font-medium">{item.name}</TableCell>
-                          <TableCell>{item.detail}</TableCell>
-                          <TableCell className="text-center">{item.quantity}</TableCell>
-                          <TableCell className="text-right">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              ) : (
-                <p className="text-muted-foreground text-sm">No se detallaron rubros para esta solicitud.</p>
-              )}
-            </CardContent>
-          </Card>
         </div>
 
         {/* Columna Derecha */}
