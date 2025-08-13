@@ -206,7 +206,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             </div>
         </header>
         <main>
-            <div className="grid grid-cols-4 gap-x-2 gap-y-1 mb-2">
+            <div className="grid grid-cols-3 gap-x-2 gap-y-1 mb-2">
                  <div className="field-group">
                     <div className="field-label">ID de Solicitud</div>
                     <div className="field-box">{request.id}</div>
@@ -219,20 +219,18 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                     <div className="field-label">Fecha de Solicitud</div>
                     <div className="field-box">{format(new Date(request.createdAt), 'dd/MM/yyyy')}</div>
                 </div>
+
+                <div className="field-group">
+                    <div className="field-label">Área Solicitante</div>
+                    <div className="field-box">{request.area}</div>
+                </div>
                  <div className="field-group">
                     <div className="field-label">Gestor del Presupuesto</div>
                     <div className="field-box">{request.requester.name}</div>
                 </div>
-
-                <div className="field-group full-width grid grid-cols-2 gap-2">
-                     <div className="field-group">
-                        <div className="field-label">Área Solicitante</div>
-                        <div className="field-box">{request.area}</div>
-                    </div>
-                     <div className="field-group">
-                        <div className="field-label">Proyecto</div>
-                        <div className="field-box">{request.proyecto || 'N/A'}</div>
-                    </div>
+                <div className="field-group">
+                    <div className="field-label">Proyecto</div>
+                    <div className="field-box">{request.proyecto || 'N/A'}</div>
                 </div>
                  
                  {(request.startDate || request.endDate) && (
