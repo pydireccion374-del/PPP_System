@@ -62,11 +62,14 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
       const areaProjects = getProjectsByArea(selectedArea);
       setProjects(areaProjects);
       
-      const currentProject = areaProjects.find(p => p.name === request?.proyecto);
-      setSelectedProject(currentProject || null);
+      if (isEditing && request?.proyecto) {
+        const currentProject = areaProjects.find(p => p.name === request.proyecto);
+        setSelectedProject(currentProject || null);
+      } else {
+        setSelectedProject(null);
+      }
 
       if (!isEditing) {
-        setSelectedProject(null); 
         setAvailableProjectBudget(null);
         setCommittedProjectBudget(null);
         setShowNoFundsAlert(false);
