@@ -411,6 +411,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                     {filteredCodeAccounts.map((account) => (
                                     <CommandItem
                                         key={account.id}
+                                        value={account.id}
                                         onSelect={() => {
                                             handleItemChange(index, 'accountId', account.id);
                                             togglePopover('code', index, false);
@@ -468,11 +469,9 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                     {filteredNameAccounts.map((account) => (
                                     <CommandItem
                                         key={account.id}
-                                        onSelect={(currentValue) => {
-                                            const selectedAccount = accountingAccounts.find(acc => acc.name.toLowerCase() === currentValue)
-                                            if (selectedAccount) {
-                                              handleItemChange(index, 'name', selectedAccount.name);
-                                            }
+                                        value={account.name}
+                                        onSelect={() => {
+                                            handleItemChange(index, 'name', account.name);
                                             togglePopover('name', index, false);
                                         }}
                                     >
@@ -665,3 +664,5 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     </TooltipProvider>
   );
 }
+
+    
