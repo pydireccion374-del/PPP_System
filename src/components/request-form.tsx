@@ -113,11 +113,10 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   }, [selectedProject, request?.id, items]);
 
 
-  const budgetExceeded = availableProjectBudget != null && totalAmount > availableProjectBudget;
   const hasAssignedBudget = !selectedProject || (selectedProject && selectedProject.assignedAmount != null && availableProjectBudget != null && availableProjectBudget > 0);
   
   useEffect(() => {
-    setShowNoFundsAlert(!!selectedProject && (!hasAssignedBudget || availableProjectBudget <= 0));
+    setShowNoFundsAlert(!!selectedProject && (!hasAssignedBudget || (availableProjectBudget !== null && availableProjectBudget <= 0)));
   }, [availableProjectBudget, selectedProject, hasAssignedBudget]);
   
   const [showNoFundsAlert, setShowNoFundsAlert] = useState(false);
@@ -172,6 +171,11 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     item.total = item.quantity * item.unitPrice;
     newItems[index] = item;
     setItems(newItems);
+  };
+  
+  const handleAutoGrow = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    e.target.style.height = 'auto';
+    e.target.style.height = (e.target.scrollHeight) + 'px';
   };
 
   const handleProjectChange = (projectName: string) => {
@@ -338,7 +342,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                     );
 
                     return (
-                    <div key={index} className="grid grid-cols-[140px_minmax(0,1.5fr)_minmax(0,1.5fr)_100px_120px_140px_auto] gap-2 items-center">
+                    <div key={index} className="grid grid-cols-[140px_minmax(0,1.5fr)_minmax(0,1.5fr)_100px_120px_140px_auto] gap-2 items-start">
                         <Popover open={popoverOpen[index]} onOpenChange={(open) => togglePopover(index, open, 'codigo')}>
                              <Tooltip>
                                 <TooltipTrigger asChild>
@@ -451,21 +455,17 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                             </PopoverContent>
                         </Popover>
                          
-                         <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Input 
-                                    placeholder="Detalle del Rubro" 
-                                    value={item.detail || ''} 
-                                    onChange={(e) => handleItemChange(index, 'detail', e.target.value)}
-                                    disabled={accountsLoading}
-                                />
-                            </TooltipTrigger>
-                            {item.detail && (
-                                <TooltipContent>
-                                    <p>{item.detail}</p>
-                                </TooltipContent>
-                            )}
-                        </Tooltip>
+                        <Textarea
+                            placeholder="Detalle del Rubro"
+                            value={item.detail || ''}
+                            rows={1}
+                            className="resize-none overflow-hidden"
+                            onChange={(e) => {
+                                handleItemChange(index, 'detail', e.target.value);
+                                handleAutoGrow(e);
+                            }}
+                            disabled={accountsLoading}
+                        />
 
                         <Input 
                             type="number" 
@@ -488,7 +488,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                             className="text-right"
                             disabled={accountsLoading}
                         />
-                        <div className="text-right font-medium">
+                        <div className="text-right font-medium pt-2">
                             {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}
                         </div>
                         <Button variant="ghost" size="icon" onClick={() => removeItem(index)} type="button" disabled={accountsLoading}>
@@ -520,7 +520,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
              </div>
           )}
 
-          {budgetExceeded && currentAvailableBudget != null && (
+          {currentAvailableBudget !== null && currentAvailableBudget < 0 && (
              <Alert variant="destructive">
                 <AlertTitle>Error: Presupuesto Excedido</AlertTitle>
                 <AlertDescription>
@@ -619,7 +619,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 
         </CardContent>
         <CardFooter>
-          <Button type="submit" disabled={budgetExceeded || accountsLoading || !hasAssignedBudget}>
+          <Button type="submit" disabled={(currentAvailableBudget !== null && currentAvailableBudget < 0) || accountsLoading || !hasAssignedBudget}>
             {accountsLoading ? <Loader2 className="mr-2 animate-spin" /> : <Save className="mr-2" />}
             {isEditing ? 'Guardar Cambios y Reenviar' : 'Enviar Solicitud'}
           </Button>
