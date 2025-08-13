@@ -485,21 +485,20 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                         </Popover>
                         
                         <Popover open={popoverNameOpen[index]} onOpenChange={(open) => togglePopover('name', index, open)}>
-                            <Tooltip>
+                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <div className="w-full overflow-hidden">
+                                     <PopoverTrigger asChild>
                                         <Button
                                             variant="outline"
                                             role="combobox"
                                             aria-expanded={popoverNameOpen[index]}
                                             className="w-full justify-between text-left"
                                             disabled={accountsLoading}
-                                            style={{ display: 'block' }}
                                         >
                                             <span className="truncate">{item.name || "Seleccione"}</span>
-                                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)' }} />
+                                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                         </Button>
-                                    </div>
+                                    </PopoverTrigger>
                                 </TooltipTrigger>
                                 <TooltipContent>
                                     <p>{item.name}</p>
