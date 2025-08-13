@@ -87,6 +87,10 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
   const [popoverNameOpen, setPopoverNameOpen] = useState<boolean[]>(items.map(() => false));
   const [searchNameQueries, setSearchNameQueries] = useState<string[]>(items.map(() => ''));
 
+  const [poaProductPopoverOpen, setPoaProductPopoverOpen] = useState(false);
+  const [selectedPoaProduct, setSelectedPoaProduct] = useState(request?.poaProduct || '');
+  const [searchPoaQuery, setSearchPoaQuery] = useState('');
+
 
   useEffect(() => {
     getAccountingAccounts().then(accounts => {
@@ -261,6 +265,10 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
     });
   };
 
+  const filteredPoaProducts = searchPoaQuery === ''
+    ? allProjects
+    : allProjects.filter(p => p.name.toLowerCase().includes(searchPoaQuery.toLowerCase()));
+
   return (
     <TooltipProvider>
     <form action={dispatchFormAction}>
@@ -313,26 +321,82 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         />
                         {state.errors?.projectName && <p className="text-destructive text-sm mt-1">{state.errors.projectName}</p>}
                     </div>
-                    <div>
+                     <div>
                         <Label htmlFor="poaProduct">Producto POA (Opcional)</Label>
-                        <Select name="poaProduct" defaultValue={request?.poaProduct}>
-                            <SelectTrigger id="poaProduct">
-                                <SelectValue placeholder="Vincular a un producto POA existente" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {allProjects.map(project => <SelectItem key={project.id} value={project.name}>{project.name}</SelectItem>)}
-                            </SelectContent>
-                        </Select>
+                        <input type="hidden" name="poaProduct" value={selectedPoaProduct} />
+                        <Popover open={poaProductPopoverOpen} onOpenChange={setPoaProductPopoverOpen}>
+                            <PopoverTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    role="combobox"
+                                    aria-expanded={poaProductPopoverOpen}
+                                    className="w-full justify-between"
+                                >
+                                    <span className="truncate">
+                                        {selectedPoaProduct || "Vincular a un producto POA existente"}
+                                    </span>
+                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                <Command>
+                                    <CommandInput 
+                                        placeholder="Buscar producto POA..."
+                                        value={searchPoaQuery}
+                                        onValueChange={setSearchPoaQuery}
+                                    />
+                                    <CommandEmpty>No se encontró el producto.</CommandEmpty>
+                                    <CommandList>
+                                        <CommandGroup>
+                                            <CommandItem
+                                                key="none"
+                                                value=""
+                                                onSelect={() => {
+                                                    setSelectedPoaProduct('');
+                                                    setPoaProductPopoverOpen(false);
+                                                }}
+                                            >
+                                                <Check
+                                                    className={cn(
+                                                    "mr-2 h-4 w-4",
+                                                    !selectedPoaProduct ? "opacity-100" : "opacity-0"
+                                                    )}
+                                                />
+                                                Ninguno
+                                            </CommandItem>
+                                            {filteredPoaProducts.map((project) => (
+                                                <CommandItem
+                                                    key={project.id}
+                                                    value={project.name}
+                                                    onSelect={(currentValue) => {
+                                                        setSelectedPoaProduct(currentValue === selectedPoaProduct.toLowerCase() ? '' : project.name);
+                                                        setPoaProductPopoverOpen(false);
+                                                    }}
+                                                >
+                                                    <Check
+                                                        className={cn(
+                                                        "mr-2 h-4 w-4",
+                                                        selectedPoaProduct === project.name ? "opacity-100" : "opacity-0"
+                                                        )}
+                                                    />
+                                                    {project.name}
+                                                </CommandItem>
+                                            ))}
+                                        </CommandGroup>
+                                    </CommandList>
+                                </Command>
+                            </PopoverContent>
+                        </Popover>
                         {state.errors?.poaProduct && <p className="text-destructive text-sm mt-1">{state.errors.poaProduct}</p>}
                     </div>
                 </>
             ) : (
                 selectedArea && (
                 <div>
-                    <Label htmlFor="proyecto">Proyecto</Label>
+                    <Label htmlFor="proyecto">Proyecto (Requerido)</Label>
                     <Select name="proyecto" required onValueChange={handleProjectChange} value={selectedProject?.name}>
                         <SelectTrigger id="proyecto">
-                        <SelectValue placeholder="Seleccione un proyecto (Requerido)" />
+                        <SelectValue placeholder="Seleccione un proyecto" />
                         </SelectTrigger>
                         <SelectContent>
                           {projects.map(project => <SelectItem key={project.id} value={project.name}>{project.name}</SelectItem>)}
@@ -750,3 +814,5 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
     </TooltipProvider>
   );
 }
+
+    
