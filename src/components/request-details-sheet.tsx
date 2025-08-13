@@ -28,7 +28,6 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { HistoricalChart } from '@/components/historical-chart';
 import type { BudgetItem, BudgetRequest } from '@/lib/types';
 import { AiSuggestionButton } from '@/components/ai-suggestion-button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
@@ -116,11 +115,9 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
   const showAdminActions = currentUser.role === 'admin';
   
   const project = projects.find(p => p.name === request.proyecto);
-  const chartData = (project && historicalData[project.id]) || historicalData[request.area] || historicalData['general'];
 
-
-  const SortableHeader = ({ column, label }: { column: keyof BudgetItem; label: string }) => (
-    <Button variant="ghost" onClick={() => requestSort(column)} className="px-1 w-full justify-start">
+  const SortableHeader = ({ column, label, className }: { column: keyof BudgetItem; label: string, className?: string }) => (
+    <Button variant="ghost" onClick={() => requestSort(column)} className={cn("px-1 w-full justify-start", className)}>
       {label}
       <ArrowUpDown className={cn("ml-2 h-4 w-4", sortConfig.key === column ? 'text-foreground' : 'text-muted-foreground/50')} />
     </Button>
@@ -217,6 +214,39 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
               </div>
             </CardContent>
           </Card>
+          
+          <Card>
+            <CardHeader>
+              <CardTitle className="font-headline flex items-center gap-2 text-base">
+                <Hash className="size-5" /> Rubros Solicitados
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+               <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead><SortableHeader column="accountId" label="Código" /></TableHead>
+                    <TableHead><SortableHeader column="name" label="Denominación" /></TableHead>
+                    <TableHead className="text-center"><SortableHeader column="quantity" label="Cant."/></TableHead>
+                    <TableHead className="text-right"><SortableHeader column="unitPrice" label="Precio Unit." className="justify-end"/></TableHead>
+                    <TableHead className="text-right"><SortableHeader column="total" label="Total" className="justify-end"/></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {sortedItems.map((item, index) => (
+                    <TableRow key={index}>
+                      <TableCell className="text-xs">{item.accountId}</TableCell>
+                      <TableCell>{item.name}</TableCell>
+                      <TableCell className="text-center">{item.quantity}</TableCell>
+                      <TableCell className="text-right">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.unitPrice)}</TableCell>
+                      <TableCell className="text-right font-medium">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+
         </div>
 
         {/* Columna Derecha */}
@@ -275,25 +305,10 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
             </CardContent>
           </Card>
 
-           <Card>
-            <CardHeader>
-              <CardTitle className="font-headline flex items-center gap-2 text-base">
-                <LineChart className="size-5" /> Datos Históricos
-              </CardTitle>
-              <CardDescription className="text-sm">
-                Comparación para {request.proyecto || request.area}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {chartData ? (
-                  <HistoricalChart data={chartData} />
-              ) : (
-                  <p className="text-sm text-muted-foreground">No hay datos históricos disponibles.</p>
-              )}
-            </CardContent>
-          </Card>
         </div>
       </div>
     </div>
   );
 }
+
+    
