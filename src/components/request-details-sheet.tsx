@@ -154,9 +154,9 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
 
       <Card>
         <CardHeader>
-             <div className="flex w-full items-center justify-end gap-2 flex-shrink-0 mb-4">
-                <PrintRequestButton request={request} />
+             <div className="flex w-full items-start justify-end gap-2 flex-shrink-0 mb-4">
                 {showAdminActions && <AdminActions requestId={request.id} currentStatus={request.status} />}
+                <PrintRequestButton request={request} />
             </div>
             <div>
                 <TitleComponent>
@@ -198,35 +198,13 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                         <div className="text-muted-foreground">{request.area}</div>
                     </div>
                 </div>
-                {request.proyecto && (
-                    <div className="flex items-start gap-2">
-                        <Briefcase className="size-4 text-muted-foreground mt-1" />
-                        <div>
-                            <div className="font-semibold">Proyecto</div>
-                            <div className="text-muted-foreground">{request.proyecto}</div>
-                        </div>
-                    </div>
-                )}
             </div>
             <Separator />
             <div className="grid md:grid-cols-3 gap-6">
-                <div className="md:col-span-2">
+                <div className="md:col-span-3">
                     <h3 className="font-semibold mb-2 text-base">Justificación</h3>
                     <p className="text-sm text-muted-foreground">{request.justification}</p>
                 </div>
-                 {showAiButton && (
-                    <Card className="bg-muted/50">
-                        <CardHeader className="pb-4">
-                            <CardTitle className="font-headline text-base flex items-center gap-2">
-                                <Sparkles className="text-primary size-5" />
-                                Asistente de IA
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <AiSuggestionButton request={request} />
-                        </CardContent>
-                    </Card>
-                )}
             </div>
              
             {request.supportingDocumentationUrls.length > 0 && (
