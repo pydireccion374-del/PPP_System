@@ -411,9 +411,8 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                     {filteredCodeAccounts.map((account) => (
                                     <CommandItem
                                         key={account.id}
-                                        value={account.id}
-                                        onSelect={(currentValue) => {
-                                            handleItemChange(index, 'accountId', currentValue === item.accountId ? '' : currentValue);
+                                        onSelect={() => {
+                                            handleItemChange(index, 'accountId', account.id);
                                             togglePopover('code', index, false);
                                         }}
                                     >
@@ -666,5 +665,3 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     </TooltipProvider>
   );
 }
-
-    
