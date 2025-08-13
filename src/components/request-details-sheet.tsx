@@ -56,6 +56,9 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
         const aValue = a[sortConfig.key!];
         const bValue = b[sortConfig.key!];
 
+        if (aValue === undefined || aValue === null) return 1;
+        if (bValue === undefined || bValue === null) return -1;
+        
         if (aValue < bValue) {
           return sortConfig.direction === 'ascending' ? -1 : 1;
         }
@@ -215,7 +218,7 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
             </CardContent>
           </Card>
           
-          <Card>
+           <Card>
             <CardHeader>
               <CardTitle className="font-headline flex items-center gap-2 text-base">
                 <Hash className="size-5" /> Rubros Solicitados
@@ -227,6 +230,7 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                   <TableRow>
                     <TableHead><SortableHeader column="accountId" label="Código" /></TableHead>
                     <TableHead><SortableHeader column="name" label="Denominación" /></TableHead>
+                    <TableHead><SortableHeader column="detail" label="Detalle" /></TableHead>
                     <TableHead className="text-center"><SortableHeader column="quantity" label="Cant."/></TableHead>
                     <TableHead className="text-right"><SortableHeader column="unitPrice" label="Precio Unit." className="justify-end"/></TableHead>
                     <TableHead className="text-right"><SortableHeader column="total" label="Total" className="justify-end"/></TableHead>
@@ -237,6 +241,7 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                     <TableRow key={index}>
                       <TableCell className="text-xs">{item.accountId}</TableCell>
                       <TableCell>{item.name}</TableCell>
+                      <TableCell>{item.detail}</TableCell>
                       <TableCell className="text-center">{item.quantity}</TableCell>
                       <TableCell className="text-right">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.unitPrice)}</TableCell>
                       <TableCell className="text-right font-medium">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}</TableCell>
@@ -247,7 +252,7 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
             </CardContent>
           </Card>
 
-          <Card>
+           <Card>
             <CardHeader>
               <CardTitle className="font-headline flex items-center gap-2 text-base">
                 <MessageSquare className="size-5" /> Comentarios e Historial
