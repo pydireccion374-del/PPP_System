@@ -729,19 +729,11 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
              {isOffSchedule ? (
                 <>
                     <Separator />
-                    <div>
+                    <div className="text-center">
                         <div className="font-medium">Justificación</div>
                         <p className="text-sm italic text-muted-foreground mb-2">¿Por qué queremos lograr esto?</p>
-                        <Textarea
-                            id="justification"
-                            name="justification"
-                            required
-                            rows={3}
-                            defaultValue={request?.justification}
-                        />
-                        {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification}</p>}
                     </div>
-                     <div>
+                    <div>
                          <div className="font-medium">Antecedentes</div>
                          <p className="text-sm italic text-muted-foreground mb-2">¿Qué se ha hecho anteriormente con relación a este tema?</p>
                          <Textarea
@@ -751,7 +743,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                             defaultValue={request?.antecedentes}
                          />
                          {state.errors?.antecedentes && <p className="text-destructive text-sm mt-1">{state.errors.antecedentes}</p>}
-                     </div>
+                    </div>
                     <div>
                       <div className="font-medium">Vinculación a otros PPP</div>
                       <p className="text-sm italic text-muted-foreground mb-2">¿Cómo se alinea este proyecto a los Objetivos de Desarrollo Sostenibles (ODS), Estrategia Nacional de Desarrollo (END), Plan de Gobierno, Plan Nacional Plurianual del Sectorial Público (PNPSP), Plan Estratégico Institucional (PEI) u otra política pública vigente?</p>
@@ -764,16 +756,9 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                        {state.errors?.vinculacionPPP && <p className="text-destructive text-sm mt-1">{state.errors.vinculacionPPP as string}</p>}
                     </div>
                     <Separator />
-                    <div>
+                    <div className="text-center">
                       <div className="font-medium">Objetivos</div>
                       <p className="text-sm italic text-muted-foreground mb-2">¿Qué queremos lograr?</p>
-                      <Textarea
-                        id="objetivos"
-                        name="objetivos"
-                        rows={3}
-                        defaultValue={request?.objetivos}
-                      />
-                       {state.errors?.objetivos && <p className="text-destructive text-sm mt-1">{state.errors.objetivos as string}</p>}
                     </div>
                     <div>
                       <div className="font-medium">General</div>
@@ -892,3 +877,5 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
     </TooltipProvider>
   );
 }
+
+    
