@@ -1,11 +1,8 @@
 
 'use client';
 
-import { notFound, redirect } from 'next/navigation';
-import { getRequestById, historicalData, getCurrentUser, projects } from '@/lib/data';
 import Link from 'next/link';
 import {
-  ArrowLeft,
   FileText,
   MessageSquare,
   DollarSign,
@@ -13,14 +10,10 @@ import {
   User as UserIcon,
   CheckCircle,
   List,
-  Printer,
   Hash,
   Briefcase,
   AlertTriangle,
   Edit,
-  Trash2,
-  Archive,
-  ArrowLeftCircle,
   ArrowUpDown,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -44,22 +37,17 @@ import { AdminActions } from '@/components/admin-actions';
 import { format } from 'date-fns';
 import { useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
-
+import { getCurrentUser, projects, historicalData } from '@/lib/data';
+import { SheetHeader, SheetTitle, SheetDescription } from './ui/sheet';
 
 type SortConfig = {
   key: keyof BudgetItem | null;
   direction: 'ascending' | 'descending';
 };
 
-
-export default function RequestDetailPage({ params }: { params: { id: string } }) {
-  const request = getRequestById(params.id);
+export function RequestDetailsSheet({ request }: { request: BudgetRequest }) {
   const currentUser = getCurrentUser();
   const [sortConfig, setSortConfig] = useState<SortConfig>({ key: null, direction: 'ascending' });
-
-  if (!request) {
-    notFound();
-  }
 
   const sortedItems = useMemo(() => {
     let sortableItems = request.items ? [...request.items] : [];
@@ -138,53 +126,52 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <Button asChild variant="outline" size="sm">
-          <Link href="/requests">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Volver a Solicitudes
-          </Link>
-        </Button>
-        {(request.status === 'Approved' || request.status === 'Archived') && <PrintRequestButton request={request} />}
-      </div>
-
+    <div className="flex flex-col gap-6 p-1">
+        <SheetHeader>
+            <SheetTitle className="flex items-center justify-between">
+                <span>Solicitud: {request.id}</span>
+                {(request.status === 'Approved' || request.status === 'Archived') && <PrintRequestButton request={request} />}
+            </SheetTitle>
+            <SheetDescription>
+                Detalles de la solicitud de presupuesto.
+            </SheetDescription>
+        </SheetHeader>
+        
        {canEdit && request.status === 'Requiere Modificación' && (
         <Alert variant="warning">
             <AlertTriangle className="h-4 w-4" />
             <AlertTitle>Acción Requerida</AlertTitle>
             <AlertDescription className="flex justify-between items-center">
-                Esta solicitud ha sido devuelta para modificación. Revise los comentarios y realice los ajustes necesarios.
-                 <Button asChild>
+                Esta solicitud ha sido devuelta. Revise los comentarios y realice los ajustes.
+                 <Button asChild size="sm">
                     <Link href={`/requests/edit/${request.id}`}>
                         <Edit className="mr-2 h-4 w-4" />
-                        Modificar Solicitud
+                        Modificar
                     </Link>
                 </Button>
             </AlertDescription>
         </Alert>
       )}
 
-      <div className="grid gap-6 md:grid-cols-3">
-        <div className="md:col-span-2 flex flex-col gap-6">
-          <Card>
+      <div className="grid gap-6">
+        <Card>
             <CardHeader className="flex flex-row items-start justify-between">
               <div>
-                <CardTitle className="font-headline text-2xl">{request.id}: {request.proyecto || request.area}</CardTitle>
+                <CardTitle className="font-headline text-xl">{request.proyecto || request.area}</CardTitle>
                 <CardDescription>
                   Solicitado el {format(new Date(request.createdAt), 'dd/MM/yyyy')}
                 </CardDescription>
               </div>
-              <Badge variant={getStatusVariant(request.status)} className="text-base px-4 py-1">
+              <Badge variant={getStatusVariant(request.status)} className="text-sm px-3 py-1">
                 {translateStatus(request.status)}
               </Badge>
             </CardHeader>
             <CardContent className="grid gap-4">
-               <div className="grid sm:grid-cols-3 gap-4 text-sm">
+               <div className="grid sm:grid-cols-2 gap-4 text-sm">
                 <div className="flex items-center gap-2">
                     <DollarSign className="size-4 text-muted-foreground" />
                     <div>
-                        <span className="font-semibold text-lg">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.amount)}</span>
+                        <span className="font-semibold text-base">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.amount)}</span>
                         <div className="text-xs text-muted-foreground">Solicitado</div>
                     </div>
                 </div>
@@ -192,7 +179,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                     <div className="flex items-center gap-2">
                         <CheckCircle className="size-4 text-green-500" />
                          <div>
-                            <span className="font-semibold text-lg">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.assignedAmount)}</span>
+                            <span className="font-semibold text-base">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.assignedAmount)}</span>
                             <div className="text-xs text-muted-foreground">Asignado</div>
                         </div>
                     </div>
@@ -214,15 +201,15 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                </div>
               <Separator />
               <div>
-                <h3 className="font-semibold mb-2">Justificación</h3>
-                <p className="text-muted-foreground">{request.justification}</p>
+                <h3 className="font-semibold mb-2 text-base">Justificación</h3>
+                <p className="text-sm text-muted-foreground">{request.justification}</p>
               </div>
               {request.supportingDocumentationUrls.length > 0 && (
                 <div>
-                  <h3 className="font-semibold mb-2">Documentos de Soporte</h3>
+                  <h3 className="font-semibold mb-2 text-base">Documentos de Soporte</h3>
                   <div className="flex flex-col gap-2">
                     {request.supportingDocumentationUrls.map((url, i) => (
-                      <a href={url} target="_blank" rel="noopener noreferrer" key={i} className="flex items-center gap-2 text-primary hover:underline">
+                      <a href={url} target="_blank" rel="noopener noreferrer" key={i} className="flex items-center gap-2 text-primary hover:underline text-sm">
                         <FileText className="size-4" />
                         <span>Documento {i + 1}</span>
                       </a>
@@ -232,10 +219,24 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
               )}
             </CardContent>
           </Card>
+        
+        <div className="flex flex-col gap-6">
+          
+          {showAdminActions && (
+             <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline text-base">Acciones de Administrador</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <AdminActions requestId={request.id} currentStatus={request.status} />
+                </CardContent>
+            </Card>
+           )}
+          {showAiButton && <AiSuggestionButton request={request} />}
 
            <Card>
                 <CardHeader>
-                    <CardTitle className="font-headline flex items-center gap-2">
+                    <CardTitle className="font-headline flex items-center gap-2 text-base">
                         <List className="size-5" /> Rubros Solicitados
                     </CardTitle>
                 </CardHeader>
@@ -245,24 +246,20 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>
-                                        <div className="flex items-center gap-1">
-                                           <Hash className="size-3" /> Código
-                                        </div>
-                                    </TableHead>
-                                    <TableHead>
+                                    <TableHead className="text-xs">Código</TableHead>
+                                    <TableHead className="text-xs">
                                       <SortableHeader column="name" label="Denominación" />
                                     </TableHead>
-                                    <TableHead>Detalle</TableHead>
-                                    <TableHead className="text-center">Cantidad</TableHead>
-                                    <TableHead className="text-right">
+                                    <TableHead className="text-xs">Detalle</TableHead>
+                                    <TableHead className="text-center text-xs">Cant.</TableHead>
+                                    <TableHead className="text-right text-xs">
                                        <SortableHeader column="total" label="Total (DOP)" />
                                     </TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {sortedItems.map((item, index) => (
-                                    <TableRow key={index}>
+                                    <TableRow key={index} className="text-sm">
                                         <TableCell className="font-mono text-xs">{item.accountId}</TableCell>
                                         <TableCell className="font-medium">{item.name}</TableCell>
                                         <TableCell>{item.detail}</TableCell>
@@ -281,7 +278,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
           
           <Card>
             <CardHeader>
-              <CardTitle className="font-headline flex items-center gap-2">
+              <CardTitle className="font-headline flex items-center gap-2 text-base">
                 <MessageSquare className="size-5" /> Comentarios e Historial
               </CardTitle>
             </CardHeader>
@@ -293,7 +290,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                     .reverse()
                     .map((comment, i) => (
                       <li key={i} className="flex items-start gap-3">
-                        <Avatar>
+                        <Avatar className="size-8">
                           <AvatarImage
                             src={comment.user.avatarUrl}
                             alt={comment.user.name}
@@ -304,7 +301,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="font-semibold">{comment.user.name}</p>
+                          <p className="font-semibold text-sm">{comment.user.name}</p>
                           <p className="text-sm text-muted-foreground">
                             {comment.text}
                           </p>
@@ -320,23 +317,11 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
               )}
             </CardContent>
           </Card>
-        </div>
-        <div className="md:col-span-1 flex flex-col gap-6">
-          {showAdminActions && (
-             <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline">Acciones de Administrador</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <AdminActions requestId={request.id} currentStatus={request.status} />
-                </CardContent>
-            </Card>
-           )}
-          {showAiButton && <AiSuggestionButton request={request} />}
-          <Card>
+
+           <Card>
             <CardHeader>
-              <CardTitle className="font-headline">Datos Históricos</CardTitle>
-              <CardDescription>
+              <CardTitle className="font-headline text-base">Datos Históricos</CardTitle>
+              <CardDescription className="text-sm">
                 Comparación de presupuesto para {request.proyecto || request.area}
               </CardDescription>
             </CardHeader>
