@@ -30,6 +30,9 @@ export type BudgetRequest = {
   justification: string;
   antecedentes?: string;
   vinculacionPPP?: string;
+  objetivos?: string;
+  general?: string;
+  especificos?: string;
   requester: User;
   createdAt: string;
   startDate?: string;

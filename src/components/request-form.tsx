@@ -124,7 +124,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
             .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
         const available = selectedProject.assignedAmount - committedBudget;
         setAvailableProjectBudget(available);
-        setCommittedProjectBudget(committedBudget);
+        setCommittedProjectBudget(committed);
     } else {
         setAvailableProjectBudget(null);
         setCommittedProjectBudget(null);
@@ -397,7 +397,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                     <Label htmlFor="proyecto">Proyecto (Requerido)</Label>
                     <Select name="proyecto" required onValueChange={handleProjectChange} value={selectedProject?.name}>
                         <SelectTrigger id="proyecto">
-                        <SelectValue placeholder="Seleccione un proyecto" />
+                        <SelectValue placeholder="Seleccione un proyecto (Requerido)" />
                         </SelectTrigger>
                         <SelectContent>
                           {projects.map(project => <SelectItem key={project.id} value={project.name}>{project.name}</SelectItem>)}
@@ -598,7 +598,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                         disabled={accountsLoading}
                                         >
                                         <span className="truncate">{item.name || "Seleccione"}</span>
-                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50 absolute right-2 top-1/2 -translate-y-1/2" />
+                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                         </Button>
                                     </PopoverTrigger>
                                 </TooltipTrigger>
@@ -726,6 +726,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
 
 
           <div className="space-y-4">
+             {isOffSchedule && <Separator />}
             <div>
                 <Label htmlFor="justification">Justificación</Label>
                 <Textarea
@@ -733,21 +734,20 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                 name="justification"
                 placeholder="¿Por qué queremos lograr esto?"
                 required
-                rows={5}
+                rows={3}
                 defaultValue={request?.justification}
                 />
                 {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification}</p>}
             </div>
              {isOffSchedule && (
               <>
-                <Separator />
                 <div>
                     <Label htmlFor="antecedentes">Antecedentes</Label>
                     <Textarea
                     id="antecedentes"
                     name="antecedentes"
                     placeholder="¿Qué se ha hecho anteriormente con relación a este tema?"
-                    rows={5}
+                    rows={3}
                     defaultValue={request?.antecedentes}
                     />
                     {state.errors?.antecedentes && <p className="text-destructive text-sm mt-1">{state.errors.antecedentes}</p>}
@@ -758,10 +758,43 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                     id="vinculacionPPP"
                     name="vinculacionPPP"
                     placeholder="¿Cómo se alinea este proyecto a los Objetivos de Desarrollo Sostenibles (ODS), Estrategia Nacional de Desarrollo (END), Plan de Gobierno, Plan Nacional Plurianual del Sectorial Público (PNPSP), Plan Estratégico Institucional (PEI) u otra política pública vigente?"
-                    rows={5}
+                    rows={3}
                     defaultValue={request?.vinculacionPPP}
                   />
                    {state.errors?.vinculacionPPP && <p className="text-destructive text-sm mt-1">{state.errors.vinculacionPPP as string}</p>}
+                </div>
+                <div>
+                  <Label htmlFor="objetivos">Objetivos</Label>
+                  <Textarea
+                    id="objetivos"
+                    name="objetivos"
+                    placeholder="¿Qué queremos lograr?"
+                    rows={3}
+                    defaultValue={request?.objetivos}
+                  />
+                   {state.errors?.objetivos && <p className="text-destructive text-sm mt-1">{state.errors.objetivos as string}</p>}
+                </div>
+                <div>
+                  <Label htmlFor="general">General</Label>
+                  <Textarea
+                    id="general"
+                    name="general"
+                    placeholder="¿Cuál es la finalidad última de este proyecto?"
+                    rows={3}
+                    defaultValue={request?.general}
+                  />
+                   {state.errors?.general && <p className="text-destructive text-sm mt-1">{state.errors.general as string}</p>}
+                </div>
+                 <div>
+                  <Label htmlFor="especificos">Específicos</Label>
+                  <Textarea
+                    id="especificos"
+                    name="especificos"
+                    placeholder="¿Cuáles son las metas concretas y medibles que se pretenden alcanzar?"
+                    rows={3}
+                    defaultValue={request?.especificos}
+                  />
+                   {state.errors?.especificos && <p className="text-destructive text-sm mt-1">{state.errors.especificos as string}</p>}
                 </div>
                 <Separator />
               </>

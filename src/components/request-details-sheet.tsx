@@ -21,6 +21,7 @@ import {
   CalendarDays,
   FileQuestion,
   Link2,
+  Target,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -193,7 +194,7 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
             </div>
             <div>
                 <TitleComponent>
-                    Solicitud: {request.id} {request.proyecto && `- ${request.proyecto}`}
+                    Solicitud: {request.id} {request.proyecto && `- ${request.proyecto}`} {request.projectName && `- ${request.projectName}`}
                 </TitleComponent>
                 <DescriptionComponent>
                   Solicitado el {format(new Date(request.createdAt), 'dd/MM/yyyy')} por {request.requester.name}
@@ -266,6 +267,30 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                                 <Link2 className="size-5" /> Vinculación a otros PPP
                             </h3>
                             <p className="text-sm text-muted-foreground">{request.vinculacionPPP}</p>
+                        </div>
+                    )}
+                     {request.objetivos && (
+                        <div>
+                           <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
+                                <Target className="size-5" /> Objetivos
+                            </h3>
+                            <p className="text-sm text-muted-foreground">{request.objetivos}</p>
+                        </div>
+                    )}
+                    {request.general && (
+                        <div>
+                           <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
+                                <Target className="size-5" /> General
+                            </h3>
+                            <p className="text-sm text-muted-foreground">{request.general}</p>
+                        </div>
+                    )}
+                     {request.especificos && (
+                        <div>
+                           <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
+                                <Target className="size-5" /> Específicos
+                            </h3>
+                            <p className="text-sm text-muted-foreground">{request.especificos}</p>
                         </div>
                     )}
                 </div>
