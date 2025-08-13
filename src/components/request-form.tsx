@@ -57,22 +57,26 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [searchQueries, setSearchQueries] = useState<string[]>(items.map(() => ''));
 
 
+  // Effect to load projects when the area changes
   useEffect(() => {
     if (selectedArea) {
       const areaProjects = getProjectsByArea(selectedArea);
       setProjects(areaProjects);
-      
-      if (isEditing && request?.proyecto) {
-        const currentProject = areaProjects.find(p => p.name === request.proyecto);
-        setSelectedProject(currentProject || null);
-      } else {
-        setSelectedProject(null);
-      }
     } else {
-        setProjects([]);
-        setSelectedProject(null);
+      setProjects([]);
     }
-  }, [selectedArea, isEditing, request?.proyecto]);
+  }, [selectedArea]);
+
+  // Effect to select the correct project once the project list is loaded
+  useEffect(() => {
+    if (isEditing && request?.proyecto && projects.length > 0) {
+      const currentProject = projects.find(p => p.name === request.proyecto);
+      setSelectedProject(currentProject || null);
+    } else if (!isEditing) {
+       setSelectedProject(null);
+    }
+  }, [projects, isEditing, request?.proyecto]);
+
 
   useEffect(() => {
     if (selectedProject?.assignedAmount != null) {
@@ -595,6 +599,8 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 }
 
     
+    
+
     
 
     
