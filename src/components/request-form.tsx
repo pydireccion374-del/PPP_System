@@ -726,7 +726,6 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
 
 
           <div className="space-y-4">
-             {isOffSchedule && <Separator />}
             <div>
                 <Label htmlFor="justification">Justificación</Label>
                 <Textarea
@@ -739,19 +738,20 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                 />
                 {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification}</p>}
             </div>
-             <div>
-                <Label htmlFor="antecedentes">Antecedentes</Label>
-                <Textarea
-                id="antecedentes"
-                name="antecedentes"
-                placeholder="¿Qué se ha hecho anteriormente con relación a este tema?"
-                rows={5}
-                defaultValue={request?.antecedentes}
-                />
-                {state.errors?.antecedentes && <p className="text-destructive text-sm mt-1">{state.errors.antecedentes}</p>}
-            </div>
              {isOffSchedule && (
               <>
+                <Separator />
+                <div>
+                    <Label htmlFor="antecedentes">Antecedentes</Label>
+                    <Textarea
+                    id="antecedentes"
+                    name="antecedentes"
+                    placeholder="¿Qué se ha hecho anteriormente con relación a este tema?"
+                    rows={5}
+                    defaultValue={request?.antecedentes}
+                    />
+                    {state.errors?.antecedentes && <p className="text-destructive text-sm mt-1">{state.errors.antecedentes}</p>}
+                </div>
                 <div>
                   <Label htmlFor="vinculacionPPP">Vinculación a otros PPP</Label>
                   <Textarea
