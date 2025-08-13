@@ -31,7 +31,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         case 'Rejected': return 'Rechazado';
         case 'Pending': return 'Pendiente';
         case 'En revisión': return 'En revisión';
-        case 'Requiere Modificación': return 'Requiere Modificación';
+        case 'Modificación': return 'Modificación';
         case 'Archived': return 'Archivado';
         default: return status;
     }
@@ -257,7 +257,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                  <table>
                     <thead>
                         <tr>
-                            <th>Código</th>
+                            <th>Auxiliar</th>
                             <th>Denominación</th>
                             <th>Detalle</th>
                             <th className="text-center">Cantidad</th>

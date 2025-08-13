@@ -333,7 +333,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
              <h3 className="text-lg font-medium mb-2">Rubros del Presupuesto</h3>
              <div className="space-y-4">
                 <div className="grid grid-cols-[1.5fr_2fr_2fr_1fr_1.2fr_1.4fr_auto] gap-2 items-center text-sm font-medium text-muted-foreground px-1">
-                  <div>Código</div>
+                  <div>Auxiliar</div>
                   <div>Denominación</div>
                   <div>Detalle del Rubro</div>
                   <div className="text-center">Cantidad</div>
@@ -390,7 +390,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                             <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                                 <Command shouldFilter={false}>
                                 <CommandInput 
-                                    placeholder="Buscar código o nombre..." 
+                                    placeholder="Buscar auxiliar o nombre..." 
                                     value={searchCodeQueries[index]}
                                     onValueChange={(query) => handleSearchQueryChange('code', index, query)}
                                 />
@@ -448,7 +448,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                             <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                                 <Command shouldFilter={false}>
                                 <CommandInput 
-                                    placeholder="Buscar nombre o código..." 
+                                    placeholder="Buscar nombre o auxiliar..." 
                                     value={searchNameQueries[index]}
                                     onValueChange={(query) => handleSearchQueryChange('name', index, query)}
                                 />

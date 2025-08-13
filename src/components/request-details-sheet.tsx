@@ -232,7 +232,7 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
            <Table>
             <TableHeader>
               <TableRow>
-                <TableHead><SortableHeader column="accountId" label="Código" /></TableHead>
+                <TableHead><SortableHeader column="accountId" label="Auxiliar" /></TableHead>
                 <TableHead><SortableHeader column="name" label="Denominación" /></TableHead>
                 <TableHead><SortableHeader column="detail" label="Detalle" /></TableHead>
                 <TableHead className="text-center"><SortableHeader column="quantity" label="Cant."/></TableHead>
