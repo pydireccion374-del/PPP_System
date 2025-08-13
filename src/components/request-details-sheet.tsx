@@ -22,6 +22,8 @@ import {
   FileQuestion,
   Link2,
   Target,
+  Activity,
+  Wrench,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -293,6 +295,22 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                             <p className="text-sm text-muted-foreground">{request.especificos}</p>
                         </div>
                     )}
+                     {request.actividades && (
+                        <div>
+                           <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
+                                <Activity className="size-5" /> Actividades
+                            </h3>
+                            <p className="text-sm text-muted-foreground">{request.actividades}</p>
+                        </div>
+                    )}
+                     {request.modeloIntervencion && (
+                        <div>
+                           <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
+                                <Wrench className="size-5" /> Modelo de Intervención
+                            </h3>
+                            <p className="text-sm text-muted-foreground">{request.modeloIntervencion}</p>
+                        </div>
+                    )}
                 </div>
             </div>
              
@@ -372,3 +390,5 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
     </div>
   );
 }
+
+    

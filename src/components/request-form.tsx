@@ -729,10 +729,9 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                     <Separator />
                     <div className="text-center">
                         <div className="font-medium">Justificación</div>
-                        <p className="text-sm italic text-muted-foreground mb-2">¿Por qué queremos lograr esto?</p>
                     </div>
-                    <div>
-                         <div className="font-medium">Antecedentes</div>
+                     <div>
+                         <Label htmlFor="antecedentes">Antecedentes</Label>
                          <Textarea
                             id="antecedentes"
                             name="antecedentes"
@@ -743,7 +742,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                          {state.errors?.antecedentes && <p className="text-destructive text-sm mt-1">{state.errors.antecedentes}</p>}
                     </div>
                     <div>
-                      <div className="font-medium">Vinculación a otros PPP</div>
+                      <Label htmlFor="vinculacionPPP">Vinculación a otros PPP</Label>
                       <Textarea
                         id="vinculacionPPP"
                         name="vinculacionPPP"
@@ -759,7 +758,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                       <p className="text-sm italic text-muted-foreground mb-2">¿Qué queremos lograr?</p>
                     </div>
                     <div>
-                      <div className="font-medium">General</div>
+                      <Label htmlFor="general">General</Label>
                       <Textarea
                         id="general"
                         name="general"
@@ -770,7 +769,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                        {state.errors?.general && <p className="text-destructive text-sm mt-1">{state.errors.general as string}</p>}
                     </div>
                     <div>
-                      <div className="font-medium">Específicos</div>
+                      <Label htmlFor="especificos">Específicos</Label>
                       <Textarea
                         id="especificos"
                         name="especificos"
@@ -781,14 +780,41 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                        {state.errors?.especificos && <p className="text-destructive text-sm mt-1">{state.errors.especificos as string}</p>}
                     </div>
                     <Separator />
+                     <div className="text-center">
+                      <div className="font-medium">Estrategia</div>
+                      <p className="text-sm italic text-muted-foreground mb-2">¿Cómo lo vamos a lograr?</p>
+                    </div>
+                     <div>
+                      <Label htmlFor="actividades">Actividades</Label>
+                      <Textarea
+                        id="actividades"
+                        name="actividades"
+                        placeholder="¿Qué es lo que vamos a hacer para conseguir los objetivos? [Ejemplo: Desarrollar capacidades en los artistas, proyectos de ley, proveer recursos, remodelaciones, formación, promoción, manifestaciones culturales, etc.)."
+                        rows={3}
+                        defaultValue={request?.actividades}
+                      />
+                       {state.errors?.actividades && <p className="text-destructive text-sm mt-1">{state.errors.actividades as string}</p>}
+                    </div>
+                    <div>
+                      <Label htmlFor="modeloIntervencion">Modelo de Intervención</Label>
+                      <Textarea
+                        id="modeloIntervencion"
+                        name="modeloIntervencion"
+                        placeholder="¿Cuáles son las herramientas que vamos a utilizar para ejecutar el proyecto? [Ejemplo: asistencia técnica, donaciones, cursos, talleres, acuerdos interinstitucionales, eventos culturales, etc.]."
+                        rows={3}
+                        defaultValue={request?.modeloIntervencion}
+                      />
+                       {state.errors?.modeloIntervencion && <p className="text-destructive text-sm mt-1">{state.errors.modeloIntervencion as string}</p>}
+                    </div>
+                    <Separator />
                 </>
              ) : (
                 <div>
-                    <Label htmlFor="justification">Justificación</Label>
+                    <Label htmlFor="justification">Justificación (Requerido)</Label>
                     <Textarea
                     id="justification"
                     name="justification"
-                    placeholder="¿Por qué queremos lograr esto?"
+                    placeholder="Proporcione una razón clara y concisa para esta solicitud."
                     required
                     rows={3}
                     defaultValue={request?.justification}

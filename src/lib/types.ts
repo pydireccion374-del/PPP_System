@@ -33,6 +33,8 @@ export type BudgetRequest = {
   objetivos?: string;
   general?: string;
   especificos?: string;
+  actividades?: string;
+  modeloIntervencion?: string;
   requester: User;
   createdAt: string;
   startDate?: string;
@@ -92,3 +94,5 @@ export type Project = {
 export type EditRequestData = Omit<BudgetRequest, 'id' | 'createdAt' | 'comments' | 'requester' | 'currency'> & {
   status?: 'En revisión' | 'Archived';
 };
+
+    

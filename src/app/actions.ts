@@ -27,12 +27,14 @@ const requestSchema = z.object({
   projectName: z.string().optional(),
   poaProduct: z.string().optional(),
   amount: z.coerce.number().positive('El monto debe ser positivo.'),
-  justification: z.string().min(10, 'La justificación debe tener al menos 10 caracteres.'),
+  justification: z.string().min(1, 'La justificación es requerida.'),
   antecedentes: z.string().optional(),
   vinculacionPPP: z.string().optional(),
   objetivos: z.string().optional(),
   general: z.string().optional(),
   especificos: z.string().optional(),
+  actividades: z.string().optional(),
+  modeloIntervencion: z.string().optional(),
   supportingDocumentationUrls: z.string().optional(),
   startDate: z.string().min(1, 'La fecha de inicio es requerida.'),
   endDate: z.string().min(1, 'La fecha de finalización es requerida.'),
@@ -268,3 +270,5 @@ export async function getAiSuggestion(justification: string, supportingDocumenta
         return { error: "No se pudo obtener la sugerencia de IA." };
     }
 }
+
+    
