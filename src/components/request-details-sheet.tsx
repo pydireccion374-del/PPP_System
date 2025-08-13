@@ -153,7 +153,11 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
       )}
 
       <Card>
-        <CardHeader className="flex flex-row items-start justify-between gap-4">
+        <CardHeader>
+             <div className="flex w-full items-center justify-end gap-2 flex-shrink-0 mb-4">
+                <PrintRequestButton request={request} />
+                {showAdminActions && <AdminActions requestId={request.id} currentStatus={request.status} />}
+            </div>
             <div>
                 <TitleComponent>
                     Solicitud: {request.id} {request.proyecto && `- ${request.proyecto}`}
@@ -162,16 +166,14 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                   Solicitado el {format(new Date(request.createdAt), 'dd/MM/yyyy')} por {request.requester.name}
                 </DescriptionComponent>
             </div>
-            <div className="flex items-center gap-2 flex-shrink-0">
-                 <Badge variant={getStatusVariant(request.status)} className="text-sm px-3 py-1">
-                    {translateStatus(request.status)}
-                </Badge>
-                <PrintRequestButton request={request} />
-                {showAdminActions && <AdminActions requestId={request.id} currentStatus={request.status} />}
-            </div>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4">
+            <div className="flex items-center gap-2">
+                 <Badge variant={getStatusVariant(request.status)} className="text-sm px-3 py-1">
+                    {translateStatus(request.status)}
+                </Badge>
+            </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
               <div className="flex items-center gap-2">
                 <DollarSign className="size-4 text-muted-foreground" />
