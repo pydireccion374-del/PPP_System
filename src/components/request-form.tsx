@@ -334,7 +334,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                     )}
                     </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
+                <PopoverContent className="w-auto p-0" align="start" side="bottom">
                     <Calendar
                     initialFocus
                     mode="range"
@@ -486,20 +486,19 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                         <Popover open={popoverNameOpen[index]} onOpenChange={(open) => togglePopover('name', index, open)}>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <div className="w-full overflow-hidden">
-                                        <PopoverTrigger asChild>
-                                            <Button
-                                            variant="outline"
-                                            role="combobox"
-                                            aria-expanded={popoverNameOpen[index]}
-                                            className="w-full justify-between text-left"
-                                            disabled={accountsLoading}
-                                            >
+                                    <PopoverTrigger asChild>
+                                        <Button
+                                        variant="outline"
+                                        role="combobox"
+                                        aria-expanded={popoverNameOpen[index]}
+                                        className="w-full justify-between text-left"
+                                        disabled={accountsLoading}
+                                        style={{ display: 'block' }}
+                                        >
                                             <span className="truncate">{item.name || "Seleccione"}</span>
-                                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                            </Button>
-                                        </PopoverTrigger>
-                                    </div>
+                                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)' }} />
+                                        </Button>
+                                    </PopoverTrigger>
                                 </TooltipTrigger>
                                 {item.name && (
                                 <TooltipContent>
