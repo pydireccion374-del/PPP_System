@@ -39,7 +39,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const currentUser = getCurrentUser();
 
-  const isDashboardActive = (pathname === '/requests' || pathname.startsWith('/requests/')) && !pathname.startsWith('/requests/trash');
+  const isDashboardActive = (pathname === '/requests' || (pathname.startsWith('/requests/') && !pathname.startsWith('/requests/new') && !pathname.startsWith('/requests/edit') && !pathname.startsWith('/requests/trash')));
   const isNewRequestActive = pathname === '/requests/new';
   const isTrashActive = pathname === '/requests/trash';
 
