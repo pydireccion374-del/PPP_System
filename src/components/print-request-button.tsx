@@ -21,6 +21,10 @@ import { format } from 'date-fns';
 
 export function PrintRequestButton({ request }: { request: BudgetRequest }) {
 
+  if (request.status !== 'Approved') {
+    return null;
+  }
+
   const translateStatus = (status: BudgetRequest['status']) => {
     switch (status) {
         case 'Approved': return 'Aprobado';
@@ -336,3 +340,5 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     </>
   );
 }
+
+    
