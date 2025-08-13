@@ -70,8 +70,13 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [availableProjectBudget, setAvailableProjectBudget] = useState<number | null>(null);
   const [committedProjectBudget, setCommittedProjectBudget] = useState<number | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [popoverOpen, setPopoverOpen] = useState<boolean[]>(items.map(() => false));
-  const [searchQueries, setSearchQueries] = useState<string[]>(items.map(() => ''));
+  
+  const [popoverCodeOpen, setPopoverCodeOpen] = useState<boolean[]>(items.map(() => false));
+  const [searchCodeQueries, setSearchCodeQueries] = useState<string[]>(items.map(() => ''));
+
+  const [popoverNameOpen, setPopoverNameOpen] = useState<boolean[]>(items.map(() => false));
+  const [searchNameQueries, setSearchNameQueries] = useState<string[]>(items.map(() => ''));
+
 
   useEffect(() => {
     getAccountingAccounts().then(accounts => {
@@ -138,19 +143,22 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     setTotalAmount(newTotal);
   }, [items]);
 
-  const handleItemChange = (index: number, field: keyof BudgetItem, value: string | number) => {
+ const handleItemChange = (index: number, field: keyof BudgetItem, value: string | number) => {
     const newItems = [...items];
     const item = { ...newItems[index] };
     
-    if (typeof value === 'string') {
+    if (typeof value === 'string' || typeof value === 'number') {
         (item as any)[field] = value;
-    } else {
-         (item as any)[field] = value;
     }
     
     if (field === 'accountId') {
         const account = accountingAccounts.find(acc => acc.id === value);
         item.name = account ? account.name : '';
+    }
+
+    if (field === 'name') {
+        const account = accountingAccounts.find(acc => acc.name === value);
+        item.accountId = account ? account.id : '';
     }
 
     if (field === 'quantity' || field === 'unitPrice') {
@@ -183,14 +191,18 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 
   const addItem = () => {
     setItems([...items, { accountId: '', name: '', detail: '', quantity: 1, total: 0, unitPrice: 0 }]);
-    setPopoverOpen(prev => [...prev, false]);
-    setSearchQueries(prev => [...prev, '']);
+    setPopoverCodeOpen(prev => [...prev, false]);
+    setSearchCodeQueries(prev => [...prev, '']);
+    setPopoverNameOpen(prev => [...prev, false]);
+    setSearchNameQueries(prev => [...prev, '']);
   };
 
   const removeItem = (index: number) => {
     setItems(items.filter((_, i) => i !== index));
-    setPopoverOpen(popoverOpen.filter((_, i) => i !== index));
-    setSearchQueries(searchQueries.filter((_, i) => i !== index));
+    setPopoverCodeOpen(popoverCodeOpen.filter((_, i) => i !== index));
+    setSearchCodeQueries(searchCodeQueries.filter((_, i) => i !== index));
+    setPopoverNameOpen(popoverNameOpen.filter((_, i) => i !== index));
+    setSearchNameQueries(searchNameQueries.filter((_, i) => i !== index));
   };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -199,19 +211,34 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     }
   };
 
-  const togglePopover = (index: number, open: boolean) => {
-      const newPopoverOpen = items.map(() => false); // Close all
-      newPopoverOpen[index] = open;
-      setPopoverOpen(newPopoverOpen);
-      if (!open) {
-        handleSearchQueryChange(index, ''); // Reset search on close
+  const togglePopover = (type: 'code' | 'name', index: number, open: boolean) => {
+      if (type === 'code') {
+          const newPopoverOpen = items.map(() => false);
+          newPopoverOpen[index] = open;
+          setPopoverCodeOpen(newPopoverOpen);
+          if (!open) {
+            handleSearchQueryChange('code', index, '');
+          }
+      } else {
+          const newPopoverOpen = items.map(() => false);
+          newPopoverOpen[index] = open;
+          setPopoverNameOpen(newPopoverOpen);
+          if (!open) {
+            handleSearchQueryChange('name', index, '');
+          }
       }
   };
 
-  const handleSearchQueryChange = (index: number, query: string) => {
-    const newQueries = [...searchQueries];
-    newQueries[index] = query;
-    setSearchQueries(newQueries);
+  const handleSearchQueryChange = (type: 'code' | 'name', index: number, query: string) => {
+    if (type === 'code') {
+        const newQueries = [...searchCodeQueries];
+        newQueries[index] = query;
+        setSearchCodeQueries(newQueries);
+    } else {
+        const newQueries = [...searchNameQueries];
+        newQueries[index] = query;
+        setSearchNameQueries(newQueries);
+    }
   }
 
   const currentAvailableBudget = availableProjectBudget !== null ? availableProjectBudget - totalAmount : null;
@@ -222,7 +249,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
       description: (
         <div className="flex items-center gap-2">
           <Check className="size-4" />
-          <span>Código copiado al portapapeles.</span>
+          <span>Copiado al portapapeles.</span>
         </div>
       ),
     });
@@ -305,7 +332,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
           <div>
              <h3 className="text-lg font-medium mb-2">Rubros del Presupuesto</h3>
              <div className="space-y-4">
-                <div className="grid grid-cols-[140px_minmax(0,1.5fr)_minmax(0,1.5fr)_100px_120px_140px_auto] gap-2 items-center text-sm font-medium text-muted-foreground px-1">
+                <div className="grid grid-cols-[1.5fr_2fr_2fr_1fr_1.2fr_1.4fr_auto] gap-2 items-center text-sm font-medium text-muted-foreground px-1">
                   <div>Código</div>
                   <div>Denominación</div>
                   <div>Detalle del Rubro</div>
@@ -321,30 +348,34 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                     </div>
                 )}
                 {!accountsLoading && items.map((item, index) => {
-                    const query = searchQueries[index]?.toLowerCase() ?? '';
-                    const filteredAccounts = accountingAccounts.filter(account => 
-                        account.id.toLowerCase().includes(query) ||
-                        account.name.toLowerCase().includes(query)
+                    const codeQuery = searchCodeQueries[index]?.toLowerCase() ?? '';
+                    const filteredCodeAccounts = accountingAccounts.filter(account => 
+                        account.id.toLowerCase().includes(codeQuery) ||
+                        account.name.toLowerCase().includes(codeQuery)
+                    );
+
+                    const nameQuery = searchNameQueries[index]?.toLowerCase() ?? '';
+                    const filteredNameAccounts = accountingAccounts.filter(account => 
+                        account.name.toLowerCase().includes(nameQuery) ||
+                        account.id.toLowerCase().includes(nameQuery)
                     );
 
                     return (
-                    <div key={index} className="grid grid-cols-[140px_minmax(0,1.5fr)_minmax(0,1.5fr)_100px_120px_140px_auto] gap-2 items-start">
-                        <Popover open={popoverOpen[index]} onOpenChange={(open) => togglePopover(index, open)}>
+                    <div key={index} className="grid grid-cols-[1.5fr_2fr_2fr_1fr_1.2fr_1.4fr_auto] gap-2 items-start">
+                        <Popover open={popoverCodeOpen[index]} onOpenChange={(open) => togglePopover('code', index, open)}>
                              <Tooltip>
                                 <TooltipTrigger asChild>
                                     <PopoverTrigger asChild>
                                         <Button
                                         variant="outline"
                                         role="combobox"
-                                        aria-expanded={popoverOpen[index]}
+                                        aria-expanded={popoverCodeOpen[index]}
                                         className="w-full justify-between"
                                         onClick={() => item.accountId && copyToClipboard(item.accountId)}
                                         disabled={accountsLoading}
                                         >
                                          <span className="truncate">
-                                            {item.accountId
-                                                ? accountingAccounts.find((account) => account.id === item.accountId)?.id
-                                                : "Seleccione"}
+                                            {item.accountId || "Seleccione"}
                                          </span>
                                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                         </Button>
@@ -360,19 +391,19 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                 <Command shouldFilter={false}>
                                 <CommandInput 
                                     placeholder="Buscar código o nombre..." 
-                                    value={searchQueries[index]}
-                                    onValueChange={(query) => handleSearchQueryChange(index, query)}
+                                    value={searchCodeQueries[index]}
+                                    onValueChange={(query) => handleSearchQueryChange('code', index, query)}
                                 />
                                 <CommandEmpty>No se encontró la cuenta.</CommandEmpty>
                                 <CommandList>
                                 <CommandGroup>
-                                    {filteredAccounts.map((account) => (
+                                    {filteredCodeAccounts.map((account) => (
                                     <CommandItem
                                         key={account.id}
                                         value={account.id}
                                         onSelect={(currentValue) => {
                                             handleItemChange(index, 'accountId', currentValue === item.accountId ? '' : currentValue);
-                                            togglePopover(index, false);
+                                            togglePopover('code', index, false);
                                         }}
                                     >
                                         <Check
@@ -390,17 +421,63 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                             </PopoverContent>
                         </Popover>
                         
-                        <Textarea
-                            placeholder="Denominación del Rubro"
-                            value={item.name || ''}
-                            rows={1}
-                            className="resize-none overflow-hidden"
-                            onChange={(e) => {
-                                handleItemChange(index, 'name', e.target.value);
-                                handleAutoGrow(e);
-                            }}
-                            disabled={accountsLoading}
-                        />
+                        <Popover open={popoverNameOpen[index]} onOpenChange={(open) => togglePopover('name', index, open)}>
+                             <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <PopoverTrigger asChild>
+                                        <Button
+                                        variant="outline"
+                                        role="combobox"
+                                        aria-expanded={popoverNameOpen[index]}
+                                        className="w-full justify-between"
+                                        disabled={accountsLoading}
+                                        >
+                                         <span className="truncate text-left">
+                                            {item.name || "Seleccione"}
+                                         </span>
+                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                        </Button>
+                                    </PopoverTrigger>
+                                </TooltipTrigger>
+                                {item.name && (
+                                    <TooltipContent>
+                                        <p>{item.name}</p>
+                                    </TooltipContent>
+                                )}
+                            </Tooltip>
+                            <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                <Command shouldFilter={false}>
+                                <CommandInput 
+                                    placeholder="Buscar nombre o código..." 
+                                    value={searchNameQueries[index]}
+                                    onValueChange={(query) => handleSearchQueryChange('name', index, query)}
+                                />
+                                <CommandEmpty>No se encontró la denominación.</CommandEmpty>
+                                <CommandList>
+                                <CommandGroup>
+                                    {filteredNameAccounts.map((account) => (
+                                    <CommandItem
+                                        key={account.name}
+                                        value={account.name}
+                                        onSelect={(currentValue) => {
+                                            handleItemChange(index, 'name', currentValue === item.name ? '' : currentValue);
+                                            togglePopover('name', index, false);
+                                        }}
+                                    >
+                                        <Check
+                                            className={`mr-2 h-4 w-4 ${item.name === account.name ? "opacity-100" : "opacity-0"}`}
+                                        />
+                                        <div className='flex flex-col'>
+                                           <span className='font-bold'>{account.name}</span>
+                                           <span className='text-xs text-muted-foreground'>{account.id}</span>
+                                        </div>
+                                    </CommandItem>
+                                    ))}
+                                </CommandGroup>
+                                </CommandList>
+                                </Command>
+                            </PopoverContent>
+                        </Popover>
                          
                         <Textarea
                             placeholder="Detalle del Rubro"
