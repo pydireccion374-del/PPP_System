@@ -17,6 +17,7 @@ import {
   Edit,
   ArrowUpDown,
   LineChart,
+  Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -152,28 +153,26 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
       )}
 
       <Card>
-        <CardHeader>
-            <div className="flex items-start justify-between gap-4">
-                <div>
-                    <TitleComponent>
-                        Solicitud: {request.id}
-                    </TitleComponent>
-                    <DescriptionComponent>
-                      Solicitado el {format(new Date(request.createdAt), 'dd/MM/yyyy')} por {request.requester.name}
-                    </DescriptionComponent>
-                </div>
-                <div className="flex items-center gap-2 flex-shrink-0">
-                     <Badge variant={getStatusVariant(request.status)} className="text-sm px-3 py-1">
-                        {translateStatus(request.status)}
-                    </Badge>
-                    <PrintRequestButton request={request} />
-                    {showAdminActions && <AdminActions requestId={request.id} currentStatus={request.status} />}
-                </div>
+        <CardHeader className="flex flex-row items-start justify-between gap-4">
+            <div>
+                <TitleComponent>
+                    Solicitud: {request.id} {request.proyecto && `- ${request.proyecto}`}
+                </TitleComponent>
+                <DescriptionComponent>
+                  Solicitado el {format(new Date(request.createdAt), 'dd/MM/yyyy')} por {request.requester.name}
+                </DescriptionComponent>
+            </div>
+            <div className="flex items-center gap-2 flex-shrink-0">
+                 <Badge variant={getStatusVariant(request.status)} className="text-sm px-3 py-1">
+                    {translateStatus(request.status)}
+                </Badge>
+                <PrintRequestButton request={request} />
+                {showAdminActions && <AdminActions requestId={request.id} currentStatus={request.status} />}
             </div>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4">
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
               <div className="flex items-center gap-2">
                 <DollarSign className="size-4 text-muted-foreground" />
                 <div>
@@ -190,10 +189,7 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                   </div>
                 </div>
               )}
-            </div>
-            <Separator />
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-                <div className="flex items-start gap-2">
+               <div className="flex items-start gap-2">
                     <Building className="size-4 text-muted-foreground mt-1" />
                     <div>
                         <div className="font-semibold">Área</div>
@@ -211,20 +207,26 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                 )}
             </div>
             <Separator />
-            <div>
-              <h3 className="font-semibold mb-2 text-base">Justificación</h3>
-              <p className="text-sm text-muted-foreground">{request.justification}</p>
+            <div className="grid md:grid-cols-3 gap-6">
+                <div className="md:col-span-2">
+                    <h3 className="font-semibold mb-2 text-base">Justificación</h3>
+                    <p className="text-sm text-muted-foreground">{request.justification}</p>
+                </div>
+                 {showAiButton && (
+                    <Card className="bg-muted/50">
+                        <CardHeader className="pb-4">
+                            <CardTitle className="font-headline text-base flex items-center gap-2">
+                                <Sparkles className="text-primary size-5" />
+                                Asistente de IA
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <AiSuggestionButton request={request} />
+                        </CardContent>
+                    </Card>
+                )}
             </div>
              
-            {showAiButton && (
-                <>
-                <Separator />
-                <div className="max-w-xs">
-                  <AiSuggestionButton request={request} />
-                </div>
-                </>
-            )}
-
             {request.supportingDocumentationUrls.length > 0 && (
               <div>
                  <Separator />
@@ -243,7 +245,6 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
         </CardContent>
       </Card>
       
-      {/* Full-width cards below the columns */}
        <Card>
         <CardHeader>
           <CardTitle className="font-headline flex items-center gap-2 text-base">

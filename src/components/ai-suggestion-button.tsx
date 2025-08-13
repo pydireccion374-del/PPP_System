@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -64,11 +65,7 @@ export function AiSuggestionButton({ request }: { request: BudgetRequest }) {
   }
 
   return (
-    <Card>
-        <CardHeader>
-            <CardTitle className="font-headline">Asistente de IA</CardTitle>
-        </CardHeader>
-        <CardContent>
+    
             <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
                 <Button variant="outline" className="w-full" onClick={handleGetSuggestion}>
@@ -121,8 +118,6 @@ export function AiSuggestionButton({ request }: { request: BudgetRequest }) {
                 </DialogFooter>
             </DialogContent>
             </Dialog>
-        </CardContent>
-    </Card>
 
   );
 }
