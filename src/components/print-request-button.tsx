@@ -236,15 +236,18 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                 </div>
                  
                  {(request.startDate || request.endDate) && (
-                    <div className="field-group full-width grid grid-cols-2 gap-2">
-                        <div className="field-group">
-                            <div className="field-label">Fecha de Inicio</div>
-                            <div className="field-box">{request.startDate ? format(new Date(request.startDate), 'dd/MM/yyyy') : 'N/A'}</div>
-                        </div>
-                        <div className="field-group">
-                            <div className="field-label">Fecha de Finalización</div>
-                            <div className="field-box">{request.endDate ? format(new Date(request.endDate), 'dd/MM/yyyy') : 'N/A'}</div>
-                        </div>
+                    <div className="field-group full-width">
+                      <div className="field-label">Período de Ejecución</div>
+                       <div className='grid grid-cols-2 gap-2'>
+                          <div className="field-group">
+                              <div className="field-label">Fecha de Inicio</div>
+                              <div className="field-box">{request.startDate ? format(new Date(request.startDate), 'dd/MM/yyyy') : 'N/A'}</div>
+                          </div>
+                          <div className="field-group">
+                              <div className="field-label">Fecha de Finalización</div>
+                              <div className="field-box">{request.endDate ? format(new Date(request.endDate), 'dd/MM/yyyy') : 'N/A'}</div>
+                          </div>
+                       </div>
                     </div>
                  )}
                  
@@ -356,3 +359,5 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     </>
   );
 }
+
+    
