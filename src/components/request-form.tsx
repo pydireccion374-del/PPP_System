@@ -22,7 +22,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send, Check, Loader2 } from 'lucide-react';
+import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send, Check, Loader2, Calendar as CalendarIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { areas, areaDetails, getRequests, getProjectsByArea, getCurrentUser } from '@/lib/data';
 import type { Area, BudgetItem, Project, BudgetRequest, AccountingAccount } from '@/lib/types';
@@ -31,6 +31,11 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { ChevronsUpDown } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from './ui/tooltip';
+import { Calendar } from "@/components/ui/calendar"
+import { format, addDays } from "date-fns"
+import { DateRange } from "react-day-picker"
+import { cn } from '@/lib/utils';
+
 
 const initialState = {
   errors: {},
@@ -71,6 +76,11 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [committedProjectBudget, setCommittedProjectBudget] = useState<number | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   
+  const [date, setDate] = useState<DateRange | undefined>({
+    from: request?.startDate ? new Date(request.startDate) : undefined,
+    to: request?.endDate ? new Date(request.endDate) : undefined,
+  });
+
   const [popoverCodeOpen, setPopoverCodeOpen] = useState<boolean[]>(items.map(() => false));
   const [searchCodeQueries, setSearchCodeQueries] = useState<string[]>(items.map(() => ''));
 
@@ -109,7 +119,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
             .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
         const available = selectedProject.assignedAmount - committedBudget;
         setAvailableProjectBudget(available);
-        setCommittedProjectBudget(committedBudget);
+        setCommittedProjectBudget(committed);
     } else {
         setAvailableProjectBudget(null);
         setCommittedProjectBudget(null);
@@ -259,6 +269,8 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     <TooltipProvider>
     <form action={dispatchFormAction}>
       {isEditing && <input type="hidden" name="requestId" value={request.id} />}
+       <input type="hidden" name="startDate" value={date?.from?.toISOString()} />
+       <input type="hidden" name="endDate" value={date?.to?.toISOString()} />
       <Card>
         <CardHeader>
           <CardTitle className="font-headline">{isEditing ? 'Modificar Solicitud de Presupuesto' : 'Nueva Solicitud de Presupuesto'}</CardTitle>
@@ -295,6 +307,45 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                      {state.errors?.proyecto && <p className="text-destructive text-sm mt-1">{state.errors.proyecto}</p>}
                 </div>
             )}
+            <div className="md:col-span-2">
+                <Label htmlFor="date">Período de Ejecución</Label>
+                <Popover>
+                <PopoverTrigger asChild>
+                    <Button
+                    id="date"
+                    variant={"outline"}
+                    className={cn(
+                        "w-full justify-start text-left font-normal",
+                        !date && "text-muted-foreground"
+                    )}
+                    >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {date?.from ? (
+                        date.to ? (
+                        <>
+                            {format(date.from, "LLL dd, y")} -{" "}
+                            {format(date.to, "LLL dd, y")}
+                        </>
+                        ) : (
+                        format(date.from, "LLL dd, y")
+                        )
+                    ) : (
+                        <span>Seleccione un rango de fechas</span>
+                    )}
+                    </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                    initialFocus
+                    mode="range"
+                    defaultMonth={date?.from}
+                    selected={date}
+                    onSelect={setDate}
+                    numberOfMonths={2}
+                    />
+                </PopoverContent>
+                </Popover>
+            </div>
             {showNoFundsAlert && (
                 <div className="md:col-span-2">
                     <Alert variant="warning">
@@ -433,27 +484,25 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                         </Popover>
                         
                         <Popover open={popoverNameOpen[index]} onOpenChange={(open) => togglePopover('name', index, open)}>
-                             <Tooltip>
+                            <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <PopoverTrigger asChild>
-                                        <Button
-                                            variant="outline"
-                                            role="combobox"
-                                            aria-expanded={popoverNameOpen[index]}
-                                            className="w-full justify-between text-left"
-                                            style={{ display: 'block' }}
-                                            disabled={accountsLoading}
-                                        >
-                                            <span className="truncate">
-                                            {item.name || "Seleccione"}
-                                            </span>
-                                        </Button>
-                                    </PopoverTrigger>
+                                <PopoverTrigger asChild>
+                                    <Button
+                                    variant="outline"
+                                    role="combobox"
+                                    aria-expanded={popoverNameOpen[index]}
+                                    className="w-full justify-between text-left"
+                                    style={{ display: 'block' }}
+                                    disabled={accountsLoading}
+                                    >
+                                    <span className="truncate">{item.name || "Seleccione"}</span>
+                                    </Button>
+                                </PopoverTrigger>
                                 </TooltipTrigger>
-                                 {item.name && (
-                                    <TooltipContent>
-                                        <p>{item.name}</p>
-                                    </TooltipContent>
+                                {item.name && (
+                                <TooltipContent>
+                                    <p>{item.name}</p>
+                                </TooltipContent>
                                 )}
                             </Tooltip>
                             <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
@@ -664,5 +713,3 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     </TooltipProvider>
   );
 }
-
-    

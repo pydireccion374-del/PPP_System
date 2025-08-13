@@ -27,6 +27,8 @@ const requestSchema = z.object({
   amount: z.coerce.number().positive('El monto debe ser positivo.'),
   justification: z.string().min(10, 'La justificación debe tener al menos 10 caracteres.'),
   supportingDocumentationUrls: z.string().optional(), // Mantener este campo opcional por ahora
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
   items: z.string()
     .min(1, 'Se requiere al menos un rubro.')
     .refine(val => {
@@ -148,7 +150,7 @@ export async function createRequest(prevState: any, formData: FormData) {
 
   const { data } = result;
 
-  const newRequest = addRequest(data);
+  const newRequest = addRequest(data as any);
   
   revalidatePath('/requests');
   revalidatePath(`/requests/${newRequest.id}`);

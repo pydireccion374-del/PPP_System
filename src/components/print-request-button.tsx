@@ -105,6 +105,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .grid { display: grid; }
         .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         .gap-x-2 { column-gap: 0.5rem; }
         .gap-y-1 { row-gap: 0.25rem; }
         .gap-2 { gap: 0.5rem; }
@@ -205,7 +206,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             </div>
         </header>
         <main>
-            <div className="grid grid-cols-3 gap-x-2 gap-y-1 mb-2">
+            <div className="grid grid-cols-4 gap-x-2 gap-y-1 mb-2">
                  <div className="field-group">
                     <div className="field-label">ID de Solicitud</div>
                     <div className="field-box">{request.id}</div>
@@ -218,20 +219,35 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                     <div className="field-label">Fecha de Solicitud</div>
                     <div className="field-box">{format(new Date(request.createdAt), 'dd/MM/yyyy')}</div>
                 </div>
-                 <div className="grid grid-cols-2 gap-2 full-width">
-                    <div className="field-group">
+                 <div className="field-group">
+                    <div className="field-label">Gestor del Presupuesto</div>
+                    <div className="field-box">{request.requester.name}</div>
+                </div>
+
+                <div className="field-group full-width grid grid-cols-2 gap-2">
+                     <div className="field-group">
                         <div className="field-label">Área Solicitante</div>
                         <div className="field-box">{request.area}</div>
                     </div>
                      <div className="field-group">
-                        <div className="field-label">Gestor del Presupuesto</div>
-                        <div className="field-box">{request.requester.name}</div>
+                        <div className="field-label">Proyecto</div>
+                        <div className="field-box">{request.proyecto || 'N/A'}</div>
                     </div>
                 </div>
-                 <div className="field-group full-width">
-                    <div className="field-label">Proyecto</div>
-                    <div className="field-box">{request.proyecto || 'N/A'}</div>
-                </div>
+                 
+                 {(request.startDate || request.endDate) && (
+                    <div className="field-group full-width grid grid-cols-2 gap-2">
+                        <div className="field-group">
+                            <div className="field-label">Fecha de Inicio</div>
+                            <div className="field-box">{request.startDate ? format(new Date(request.startDate), 'dd/MM/yyyy') : 'N/A'}</div>
+                        </div>
+                        <div className="field-group">
+                            <div className="field-label">Fecha de Finalización</div>
+                            <div className="field-box">{request.endDate ? format(new Date(request.endDate), 'dd/MM/yyyy') : 'N/A'}</div>
+                        </div>
+                    </div>
+                 )}
+                 
                  <div className="field-group full-width">
                     <div className="field-label">Justificación</div>
                     <div className="field-box" style={{minHeight: '40px'}}>{request.justification}</div>
@@ -340,5 +356,3 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     </>
   );
 }
-
-    

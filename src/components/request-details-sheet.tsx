@@ -18,6 +18,7 @@ import {
   ArrowUpDown,
   LineChart,
   Sparkles,
+  CalendarDays,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -195,6 +196,17 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                         <div className="text-muted-foreground">{request.area}</div>
                     </div>
                 </div>
+                {(request.startDate || request.endDate) && (
+                    <div className="flex items-start gap-2 lg:col-span-2">
+                        <CalendarDays className="size-4 text-muted-foreground mt-1" />
+                        <div>
+                            <div className="font-semibold">Período de Ejecución</div>
+                            <div className="text-muted-foreground">
+                            {request.startDate ? format(new Date(request.startDate), 'dd/MM/yyyy') : 'N/A'} - {request.endDate ? format(new Date(request.endDate), 'dd/MM/yyyy') : 'N/A'}
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
             <Separator />
             <div className="grid md:grid-cols-3 gap-6">
