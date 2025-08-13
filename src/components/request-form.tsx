@@ -589,18 +589,16 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         <Popover open={popoverNameOpen[index]} onOpenChange={(open) => togglePopover('name', index, open)}>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <PopoverTrigger asChild>
-                                        <Button
-                                        variant="outline"
-                                        role="combobox"
-                                        aria-expanded={popoverNameOpen[index]}
-                                        className="w-full justify-between text-left"
-                                        disabled={accountsLoading}
-                                        >
-                                        <span className="truncate">{item.name || "Seleccione"}</span>
-                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                        </Button>
-                                    </PopoverTrigger>
+                                    <Button
+                                    variant="outline"
+                                    role="combobox"
+                                    aria-expanded={popoverNameOpen[index]}
+                                    className="w-full justify-between text-left h-auto"
+                                    disabled={accountsLoading}
+                                    >
+                                    <span className="truncate">{item.name || "Seleccione"}</span>
+                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                    </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
                                     <p>{item.name}</p>
@@ -735,10 +733,10 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                     </div>
                     <div>
                          <div className="font-medium">Antecedentes</div>
-                         <p className="text-sm italic text-muted-foreground mb-2">¿Qué se ha hecho anteriormente con relación a este tema?</p>
                          <Textarea
                             id="antecedentes"
                             name="antecedentes"
+                            placeholder="¿Qué se ha hecho anteriormente con relación a este tema?"
                             rows={3}
                             defaultValue={request?.antecedentes}
                          />
@@ -746,10 +744,10 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                     </div>
                     <div>
                       <div className="font-medium">Vinculación a otros PPP</div>
-                      <p className="text-sm italic text-muted-foreground mb-2">¿Cómo se alinea este proyecto a los Objetivos de Desarrollo Sostenibles (ODS), Estrategia Nacional de Desarrollo (END), Plan de Gobierno, Plan Nacional Plurianual del Sectorial Público (PNPSP), Plan Estratégico Institucional (PEI) u otra política pública vigente?</p>
                       <Textarea
                         id="vinculacionPPP"
                         name="vinculacionPPP"
+                        placeholder="¿Cómo se alinea este proyecto a los Objetivos de Desarrollo Sostenibles (ODS), Estrategia Nacional de Desarrollo (END), Plan de Gobierno, Plan Nacional Plurianual del Sectorial Público (PNPSP), Plan Estratégico Institucional (PEI) u otra política pública vigente?"
                         rows={3}
                         defaultValue={request?.vinculacionPPP}
                       />
@@ -762,10 +760,10 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                     </div>
                     <div>
                       <div className="font-medium">General</div>
-                      <p className="text-sm italic text-muted-foreground mb-2">¿Cuál es la finalidad última de este proyecto?</p>
                       <Textarea
                         id="general"
                         name="general"
+                        placeholder="¿Cuál es la finalidad última de este proyecto?"
                         rows={3}
                         defaultValue={request?.general}
                       />
@@ -773,10 +771,10 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                     </div>
                     <div>
                       <div className="font-medium">Específicos</div>
-                      <p className="text-sm italic text-muted-foreground mb-2">¿Cuáles son las metas concretas y medibles que se pretenden alcanzar?</p>
                       <Textarea
                         id="especificos"
                         name="especificos"
+                        placeholder="¿Cuáles son las metas concretas y medibles que se pretenden alcanzar?"
                         rows={3}
                         defaultValue={request?.especificos}
                       />
