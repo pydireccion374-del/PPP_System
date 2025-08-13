@@ -68,20 +68,11 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
       } else {
         setSelectedProject(null);
       }
-
-      if (!isEditing) {
-        setAvailableProjectBudget(null);
-        setCommittedProjectBudget(null);
-        setShowNoFundsAlert(false);
-      }
     } else {
         setProjects([]);
         setSelectedProject(null);
-        setAvailableProjectBudget(null);
-        setCommittedProjectBudget(null);
-        setShowNoFundsAlert(false);
     }
-  }, [selectedArea, request, isEditing]);
+  }, [selectedArea, isEditing, request?.proyecto]);
 
   useEffect(() => {
     if (selectedProject?.assignedAmount != null) {
@@ -92,16 +83,19 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
         const available = selectedProject.assignedAmount - committedBudget;
         setAvailableProjectBudget(available);
         setCommittedProjectBudget(committedBudget);
-        setShowNoFundsAlert(available <= 0);
     } else {
         setAvailableProjectBudget(null);
         setCommittedProjectBudget(null);
-        setShowNoFundsAlert(false);
     }
-  }, [selectedProject, request?.id, totalAmount]);
+  }, [selectedProject, request?.id, items]);
 
 
   const budgetExceeded = availableProjectBudget != null && totalAmount > availableProjectBudget;
+  
+  useEffect(() => {
+    setShowNoFundsAlert(availableProjectBudget != null && availableProjectBudget <= 0 && !!selectedProject);
+  }, [availableProjectBudget, selectedProject]);
+  
   const [showNoFundsAlert, setShowNoFundsAlert] = useState(false);
 
   useEffect(() => {
@@ -261,7 +255,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                     </Select>
                 </div>
             )}
-             {showNoFundsAlert && selectedProject && (
+            {showNoFundsAlert && (
                 <div className="md:col-span-2">
                     <Alert variant="warning">
                         <AlertTriangle className="h-4 w-4" />
@@ -601,6 +595,8 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 }
 
     
+    
+
     
 
     
