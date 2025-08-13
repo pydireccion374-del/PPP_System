@@ -22,6 +22,7 @@ import { Label } from './ui/label';
 import { Input } from './ui/input';
 import type { BudgetRequest } from '@/lib/types';
 import { Separator } from './ui/separator';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 function SubmitButton({ children }: { children: React.ReactNode }) {
     const { pending } = useFormStatus();
@@ -35,8 +36,8 @@ function SubmitButton({ children }: { children: React.ReactNode }) {
 function ArchiveSubmitButton({ children }: { children: React.ReactNode }) {
     const { pending } = useFormStatus();
     return (
-        <Button type="submit" variant="outline" className="w-full" disabled={pending} aria-disabled={pending}>
-            {pending ? 'Archivando...' : children}
+        <Button type="submit" variant="outline" size="icon" disabled={pending} aria-disabled={pending}>
+            {pending ? <Archive className="animate-spin" /> : children}
         </Button>
     )
 }
@@ -44,8 +45,8 @@ function ArchiveSubmitButton({ children }: { children: React.ReactNode }) {
 function ReviewSubmitButton({ children }: { children: React.ReactNode }) {
     const { pending } = useFormStatus();
     return (
-        <Button type="submit" className="w-full" disabled={pending} aria-disabled={pending}>
-            {pending ? 'Procesando...' : children}
+        <Button type="submit" variant="outline" size="icon" disabled={pending} aria-disabled={pending}>
+            {pending ? <FileSearch className="animate-spin" /> : children}
         </Button>
     )
 }
@@ -64,22 +65,26 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
   const showPrimaryActions = currentStatus === 'Pending' || currentStatus === 'En revisión';
   
   if (isArchived) {
-    return (
-      <p className="text-sm text-muted-foreground">No hay acciones disponibles para una solicitud archivada.</p>
-    );
+    return null;
   }
 
   return (
-    <div className="grid gap-4">
+    <TooltipProvider>
+    <div className="flex items-center gap-2">
       {showPrimaryActions && (
-         <div className="grid gap-2">
+         <>
             {/* Approve Action */}
             <AlertDialog>
-                <AlertDialogTrigger asChild>
-                    <Button className="flex-1 bg-green-600 hover:bg-green-700 text-white">
-                        <CheckCircle2 className="mr-2" /> Aprobar
-                    </Button>
-                </AlertDialogTrigger>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <AlertDialogTrigger asChild>
+                            <Button size="icon" className="bg-green-600 hover:bg-green-700 text-white">
+                                <CheckCircle2 />
+                            </Button>
+                        </AlertDialogTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>Aprobar</TooltipContent>
+                </Tooltip>
                 <AlertDialogContent>
                     <form action={updateRequestStatusAction.bind(null, requestId)}>
                         <input type="hidden" name="status" value="Approved" />
@@ -118,11 +123,16 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
             
             {/* Reject Action */}
             <AlertDialog>
-                 <AlertDialogTrigger asChild>
-                    <Button variant="destructive" className="flex-1">
-                        <XCircle className="mr-2" /> Rechazar
-                    </Button>
-                </AlertDialogTrigger>
+                 <Tooltip>
+                    <TooltipTrigger asChild>
+                        <AlertDialogTrigger asChild>
+                            <Button size="icon" variant="destructive">
+                                <XCircle />
+                            </Button>
+                        </AlertDialogTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>Rechazar</TooltipContent>
+                </Tooltip>
                 <AlertDialogContent>
                     <form action={updateRequestStatusAction.bind(null, requestId)}>
                         <input type="hidden" name="status" value="Rejected" />
@@ -151,11 +161,16 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
             
             {/* Return for Modification Action */}
              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                    <Button variant="outline" className="w-full border-orange-500 text-orange-600 hover:bg-orange-50 hover:text-orange-700">
-                        <ArrowLeftCircle className="mr-2" /> Devolver para Modificación
-                    </Button>
-                </AlertDialogTrigger>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <AlertDialogTrigger asChild>
+                            <Button size="icon" variant="outline" className="border-orange-500 text-orange-600 hover:bg-orange-50 hover:text-orange-700">
+                                <ArrowLeftCircle />
+                            </Button>
+                        </AlertDialogTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>Devolver para Modificación</TooltipContent>
+                </Tooltip>
                 <AlertDialogContent>
                     <form action={updateRequestStatusAction.bind(null, requestId)}>
                          <input type="hidden" name="status" value="Requiere Modificación" />
@@ -181,60 +196,72 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                     </form>
                 </AlertDialogContent>
             </AlertDialog>
-       </div>
+       </>
     )}
         
-      <Separator className="my-2" />
+      <Separator orientation="vertical" className="h-6" />
         
-      <div className='space-y-2'>
-            <Label className="text-muted-foreground">Otras Acciones</Label>
-            
-            {/* Mark as In Review Action */}
-            {currentStatus === 'Pending' && (
-                <form action={updateRequestStatusAction.bind(null, requestId)}>
-                    <input type="hidden" name="status" value="En revisión" />
-                    <input type="hidden" name="comment" value="La solicitud está siendo revisada por un administrador." />
-                    <ReviewSubmitButton>
-                        <FileSearch className="mr-2" /> Marcar como "En revisión"
-                    </ReviewSubmitButton>
-                </form>
-            )}
+        {/* Mark as In Review Action */}
+        {currentStatus === 'Pending' && (
+            <form action={updateRequestStatusAction.bind(null, requestId)}>
+                 <Tooltip>
+                    <TooltipTrigger asChild>
+                        <input type="hidden" name="status" value="En revisión" />
+                        <input type="hidden" name="comment" value="La solicitud está siendo revisada por un administrador." />
+                        <ReviewSubmitButton>
+                            <FileSearch />
+                        </ReviewSubmitButton>
+                    </TooltipTrigger>
+                    <TooltipContent>Marcar como "En revisión"</TooltipContent>
+                </Tooltip>
+            </form>
+        )}
 
-            {/* Archive Action */}
-            {!isArchived && (
-                 <form action={updateRequestStatusAction.bind(null, requestId)} className="mt-2">
-                     <input type="hidden" name="status" value="Archived" />
-                     <input type="hidden" name="comment" value="Solicitud archivada por un administrador." />
-                     <ArchiveSubmitButton>
-                         <Archive className="mr-2" /> Archivar
-                     </ArchiveSubmitButton>
-                 </form>
-            )}
-            
-            {/* Delete Action */}
-             <AlertDialog>
-                <AlertDialogTrigger asChild>
-                    <Button variant="destructive" className="w-full mt-2">
-                        <Trash2 className="mr-2" /> Eliminar Permanentemente
-                    </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                    <form action={deleteRequestAction.bind(null, requestId)}>
-                        <AlertDialogHeader>
-                        <AlertDialogTitle>¿Está absolutamente seguro?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            Esta acción no se puede deshacer. Esto eliminará permanentemente la solicitud
-                            del sistema y no podrá ser recuperada.
-                        </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                        <AlertDialogCancel type="button">Cancelar</AlertDialogCancel>
-                        <DeleteSubmitButton>Sí, eliminar</DeleteSubmitButton>
-                        </AlertDialogFooter>
-                    </form>
-                </AlertDialogContent>
-            </AlertDialog>
-      </div>
+        {/* Archive Action */}
+        {!isArchived && (
+             <form action={updateRequestStatusAction.bind(null, requestId)} className="mt-0">
+                 <Tooltip>
+                    <TooltipTrigger asChild>
+                        <input type="hidden" name="status" value="Archived" />
+                        <input type="hidden" name="comment" value="Solicitud archivada por un administrador." />
+                        <ArchiveSubmitButton>
+                            <Archive />
+                        </ArchiveSubmitButton>
+                     </TooltipTrigger>
+                    <TooltipContent>Archivar</TooltipContent>
+                </Tooltip>
+             </form>
+        )}
+        
+        {/* Delete Action */}
+         <AlertDialog>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="destructive" size="icon">
+                            <Trash2 />
+                        </Button>
+                    </AlertDialogTrigger>
+                </TooltipTrigger>
+                <TooltipContent>Eliminar Permanentemente</TooltipContent>
+            </Tooltip>
+            <AlertDialogContent>
+                <form action={deleteRequestAction.bind(null, requestId)}>
+                    <AlertDialogHeader>
+                    <AlertDialogTitle>¿Está absolutamente seguro?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        Esta acción no se puede deshacer. Esto eliminará permanentemente la solicitud
+                        del sistema y no podrá ser recuperada.
+                    </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                    <AlertDialogCancel type="button">Cancelar</AlertDialogCancel>
+                    <DeleteSubmitButton>Sí, eliminar</DeleteSubmitButton>
+                    </AlertDialogFooter>
+                </form>
+            </AlertDialogContent>
+        </AlertDialog>
     </div>
+    </TooltipProvider>
   );
 }

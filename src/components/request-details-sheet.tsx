@@ -37,7 +37,7 @@ import { AdminActions } from '@/components/admin-actions';
 import { format } from 'date-fns';
 import { useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { getCurrentUser, projects, historicalData } from '@/lib/data';
+import { getCurrentUser, projects } from '@/lib/data';
 import { SheetHeader, SheetTitle, SheetDescription } from './ui/sheet';
 
 type SortConfig = {
@@ -133,16 +133,8 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
 
   return (
     <div className="flex flex-col gap-6 p-1">
-        <HeaderComponent>
-            <TitleComponent className="flex items-center justify-between">
-                <span>Solicitud: {request.id}</span>
-                {(request.status === 'Approved' || request.status === 'Archived') && <PrintRequestButton request={request} />}
-            </TitleComponent>
-            <DescriptionComponent>
-                Detalles de la solicitud de presupuesto.
-            </DescriptionComponent>
-        </HeaderComponent>
-        
+      {/* Remove HeaderComponent and its contents to move title to Card */}
+      
        {canEdit && request.status === 'Requiere Modificación' && (
         <Alert variant="warning">
             <AlertTriangle className="h-4 w-4" />
@@ -160,21 +152,24 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Columna Izquierda */}
+        {/* Main content column */}
         <div className="lg:col-span-2 flex flex-col gap-6">
-          <Card>
-            <CardHeader className="flex flex-row items-start justify-between">
-              <div>
-                <CardTitle className="font-headline flex items-center gap-2 text-xl">
-                    <List className="size-6" /> {request.proyecto || request.area}
-                </CardTitle>
-                <CardDescription>
+           <Card>
+            <CardHeader>
+                <div className="flex items-center justify-between">
+                    <TitleComponent>
+                        Solicitud: {request.id}
+                    </TitleComponent>
+                    <div className="flex items-center gap-2">
+                        <Badge variant={getStatusVariant(request.status)} className="text-sm px-3 py-1">
+                            {translateStatus(request.status)}
+                        </Badge>
+                        {(request.status === 'Approved' || request.status === 'Archived') && <PrintRequestButton request={request} />}
+                    </div>
+                </div>
+                 <DescriptionComponent>
                   Solicitado el {format(new Date(request.createdAt), 'dd/MM/yyyy')} por {request.requester.name}
-                </CardDescription>
-              </div>
-              <Badge variant={getStatusVariant(request.status)} className="text-sm px-3 py-1">
-                {translateStatus(request.status)}
-              </Badge>
+                </DescriptionComponent>
             </CardHeader>
             <CardContent>
               <div className="grid gap-4">
@@ -201,6 +196,15 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                   <h3 className="font-semibold mb-2 text-base">Justificación</h3>
                   <p className="text-sm text-muted-foreground">{request.justification}</p>
                 </div>
+                 {showAdminActions && (
+                    <>
+                      <Separator />
+                      <div>
+                        <h3 className="font-semibold mb-2 text-base">Acciones de Administrador</h3>
+                        <AdminActions requestId={request.id} currentStatus={request.status} />
+                      </div>
+                    </>
+                  )}
                 {request.supportingDocumentationUrls.length > 0 && (
                   <div>
                     <h3 className="font-semibold mb-2 text-base">Documentos de Soporte</h3>
@@ -219,22 +223,13 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
           </Card>
         </div>
 
-        {/* Columna Derecha */}
+        {/* Right Sidebar Column */}
         <div className="lg:col-span-1 flex flex-col gap-6">
-          {showAdminActions && (
-             <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline text-base">Acciones de Administrador</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <AdminActions requestId={request.id} currentStatus={request.status} />
-                </CardContent>
-            </Card>
-           )}
           {showAiButton && <AiSuggestionButton request={request} />}
         </div>
       </div>
       
+      {/* Full-width cards below the columns */}
        <Card>
         <CardHeader>
           <CardTitle className="font-headline flex items-center gap-2 text-base">
