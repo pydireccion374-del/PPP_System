@@ -244,6 +244,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
       </div>
 
        <div className="rounded-lg border">
+        <div className="relative w-full overflow-auto">
           <Table>
           <TableHeader>
               <TableRow>
@@ -304,6 +305,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
               )}
           </TableBody>
           </Table>
+          </div>
       </div>
 
        <div className="flex items-center justify-end space-x-2 py-4">
