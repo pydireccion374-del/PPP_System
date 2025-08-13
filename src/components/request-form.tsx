@@ -71,7 +71,6 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [committedProjectBudget, setCommittedProjectBudget] = useState<number | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [popoverOpen, setPopoverOpen] = useState<boolean[]>(items.map(() => false));
-  const [denominacionPopoverOpen, setDenominacionPopoverOpen] = useState<boolean[]>(items.map(() => false));
   const [searchQueries, setSearchQueries] = useState<string[]>(items.map(() => ''));
 
   useEffect(() => {
@@ -113,7 +112,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   }, [selectedProject, request?.id, items]);
 
 
-  const hasAssignedBudget = !selectedProject || (selectedProject && selectedProject.assignedAmount != null && availableProjectBudget != null && availableProjectBudget > 0);
+  const hasAssignedBudget = !selectedProject || (selectedProject && selectedProject.assignedAmount != null && availableProjectBudget != null && availableProjectBudget >= 0);
   
   useEffect(() => {
     setShowNoFundsAlert(!!selectedProject && (!hasAssignedBudget || (availableProjectBudget !== null && availableProjectBudget <= 0)));
@@ -185,14 +184,12 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const addItem = () => {
     setItems([...items, { accountId: '', name: '', detail: '', quantity: 1, total: 0, unitPrice: 0 }]);
     setPopoverOpen(prev => [...prev, false]);
-    setDenominacionPopoverOpen(prev => [...prev, false]);
     setSearchQueries(prev => [...prev, '']);
   };
 
   const removeItem = (index: number) => {
     setItems(items.filter((_, i) => i !== index));
     setPopoverOpen(popoverOpen.filter((_, i) => i !== index));
-    setDenominacionPopoverOpen(denominacionPopoverOpen.filter((_, i) => i !== index));
     setSearchQueries(searchQueries.filter((_, i) => i !== index));
   };
 
@@ -206,6 +203,9 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
       const newPopoverOpen = items.map(() => false); // Close all
       newPopoverOpen[index] = open;
       setPopoverOpen(newPopoverOpen);
+      if (!open) {
+        handleSearchQueryChange(index, ''); // Reset search on close
+      }
   };
 
   const handleSearchQueryChange = (index: number, query: string) => {
@@ -321,8 +321,10 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                     </div>
                 )}
                 {!accountsLoading && items.map((item, index) => {
+                    const query = searchQueries[index]?.toLowerCase() ?? '';
                     const filteredAccounts = accountingAccounts.filter(account => 
-                        account.name.toLowerCase().includes(searchQueries[index].toLowerCase())
+                        account.id.toLowerCase().includes(query) ||
+                        account.name.toLowerCase().includes(query)
                     );
 
                     return (
@@ -355,12 +357,16 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                 )}
                             </Tooltip>
                             <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                                <Command>
-                                <CommandInput placeholder="Buscar código..." />
-                                <CommandEmpty>No se encontró el código.</CommandEmpty>
+                                <Command shouldFilter={false}>
+                                <CommandInput 
+                                    placeholder="Buscar código o nombre..." 
+                                    value={searchQueries[index]}
+                                    onValueChange={(query) => handleSearchQueryChange(index, query)}
+                                />
+                                <CommandEmpty>No se encontró la cuenta.</CommandEmpty>
                                 <CommandList>
                                 <CommandGroup>
-                                    {accountingAccounts.map((account) => (
+                                    {filteredAccounts.map((account) => (
                                     <CommandItem
                                         key={account.id}
                                         value={account.id}
@@ -372,7 +378,10 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                         <Check
                                             className={`mr-2 h-4 w-4 ${item.accountId === account.id ? "opacity-100" : "opacity-0"}`}
                                         />
-                                        {account.id}
+                                        <div className='flex flex-col'>
+                                           <span className='font-bold'>{account.id}</span>
+                                           <span className='text-xs text-muted-foreground'>{account.name}</span>
+                                        </div>
                                     </CommandItem>
                                     ))}
                                 </CommandGroup>
@@ -567,5 +576,3 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     </TooltipProvider>
   );
 }
-
-    
