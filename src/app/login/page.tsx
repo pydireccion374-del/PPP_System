@@ -24,8 +24,7 @@ export default function LoginPage() {
                     <span className="text-xs font-light tracking-wider text-foreground/90">GOBIERNO DE LA</span>
                     <span className="text-base font-bold tracking-wide text-foreground">REPÚBLICA DOMINICANA</span>
                     <hr className="w-20 my-2 border-t-2 border-red-600" />
-                    <span className="text-base font-bold text-red-600 tracking-wide">MINISTERIO DE</span>
-                    <span className="text-base font-bold text-red-600 tracking-wide">CULTURA</span>
+                    <span className="text-base font-bold text-red-600 tracking-wide">MINISTERIO DE CULTURA</span>
                 </div>
                 <p className="text-sm text-foreground/80 mt-4">Dirección de Planificación y Desarrollo</p>
                 <p className="text-xs text-foreground/70 mt-2">Sistema de Presupuesto</p>
