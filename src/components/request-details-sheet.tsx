@@ -162,95 +162,101 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Columna Izquierda */}
         <div className="lg:col-span-2 flex flex-col gap-6">
-           <Card>
-                <CardHeader className="flex flex-row items-start justify-between">
+          <Card>
+            <CardHeader className="flex flex-row items-start justify-between">
+              <div>
+                <CardTitle className="font-headline flex items-center gap-2 text-xl">
+                    <List className="size-6" /> {request.proyecto || request.area}
+                </CardTitle>
+                <CardDescription>
+                  Solicitado el {format(new Date(request.createdAt), 'dd/MM/yyyy')} por {request.requester.name}
+                </CardDescription>
+              </div>
+              <Badge variant={getStatusVariant(request.status)} className="text-sm px-3 py-1">
+                {translateStatus(request.status)}
+              </Badge>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-4">
+                <div className="grid sm:grid-cols-2 gap-4 text-sm">
+                  <div className="flex items-center gap-2">
+                    <DollarSign className="size-4 text-muted-foreground" />
                     <div>
-                        <CardTitle className="font-headline flex items-center gap-2 text-xl">
-                            <List className="size-6" /> {request.proyecto || request.area}
-                        </CardTitle>
-                        <CardDescription>
-                            Solicitado el {format(new Date(request.createdAt), 'dd/MM/yyyy')} por {request.requester.name}
-                        </CardDescription>
+                      <span className="font-semibold text-base">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.amount)}</span>
+                      <div className="text-xs text-muted-foreground">Solicitado</div>
                     </div>
-                     <Badge variant={getStatusVariant(request.status)} className="text-sm px-3 py-1">
-                        {translateStatus(request.status)}
-                    </Badge>
-                </CardHeader>
-                <CardContent>
-                    <div className="grid gap-4">
-                        <div className="grid sm:grid-cols-2 gap-4 text-sm">
-                            <div className="flex items-center gap-2">
-                                <DollarSign className="size-4 text-muted-foreground" />
-                                <div>
-                                    <span className="font-semibold text-base">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.amount)}</span>
-                                    <div className="text-xs text-muted-foreground">Solicitado</div>
-                                </div>
-                            </div>
-                            {request.assignedAmount != null && (
-                                <div className="flex items-center gap-2">
-                                    <CheckCircle className="size-4 text-green-500" />
-                                    <div>
-                                        <span className="font-semibold text-base">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.assignedAmount)}</span>
-                                        <div className="text-xs text-muted-foreground">Asignado</div>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                         <Separator />
-                        <div>
-                            <h3 className="font-semibold mb-2 text-base">Justificación</h3>
-                            <p className="text-sm text-muted-foreground">{request.justification}</p>
-                        </div>
-                        {request.supportingDocumentationUrls.length > 0 && (
-                            <div>
-                            <h3 className="font-semibold mb-2 text-base">Documentos de Soporte</h3>
-                            <div className="flex flex-col gap-2">
-                                {request.supportingDocumentationUrls.map((url, i) => (
-                                <a href={url} target="_blank" rel="noopener noreferrer" key={i} className="flex items-center gap-2 text-primary hover:underline text-sm">
-                                    <FileText className="size-4" />
-                                    <span>Documento {i + 1}</span>
-                                </a>
-                                ))}
-                            </div>
-                            </div>
-                        )}
-                        <Separator />
-                        <h3 className="font-semibold text-base">Rubros Solicitados</h3>
-                        {request.items && request.items.length > 0 ? (
-                        <div className="rounded-lg border">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead className="text-xs">Código</TableHead>
-                                        <TableHead className="text-xs">
-                                        <SortableHeader column="name" label="Denominación" />
-                                        </TableHead>
-                                        <TableHead className="text-xs">Detalle</TableHead>
-                                        <TableHead className="text-center text-xs">Cant.</TableHead>
-                                        <TableHead className="text-right text-xs">
-                                        <SortableHeader column="total" label="Total (DOP)" />
-                                        </TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {sortedItems.map((item, index) => (
-                                        <TableRow key={index} className="text-sm">
-                                            <TableCell className="font-mono text-xs">{item.accountId}</TableCell>
-                                            <TableCell className="font-medium">{item.name}</TableCell>
-                                            <TableCell>{item.detail}</TableCell>
-                                            <TableCell className="text-center">{item.quantity}</TableCell>
-                                            <TableCell className="text-right">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}</TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </div>
-                    ) : (
-                        <p className="text-muted-foreground text-sm">No se detallaron rubros para esta solicitud.</p>
-                    )}
-                   </div>
-                </CardContent>
-            </Card>
+                  </div>
+                  {request.assignedAmount != null && (
+                    <div className="flex items-center gap-2">
+                      <CheckCircle className="size-4 text-green-500" />
+                      <div>
+                        <span className="font-semibold text-base">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.assignedAmount)}</span>
+                        <div className="text-xs text-muted-foreground">Asignado</div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <Separator />
+                <div>
+                  <h3 className="font-semibold mb-2 text-base">Justificación</h3>
+                  <p className="text-sm text-muted-foreground">{request.justification}</p>
+                </div>
+                {request.supportingDocumentationUrls.length > 0 && (
+                  <div>
+                    <h3 className="font-semibold mb-2 text-base">Documentos de Soporte</h3>
+                    <div className="flex flex-col gap-2">
+                      {request.supportingDocumentationUrls.map((url, i) => (
+                        <a href={url} target="_blank" rel="noopener noreferrer" key={i} className="flex items-center gap-2 text-primary hover:underline text-sm">
+                          <FileText className="size-4" />
+                          <span>Documento {i + 1}</span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+           
+          <Card className="col-span-full">
+            <CardHeader>
+              <CardTitle>Rubros Solicitados</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {request.items && request.items.length > 0 ? (
+                <div className="rounded-lg border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="text-xs">Código</TableHead>
+                        <TableHead className="text-xs">
+                          <SortableHeader column="name" label="Denominación" />
+                        </TableHead>
+                        <TableHead className="text-xs">Detalle</TableHead>
+                        <TableHead className="text-center text-xs">Cant.</TableHead>
+                        <TableHead className="text-right text-xs">
+                          <SortableHeader column="total" label="Total (DOP)" />
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {sortedItems.map((item, index) => (
+                        <TableRow key={index} className="text-sm">
+                          <TableCell className="font-mono text-xs">{item.accountId}</TableCell>
+                          <TableCell className="font-medium">{item.name}</TableCell>
+                          <TableCell>{item.detail}</TableCell>
+                          <TableCell className="text-center">{item.quantity}</TableCell>
+                          <TableCell className="text-right">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              ) : (
+                <p className="text-muted-foreground text-sm">No se detallaron rubros para esta solicitud.</p>
+              )}
+            </CardContent>
+          </Card>
         </div>
 
         {/* Columna Derecha */}
