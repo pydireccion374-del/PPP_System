@@ -62,8 +62,10 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     if (selectedArea) {
       const areaProjects = getProjectsByArea(selectedArea);
       setProjects(areaProjects);
+      setSelectedProject(null); // Reset project when area changes
     } else {
       setProjects([]);
+      setSelectedProject(null);
     }
   }, [selectedArea]);
 
