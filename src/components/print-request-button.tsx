@@ -220,13 +220,15 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                     <div className="field-box">{format(new Date(request.createdAt), 'dd/MM/yyyy')}</div>
                 </div>
 
-                <div className="field-group full-width">
-                    <div className="field-label">Área Solicitante</div>
-                    <div className="field-box">{request.area}</div>
-                </div>
-                 <div className="field-group full-width">
-                    <div className="field-label">Gestor del Presupuesto</div>
-                    <div className="field-box">{request.requester.name}</div>
+                <div className="full-width grid grid-cols-2 gap-x-2">
+                    <div className="field-group">
+                        <div className="field-label">Área Solicitante</div>
+                        <div className="field-box">{request.area}</div>
+                    </div>
+                    <div className="field-group">
+                        <div className="field-label">Gestor del Presupuesto</div>
+                        <div className="field-box">{request.requester.name}</div>
+                    </div>
                 </div>
                 
                  <div className="field-group full-width">
