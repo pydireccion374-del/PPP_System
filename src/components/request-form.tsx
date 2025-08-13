@@ -119,7 +119,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
             .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
         const available = selectedProject.assignedAmount - committedBudget;
         setAvailableProjectBudget(available);
-        setCommittedProjectBudget(committed);
+        setCommittedProjectBudget(committedBudget);
     } else {
         setAvailableProjectBudget(null);
         setCommittedProjectBudget(null);
@@ -486,18 +486,20 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                         <Popover open={popoverNameOpen[index]} onOpenChange={(open) => togglePopover('name', index, open)}>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                <PopoverTrigger asChild>
-                                    <Button
-                                    variant="outline"
-                                    role="combobox"
-                                    aria-expanded={popoverNameOpen[index]}
-                                    className="w-full justify-between text-left"
-                                    style={{ display: 'block' }}
-                                    disabled={accountsLoading}
-                                    >
-                                    <span className="truncate">{item.name || "Seleccione"}</span>
-                                    </Button>
-                                </PopoverTrigger>
+                                    <div className="w-full overflow-hidden">
+                                        <PopoverTrigger asChild>
+                                            <Button
+                                            variant="outline"
+                                            role="combobox"
+                                            aria-expanded={popoverNameOpen[index]}
+                                            className="w-full justify-between text-left"
+                                            disabled={accountsLoading}
+                                            >
+                                            <span className="truncate">{item.name || "Seleccione"}</span>
+                                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                            </Button>
+                                        </PopoverTrigger>
+                                    </div>
                                 </TooltipTrigger>
                                 {item.name && (
                                 <TooltipContent>
