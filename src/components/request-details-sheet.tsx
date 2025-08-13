@@ -164,7 +164,7 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                         <Badge variant={getStatusVariant(request.status)} className="text-sm px-3 py-1">
                             {translateStatus(request.status)}
                         </Badge>
-                        {(request.status === 'Approved' || request.status === 'Archived') && <PrintRequestButton request={request} />}
+                         <PrintRequestButton request={request} />
                     </div>
                 </div>
                  <DescriptionComponent>
@@ -192,6 +192,24 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                   )}
                 </div>
                 <Separator />
+                <div className="grid sm:grid-cols-2 gap-4 text-sm">
+                    <div className="flex items-start gap-2">
+                        <Building className="size-4 text-muted-foreground mt-1" />
+                        <div>
+                            <div className="font-semibold">Área</div>
+                            <div className="text-muted-foreground">{request.area}</div>
+                        </div>
+                    </div>
+                    {request.proyecto && (
+                        <div className="flex items-start gap-2">
+                            <Briefcase className="size-4 text-muted-foreground mt-1" />
+                            <div>
+                                <div className="font-semibold">Proyecto</div>
+                                <div className="text-muted-foreground">{request.proyecto}</div>
+                            </div>
+                        </div>
+                    )}
+                </div>
                 <div>
                   <h3 className="font-semibold mb-2 text-base">Justificación</h3>
                   <p className="text-sm text-muted-foreground">{request.justification}</p>
