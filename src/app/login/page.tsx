@@ -14,10 +14,14 @@ import { Logo } from '@/components/logo';
 export default function LoginPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40">
-        <div className="absolute top-8">
+        <div className="absolute top-8 flex flex-col items-center">
             <Link href="/requests">
               <Logo />
             </Link>
+            <div className="flex flex-col items-center text-center p-2 pt-0">
+                <p className="text-sm text-foreground/80">Dirección de Planificación y Desarrollo</p>
+                <p className="text-xs text-foreground/70 mt-2">Sistema de Presupuesto</p>
+            </div>
         </div>
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
