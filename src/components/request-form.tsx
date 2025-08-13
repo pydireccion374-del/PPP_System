@@ -114,10 +114,11 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 
 
   const budgetExceeded = availableProjectBudget != null && totalAmount > availableProjectBudget;
+  const hasAssignedBudget = !selectedProject || (selectedProject && selectedProject.assignedAmount != null && availableProjectBudget != null && availableProjectBudget > 0);
   
   useEffect(() => {
-    setShowNoFundsAlert(availableProjectBudget != null && availableProjectBudget <= 0 && !!selectedProject);
-  }, [availableProjectBudget, selectedProject]);
+    setShowNoFundsAlert(!!selectedProject && (!hasAssignedBudget || availableProjectBudget <= 0));
+  }, [availableProjectBudget, selectedProject, hasAssignedBudget]);
   
   const [showNoFundsAlert, setShowNoFundsAlert] = useState(false);
 
@@ -276,6 +277,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                           {projects.map(project => <SelectItem key={project.id} value={project.name}>{project.name}</SelectItem>)}
                         </SelectContent>
                     </Select>
+                     {state.errors?.proyecto && <p className="text-destructive text-sm mt-1">{state.errors.proyecto}</p>}
                 </div>
             )}
             {showNoFundsAlert && (
@@ -284,7 +286,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                         <AlertTriangle className="h-4 w-4" />
                         <AlertTitle>Sin Fondos Disponibles</AlertTitle>
                         <AlertDescription>
-                            El proyecto seleccionado no tiene fondos disponibles. Puede continuar, pero la solicitud podría ser rechazada.
+                            El proyecto seleccionado no tiene un presupuesto asignado o no tiene fondos disponibles. No podrá enviar la solicitud hasta que seleccione un proyecto con presupuesto.
                         </AlertDescription>
                     </Alert>
                 </div>
@@ -297,7 +299,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                   <h4 className="font-semibold text-sm">Información del Área</h4>
                   <p className="text-sm">Gestor: <span className="font-normal">{areaDetails[selectedArea].manager.name}</span></p>
                 </div>
-                 {selectedProject && availableProjectBudget != null && (
+                 {selectedProject && selectedProject.assignedAmount != null && (
                     <div className="p-4 bg-muted rounded-lg col-span-1">
                         <h4 className="font-semibold text-sm">Información del Proyecto</h4>
                         <p className="text-sm">Presupuesto Asignado: <span className="font-normal">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount!)}</span></p>
@@ -617,7 +619,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 
         </CardContent>
         <CardFooter>
-          <Button type="submit" disabled={budgetExceeded || accountsLoading}>
+          <Button type="submit" disabled={budgetExceeded || accountsLoading || !hasAssignedBudget}>
             {accountsLoading ? <Loader2 className="mr-2 animate-spin" /> : <Save className="mr-2" />}
             {isEditing ? 'Guardar Cambios y Reenviar' : 'Enviar Solicitud'}
           </Button>

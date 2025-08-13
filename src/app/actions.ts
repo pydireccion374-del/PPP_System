@@ -72,6 +72,13 @@ async function validateAndProcessRequest(formData: FormData) {
   // Validate budget at the project level if a project is selected
   if (proyecto) {
     const selectedProject = projects.find(p => p.name === proyecto);
+     if (!selectedProject || selectedProject.assignedAmount == null) {
+        return {
+            errors: {
+                proyecto: [`El proyecto seleccionado no tiene un presupuesto asignado. No se puede crear la solicitud.`]
+            }
+        }
+    }
     if (selectedProject && selectedProject.assignedAmount != null) {
         const allRequests = getRequests();
         const committedBudgetForProject = allRequests
