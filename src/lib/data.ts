@@ -55,7 +55,7 @@ const areaAcronyms: Record<Area, string> = {
     'Viceministerio de Creatividad y Formación Artística': 'VCFA',
     'Viceministerio de Desarrollo e Investigación Cultural': 'VDIC',
     'Viceministerio de Identidad Cultural y Ciudadanía': 'VICC',
-    'Viceministerio de Industrias Culturales': 'VIC',
+    'Viceministerio de Industrias Culturales': 'VIND',
     'Viceministerio de Patrimonio Cultural': 'VPC',
     'Viceministerio para la Descentralización y Coordinación Territorial': 'VDCT',
 };
@@ -792,7 +792,7 @@ const initialRequests: BudgetRequest[] = [
         ]
     },
     {
-        id: 'VIC-001',
+        id: 'VIND-001',
         area: 'Viceministerio de Industrias Culturales',
         proyecto: 'Feria Nacional de Artesanía FENART',
         amount: 1325000,
