@@ -26,12 +26,6 @@ import { Edit, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Label } from './ui/label';
 import { format } from 'date-fns';
-import {
-  Sheet,
-  SheetContent,
-} from '@/components/ui/sheet';
-import { RequestDetailsSheet } from './request-details-sheet';
-
 
 interface RequestListProps {
   requests: BudgetRequest[];
@@ -45,8 +39,6 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentUser = getCurrentUser();
-
-  const [selectedRequest, setSelectedRequest] = React.useState<BudgetRequest | null>(null);
 
   const statusFilter = searchParams.get('status') || 'all';
   const areaFilter = searchParams.get('area') || 'all';
@@ -270,7 +262,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
                     const canEdit = (request.status === 'Requiere Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin';
                     
                     return (
-                        <TableRow key={request.id} onClick={() => setSelectedRequest(request)} className="cursor-pointer">
+                        <TableRow key={request.id} onClick={() => router.push(`/requests/${request.id}`)} className="cursor-pointer">
                             <TableCell className="font-medium min-w-[120px]">{request.id}</TableCell>
                             <TableCell className="hidden md:table-cell">{request.proyecto || '-'}</TableCell>
                             <TableCell className="hidden lg:table-cell">{request.area}</TableCell>
@@ -290,9 +282,11 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
                             <TableCell>
                               <div className="flex items-center gap-1">
                                 {canEdit && (
-                                <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); router.push(`/requests/edit/${request.id}`)}}>
-                                    <Edit className="h-4 w-4" />
-                                    <span className="sr-only">Modificar Solicitud</span>
+                                <Button asChild variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); router.push(`/requests/edit/${request.id}`)}}>
+                                    <Link href={`/requests/edit/${request.id}`}>
+                                        <Edit className="h-4 w-4" />
+                                        <span className="sr-only">Modificar Solicitud</span>
+                                    </Link>
                                 </Button>
                                 )}
                               </div>
@@ -334,11 +328,6 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
           <ChevronRight className="ml-2" />
         </Button>
       </div>
-      <Sheet open={!!selectedRequest} onOpenChange={(open) => !open && setSelectedRequest(null)}>
-        <SheetContent className="w-full sm:max-w-2xl overflow-y-auto">
-          {selectedRequest && <RequestDetailsSheet request={selectedRequest} />}
-        </SheetContent>
-      </Sheet>
     </div>
   );
 }

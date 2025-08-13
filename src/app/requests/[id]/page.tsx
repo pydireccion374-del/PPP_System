@@ -17,19 +17,7 @@ export default function RequestDetailPage({ params }: { params: { id: string } }
 
   return (
     <div className="max-w-4xl mx-auto">
-        <Card>
-            <CardHeader>
-                <CardTitle>Detalle de la Solicitud</CardTitle>
-            </CardHeader>
-            <CardContent>
-                {/* The main way to see details is via the sheet, but this provides a fallback. */}
-                {/* For a more complete page, we could build out a dedicated layout here. */}
-                {/* Using the sheet component directly isn't ideal but works for this scope. */}
-                 <div className="p-1">
-                    <RequestDetailsSheet request={request} />
-                 </div>
-            </CardContent>
-        </Card>
+      <RequestDetailsSheet request={request} isPage />
     </div>
   );
 }

@@ -30,7 +30,7 @@ import { Separator } from '@/components/ui/separator';
 import { HistoricalChart } from '@/components/historical-chart';
 import type { BudgetItem, BudgetRequest } from '@/lib/types';
 import { AiSuggestionButton } from '@/components/ai-suggestion-button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { PrintRequestButton } from '@/components/print-request-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AdminActions } from '@/components/admin-actions';
@@ -45,7 +45,7 @@ type SortConfig = {
   direction: 'ascending' | 'descending';
 };
 
-export function RequestDetailsSheet({ request }: { request: BudgetRequest }) {
+export function RequestDetailsSheet({ request, isPage = false }: { request: BudgetRequest, isPage?: boolean }) {
   const currentUser = getCurrentUser();
   const [sortConfig, setSortConfig] = useState<SortConfig>({ key: null, direction: 'ascending' });
 
@@ -125,17 +125,22 @@ export function RequestDetailsSheet({ request }: { request: BudgetRequest }) {
     </Button>
   );
 
+  const HeaderComponent = isPage ? CardHeader : SheetHeader;
+  const TitleComponent = isPage ? CardTitle : SheetTitle;
+  const DescriptionComponent = isPage ? CardDescription : SheetDescription;
+
+
   return (
     <div className="flex flex-col gap-6 p-1">
-        <SheetHeader>
-            <SheetTitle className="flex items-center justify-between">
+        <HeaderComponent>
+            <TitleComponent className="flex items-center justify-between">
                 <span>Solicitud: {request.id}</span>
                 {(request.status === 'Approved' || request.status === 'Archived') && <PrintRequestButton request={request} />}
-            </SheetTitle>
-            <SheetDescription>
+            </TitleComponent>
+            <DescriptionComponent>
                 Detalles de la solicitud de presupuesto.
-            </SheetDescription>
-        </SheetHeader>
+            </DescriptionComponent>
+        </HeaderComponent>
         
        {canEdit && request.status === 'Requiere Modificación' && (
         <Alert variant="warning">
