@@ -15,6 +15,7 @@ import {
   AlertTriangle,
   Edit,
   ArrowUpDown,
+  LineChart,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -158,8 +159,10 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
         </Alert>
       )}
 
-      <div className="grid gap-6">
-        <Card>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Columna Izquierda */}
+        <div className="lg:col-span-2 flex flex-col gap-6">
+          <Card>
             <CardHeader className="flex flex-row items-start justify-between">
               <div>
                 <CardTitle className="font-headline text-xl">{request.proyecto || request.area}</CardTitle>
@@ -198,7 +201,7 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                         <Briefcase className="size-4 text-muted-foreground" />
                         <span>{request.proyecto}</span>
                     </div>
-                )}
+                 )}
                  <div className="flex items-center gap-2">
                     <UserIcon className="size-4 text-muted-foreground" />
                     <span>{request.requester.name}</span>
@@ -224,21 +227,7 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
               )}
             </CardContent>
           </Card>
-        
-        <div className="flex flex-col gap-6">
           
-          {showAdminActions && (
-             <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline text-base">Acciones de Administrador</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <AdminActions requestId={request.id} currentStatus={request.status} />
-                </CardContent>
-            </Card>
-           )}
-          {showAiButton && <AiSuggestionButton request={request} />}
-
            <Card>
                 <CardHeader>
                     <CardTitle className="font-headline flex items-center gap-2 text-base">
@@ -280,7 +269,22 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                    )}
                 </CardContent>
             </Card>
-          
+        </div>
+
+        {/* Columna Derecha */}
+        <div className="lg:col-span-1 flex flex-col gap-6">
+          {showAdminActions && (
+             <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline text-base">Acciones de Administrador</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <AdminActions requestId={request.id} currentStatus={request.status} />
+                </CardContent>
+            </Card>
+           )}
+          {showAiButton && <AiSuggestionButton request={request} />}
+
           <Card>
             <CardHeader>
               <CardTitle className="font-headline flex items-center gap-2 text-base">
@@ -325,9 +329,11 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
 
            <Card>
             <CardHeader>
-              <CardTitle className="font-headline text-base">Datos Históricos</CardTitle>
+              <CardTitle className="font-headline flex items-center gap-2 text-base">
+                <LineChart className="size-5" /> Datos Históricos
+              </CardTitle>
               <CardDescription className="text-sm">
-                Comparación de presupuesto para {request.proyecto || request.area}
+                Comparación para {request.proyecto || request.area}
               </CardDescription>
             </CardHeader>
             <CardContent>
