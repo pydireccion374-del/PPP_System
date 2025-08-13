@@ -28,6 +28,7 @@ const requestSchema = z.object({
   poaProduct: z.string().optional(),
   amount: z.coerce.number().positive('El monto debe ser positivo.'),
   justification: z.string().min(10, 'La justificación debe tener al menos 10 caracteres.'),
+  antecedentes: z.string().optional(),
   supportingDocumentationUrls: z.string().optional(),
   startDate: z.string().min(1, 'La fecha de inicio es requerida.'),
   endDate: z.string().min(1, 'La fecha de finalización es requerida.'),

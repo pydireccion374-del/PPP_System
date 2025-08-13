@@ -19,6 +19,7 @@ import {
   LineChart,
   Sparkles,
   CalendarDays,
+  FileQuestion,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -243,9 +244,21 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
             </div>
             <Separator />
             <div className="grid md:grid-cols-3 gap-6">
-                <div className="md:col-span-3">
-                    <h3 className="font-semibold mb-2 text-base">Justificación</h3>
-                    <p className="text-sm text-muted-foreground">{request.justification}</p>
+                <div className="md:col-span-3 space-y-4">
+                    <div>
+                        <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
+                            <FileQuestion className="size-5" /> Justificación
+                        </h3>
+                        <p className="text-sm text-muted-foreground">{request.justification}</p>
+                    </div>
+                     {request.antecedentes && (
+                        <div>
+                           <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
+                                <FileQuestion className="size-5" /> Antecedentes
+                            </h3>
+                            <p className="text-sm text-muted-foreground">{request.antecedentes}</p>
+                        </div>
+                    )}
                 </div>
             </div>
              

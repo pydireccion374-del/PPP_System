@@ -28,6 +28,7 @@ export type BudgetRequest = {
   assignedAmount?: number;
   currency: 'DOP';
   justification: string;
+  antecedentes?: string;
   requester: User;
   createdAt: string;
   startDate?: string;

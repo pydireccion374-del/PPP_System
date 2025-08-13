@@ -777,6 +777,7 @@ const initialRequests: BudgetRequest[] = [
         assignedAmount: 1675000,
         currency: 'DOP',
         justification: 'Presupuesto ajustado para la logística del Desfile Nacional de Carnaval, enfocándose en elementos esenciales para asegurar la viabilidad del evento con un presupuesto reducido. Cubre principalmente el alquiler de sonido y la contratación de jurados y presentadores, que son cruciales para el desarrollo del desfile.',
+        antecedentes: 'El año pasado, el evento se realizó con un presupuesto mayor, pero este año se han optimizado los costos sin sacrificar la calidad del desfile. Se cuenta con la experiencia previa para una ejecución eficiente.',
         requester: users.charlie,
         createdAt: '2024-08-15T10:00:00Z',
         startDate: '2024-09-01T00:00:00Z',

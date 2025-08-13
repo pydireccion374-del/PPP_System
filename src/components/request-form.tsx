@@ -338,7 +338,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                 </Button>
                             </PopoverTrigger>
-                            <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                            <PopoverContent className="w-[--radix-popover-trigger-width] p-0" side="bottom">
                                 <Command>
                                     <CommandInput 
                                         placeholder="Buscar producto POA..."
@@ -724,17 +724,30 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
           )}
 
 
-          <div>
-            <Label htmlFor="justification">Justificación</Label>
-            <Textarea
-              id="justification"
-              name="justification"
-              placeholder="Proporcione una razón detallada para esta solicitud..."
-              required
-              rows={5}
-              defaultValue={request?.justification}
-            />
-            {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification}</p>}
+          <div className="space-y-4">
+            <div>
+                <Label htmlFor="justification">Justificación</Label>
+                <Textarea
+                id="justification"
+                name="justification"
+                placeholder="¿Por qué queremos lograr esto?"
+                required
+                rows={5}
+                defaultValue={request?.justification}
+                />
+                {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification}</p>}
+            </div>
+             <div>
+                <Label htmlFor="antecedentes">Antecedentes</Label>
+                <Textarea
+                id="antecedentes"
+                name="antecedentes"
+                placeholder="¿Qué se ha hecho anteriormente con relación a este tema?"
+                rows={5}
+                defaultValue={request?.antecedentes}
+                />
+                {state.errors?.antecedentes && <p className="text-destructive text-sm mt-1">{state.errors.antecedentes}</p>}
+            </div>
           </div>
           <div>
             <Label htmlFor="supportingDocumentation">
@@ -814,5 +827,3 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
     </TooltipProvider>
   );
 }
-
-    
