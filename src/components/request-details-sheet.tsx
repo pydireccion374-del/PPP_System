@@ -217,42 +217,8 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
               </div>
             </CardContent>
           </Card>
-          
-           <Card>
-            <CardHeader>
-              <CardTitle className="font-headline flex items-center gap-2 text-base">
-                <Hash className="size-5" /> Rubros Solicitados
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-               <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead><SortableHeader column="accountId" label="Código" /></TableHead>
-                    <TableHead><SortableHeader column="name" label="Denominación" /></TableHead>
-                    <TableHead><SortableHeader column="detail" label="Detalle" /></TableHead>
-                    <TableHead className="text-center"><SortableHeader column="quantity" label="Cant."/></TableHead>
-                    <TableHead className="text-right"><SortableHeader column="unitPrice" label="Precio Unit." className="justify-end"/></TableHead>
-                    <TableHead className="text-right"><SortableHeader column="total" label="Total" className="justify-end"/></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {sortedItems.map((item, index) => (
-                    <TableRow key={index}>
-                      <TableCell className="text-xs">{item.accountId}</TableCell>
-                      <TableCell>{item.name}</TableCell>
-                      <TableCell>{item.detail}</TableCell>
-                      <TableCell className="text-center">{item.quantity}</TableCell>
-                      <TableCell className="text-right">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.unitPrice)}</TableCell>
-                      <TableCell className="text-right font-medium">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
 
-           <Card>
+          <Card>
             <CardHeader>
               <CardTitle className="font-headline flex items-center gap-2 text-base">
                 <MessageSquare className="size-5" /> Comentarios e Historial
@@ -310,6 +276,40 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
           {showAiButton && <AiSuggestionButton request={request} />}
         </div>
       </div>
+      
+       <Card>
+        <CardHeader>
+          <CardTitle className="font-headline flex items-center gap-2 text-base">
+            <Hash className="size-5" /> Rubros Solicitados
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+           <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead><SortableHeader column="accountId" label="Código" /></TableHead>
+                <TableHead><SortableHeader column="name" label="Denominación" /></TableHead>
+                <TableHead><SortableHeader column="detail" label="Detalle" /></TableHead>
+                <TableHead className="text-center"><SortableHeader column="quantity" label="Cant."/></TableHead>
+                <TableHead className="text-right"><SortableHeader column="unitPrice" label="Precio Unit." className="justify-end"/></TableHead>
+                <TableHead className="text-right"><SortableHeader column="total" label="Total" className="justify-end"/></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {sortedItems.map((item, index) => (
+                <TableRow key={index}>
+                  <TableCell className="text-xs">{item.accountId}</TableCell>
+                  <TableCell>{item.name}</TableCell>
+                  <TableCell>{item.detail}</TableCell>
+                  <TableCell className="text-center">{item.quantity}</TableCell>
+                  <TableCell className="text-right">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.unitPrice)}</TableCell>
+                  <TableCell className="text-right font-medium">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </div>
   );
 }
