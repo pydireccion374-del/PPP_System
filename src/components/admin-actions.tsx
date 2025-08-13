@@ -204,10 +204,10 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
         {/* Mark as In Review Action */}
         {currentStatus === 'Pending' && (
             <form action={updateRequestStatusAction.bind(null, requestId)}>
+                <input type="hidden" name="status" value="En revisión" />
+                <input type="hidden" name="comment" value="La solicitud está siendo revisada por un administrador." />
                  <Tooltip>
                     <TooltipTrigger asChild>
-                        <input type="hidden" name="status" value="En revisión" />
-                        <input type="hidden" name="comment" value="La solicitud está siendo revisada por un administrador." />
                         <ReviewSubmitButton>
                             <FileSearch />
                         </ReviewSubmitButton>
@@ -220,10 +220,10 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
         {/* Archive Action */}
         {!isArchived && (
              <form action={updateRequestStatusAction.bind(null, requestId)} className="mt-0">
+                <input type="hidden" name="status" value="Archived" />
+                <input type="hidden" name="comment" value="Solicitud archivada por un administrador." />
                  <Tooltip>
                     <TooltipTrigger asChild>
-                        <input type="hidden" name="status" value="Archived" />
-                        <input type="hidden" name="comment" value="Solicitud archivada por un administrador." />
                         <ArchiveSubmitButton>
                             <Archive />
                         </ArchiveSubmitButton>
