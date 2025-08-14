@@ -84,7 +84,8 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
   const [searchCodeQueries, setSearchCodeQueries] = useState<string[]>(items.map(() => ''));
 
   const [popoverNameOpen, setPopoverNameOpen] = useState<boolean[]>(items.map(() => false));
-  const [searchNameQueries, setSearchNameQueries] = useState<string[]>(items.map(() => ''));
+  const [searchNameQueries, setSearchNameQueries] = useState<string[]>(items.map((item) => item.name));
+
 
   const [poaProductPopoverOpen, setPoaProductPopoverOpen] = useState(false);
   const [selectedPoaProduct, setSelectedPoaProduct] = useState(request?.poaProduct || '');
@@ -169,9 +170,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
 
     if (field === 'quantity' || field === 'unitPrice') {
         let numValue = Number(value) || 0;
-        if(field === 'unitPrice'){
-            numValue = Math.floor(numValue); // Ensure unitPrice is an integer
-        }
+        
         if (field === 'quantity') item.quantity = numValue;
         if (field === 'unitPrice') item.unitPrice = numValue;
     }
@@ -239,8 +238,8 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
           const newPopoverOpen = items.map(() => false);
           newPopoverOpen[index] = open;
           setPopoverNameOpen(newPopoverOpen);
-          if (!open) {
-            handleSearchQueryChange('name', index, '');
+          if (!open) { // When closing, set item name from search query
+            handleItemChange(index, 'name', searchNameQueries[index]);
           }
       }
   };
@@ -374,7 +373,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                 <CommandItem
                                                     key={project.id}
                                                     value={project.name}
-                                                    onSelect={() => {
+                                                    onSelect={(currentValue) => {
                                                         setSelectedPoaProduct(project.name === selectedPoaProduct ? "" : project.name)
                                                         setPoaProductPopoverOpen(false)
                                                     }}
@@ -598,7 +597,6 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                     aria-expanded={popoverCodeOpen[index]}
                                                     className="w-full justify-between"
                                                     onClick={() => item.accountId && copyToClipboard(item.accountId)}
-                                                    disabled={accountsLoading}
                                                     >
                                                     <span className="truncate">
                                                         {item.accountId || "Seleccione"}
@@ -655,7 +653,6 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                 role="combobox"
                                                 aria-expanded={popoverNameOpen[index]}
                                                 className="w-full justify-between text-left h-auto"
-                                                disabled={accountsLoading}
                                                 >
                                                 <span className="truncate">{item.name || "Seleccione"}</span>
                                                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -709,7 +706,6 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                             handleItemChange(index, 'detail', e.target.value);
                                             handleAutoGrow(e);
                                         }}
-                                        disabled={accountsLoading}
                                     />
 
                                     <Input 
@@ -720,7 +716,6 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                         min="1"
                                         required
                                         className="text-center"
-                                        disabled={accountsLoading}
                                     />
                                     <Input 
                                         type="number" 
@@ -731,18 +726,17 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                         step="1"
                                         required
                                         className="text-right"
-                                        disabled={accountsLoading}
                                     />
                                     <div className="text-right font-medium pt-2">
                                         {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}
                                     </div>
-                                    <Button variant="ghost" size="icon" onClick={() => removeItem(index)} type="button" disabled={accountsLoading}>
+                                    <Button variant="ghost" size="icon" onClick={() => removeItem(index)} type="button">
                                         <Trash2 className="h-4 w-4 text-destructive" />
                                     </Button>
                                 </div>
                             )})}
                         </div>
-                        <Button variant="outline" size="sm" onClick={addItem} className="mt-4" type="button" disabled={accountsLoading}>
+                        <Button variant="outline" size="sm" onClick={addItem} className="mt-4" type="button">
                             <Plus className="mr-2 h-4 w-4" /> Añadir Rubro
                         </Button>
                         {state.errors?.items && (
@@ -935,7 +929,6 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                     aria-expanded={popoverCodeOpen[index]}
                                                     className="w-full justify-between"
                                                     onClick={() => item.accountId && copyToClipboard(item.accountId)}
-                                                    disabled={accountsLoading}
                                                     >
                                                     <span className="truncate">
                                                         {item.accountId || "Seleccione"}
@@ -992,7 +985,6 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                 role="combobox"
                                                 aria-expanded={popoverNameOpen[index]}
                                                 className="w-full justify-between text-left h-auto"
-                                                disabled={accountsLoading}
                                                 >
                                                 <span className="truncate">{item.name || "Seleccione"}</span>
                                                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -1046,7 +1038,6 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                             handleItemChange(index, 'detail', e.target.value);
                                             handleAutoGrow(e);
                                         }}
-                                        disabled={accountsLoading}
                                     />
 
                                     <Input 
@@ -1057,7 +1048,6 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                         min="1"
                                         required
                                         className="text-center"
-                                        disabled={accountsLoading}
                                     />
                                     <Input 
                                         type="number" 
@@ -1068,18 +1058,17 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                         step="1"
                                         required
                                         className="text-right"
-                                        disabled={accountsLoading}
                                     />
                                     <div className="text-right font-medium pt-2">
                                         {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}
                                     </div>
-                                    <Button variant="ghost" size="icon" onClick={() => removeItem(index)} type="button" disabled={accountsLoading}>
+                                    <Button variant="ghost" size="icon" onClick={() => removeItem(index)} type="button">
                                         <Trash2 className="h-4 w-4 text-destructive" />
                                     </Button>
                                 </div>
                             )})}
                         </div>
-                        <Button variant="outline" size="sm" onClick={addItem} className="mt-4" type="button" disabled={accountsLoading}>
+                        <Button variant="outline" size="sm" onClick={addItem} className="mt-4" type="button">
                             <Plus className="mr-2 h-4 w-4" /> Añadir Rubro
                         </Button>
                         {state.errors?.items && (
@@ -1184,8 +1173,8 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
 
         </CardContent>
         <CardFooter>
-          <Button type="submit" disabled={accountsLoading}>
-            {accountsLoading ? <Loader2 className="mr-2 animate-spin" /> : <Save className="mr-2" />}
+          <Button type="submit">
+            <Save className="mr-2" />
             {isEditing ? 'Guardar Cambios y Reenviar' : 'Enviar Solicitud'}
           </Button>
         </CardFooter>
