@@ -35,6 +35,7 @@ const requestSchema = z.object({
   especificos: z.string().optional(),
   actividades: z.string().optional(),
   modeloIntervencion: z.string().optional(),
+  alcance: z.string().optional(),
   supportingDocumentationUrls: z.string().optional(),
   startDate: z.string().min(1, 'La fecha de inicio es requerida.'),
   endDate: z.string().min(1, 'La fecha de finalización es requerida.'),

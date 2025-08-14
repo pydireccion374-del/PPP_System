@@ -568,6 +568,21 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                        {state.errors?.modeloIntervencion && <p className="text-destructive text-sm mt-1">{state.errors.modeloIntervencion as string}</p>}
                     </div>
                     <Separator />
+                    <div className="text-center">
+                        <div className="font-medium">Alcance</div>
+                        <p className="text-sm italic text-muted-foreground mb-2">¿A qué población vamos a impactar, en qué área geográfica? ¿Cuáles son los productos más importantes que vamos a generar [informes, listados, proyectos de ley, eventos, etc.]?</p>
+                    </div>
+                    <div>
+                         <Textarea
+                            id="alcance"
+                            name="alcance"
+                            placeholder="Describa el alcance del proyecto..."
+                            rows={3}
+                            defaultValue={request?.alcance}
+                         />
+                         {state.errors?.alcance && <p className="text-destructive text-sm mt-1">{state.errors.alcance}</p>}
+                    </div>
+                    <Separator />
                      <div className="text-center">
                         <div className="font-medium">Componentes y sus costos</div>
                         <p className="text-sm italic text-muted-foreground mb-2">¿Qué aspectos necesitas tomar en cuenta para la ejecución del proyecto?</p>

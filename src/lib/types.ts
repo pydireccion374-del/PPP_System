@@ -35,6 +35,7 @@ export type BudgetRequest = {
   especificos?: string;
   actividades?: string;
   modeloIntervencion?: string;
+  alcance?: string;
   requester: User;
   createdAt: string;
   startDate?: string;

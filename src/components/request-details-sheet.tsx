@@ -24,6 +24,7 @@ import {
   Target,
   Activity,
   Wrench,
+  Users,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -309,6 +310,14 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                                 <Wrench className="size-5" /> Modelo de Intervención
                             </h3>
                             <p className="text-sm text-muted-foreground">{request.modeloIntervencion}</p>
+                        </div>
+                    )}
+                    {request.alcance && (
+                        <div>
+                           <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
+                                <Users className="size-5" /> Alcance
+                            </h3>
+                            <p className="text-sm text-muted-foreground">{request.alcance}</p>
                         </div>
                     )}
                 </div>
