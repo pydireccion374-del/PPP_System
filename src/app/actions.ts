@@ -26,7 +26,7 @@ const MilestoneItemSchema = z.object({
     endDate: z.string().min(1, "La fecha de finalización es requerida."),
 });
 
-const requestSchema = z.object({
+const baseRequestSchema = z.object({
   area: z.custom<string>(val => areas.includes(val as any), {
     message: "Área inválida.",
   }),
@@ -69,7 +69,13 @@ const requestSchema = z.object({
     }, 'Se requiere al menos un rubro con todos los campos válidos.'),
   milestones: z.string().optional(), // JSON string of milestones
   offSchedule: z.boolean().optional(),
-}).superRefine((data, ctx) => {
+});
+
+
+const createOrUpdateRequestSchema = baseRequestSchema.merge(z.object({
+  requestId: z.string().optional(),
+  status: z.enum(['En revisión', 'Archived']).optional(),
+})).superRefine((data, ctx) => {
     if (data.offSchedule) {
         if (!data.projectName || data.projectName.trim().length === 0) {
             ctx.addIssue({
@@ -89,17 +95,11 @@ const requestSchema = z.object({
     }
 });
 
-
-const createOrUpdateRequestSchema = requestSchema.merge(z.object({
-  requestId: z.string().optional(),
-  status: z.enum(['En revisión', 'Archived']).optional(),
-}));
-
 async function validateAndProcessRequest(formData: FormData) {
   const rawData = Object.fromEntries(formData.entries());
   
   // Handle checkbox value for offSchedule
-  rawData.offSchedule = rawData.offSchedule === 'true';
+  rawData.offSchedule = rawData.offSchedule === 'on';
 
   if (rawData.proyecto === '__none__' || !rawData.proyecto) {
     rawData.proyecto = undefined;
@@ -171,17 +171,19 @@ async function validateAndProcessRequest(formData: FormData) {
     if (milestonesJson) {
         try {
             const parsedMilestones = JSON.parse(milestonesJson);
-            const validatedMilestones = z.array(MilestoneItemSchema).safeParse(parsedMilestones);
-            if (!validatedMilestones.success) {
-                const milestoneErrors = validatedMilestones.error.errors.map((err, index) => {
-                    const path = err.path.join('.');
-                    return `Hito #${index + 1} (${path}): ${err.message}`;
-                }).join('\n');
-                return {
-                    errors: { milestones: [milestoneErrors || "Formato de hitos inválido."] }
-                };
+            if (parsedMilestones && parsedMilestones.length > 0) {
+              const validatedMilestones = z.array(MilestoneItemSchema).safeParse(parsedMilestones);
+              if (!validatedMilestones.success) {
+                  const milestoneErrors = validatedMilestones.error.errors.map((err, index) => {
+                      const path = err.path.join('.');
+                      return `Hito #${index + 1} (${path}): ${err.message}`;
+                  }).join('\n');
+                  return {
+                      errors: { milestones: [milestoneErrors || "Formato de hitos inválido."] }
+                  };
+              }
+              milestones = validatedMilestones.data;
             }
-            milestones = validatedMilestones.data;
         } catch (e) {
             return {
                 errors: { milestones: ["Formato de hitos inválido."] }
