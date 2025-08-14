@@ -1,6 +1,6 @@
 
 
-import { PlusCircle, CheckCircle, Hourglass, XCircle, Files, FileSearch, BadgeCheck, AlertCircle, DollarSign, CalendarOff } from 'lucide-react';
+import { PlusCircle, CheckCircle, Hourglass, XCircle, Files, FileSearch, BadgeCheck, AlertCircle, DollarSign, CalendarOff, Wrench } from 'lucide-react';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
@@ -100,7 +100,7 @@ export default function RequestsPage() {
         </Card>
        </div>
        
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total Solicitudes</CardTitle>
@@ -135,6 +135,15 @@ export default function RequestsPage() {
             </CardHeader>
             <CardContent>
                 <div className="text-2xl font-bold text-gray-500">{pendingRequestsCount}</div>
+            </CardContent>
+        </Card>
+         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Modificación</CardTitle>
+                <Wrench className="h-6 w-6 text-orange-500" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold text-orange-500">{modificationRequestsCount}</div>
             </CardContent>
         </Card>
         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
