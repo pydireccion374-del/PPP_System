@@ -25,7 +25,7 @@ import { Button } from '@/components/ui/button';
 import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send, Check, Loader2, Calendar as CalendarIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { areas, areaDetails, getRequests, getProjectsByArea, getCurrentUser, projects as allProjects } from '@/lib/data';
-import type { Area, BudgetItem, Project, BudgetRequest, AccountingAccount, MilestoneItem } from '@/lib/types';
+import type { Area, BudgetItem, Project, BudgetRequest, AccountingAccount, MilestoneItem, User } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
@@ -56,6 +56,8 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
   const { toast } = useToast();
 
   const currentUser = getCurrentUser();
+  const supervisors = Object.values(areaDetails).map(detail => detail.manager);
+  const uniqueSupervisors = Array.from(new Map(supervisors.map(s => [s.email, s])).values());
 
   const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
   const [accountsLoading, setAccountsLoading] = useState(true);
@@ -557,11 +559,11 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                        {state.errors?.especificos && <p className="text-destructive text-sm mt-1">{state.errors.especificos as string}</p>}
                     </div>
                     <Separator />
-                     <div className="text-center">
+                    <div className="text-center">
                       <div className="font-medium">Estrategia</div>
                       <p className="text-sm italic text-muted-foreground mb-2">¿Cómo lo vamos a lograr?</p>
                     </div>
-                     <div>
+                    <div>
                       <Label htmlFor="actividades">Actividades</Label>
                       <Textarea
                         id="actividades"
@@ -588,7 +590,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         <div className="font-medium">Componentes y sus costos</div>
                         <p className="text-sm italic text-muted-foreground mb-2">¿Qué aspectos necesitas tomar en cuenta para la ejecución del proyecto?</p>
                     </div>
-                    <div>
+                     <div>
                         <h3 className="text-lg font-medium mb-2">Rubros del Presupuesto</h3>
                         <div className="space-y-4">
                             <div className="grid grid-cols-[1.5fr_2fr_2fr_1fr_1.2fr_1.4fr_auto] gap-2 items-center text-sm font-medium text-muted-foreground px-1">
@@ -868,38 +870,41 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         <div className="font-medium">Estructura de Gobernabilidad</div>
                          <p className="text-sm italic text-muted-foreground mb-2">¿Con quién lo vamos a lograr?</p>
                     </div>
-                     <div>
-                      <Label htmlFor="responsable">Responsable</Label>
-                      <Textarea
-                        id="responsable"
-                        name="responsable"
-                        placeholder="¿Cuál es el área que estará ejecutando este proyecto?"
-                        rows={3}
-                        defaultValue={request?.responsable}
-                      />
-                       {state.errors?.responsable && <p className="text-destructive text-sm mt-1">{state.errors.responsable as string}</p>}
-                    </div>
-                    <div>
-                      <Label htmlFor="supervisor">Supervisor</Label>
-                      <Textarea
-                        id="supervisor"
-                        name="supervisor"
-                        placeholder="¿Quién supervisa y reporta avances sobre este proyecto?"
-                        rows={3}
-                        defaultValue={request?.supervisor}
-                      />
-                       {state.errors?.supervisor && <p className="text-destructive text-sm mt-1">{state.errors.supervisor as string}</p>}
-                    </div>
-                    <div>
-                      <Label htmlFor="areasInvolucradas">Áreas involucradas</Label>
-                      <Textarea
-                        id="areasInvolucradas"
-                        name="areasInvolucradas"
-                        placeholder="¿Qué otras áreas de la institución se involucran en este proyecto?"
-                        rows={3}
-                        defaultValue={request?.areasInvolucradas}
-                      />
-                       {state.errors?.areasInvolucradas && <p className="text-destructive text-sm mt-1">{state.errors.areasInvolucradas as string}</p>}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <Label htmlFor="responsable">Responsable</Label>
+                            <Select name="responsable" defaultValue={request?.responsable}>
+                                <SelectTrigger id="responsable">
+                                    <SelectValue placeholder="¿Cuál es el área que estará ejecutando este proyecto?" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {areas.map(area => <SelectItem key={area} value={area}>{area}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                            {state.errors?.responsable && <p className="text-destructive text-sm mt-1">{state.errors.responsable as string}</p>}
+                        </div>
+                        <div>
+                            <Label htmlFor="supervisor">Supervisor</Label>
+                            <Select name="supervisor" defaultValue={request?.supervisor}>
+                                <SelectTrigger id="supervisor">
+                                    <SelectValue placeholder="¿Quién supervisa y reporta avances sobre este proyecto?" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {uniqueSupervisors.map(user => <SelectItem key={user.email} value={user.name}>{user.name}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                            {state.errors?.supervisor && <p className="text-destructive text-sm mt-1">{state.errors.supervisor as string}</p>}
+                        </div>
+                        <div>
+                            <Label htmlFor="areasInvolucradas">Áreas involucradas</Label>
+                             <Input
+                                id="areasInvolucradas"
+                                name="areasInvolucradas"
+                                placeholder="¿Qué otras áreas de la institución se involucran en este proyecto?"
+                                defaultValue={request?.areasInvolucradas}
+                            />
+                            {state.errors?.areasInvolucradas && <p className="text-destructive text-sm mt-1">{state.errors.areasInvolucradas as string}</p>}
+                        </div>
                     </div>
                 </>
              ) : (
