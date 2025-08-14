@@ -560,30 +560,30 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                     </div>
                     <Separator />
                     <div className="text-center">
-                      <div className="font-medium">Estrategia</div>
-                      <p className="text-sm italic text-muted-foreground mb-2">¿Cómo lo vamos a lograr?</p>
+                        <div className="font-medium">Estrategia</div>
+                        <p className="text-sm italic text-muted-foreground mb-2">¿Cómo lo vamos a lograr?</p>
                     </div>
                     <div>
-                      <Label htmlFor="actividades">Actividades</Label>
-                      <Textarea
-                        id="actividades"
-                        name="actividades"
-                        placeholder="¿Qué es lo que vamos a hacer para conseguir los objetivos? [Ejemplo: Desarrollar capacidades en los artistas, proyectos de ley, proveer recursos, remodelaciones, formación, promoción, manifestaciones culturales, etc.)."
-                        rows={3}
-                        defaultValue={request?.actividades}
-                      />
-                       {state.errors?.actividades && <p className="text-destructive text-sm mt-1">{state.errors.actividades as string}</p>}
+                        <Label htmlFor="actividades">Actividades</Label>
+                        <Textarea
+                            id="actividades"
+                            name="actividades"
+                            placeholder="¿Qué es lo que vamos a hacer para conseguir los objetivos? [Ejemplo: Desarrollar capacidades en los artistas, proyectos de ley, proveer recursos, remodelaciones, formación, promoción, manifestaciones culturales, etc.)."
+                            rows={3}
+                            defaultValue={request?.actividades}
+                        />
+                        {state.errors?.actividades && <p className="text-destructive text-sm mt-1">{state.errors.actividades as string}</p>}
                     </div>
                     <div>
-                      <Label htmlFor="modeloIntervencion">Modelo de Intervención</Label>
-                      <Textarea
-                        id="modeloIntervencion"
-                        name="modeloIntervencion"
-                        placeholder="¿Cuáles son las herramientas que vamos a utilizar para ejecutar el proyecto? [Ejemplo: asistencia técnica, donaciones, cursos, talleres, acuerdos interinstitucionales, eventos culturales, etc.]."
-                        rows={3}
-                        defaultValue={request?.modeloIntervencion}
-                      />
-                       {state.errors?.modeloIntervencion && <p className="text-destructive text-sm mt-1">{state.errors.modeloIntervencion as string}</p>}
+                        <Label htmlFor="modeloIntervencion">Modelo de Intervención</Label>
+                        <Textarea
+                            id="modeloIntervencion"
+                            name="modeloIntervencion"
+                            placeholder="¿Cuáles son las herramientas que vamos a utilizar para ejecutar el proyecto? [Ejemplo: asistencia técnica, donaciones, cursos, talleres, acuerdos interinstitucionales, eventos culturales, etc.]."
+                            rows={3}
+                            defaultValue={request?.modeloIntervencion}
+                        />
+                        {state.errors?.modeloIntervencion && <p className="text-destructive text-sm mt-1">{state.errors.modeloIntervencion as string}</p>}
                     </div>
                     <Separator />
                     <div className="text-center">
@@ -866,16 +866,17 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         )}
                     </div>
                     <Separator />
-                     <div className="text-center">
+                    <div className="text-center">
                         <div className="font-medium">Estructura de Gobernabilidad</div>
-                         <p className="text-sm italic text-muted-foreground mb-2">¿Con quién lo vamos a lograr?</p>
+                        <p className="text-sm italic text-muted-foreground mb-2">¿Con quién lo vamos a lograr?</p>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="space-y-4">
                         <div>
                             <Label htmlFor="responsable">Responsable</Label>
+                            <p className="text-sm text-muted-foreground mb-1">¿Cuál es el área que estará ejecutando este proyecto?</p>
                             <Select name="responsable" defaultValue={request?.responsable}>
                                 <SelectTrigger id="responsable">
-                                    <SelectValue placeholder="¿Cuál es el área que estará ejecutando este proyecto?" />
+                                    <SelectValue placeholder="Seleccione una opción" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {areas.map(area => <SelectItem key={area} value={area}>{area}</SelectItem>)}
@@ -885,9 +886,10 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         </div>
                         <div>
                             <Label htmlFor="supervisor">Supervisor</Label>
+                            <p className="text-sm text-muted-foreground mb-1">¿Quién supervisa y reporta avances sobre este proyecto?</p>
                             <Select name="supervisor" defaultValue={request?.supervisor}>
                                 <SelectTrigger id="supervisor">
-                                    <SelectValue placeholder="¿Quién supervisa y reporta avances sobre este proyecto?" />
+                                    <SelectValue placeholder="Seleccione una opción" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {uniqueSupervisors.map(user => <SelectItem key={user.email} value={user.name}>{user.name}</SelectItem>)}
@@ -897,10 +899,11 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         </div>
                         <div>
                             <Label htmlFor="areasInvolucradas">Áreas involucradas</Label>
+                            <p className="text-sm text-muted-foreground mb-1">¿Qué otras áreas de la institución se involucran en este proyecto?</p>
                              <Input
                                 id="areasInvolucradas"
                                 name="areasInvolucradas"
-                                placeholder="¿Qué otras áreas de la institución se involucran en este proyecto?"
+                                placeholder="Liste otras áreas..."
                                 defaultValue={request?.areasInvolucradas}
                             />
                             {state.errors?.areasInvolucradas && <p className="text-destructive text-sm mt-1">{state.errors.areasInvolucradas as string}</p>}
@@ -1255,3 +1258,5 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
     </TooltipProvider>
   );
 }
+
+    
