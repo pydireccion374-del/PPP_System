@@ -26,6 +26,9 @@ import {
   Wrench,
   Users,
   CalendarCheck,
+  Building2,
+  Eye,
+  Handshake,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -342,6 +345,45 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
         </CardContent>
       </Card>
 
+      {(request.responsable || request.supervisor || request.areasInvolucradas) && (
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline flex items-center gap-2 text-base">
+                    <Handshake className="size-5" /> Estructura de Gobernabilidad
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {request.responsable && (
+                    <div className="flex items-start gap-2">
+                        <Building2 className="size-4 text-muted-foreground mt-1" />
+                        <div>
+                            <div className="font-semibold">Responsable</div>
+                            <div className="text-muted-foreground text-sm">{request.responsable}</div>
+                        </div>
+                    </div>
+                )}
+                {request.supervisor && (
+                    <div className="flex items-start gap-2">
+                        <Eye className="size-4 text-muted-foreground mt-1" />
+                        <div>
+                            <div className="font-semibold">Supervisor</div>
+                            <div className="text-muted-foreground text-sm">{request.supervisor}</div>
+                        </div>
+                    </div>
+                )}
+                 {request.areasInvolucradas && (
+                    <div className="flex items-start gap-2">
+                        <Users className="size-4 text-muted-foreground mt-1" />
+                        <div>
+                            <div className="font-semibold">Áreas Involucradas</div>
+                            <div className="text-muted-foreground text-sm">{request.areasInvolucradas}</div>
+                        </div>
+                    </div>
+                )}
+            </CardContent>
+        </Card>
+      )}
+
       {request.milestones && request.milestones.length > 0 && (
         <Card>
             <CardHeader>
@@ -430,5 +472,3 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
     </div>
   );
 }
-
-    

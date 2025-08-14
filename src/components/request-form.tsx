@@ -507,9 +507,9 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         <div className="font-medium">Justificación</div>
                         <p className="text-sm italic text-muted-foreground mb-2">¿Por qué queremos lograr esto?</p>
                     </div>
-                     <div>
-                         <Label htmlFor="antecedentes">Antecedentes</Label>
-                         <Textarea
+                    <div>
+                        <Label htmlFor="antecedentes">Antecedentes</Label>
+                        <Textarea
                             id="antecedentes"
                             name="antecedentes"
                             placeholder="¿Qué se ha hecho anteriormente con relación a este tema?"
@@ -582,74 +582,6 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         defaultValue={request?.modeloIntervencion}
                       />
                        {state.errors?.modeloIntervencion && <p className="text-destructive text-sm mt-1">{state.errors.modeloIntervencion as string}</p>}
-                    </div>
-                    <Separator />
-                    <div className="text-center">
-                        <div className="font-medium">Alcance</div>
-                         <p className="text-sm italic text-muted-foreground mb-2">¿A qué población vamos a impactar, en qué área geográfica? 
-¿Cuáles son los productos más importantes que vamos a generar [informes, listados, proyectos de ley, eventos, etc.]?</p>
-                    </div>
-                    <div>
-                         <Textarea
-                            id="alcance"
-                            name="alcance"
-                            placeholder="Describa el alcance del proyecto..."
-                            rows={3}
-                            defaultValue={request?.alcance}
-                         />
-                         {state.errors?.alcance && <p className="text-destructive text-sm mt-1">{state.errors.alcance}</p>}
-                    </div>
-                    <Separator />
-                     <div className="text-center">
-                        <div className="font-medium">Hitos y Cronograma</div>
-                         <p className="text-sm italic text-muted-foreground mb-2">¿Cuáles son las actividades de mayor impacto que se ejecutarán en el marco de este proyecto? ¿Cuándo se ejecutarán?</p>
-                    </div>
-                    <div>
-                        <div className="space-y-4">
-                            <div className="grid grid-cols-[2fr_1fr_1fr_auto] gap-2 items-center text-sm font-medium text-muted-foreground px-1">
-                                <div>Actividad</div>
-                                <div className="text-center">Fecha de Inicio</div>
-                                <div className="text-center">Fecha de Finalización</div>
-                                <div></div>
-                            </div>
-                            {milestones.map((milestone, index) => (
-                                <div key={index} className="grid grid-cols-[2fr_1fr_1fr_auto] gap-2 items-start">
-                                    <Textarea
-                                        placeholder="Describir actividad o hito"
-                                        value={milestone.activity}
-                                        rows={1}
-                                        className="resize-none overflow-hidden"
-                                        onChange={(e) => {
-                                            handleMilestoneChange(index, 'activity', e.target.value);
-                                            handleAutoGrow(e);
-                                        }}
-                                    />
-                                    <Input
-                                        type="date"
-                                        value={milestone.startDate}
-                                        onChange={(e) => handleMilestoneChange(index, 'startDate', e.target.value)}
-                                        className="text-center"
-                                    />
-                                    <Input
-                                        type="date"
-                                        value={milestone.endDate}
-                                        onChange={(e) => handleMilestoneChange(index, 'endDate', e.target.value)}
-                                        className="text-center"
-                                    />
-                                    <Button variant="ghost" size="icon" onClick={() => removeMilestone(index)} type="button">
-                                        <Trash2 className="h-4 w-4 text-destructive" />
-                                    </Button>
-                                </div>
-                            ))}
-                        </div>
-                        <Button variant="outline" size="sm" onClick={addMilestone} className="mt-4" type="button">
-                            <Plus className="mr-2 h-4 w-4" /> Añadir Hito
-                        </Button>
-                         {state.errors?.milestones && (
-                            <div className="text-destructive text-sm mt-2">
-                                {Array.isArray(state.errors.milestones) ? state.errors.milestones.map((error, i) => <div key={i}>{error}</div>) : state.errors.milestones}
-                            </div>
-                        )}
                     </div>
                     <Separator />
                     <div className="text-center">
@@ -863,6 +795,112 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                             </div>
                         )}
                     </div>
+                    <Separator />
+                    <div className="text-center">
+                        <div className="font-medium">Alcance</div>
+                         <p className="text-sm italic text-muted-foreground mb-2">¿A qué población vamos a impactar, en qué área geográfica? 
+¿Cuáles son los productos más importantes que vamos a generar [informes, listados, proyectos de ley, eventos, etc.]?</p>
+                    </div>
+                    <div>
+                         <Textarea
+                            id="alcance"
+                            name="alcance"
+                            placeholder="Describa el alcance del proyecto..."
+                            rows={3}
+                            defaultValue={request?.alcance}
+                         />
+                         {state.errors?.alcance && <p className="text-destructive text-sm mt-1">{state.errors.alcance}</p>}
+                    </div>
+                    <Separator />
+                     <div className="text-center">
+                        <div className="font-medium">Hitos y Cronograma</div>
+                         <p className="text-sm italic text-muted-foreground mb-2">¿Cuáles son las actividades de mayor impacto que se ejecutarán en el marco de este proyecto? ¿Cuándo se ejecutarán?</p>
+                    </div>
+                    <div>
+                        <div className="space-y-4">
+                            <div className="grid grid-cols-[2fr_1fr_1fr_auto] gap-2 items-center text-sm font-medium text-muted-foreground px-1">
+                                <div>Actividad</div>
+                                <div className="text-center">Fecha de Inicio</div>
+                                <div className="text-center">Fecha de Finalización</div>
+                                <div></div>
+                            </div>
+                            {milestones.map((milestone, index) => (
+                                <div key={index} className="grid grid-cols-[2fr_1fr_1fr_auto] gap-2 items-start">
+                                    <Textarea
+                                        placeholder="Describir actividad o hito"
+                                        value={milestone.activity}
+                                        rows={1}
+                                        className="resize-none overflow-hidden"
+                                        onChange={(e) => {
+                                            handleMilestoneChange(index, 'activity', e.target.value);
+                                            handleAutoGrow(e);
+                                        }}
+                                    />
+                                    <Input
+                                        type="date"
+                                        value={milestone.startDate}
+                                        onChange={(e) => handleMilestoneChange(index, 'startDate', e.target.value)}
+                                        className="text-center"
+                                    />
+                                    <Input
+                                        type="date"
+                                        value={milestone.endDate}
+                                        onChange={(e) => handleMilestoneChange(index, 'endDate', e.target.value)}
+                                        className="text-center"
+                                    />
+                                    <Button variant="ghost" size="icon" onClick={() => removeMilestone(index)} type="button">
+                                        <Trash2 className="h-4 w-4 text-destructive" />
+                                    </Button>
+                                </div>
+                            ))}
+                        </div>
+                        <Button variant="outline" size="sm" onClick={addMilestone} className="mt-4" type="button">
+                            <Plus className="mr-2 h-4 w-4" /> Añadir Hito
+                        </Button>
+                         {state.errors?.milestones && (
+                            <div className="text-destructive text-sm mt-2">
+                                {Array.isArray(state.errors.milestones) ? state.errors.milestones.map((error, i) => <div key={i}>{error}</div>) : state.errors.milestones}
+                            </div>
+                        )}
+                    </div>
+                    <Separator />
+                     <div className="text-center">
+                        <div className="font-medium">Estructura de Gobernabilidad</div>
+                         <p className="text-sm italic text-muted-foreground mb-2">¿Con quién lo vamos a lograr?</p>
+                    </div>
+                     <div>
+                      <Label htmlFor="responsable">Responsable</Label>
+                      <Textarea
+                        id="responsable"
+                        name="responsable"
+                        placeholder="¿Cuál es el área que estará ejecutando este proyecto?"
+                        rows={3}
+                        defaultValue={request?.responsable}
+                      />
+                       {state.errors?.responsable && <p className="text-destructive text-sm mt-1">{state.errors.responsable as string}</p>}
+                    </div>
+                    <div>
+                      <Label htmlFor="supervisor">Supervisor</Label>
+                      <Textarea
+                        id="supervisor"
+                        name="supervisor"
+                        placeholder="¿Quién supervisa y reporta avances sobre este proyecto?"
+                        rows={3}
+                        defaultValue={request?.supervisor}
+                      />
+                       {state.errors?.supervisor && <p className="text-destructive text-sm mt-1">{state.errors.supervisor as string}</p>}
+                    </div>
+                    <div>
+                      <Label htmlFor="areasInvolucradas">Áreas involucradas</Label>
+                      <Textarea
+                        id="areasInvolucradas"
+                        name="areasInvolucradas"
+                        placeholder="¿Qué otras áreas de la institución se involucran en este proyecto?"
+                        rows={3}
+                        defaultValue={request?.areasInvolucradas}
+                      />
+                       {state.errors?.areasInvolucradas && <p className="text-destructive text-sm mt-1">{state.errors.areasInvolucradas as string}</p>}
+                    </div>
                 </>
              ) : (
                 <>
@@ -871,24 +909,26 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         <Textarea
                         id="justification"
                         name="justification"
-                        placeholder="¿Por qué queremos lograr esto?"
+                        placeholder="Proporcione una razón clara para la solicitud del presupuesto."
                         required
                         rows={3}
                         defaultValue={request?.justification}
                         />
                         {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification}</p>}
                     </div>
-                     <div>
-                        <Label htmlFor="antecedentes">Antecedentes</Label>
-                        <Textarea
-                        id="antecedentes"
-                        name="antecedentes"
-                        placeholder="¿Qué se ha hecho anteriormente con relación a este tema?"
-                        rows={3}
-                        defaultValue={request?.antecedentes}
-                        />
-                        {state.errors?.antecedentes && <p className="text-destructive text-sm mt-1">{state.errors.antecedentes}</p>}
-                    </div>
+                     {isOffSchedule && (
+                         <div>
+                            <Label htmlFor="antecedentes">Antecedentes</Label>
+                            <Textarea
+                            id="antecedentes"
+                            name="antecedentes"
+                            placeholder="¿Qué se ha hecho anteriormente con relación a este tema?"
+                            rows={3}
+                            defaultValue={request?.antecedentes}
+                            />
+                            {state.errors?.antecedentes && <p className="text-destructive text-sm mt-1">{state.errors.antecedentes}</p>}
+                        </div>
+                    )}
                     <div>
                         <h3 className="text-lg font-medium mb-2">Rubros del Presupuesto</h3>
                         <div className="space-y-4">
