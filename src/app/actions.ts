@@ -16,7 +16,7 @@ const BudgetItemSchema = z.object({
   name: z.string().min(1, "La denominación es requerida."),
   detail: z.string().optional(),
   quantity: z.coerce.number().min(1, "La cantidad debe ser al menos 1."),
-  unitPrice: z.coerce.number().min(0, "El precio unitario debe ser 0 o mayor.").int("El precio unitario debe ser un número entero."),
+  unitPrice: z.coerce.number().min(0, "El precio unitario debe ser 0 o mayor."),
   total: z.coerce.number(),
 });
 
@@ -53,16 +53,10 @@ const baseRequestSchema = z.object({
     .min(1, 'Se requiere al menos un rubro.')
     .refine(val => {
         try {
-            const items = JSON.parse(val);
-            if (!Array.isArray(items) || items.length === 0) return false;
-            // Check if every item has the required fields filled
-            return items.every(item => 
-                item.accountId && 
-                item.name && 
-                item.quantity >= 1 && 
-                item.unitPrice >= 0 &&
-                accountingAccounts.some(acc => acc.id === item.accountId) // Check if accountId is valid
-            );
+            const parsedItems = JSON.parse(val);
+            if (!Array.isArray(parsedItems) || parsedItems.length === 0) return false;
+            // Use the schema to validate each item
+            return z.array(BudgetItemSchema).safeParse(parsedItems).success;
         } catch {
             return false;
         }
@@ -307,5 +301,3 @@ export async function getAiSuggestion(justification: string, supportingDocumenta
         return { error: "No se pudo obtener la sugerencia de IA." };
     }
 }
-
-    

@@ -184,7 +184,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
     if (field === 'quantity' || field === 'unitPrice') {
         let numValue = Number(value) || 0;
         if(field === 'unitPrice'){
-            numValue = Math.floor(numValue);
+            numValue = Math.floor(numValue); // Ensure unitPrice is an integer
         }
         if (field === 'quantity') item.quantity = numValue;
         if (field === 'unitPrice') item.unitPrice = numValue;
@@ -390,9 +390,9 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                 <CommandItem
                                                     key={project.id}
                                                     value={project.name}
-                                                    onSelect={() => {
-                                                        setSelectedPoaProduct(project.name);
-                                                        setPoaProductPopoverOpen(false);
+                                                    onSelect={(currentValue) => {
+                                                        setSelectedPoaProduct(project.name === selectedPoaProduct ? "" : project.name)
+                                                        setPoaProductPopoverOpen(false)
                                                     }}
                                                 >
                                                     <Check
@@ -512,6 +512,16 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                     <div className="text-center">
                         <div className="font-medium">Justificación</div>
                         <p className="text-sm italic text-muted-foreground mb-2">¿Por qué queremos lograr esto?</p>
+                    </div>
+                    <div>
+                      <Textarea
+                        id="justification"
+                        name="justification"
+                        placeholder="¿Cuál es la finalidad última de este proyecto?"
+                        rows={2}
+                        defaultValue={request?.justification}
+                      />
+                       {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification as string}</p>}
                     </div>
                     <div>
                         <Textarea
