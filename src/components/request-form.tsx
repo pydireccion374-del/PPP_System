@@ -80,11 +80,6 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
   const [committedProjectBudget, setCommittedProjectBudget] = useState<number | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   
-  const [date, setDate] = useState<DateRange | undefined>({
-    from: request?.startDate ? new Date(request.startDate) : undefined,
-    to: request?.endDate ? new Date(request.endDate) : undefined,
-  });
-
   const [popoverCodeOpen, setPopoverCodeOpen] = useState<boolean[]>(items.map(() => false));
   const [searchCodeQueries, setSearchCodeQueries] = useState<string[]>(items.map(() => ''));
 
@@ -285,8 +280,6 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
     <TooltipProvider>
     <form action={dispatchFormAction}>
       {isEditing && <input type="hidden" name="requestId" value={request.id} />}
-       <input type="hidden" name="startDate" value={date?.from?.toISOString() || ''} />
-       <input type="hidden" name="endDate" value={date?.to?.toISOString() || ''} />
        <input type="hidden" name="offSchedule" value={String(isOffSchedule)} />
       <Card>
         <CardHeader>
@@ -381,7 +374,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                 <CommandItem
                                                     key={project.id}
                                                     value={project.name}
-                                                    onSelect={(currentValue) => {
+                                                    onSelect={() => {
                                                         setSelectedPoaProduct(project.name === selectedPoaProduct ? "" : project.name)
                                                         setPoaProductPopoverOpen(false)
                                                     }}
@@ -421,45 +414,17 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
             )}
 
 
-            <div className="md:col-span-2">
-                <Label htmlFor="date">Período de Ejecución (Requerido)</Label>
-                <Popover>
-                <PopoverTrigger asChild>
-                    <Button
-                    id="date"
-                    variant={"outline"}
-                    className={cn(
-                        "w-full justify-start text-left font-normal",
-                        !date && "text-muted-foreground"
-                    )}
-                    >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {date?.from ? (
-                        date.to ? (
-                        <>
-                            {format(date.from, "LLL dd, y")} -{" "}
-                            {format(date.to, "LLL dd, y")}
-                        </>
-                        ) : (
-                        format(date.from, "LLL dd, y")
-                        )
-                    ) : (
-                        <span>Seleccione un rango de fechas</span>
-                    )}
-                    </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start" side="bottom">
-                    <Calendar
-                    initialFocus
-                    mode="range"
-                    defaultMonth={date?.from}
-                    selected={date}
-                    onSelect={setDate}
-                    numberOfMonths={2}
-                    />
-                </PopoverContent>
-                </Popover>
-                 {(state.errors?.startDate || state.errors?.endDate) && <p className="text-destructive text-sm mt-1">{ (state.errors.startDate || state.errors.endDate) as any }</p>}
+            <div className="md:col-span-2 grid md:grid-cols-2 gap-4">
+               <div>
+                  <Label htmlFor="startDate">Fecha de Inicio</Label>
+                   <Input type="date" id="startDate" name="startDate" defaultValue={request?.startDate ? format(new Date(request.startDate), 'yyyy-MM-dd') : ''} required />
+                   {state.errors?.startDate && <p className="text-destructive text-sm mt-1">{state.errors.startDate as string}</p>}
+                </div>
+                 <div>
+                    <Label htmlFor="endDate">Fecha de Finalización</Label>
+                    <Input type="date" id="endDate" name="endDate" defaultValue={request?.endDate ? format(new Date(request.endDate), 'yyyy-MM-dd') : ''} required />
+                    {state.errors?.endDate && <p className="text-destructive text-sm mt-1">{state.errors.endDate as string}</p>}
+                </div>
             </div>
 
           </div>

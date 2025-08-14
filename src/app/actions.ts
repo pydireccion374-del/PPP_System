@@ -196,6 +196,8 @@ async function validateAndProcessRequest(formData: FormData) {
   
   const requestData = {
     ...rest,
+    startDate: rest.startDate,
+    endDate: rest.endDate,
     area: area as any,
     proyecto: rest.offSchedule ? undefined : proyecto,
     projectName: rest.offSchedule ? projectName : undefined,
