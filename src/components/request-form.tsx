@@ -390,7 +390,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                 <CommandItem
                                                     key={project.id}
                                                     value={project.name}
-                                                    onSelect={(currentValue) => {
+                                                    onSelect={() => {
                                                         setSelectedPoaProduct(project.name === selectedPoaProduct ? "" : project.name)
                                                         setPoaProductPopoverOpen(false)
                                                     }}
@@ -470,17 +470,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                 </Popover>
                  {(state.errors?.startDate || state.errors?.endDate) && <p className="text-destructive text-sm mt-1">{ (state.errors.startDate || state.errors.endDate) as any }</p>}
             </div>
-            {showNoFundsAlert && !isOffSchedule && (
-                <div className="md:col-span-2">
-                    <Alert variant="warning">
-                        <AlertTriangle className="h-4 w-4" />
-                        <AlertTitle>Sin Fondos Disponibles</AlertTitle>
-                        <AlertDescription>
-                            El proyecto seleccionado no tiene un presupuesto asignado o no tiene fondos disponibles. No podrá enviar la solicitud hasta que seleccione un proyecto con presupuesto.
-                        </AlertDescription>
-                    </Alert>
-                </div>
-            )}
+
           </div>
           
             {selectedArea && (
@@ -1144,7 +1134,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
           </div>
           
 
-          {selectedArea && (
+          
              <div className="p-4 bg-muted rounded-lg text-right">
                 <p className="text-sm font-medium">Monto Total Solicitado:</p>
                 <p className="text-2xl font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAmount)}</p>
@@ -1155,7 +1145,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                     </>
                 )}
              </div>
-          )}
+          
 
           {currentAvailableBudget !== null && currentAvailableBudget < 0 && !isOffSchedule && (
              <Alert variant="destructive">
@@ -1243,7 +1233,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
 
         </CardContent>
         <CardFooter>
-          <Button type="submit" disabled={(!isOffSchedule && currentAvailableBudget !== null && currentAvailableBudget < 0) || accountsLoading || (!isOffSchedule && !hasAssignedBudget)}>
+          <Button type="submit" disabled={accountsLoading}>
             {accountsLoading ? <Loader2 className="mr-2 animate-spin" /> : <Save className="mr-2" />}
             {isEditing ? 'Guardar Cambios y Reenviar' : 'Enviar Solicitud'}
           </Button>
