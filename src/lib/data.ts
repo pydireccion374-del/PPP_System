@@ -449,7 +449,7 @@ export const accountingAccounts: AccountingAccount[] = [
     { id: '2.4.4.6.01', name: 'Equipo de tracción' },
     { id: '2.4.4.7.01', name: 'Equipo de elevación' },
     { id: '2.4.4.8.01', name: 'Otros equipos de transporte' },
-    { id: '2.4.5.1.01', name: 'Maquinaria y equipo agropecuario' },
+    { id: '2.6.5.1.01', name: 'Maquinaria y equipo agropecuario' },
     { id: '2.4.5.2.01', name: 'Maquinaria y equipo industrial' },
     { id: '2.4.5.2.02', name: 'Maquinaria y equipo para el tratamiento y suministro de agua' },
     { id: '2.4.5.3.01', name: 'Maquinaria y equipo de construcción' },
