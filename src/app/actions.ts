@@ -12,7 +12,7 @@ import type { BudgetItem, BudgetRequest, MilestoneItem } from '@/lib/types';
 import { accountingAccounts } from '@/lib/data';
 
 const BudgetItemSchema = z.object({
-  accountId: z.string().min(1, "El auxiliar es requerido."),
+  accountId: z.string().optional(),
   name: z.string().min(1, "La denominación es requerida."),
   detail: z.string().optional(),
   quantity: z.coerce.number().min(1, "La cantidad debe ser al menos 1."),
