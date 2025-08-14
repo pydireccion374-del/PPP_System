@@ -44,6 +44,7 @@ export type BudgetRequest = {
   supportingDocumentationUrls: string[];
   comments: Comment[];
   items: BudgetItem[];
+  milestones?: MilestoneItem[];
   offSchedule?: boolean;
 };
 
@@ -80,6 +81,12 @@ export type BudgetItem = {
   total: number;
 };
 
+export type MilestoneItem = {
+    activity: string;
+    startDate: string;
+    endDate: string;
+};
+
 export type AccountingAccount = {
     id: string;
     name: string;
@@ -95,5 +102,3 @@ export type Project = {
 export type EditRequestData = Omit<BudgetRequest, 'id' | 'createdAt' | 'comments' | 'requester' | 'currency'> & {
   status?: 'En revisión' | 'Archived';
 };
-
-    

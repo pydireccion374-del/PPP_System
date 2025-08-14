@@ -25,6 +25,7 @@ import {
   Activity,
   Wrench,
   Users,
+  CalendarCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -340,6 +341,36 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
           </div>
         </CardContent>
       </Card>
+
+      {request.milestones && request.milestones.length > 0 && (
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline flex items-center gap-2 text-base">
+                    <CalendarCheck className="size-5" /> Hitos y Cronograma
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Actividad</TableHead>
+                            <TableHead className="text-center">Fecha de Inicio</TableHead>
+                            <TableHead className="text-center">Fecha de Finalización</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {request.milestones.map((milestone, index) => (
+                            <TableRow key={index}>
+                                <TableCell>{milestone.activity}</TableCell>
+                                <TableCell className="text-center">{format(new Date(milestone.startDate), 'dd/MM/yyyy')}</TableCell>
+                                <TableCell className="text-center">{format(new Date(milestone.endDate), 'dd/MM/yyyy')}</TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </CardContent>
+        </Card>
+      )}
       
        <Card>
         <CardHeader>

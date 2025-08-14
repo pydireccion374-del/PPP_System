@@ -25,7 +25,7 @@ import { Button } from '@/components/ui/button';
 import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send, Check, Loader2, Calendar as CalendarIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { areas, areaDetails, getRequests, getProjectsByArea, getCurrentUser, projects as allProjects } from '@/lib/data';
-import type { Area, BudgetItem, Project, BudgetRequest, AccountingAccount } from '@/lib/types';
+import type { Area, BudgetItem, Project, BudgetRequest, AccountingAccount, MilestoneItem } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
@@ -72,6 +72,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
   const [selectedProject, setSelectedProject] = useState<Project | null>(initialSelectedProject);
 
   const [items, setItems] = useState<BudgetItem[]>(request?.items || [{ accountId: '', name: '', detail: '', quantity: 1, total: 0, unitPrice: 0 }]);
+  const [milestones, setMilestones] = useState<MilestoneItem[]>(request?.milestones || [{ activity: '', startDate: '', endDate: '' }]);
   const [totalAmount, setTotalAmount] = useState(request?.amount || 0);
   const [availableProjectBudget, setAvailableProjectBudget] = useState<number | null>(null);
   const [committedProjectBudget, setCommittedProjectBudget] = useState<number | null>(null);
@@ -189,7 +190,13 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
     newItems[index] = item;
     setItems(newItems);
   };
-  
+
+   const handleMilestoneChange = (index: number, field: keyof MilestoneItem, value: string) => {
+        const newMilestones = [...milestones];
+        (newMilestones[index] as any)[field] = value;
+        setMilestones(newMilestones);
+    };
+
   const handleAutoGrow = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     e.target.style.height = 'auto';
     e.target.style.height = (e.target.scrollHeight) + 'px';
@@ -214,6 +221,14 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
     setSearchCodeQueries(searchCodeQueries.filter((_, i) => i !== index));
     setPopoverNameOpen(popoverNameOpen.filter((_, i) => i !== index));
     setSearchNameQueries(searchNameQueries.filter((_, i) => i !== index));
+  };
+  
+  const addMilestone = () => {
+    setMilestones([...milestones, { activity: '', startDate: '', endDate: '' }]);
+  };
+
+  const removeMilestone = (index: number) => {
+    setMilestones(milestones.filter((_, i) => i !== index));
   };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -482,6 +497,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
           
           <input type="hidden" name="amount" value={totalAmount} />
           <input type="hidden" name="items" value={JSON.stringify(items)} />
+          <input type="hidden" name="milestones" value={JSON.stringify(milestones)} />
 
            <div className="space-y-4">
              {isOffSchedule ? (
@@ -570,7 +586,8 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                     <Separator />
                     <div className="text-center">
                         <div className="font-medium">Alcance</div>
-                        <p className="text-sm italic text-muted-foreground mb-2">¿A qué población vamos a impactar, en qué área geográfica? ¿Cuáles son los productos más importantes que vamos a generar [informes, listados, proyectos de ley, eventos, etc.]?</p>
+                         <p className="text-sm italic text-muted-foreground mb-2">¿A qué población vamos a impactar, en qué área geográfica? 
+¿Cuáles son los productos más importantes que vamos a generar [informes, listados, proyectos de ley, eventos, etc.]?</p>
                     </div>
                     <div>
                          <Textarea
@@ -584,6 +601,58 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                     </div>
                     <Separator />
                      <div className="text-center">
+                        <div className="font-medium">Hitos y Cronograma</div>
+                         <p className="text-sm italic text-muted-foreground mb-2">¿Cuáles son las actividades de mayor impacto que se ejecutarán en el marco de este proyecto? ¿Cuándo se ejecutarán?</p>
+                    </div>
+                    <div>
+                        <div className="space-y-4">
+                            <div className="grid grid-cols-[2fr_1fr_1fr_auto] gap-2 items-center text-sm font-medium text-muted-foreground px-1">
+                                <div>Actividad</div>
+                                <div className="text-center">Fecha de Inicio</div>
+                                <div className="text-center">Fecha de Finalización</div>
+                                <div></div>
+                            </div>
+                            {milestones.map((milestone, index) => (
+                                <div key={index} className="grid grid-cols-[2fr_1fr_1fr_auto] gap-2 items-start">
+                                    <Textarea
+                                        placeholder="Describir actividad o hito"
+                                        value={milestone.activity}
+                                        rows={1}
+                                        className="resize-none overflow-hidden"
+                                        onChange={(e) => {
+                                            handleMilestoneChange(index, 'activity', e.target.value);
+                                            handleAutoGrow(e);
+                                        }}
+                                    />
+                                    <Input
+                                        type="date"
+                                        value={milestone.startDate}
+                                        onChange={(e) => handleMilestoneChange(index, 'startDate', e.target.value)}
+                                        className="text-center"
+                                    />
+                                    <Input
+                                        type="date"
+                                        value={milestone.endDate}
+                                        onChange={(e) => handleMilestoneChange(index, 'endDate', e.target.value)}
+                                        className="text-center"
+                                    />
+                                    <Button variant="ghost" size="icon" onClick={() => removeMilestone(index)} type="button">
+                                        <Trash2 className="h-4 w-4 text-destructive" />
+                                    </Button>
+                                </div>
+                            ))}
+                        </div>
+                        <Button variant="outline" size="sm" onClick={addMilestone} className="mt-4" type="button">
+                            <Plus className="mr-2 h-4 w-4" /> Añadir Hito
+                        </Button>
+                         {state.errors?.milestones && (
+                            <div className="text-destructive text-sm mt-2">
+                                {Array.isArray(state.errors.milestones) ? state.errors.milestones.map((error, i) => <div key={i}>{error}</div>) : state.errors.milestones}
+                            </div>
+                        )}
+                    </div>
+                    <Separator />
+                    <div className="text-center">
                         <div className="font-medium">Componentes y sus costos</div>
                         <p className="text-sm italic text-muted-foreground mb-2">¿Qué aspectos necesitas tomar en cuenta para la ejecución del proyecto?</p>
                     </div>

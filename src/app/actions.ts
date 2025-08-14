@@ -7,7 +7,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
 import { areas, areaDetails } from '@/lib/data';
-import type { BudgetItem, BudgetRequest } from '@/lib/types';
+import type { BudgetItem, BudgetRequest, MilestoneItem } from '@/lib/types';
 import { accountingAccounts } from '@/lib/data';
 
 const BudgetItemSchema = z.object({
@@ -17,6 +17,12 @@ const BudgetItemSchema = z.object({
   quantity: z.coerce.number().min(1, "La cantidad debe ser al menos 1."),
   unitPrice: z.coerce.number().int("El precio unitario debe ser un número entero.").min(1, "El precio unitario debe ser al menos 1."),
   total: z.coerce.number(),
+});
+
+const MilestoneItemSchema = z.object({
+    activity: z.string().min(1, "La actividad es requerida."),
+    startDate: z.string().min(1, "La fecha de inicio es requerida."),
+    endDate: z.string().min(1, "La fecha de finalización es requerida."),
 });
 
 const requestSchema = z.object({
@@ -57,6 +63,7 @@ const requestSchema = z.object({
             return false;
         }
     }, 'Se requiere al menos un rubro con todos los campos válidos.'),
+  milestones: z.string().optional(), // JSON string of milestones
   offSchedule: z.boolean().optional(),
 }).superRefine((data, ctx) => {
     if (data.offSchedule) {
@@ -105,7 +112,7 @@ async function validateAndProcessRequest(formData: FormData) {
     };
   }
   
-  const { supportingDocumentationUrls, items: itemsJson, area, proyecto, requestId, projectName, poaProduct, ...rest } = validatedFields.data;
+  const { supportingDocumentationUrls, items: itemsJson, milestones: milestonesJson, area, proyecto, requestId, projectName, poaProduct, ...rest } = validatedFields.data;
 
   // Validate budget at the project level if a project is selected
   if (proyecto) {
@@ -156,6 +163,28 @@ async function validateAndProcessRequest(formData: FormData) {
     }
   }
   
+  let milestones: MilestoneItem[] = [];
+    if (milestonesJson) {
+        try {
+            const parsedMilestones = JSON.parse(milestonesJson);
+            const validatedMilestones = z.array(MilestoneItemSchema).safeParse(parsedMilestones);
+            if (!validatedMilestones.success) {
+                const milestoneErrors = validatedMilestones.error.errors.map((err, index) => {
+                    const path = err.path.join('.');
+                    return `Hito #${index + 1} (${path}): ${err.message}`;
+                }).join('\n');
+                return {
+                    errors: { milestones: [milestoneErrors || "Formato de hitos inválido."] }
+                };
+            }
+            milestones = validatedMilestones.data;
+        } catch (e) {
+            return {
+                errors: { milestones: ["Formato de hitos inválido."] }
+            }
+        }
+    }
+
   // Simulación: en una app real, los archivos se subirían a un servicio de almacenamiento
   // y se guardarían sus URLs. Por ahora, solo usamos los nombres de archivo.
   const files = formData.getAll('supportingDocumentation');
@@ -174,6 +203,7 @@ async function validateAndProcessRequest(formData: FormData) {
     currency: 'DOP' as const,
     supportingDocumentationUrls: urls,
     items,
+    milestones,
   };
   
   return { data: requestData, requestId };
