@@ -111,10 +111,12 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
       // If we are not editing, or if the new area doesn't have the previously selected project, reset it.
       if (!isEditing || (isEditing && request?.area !== selectedArea)) {
         setSelectedProject(null);
+        setSelectedPoaProduct('');
       }
     } else {
       setProjects([]);
       setSelectedProject(null);
+      setSelectedPoaProduct('');
     }
   }, [selectedArea, isEditing, request?.area]);
 
@@ -282,10 +284,11 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
       ),
     });
   };
-
+  
+  const poaProductsForArea = selectedArea ? allProjects.filter(p => p.area === selectedArea) : [];
   const filteredPoaProducts = searchPoaQuery === ''
-    ? allProjects
-    : allProjects.filter(p => p.name.toLowerCase().includes(searchPoaQuery.toLowerCase()));
+    ? poaProductsForArea
+    : poaProductsForArea.filter(p => p.name.toLowerCase().includes(searchPoaQuery.toLowerCase()));
 
   return (
     <TooltipProvider>
@@ -349,6 +352,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                     role="combobox"
                                     aria-expanded={poaProductPopoverOpen}
                                     className="w-full justify-between"
+                                    disabled={!selectedArea}
                                 >
                                     <span className="truncate">
                                         {selectedPoaProduct || "Vincular a un producto POA existente"}
@@ -510,23 +514,21 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         <p className="text-sm italic text-muted-foreground mb-2">¿Por qué queremos lograr esto?</p>
                     </div>
                     <div>
-                        <Label htmlFor="antecedentes">Antecedentes</Label>
                         <Textarea
                             id="antecedentes"
                             name="antecedentes"
                             placeholder="¿Qué se ha hecho anteriormente con relación a este tema?"
-                            rows={3}
+                            rows={2}
                             defaultValue={request?.antecedentes}
                          />
                          {state.errors?.antecedentes && <p className="text-destructive text-sm mt-1">{state.errors.antecedentes}</p>}
                     </div>
                     <div>
-                      <Label htmlFor="vinculacionPPP">Vinculación a otros PPP</Label>
                       <Textarea
                         id="vinculacionPPP"
                         name="vinculacionPPP"
                         placeholder="¿Cómo se alinea este proyecto a los Objetivos de Desarrollo Sostenibles (ODS), Estrategia Nacional de Desarrollo (END), Plan de Gobierno, Plan Nacional Plurianual del Sectorial Público (PNPSP), Plan Estratégico Institucional (PEI) u otra política pública vigente?"
-                        rows={3}
+                        rows={2}
                         defaultValue={request?.vinculacionPPP}
                       />
                        {state.errors?.vinculacionPPP && <p className="text-destructive text-sm mt-1">{state.errors.vinculacionPPP as string}</p>}
@@ -537,34 +539,31 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                       <p className="text-sm italic text-muted-foreground mb-2">¿Qué queremos lograr?</p>
                     </div>
                     <div>
-                      <Label htmlFor="general">General</Label>
                       <Textarea
                         id="general"
                         name="general"
                         placeholder="¿Cuál es la finalidad última de este proyecto?"
-                        rows={3}
+                        rows={2}
                         defaultValue={request?.general}
                       />
                        {state.errors?.general && <p className="text-destructive text-sm mt-1">{state.errors.general as string}</p>}
                     </div>
                     <div>
-                      <Label htmlFor="especificos">Específicos</Label>
                       <Textarea
                         id="especificos"
                         name="especificos"
                         placeholder="¿Cuáles son las metas concretas y medibles que se pretenden alcanzar?"
-                        rows={3}
+                        rows={2}
                         defaultValue={request?.especificos}
                       />
                        {state.errors?.especificos && <p className="text-destructive text-sm mt-1">{state.errors.especificos as string}</p>}
                     </div>
                     <Separator />
-                    <div className="text-center">
+                     <div className="text-center">
                         <div className="font-medium">Estrategia</div>
                         <p className="text-sm italic text-muted-foreground mb-2">¿Cómo lo vamos a lograr?</p>
                     </div>
                     <div>
-                        <Label htmlFor="actividades">Actividades</Label>
                         <Textarea
                             id="actividades"
                             name="actividades"
@@ -575,7 +574,6 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         {state.errors?.actividades && <p className="text-destructive text-sm mt-1">{state.errors.actividades as string}</p>}
                     </div>
                     <div>
-                        <Label htmlFor="modeloIntervencion">Modelo de Intervención</Label>
                         <Textarea
                             id="modeloIntervencion"
                             name="modeloIntervencion"
@@ -773,7 +771,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                         placeholder="Precio Unit. (DOP)" 
                                         value={item.unitPrice} 
                                         onChange={(e) => handleItemChange(index, 'unitPrice', e.target.value)}
-                                        min="1"
+                                        min="0"
                                         step="1"
                                         required
                                         className="text-right"
@@ -798,7 +796,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         )}
                     </div>
                     <Separator />
-                    <div className="text-center">
+                     <div className="text-center">
                         <div className="font-medium">Alcance</div>
                          <p className="text-sm italic text-muted-foreground mb-2">¿A qué población vamos a impactar, en qué área geográfica? 
 ¿Cuáles son los productos más importantes que vamos a generar [informes, listados, proyectos de ley, eventos, etc.]?</p>
@@ -872,42 +870,42 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                     </div>
                     <div className="space-y-4">
                         <div>
-                            <Label htmlFor="responsable">Responsable</Label>
-                            <p className="text-sm text-muted-foreground mb-1">¿Cuál es el área que estará ejecutando este proyecto?</p>
-                            <Select name="responsable" defaultValue={request?.responsable}>
-                                <SelectTrigger id="responsable">
-                                    <SelectValue placeholder="Seleccione una opción" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {areas.map(area => <SelectItem key={area} value={area}>{area}</SelectItem>)}
-                                </SelectContent>
-                            </Select>
-                            {state.errors?.responsable && <p className="text-destructive text-sm mt-1">{state.errors.responsable as string}</p>}
-                        </div>
-                        <div>
-                            <Label htmlFor="supervisor">Supervisor</Label>
-                            <p className="text-sm text-muted-foreground mb-1">¿Quién supervisa y reporta avances sobre este proyecto?</p>
-                            <Select name="supervisor" defaultValue={request?.supervisor}>
-                                <SelectTrigger id="supervisor">
-                                    <SelectValue placeholder="Seleccione una opción" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {uniqueSupervisors.map(user => <SelectItem key={user.email} value={user.name}>{user.name}</SelectItem>)}
-                                </SelectContent>
-                            </Select>
-                            {state.errors?.supervisor && <p className="text-destructive text-sm mt-1">{state.errors.supervisor as string}</p>}
-                        </div>
-                        <div>
-                            <Label htmlFor="areasInvolucradas">Áreas involucradas</Label>
-                            <p className="text-sm text-muted-foreground mb-1">¿Qué otras áreas de la institución se involucran en este proyecto?</p>
-                             <Input
-                                id="areasInvolucradas"
-                                name="areasInvolucradas"
-                                placeholder="Liste otras áreas..."
-                                defaultValue={request?.areasInvolucradas}
-                            />
-                            {state.errors?.areasInvolucradas && <p className="text-destructive text-sm mt-1">{state.errors.areasInvolucradas as string}</p>}
-                        </div>
+                           <Label htmlFor="responsable">Responsable</Label>
+                           <p className="text-sm text-muted-foreground mb-1">¿Cuál es el área que estará ejecutando este proyecto?</p>
+                           <Select name="responsable" defaultValue={request?.responsable}>
+                               <SelectTrigger id="responsable">
+                                   <SelectValue placeholder="Seleccione una opción" />
+                               </SelectTrigger>
+                               <SelectContent>
+                                   {areas.map(area => <SelectItem key={area} value={area}>{area}</SelectItem>)}
+                               </SelectContent>
+                           </Select>
+                           {state.errors?.responsable && <p className="text-destructive text-sm mt-1">{state.errors.responsable as string}</p>}
+                       </div>
+                       <div>
+                           <Label htmlFor="supervisor">Supervisor</Label>
+                           <p className="text-sm text-muted-foreground mb-1">¿Quién supervisa y reporta avances sobre este proyecto?</p>
+                           <Select name="supervisor" defaultValue={request?.supervisor}>
+                               <SelectTrigger id="supervisor">
+                                   <SelectValue placeholder="Seleccione una opción" />
+                               </SelectTrigger>
+                               <SelectContent>
+                                   {uniqueSupervisors.map(user => <SelectItem key={user.email} value={user.name}>{user.name}</SelectItem>)}
+                               </SelectContent>
+                           </Select>
+                           {state.errors?.supervisor && <p className="text-destructive text-sm mt-1">{state.errors.supervisor as string}</p>}
+                       </div>
+                       <div>
+                           <Label htmlFor="areasInvolucradas">Áreas involucradas</Label>
+                           <p className="text-sm text-muted-foreground mb-1">¿Qué otras áreas de la institución se involucran en este proyecto?</p>
+                            <Input
+                               id="areasInvolucradas"
+                               name="areasInvolucradas"
+                               placeholder="Liste otras áreas..."
+                               defaultValue={request?.areasInvolucradas}
+                           />
+                           {state.errors?.areasInvolucradas && <p className="text-destructive text-sm mt-1">{state.errors.areasInvolucradas as string}</p>}
+                       </div>
                     </div>
                 </>
              ) : (
@@ -924,19 +922,6 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         />
                         {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification}</p>}
                     </div>
-                     {isOffSchedule && (
-                         <div>
-                            <Label htmlFor="antecedentes">Antecedentes</Label>
-                            <Textarea
-                            id="antecedentes"
-                            name="antecedentes"
-                            placeholder="¿Qué se ha hecho anteriormente con relación a este tema?"
-                            rows={3}
-                            defaultValue={request?.antecedentes}
-                            />
-                            {state.errors?.antecedentes && <p className="text-destructive text-sm mt-1">{state.errors.antecedentes}</p>}
-                        </div>
-                    )}
                     <div>
                         <h3 className="text-lg font-medium mb-2">Rubros del Presupuesto</h3>
                         <div className="space-y-4">
@@ -1120,7 +1105,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                         placeholder="Precio Unit. (DOP)" 
                                         value={item.unitPrice} 
                                         onChange={(e) => handleItemChange(index, 'unitPrice', e.target.value)}
-                                        min="1"
+                                        min="0"
                                         step="1"
                                         required
                                         className="text-right"
@@ -1258,5 +1243,3 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
     </TooltipProvider>
   );
 }
-
-    
