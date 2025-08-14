@@ -165,6 +165,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
 
     if (field === 'name') {
         const account = accountingAccounts.find(acc => acc.name === value);
+        // It's crucial to check if an account was found before trying to access its id
         item.accountId = account ? account.id : '';
     }
 
@@ -179,6 +180,15 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
     newItems[index] = item;
     setItems(newItems);
   };
+  
+  useEffect(() => {
+    searchNameQueries.forEach((query, index) => {
+        if (items[index].name !== query) {
+            handleItemChange(index, 'name', query);
+        }
+    });
+  }, [searchNameQueries]);
+
 
    const handleMilestoneChange = (index: number, field: keyof MilestoneItem, value: string) => {
         const newMilestones = [...milestones];
@@ -238,7 +248,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
           const newPopoverOpen = items.map(() => false);
           newPopoverOpen[index] = open;
           setPopoverNameOpen(newPopoverOpen);
-          if (!open) { // When closing, set item name from search query
+          if (!open) { 
             handleItemChange(index, 'name', searchNameQueries[index]);
           }
       }
@@ -373,7 +383,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                 <CommandItem
                                                     key={project.id}
                                                     value={project.name}
-                                                    onSelect={(currentValue) => {
+                                                    onSelect={() => {
                                                         setSelectedPoaProduct(project.name === selectedPoaProduct ? "" : project.name)
                                                         setPoaProductPopoverOpen(false)
                                                     }}
@@ -721,7 +731,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                         type="number" 
                                         placeholder="Precio Unit. (DOP)" 
                                         value={item.unitPrice} 
-                                        onChange={(e) => handleItemChange(index, 'unitPrice', e.target.value)}
+                                        onChange={(e) => handleItemChange(index, 'unitPrice', Math.floor(Number(e.target.value)))}
                                         min="0"
                                         step="1"
                                         required
@@ -1173,10 +1183,10 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
 
         </CardContent>
         <CardFooter>
-          <Button type="submit">
-            <Save className="mr-2" />
-            {isEditing ? 'Guardar Cambios y Reenviar' : 'Enviar Solicitud'}
-          </Button>
+            <Button type="submit">
+                <Save className="mr-2" />
+                {isEditing ? 'Guardar Cambios y Reenviar' : 'Enviar Solicitud'}
+            </Button>
         </CardFooter>
       </Card>
     </form>
