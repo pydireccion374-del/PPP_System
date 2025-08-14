@@ -390,8 +390,8 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                 <CommandItem
                                                     key={project.id}
                                                     value={project.name}
-                                                    onSelect={(currentValue) => {
-                                                        setSelectedPoaProduct(currentValue === selectedPoaProduct.toLowerCase() ? '' : project.name);
+                                                    onSelect={() => {
+                                                        setSelectedPoaProduct(project.name);
                                                         setPoaProductPopoverOpen(false);
                                                     }}
                                                 >
