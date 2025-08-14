@@ -129,21 +129,12 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
             .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
         const available = selectedProject.assignedAmount - committedBudget;
         setAvailableProjectBudget(available);
-        setCommittedProjectBudget(committed);
+        setCommittedProjectBudget(committedBudget);
     } else {
         setAvailableProjectBudget(null);
         setCommittedProjectBudget(null);
     }
   }, [selectedProject, request?.id, items]);
-
-
-  const hasAssignedBudget = !selectedProject || (selectedProject && selectedProject.assignedAmount != null && availableProjectBudget != null && availableProjectBudget >= 0);
-  
-  useEffect(() => {
-    setShowNoFundsAlert(!!selectedProject && (!hasAssignedBudget || (availableProjectBudget !== null && availableProjectBudget <= 0)));
-  }, [availableProjectBudget, selectedProject, hasAssignedBudget]);
-  
-  const [showNoFundsAlert, setShowNoFundsAlert] = useState(false);
 
   useEffect(() => {
     if (state?.errors) {
@@ -326,7 +317,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                   {areas.map(area => <SelectItem key={area} value={area}>{area}</SelectItem>)}
                 </SelectContent>
               </Select>
-               {state.errors?.area && <p className="text-destructive text-sm mt-1">{state.errors.area}</p>}
+               {state.errors?.area && <p className="text-destructive text-sm mt-1">{state.errors.area as string}</p>}
             </div>
 
             {isOffSchedule ? (
@@ -340,7 +331,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                             defaultValue={request?.projectName}
                             required 
                         />
-                        {state.errors?.projectName && <p className="text-destructive text-sm mt-1">{state.errors.projectName}</p>}
+                        {state.errors?.projectName && <p className="text-destructive text-sm mt-1">{state.errors.projectName as string}</p>}
                     </div>
                      <div>
                         <Label htmlFor="poaProduct">Producto POA (Opcional)</Label>
@@ -390,7 +381,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                 <CommandItem
                                                     key={project.id}
                                                     value={project.name}
-                                                    onSelect={() => {
+                                                    onSelect={(currentValue) => {
                                                         setSelectedPoaProduct(project.name === selectedPoaProduct ? "" : project.name)
                                                         setPoaProductPopoverOpen(false)
                                                     }}
@@ -409,7 +400,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                 </Command>
                             </PopoverContent>
                         </Popover>
-                        {state.errors?.poaProduct && <p className="text-destructive text-sm mt-1">{state.errors.poaProduct}</p>}
+                        {state.errors?.poaProduct && <p className="text-destructive text-sm mt-1">{state.errors.poaProduct as string}</p>}
                     </div>
                 </>
             ) : (
@@ -424,7 +415,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                           {projects.map(project => <SelectItem key={project.id} value={project.name}>{project.name}</SelectItem>)}
                         </SelectContent>
                     </Select>
-                     {state.errors?.proyecto && <p className="text-destructive text-sm mt-1">{state.errors.proyecto}</p>}
+                     {state.errors?.proyecto && <p className="text-destructive text-sm mt-1">{state.errors.proyecto as string}</p>}
                 </div>
                 )
             )}
@@ -521,7 +512,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                             rows={2}
                             defaultValue={request?.antecedentes}
                          />
-                         {state.errors?.antecedentes && <p className="text-destructive text-sm mt-1">{state.errors.antecedentes}</p>}
+                         {state.errors?.antecedentes && <p className="text-destructive text-sm mt-1">{state.errors.antecedentes as string}</p>}
                     </div>
                     <div>
                       <Textarea
@@ -584,7 +575,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         {state.errors?.modeloIntervencion && <p className="text-destructive text-sm mt-1">{state.errors.modeloIntervencion as string}</p>}
                     </div>
                     <Separator />
-                    <div className="text-center">
+                     <div className="text-center">
                         <div className="font-medium">Componentes y sus costos</div>
                         <p className="text-sm italic text-muted-foreground mb-2">¿Qué aspectos necesitas tomar en cuenta para la ejecución del proyecto?</p>
                     </div>
@@ -809,7 +800,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                             rows={3}
                             defaultValue={request?.alcance}
                          />
-                         {state.errors?.alcance && <p className="text-destructive text-sm mt-1">{state.errors.alcance}</p>}
+                         {state.errors?.alcance && <p className="text-destructive text-sm mt-1">{state.errors.alcance as string}</p>}
                     </div>
                     <Separator />
                      <div className="text-center">
@@ -920,7 +911,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         rows={3}
                         defaultValue={request?.justification}
                         />
-                        {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification}</p>}
+                        {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification as string}</p>}
                     </div>
                     <div>
                         <h3 className="text-lg font-medium mb-2">Rubros del Presupuesto</h3>
@@ -1160,7 +1151,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
              <Alert variant="destructive">
                 <AlertTitle>Error de Presupuesto</AlertTitle>
                 <AlertDescription>
-                    {Array.isArray(state.errors.amount) ? state.errors.amount.join(', ') : state.errors.amount}
+                    {Array.isArray(state.errors.amount) ? state.errors.amount.join(', ') : state.errors.amount as string}
                 </AlertDescription>
              </Alert>
           )}
