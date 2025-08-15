@@ -108,7 +108,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
         setSelectedPoaProduct('');
       }
     } else {
-      setProjects([]); // Clear projects if no area is selected
+      setProjects(allProjects); // Load all projects if no area is selected
       setSelectedProject(null);
       setSelectedPoaProduct('');
     }
@@ -170,7 +170,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
         let numValue = Number(value) || 0;
         
         if (field === 'quantity') item.quantity = numValue;
-        if (field === 'unitPrice') item.unitPrice = Math.floor(numValue);
+        if (field === 'unitPrice') item.unitPrice = numValue;
     }
 
     item.total = item.quantity * item.unitPrice;
@@ -180,8 +180,8 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
   
   useEffect(() => {
     searchNameQueries.forEach((query, index) => {
-        if (items[index].name !== query) {
-            // handleItemChange(index, 'name', query);
+        if (items[index] && items[index].name !== query) {
+            // This could be used to trigger updates, but handleItemChange already does it.
         }
     });
   }, [searchNameQueries]);
@@ -238,9 +238,6 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
           const newPopoverOpen = items.map(() => false);
           newPopoverOpen[index] = open;
           setPopoverCodeOpen(newPopoverOpen);
-          if (!open) {
-            handleSearchQueryChange('code', index, '');
-          }
       } else {
           const newPopoverOpen = items.map(() => false);
           newPopoverOpen[index] = open;
@@ -407,7 +404,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                 <div>
                     <Label htmlFor="proyecto">Proyecto (Requerido)</Label>
                     <Select name="proyecto" required onValueChange={handleProjectChange} value={selectedProject?.name}>
-                        <SelectTrigger id="proyecto" disabled={!selectedArea || projects.length === 0}>
+                        <SelectTrigger id="proyecto" disabled={projects.length === 0}>
                         <SelectValue placeholder="Seleccione un proyecto" />
                         </SelectTrigger>
                         <SelectContent>
@@ -662,15 +659,15 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                     variant="outline"
                                                     role="combobox"
                                                     aria-expanded={popoverNameOpen[index]}
-                                                    className="w-full justify-between text-left h-auto"
+                                                    className="w-full justify-between text-left h-auto min-h-10 whitespace-normal"
                                                     >
-                                                    <span className="truncate">{item.name || "Seleccione"}</span>
+                                                    <span className="truncate">{searchNameQueries[index] || "Seleccione"}</span>
                                                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                                     </Button>
                                                 </PopoverTrigger>
                                             </TooltipTrigger>
                                             <TooltipContent>
-                                                <p>{item.name}</p>
+                                                <p>{searchNameQueries[index]}</p>
                                             </TooltipContent>
                                         </Tooltip>
                                         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
@@ -689,9 +686,8 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                     value={account.name}
                                                     onSelect={() => {
                                                         handleItemChange(index, 'name', account.name);
-                                                        const newQueries = [...searchNameQueries];
-                                                        newQueries[index] = account.name;
-                                                        setSearchNameQueries(newQueries);
+                                                        handleItemChange(index, 'accountId', account.id);
+                                                        handleSearchQueryChange('name', index, account.name)
                                                         togglePopover('name', index, false);
                                                     }}
                                                 >
@@ -942,7 +938,6 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                     role="combobox"
                                                     aria-expanded={popoverCodeOpen[index]}
                                                     className="w-full justify-between"
-                                                    onClick={() => item.accountId && copyToClipboard(item.accountId)}
                                                     >
                                                     <span className="truncate">
                                                         {item.accountId || "Seleccione"}
@@ -973,9 +968,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                     value={account.id}
                                                     onSelect={() => {
                                                         handleItemChange(index, 'accountId', account.id);
-                                                        const newQueries = [...searchNameQueries];
-                                                        newQueries[index] = account.name;
-                                                        setSearchNameQueries(newQueries);
+                                                        handleSearchQueryChange('name', index, account.name)
                                                         togglePopover('code', index, false);
                                                     }}
                                                 >
@@ -1029,6 +1022,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                     value={account.name}
                                                     onSelect={() => {
                                                         handleItemChange(index, 'name', account.name);
+                                                        handleItemChange(index, 'accountId', account.id);
                                                         handleSearchQueryChange('name', index, account.name)
                                                         togglePopover('name', index, false);
                                                     }}
