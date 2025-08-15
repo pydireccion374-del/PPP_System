@@ -71,7 +71,7 @@ export default function RequestsPage() {
                 </Link>
             </Button>
             <Button asChild variant="outline">
-                 <Link href="/requests/new?off_schedule=true">
+                 <Link href="/requests/new-off-schedule">
                     <CalendarOff />
                     Fuera de Programación
                 </Link>

@@ -7,9 +7,8 @@ import { addRequest, getRequests, updateRequestStatus as updateStatus, projects,
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
-import { areas, areaDetails } from '@/lib/data';
+import { areas } from '@/lib/data';
 import type { BudgetItem, BudgetRequest, MilestoneItem } from '@/lib/types';
-import { accountingAccounts } from '@/lib/data';
 
 const BudgetItemSchema = z.object({
   accountId: z.string().optional(),
@@ -26,12 +25,31 @@ const MilestoneItemSchema = z.object({
     endDate: z.string().min(1, "La fecha de finalización es requerida."),
 });
 
-const baseRequestSchema = z.object({
+const standardRequestSchema = z.object({
   area: z.custom<string>(val => areas.includes(val as any), {
     message: "Área inválida.",
   }),
-  proyecto: z.string().optional(),
-  projectName: z.string().optional(),
+  proyecto: z.string().min(1, "El proyecto es requerido para solicitudes dentro de la programación."),
+  amount: z.coerce.number().positive('El monto debe ser positivo.'),
+  justification: z.string().min(1, 'La justificación es requerida.'),
+  supportingDocumentationUrls: z.string().optional(),
+  startDate: z.string().min(1, 'La fecha de inicio es requerida.'),
+  endDate: z.string().min(1, 'La fecha de finalización es requerida.'),
+  items: z.string()
+    .min(1, 'Se requiere al menos un rubro.')
+    .refine(val => {
+        try {
+            const parsedItems = JSON.parse(val);
+            return z.array(BudgetItemSchema).safeParse(parsedItems).success;
+        } catch { return false; }
+    }, 'Se requiere al menos un rubro con todos los campos válidos.'),
+});
+
+const offScheduleRequestSchema = z.object({
+  area: z.custom<string>(val => areas.includes(val as any), {
+    message: "Área inválida.",
+  }),
+  projectName: z.string().min(1, "El nombre del proyecto es requerido para solicitudes fuera de programación."),
   poaProduct: z.string().optional(),
   amount: z.coerce.number().positive('El monto debe ser positivo.'),
   justification: z.string().min(1, 'La justificación es requerida.'),
@@ -54,74 +72,130 @@ const baseRequestSchema = z.object({
     .refine(val => {
         try {
             const parsedItems = JSON.parse(val);
-            if (!Array.isArray(parsedItems) || parsedItems.length === 0) return false;
-            // Use the schema to validate each item
             return z.array(BudgetItemSchema).safeParse(parsedItems).success;
-        } catch {
-            return false;
-        }
+        } catch { return false; }
     }, 'Se requiere al menos un rubro con todos los campos válidos.'),
-  milestones: z.string().optional(), // JSON string of milestones
-  offSchedule: z.boolean().optional(),
+  milestones: z.string().optional(),
 });
 
 
-const createOrUpdateRequestSchema = baseRequestSchema.merge(z.object({
-  requestId: z.string().optional(),
+const updateRequestSchema = standardRequestSchema.merge(z.object({
+  requestId: z.string(),
   status: z.enum(['En revisión', 'Archived']).optional(),
-})).superRefine((data, ctx) => {
-    if (data.offSchedule) {
-        if (!data.projectName || data.projectName.trim().length === 0) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: "El nombre del proyecto es requerido para solicitudes fuera de programación.",
-                path: ["projectName"],
-            });
-        }
-    } else {
-        if (!data.proyecto || data.proyecto.length === 0) {
-             ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: "El proyecto es requerido para solicitudes dentro de la programación.",
-                path: ["proyecto"],
-            });
-        }
-    }
-});
+}));
 
-async function validateAndProcessRequest(formData: FormData) {
+async function processFiles(formData: FormData) {
+    const files = formData.getAll('supportingDocumentation');
+    const fileNames = files.map(file => (file instanceof File ? file.name : 'invalid file'))
+                           .filter(name => name !== 'invalid file' && name !== '');
+    return fileNames.map(name => `https://example.com/uploads/${name}`);
+}
+
+export async function createRequest(prevState: any, formData: FormData) {
   const rawData = Object.fromEntries(formData.entries());
-  
-  // Handle checkbox value for offSchedule
-  rawData.offSchedule = rawData.offSchedule === 'on';
+  const validatedFields = standardRequestSchema.safeParse(rawData);
 
-  if (rawData.proyecto === '__none__' || !rawData.proyecto) {
-    rawData.proyecto = undefined;
-  }
-   if (rawData.poaProduct === '__none__' || !rawData.poaProduct) {
-    rawData.poaProduct = undefined;
-  }
-  
-  const validatedFields = createOrUpdateRequestSchema.safeParse(rawData);
-  
   if (!validatedFields.success) {
-    return {
-      errors: validatedFields.error.flatten().fieldErrors,
-    };
+    return { errors: validatedFields.error.flatten().fieldErrors };
+  }
+
+  const { items: itemsJson, proyecto, ...rest } = validatedFields.data;
+
+  // Validate budget at the project level
+  const selectedProject = projects.find(p => p.name === proyecto);
+  if (!selectedProject || selectedProject.assignedAmount == null) {
+      return { errors: { proyecto: [`El proyecto seleccionado no tiene un presupuesto asignado. No se puede crear la solicitud.`] } };
+  }
+
+  const allRequests = getRequests();
+  const committedBudgetForProject = allRequests
+      .filter(r => r.proyecto === proyecto && (r.status === 'Approved' || r.status === 'Pending' || r.status === 'En revisión'))
+      .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
+  
+  const availableBudget = selectedProject.assignedAmount - committedBudgetForProject;
+
+  if (rest.amount > availableBudget) {
+      return { errors: { amount: [`El monto solicitado excede el presupuesto disponible para el proyecto (${new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(availableBudget)} disponible).`] } };
+  }
+
+  const items = JSON.parse(itemsJson) as BudgetItem[];
+  const urls = await processFiles(formData);
+
+  const newRequest = addRequest({
+    ...rest,
+    proyecto,
+    offSchedule: false,
+    currency: 'DOP',
+    supportingDocumentationUrls: urls,
+    items,
+  });
+  
+  revalidatePath('/requests');
+  redirect('/requests');
+}
+
+export async function createOffScheduleRequest(prevState: any, formData: FormData) {
+  const rawData = Object.fromEntries(formData.entries());
+  const validatedFields = offScheduleRequestSchema.safeParse(rawData);
+
+  if (!validatedFields.success) {
+    return { errors: validatedFields.error.flatten().fieldErrors };
   }
   
-  const { supportingDocumentationUrls, items: itemsJson, milestones: milestonesJson, area, proyecto, requestId, projectName, poaProduct, ...rest } = validatedFields.data;
+  const { items: itemsJson, milestones: milestonesJson, ...rest } = validatedFields.data;
 
-  // Validate budget at the project level if a project is selected
-  if (proyecto) {
-    const selectedProject = projects.find(p => p.name === proyecto);
-     if (!selectedProject || selectedProject.assignedAmount == null) {
-        return {
-            errors: {
-                proyecto: [`El proyecto seleccionado no tiene un presupuesto asignado. No se puede crear la solicitud.`]
-            }
-        }
+  let items: BudgetItem[] = [];
+  try {
+    const parsedItems = JSON.parse(itemsJson);
+    const validatedItemsResult = z.array(BudgetItemSchema).safeParse(parsedItems);
+    if (!validatedItemsResult.success) throw new Error("Invalid items format");
+    items = validatedItemsResult.data;
+  } catch {
+    return { errors: { items: ["Formato de rubros inválido."] } };
+  }
+
+  let milestones: MilestoneItem[] = [];
+  if (milestonesJson) {
+      try {
+          const parsedMilestones = JSON.parse(milestonesJson);
+          if (parsedMilestones && parsedMilestones.length > 0) {
+            const validatedMilestonesResult = z.array(MilestoneItemSchema).safeParse(parsedMilestones);
+            if (!validatedMilestonesResult.success) throw new Error("Invalid milestones format");
+            milestones = validatedMilestonesResult.data;
+          }
+      } catch (e) {
+          return { errors: { milestones: ["Formato de hitos inválido."] } };
+      }
+  }
+
+  const urls = await processFiles(formData);
+  
+  const newRequest = addRequest({
+    ...rest,
+    offSchedule: true,
+    currency: 'DOP',
+    supportingDocumentationUrls: urls,
+    items,
+    milestones,
+  });
+  
+  revalidatePath('/requests');
+  redirect('/requests');
+}
+
+
+export async function updateRequest(prevState: any, formData: FormData) {
+    const rawData = Object.fromEntries(formData.entries());
+    const validatedFields = updateRequestSchema.safeParse(rawData);
+
+    if (!validatedFields.success) {
+        return { errors: validatedFields.error.flatten().fieldErrors };
     }
+
+    const { items: itemsJson, requestId, proyecto, ...rest } = validatedFields.data;
+
+    // Budget validation for editing
+    const selectedProject = projects.find(p => p.name === proyecto);
     if (selectedProject && selectedProject.assignedAmount != null) {
         const allRequests = getRequests();
         const committedBudgetForProject = allRequests
@@ -131,116 +205,20 @@ async function validateAndProcessRequest(formData: FormData) {
         const availableBudget = selectedProject.assignedAmount - committedBudgetForProject;
 
         if (rest.amount > availableBudget) {
-            return {
-                errors: {
-                    amount: [`El monto solicitado excede el presupuesto disponible para el proyecto (${new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(availableBudget)} disponible).`]
-                }
-            }
+            return { errors: { amount: [`El monto solicitado excede el presupuesto disponible para el proyecto (${new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(availableBudget)} disponible).`] } };
         }
     }
-  }
+    
+    const items = JSON.parse(itemsJson) as BudgetItem[];
+    const urls = await processFiles(formData);
 
-  let items: BudgetItem[] = [];
-  try {
-    const parsedItems = JSON.parse(itemsJson);
-    const validatedItems = z.array(BudgetItemSchema).safeParse(parsedItems);
-    if (!validatedItems.success) {
-        // Flatten errors for better display
-        const itemErrors = validatedItems.error.errors.map((err, index) => {
-            const path = err.path.join('.');
-            return `Rubro #${index + 1} (${path}): ${err.message}`;
-        }).join('\n');
-      return {
-        errors: { items: [itemErrors || "Formato de rubros inválido."] }
-      };
-    }
-    items = validatedItems.data;
-  } catch (e) {
-    return {
-        errors: { items: ["Formato de rubros inválido."] }
-    }
-  }
-  
-  let milestones: MilestoneItem[] = [];
-    if (milestonesJson && validatedFields.data.offSchedule) {
-        try {
-            const parsedMilestones = JSON.parse(milestonesJson);
-            if (parsedMilestones && parsedMilestones.length > 0) {
-              const validatedMilestones = z.array(MilestoneItemSchema).safeParse(parsedMilestones);
-              if (!validatedMilestones.success) {
-                  const milestoneErrors = validatedMilestones.error.errors.map((err, index) => {
-                      const path = err.path.join('.');
-                      return `Hito #${index + 1} (${path}): ${err.message}`;
-                  }).join('\n');
-                  return {
-                      errors: { milestones: [milestoneErrors || "Formato de hitos inválido."] }
-                  };
-              }
-              milestones = validatedMilestones.data;
-            }
-        } catch (e) {
-            return {
-                errors: { milestones: ["Formato de hitos inválido."] }
-            }
-        }
-    }
-
-  // Simulación: en una app real, los archivos se subirían a un servicio de almacenamiento
-  // y se guardarían sus URLs. Por ahora, solo usamos los nombres de archivo.
-  const files = formData.getAll('supportingDocumentation');
-  const fileNames = files.map(file => (file instanceof File ? file.name : 'invalid file'))
-                         .filter(name => name !== 'invalid file' && name !== '');
-  
-  // Como no tenemos almacenamiento, creamos URLs falsas para mantener la estructura de datos.
-  const urls = fileNames.map(name => `https://example.com/uploads/${name}`);
-  
-  const requestData = {
-    ...rest,
-    startDate: rest.startDate,
-    endDate: rest.endDate,
-    area: area as any,
-    proyecto: rest.offSchedule ? undefined : proyecto,
-    projectName: rest.offSchedule ? projectName : undefined,
-    poaProduct: rest.offSchedule ? poaProduct : undefined,
-    currency: 'DOP' as const,
-    supportingDocumentationUrls: urls,
-    items,
-    milestones,
-  };
-  
-  return { data: requestData, requestId };
-}
-
-export async function createRequest(prevState: any, formData: FormData) {
-  const result = await validateAndProcessRequest(formData);
-
-  if (result.errors) {
-    return result;
-  }
-
-  const { data } = result;
-
-  const newRequest = addRequest(data as any);
-  
-  revalidatePath('/requests');
-  revalidatePath(`/requests/${newRequest.id}`);
-  redirect('/requests');
-}
-
-export async function updateRequest(prevState: any, formData: FormData) {
-    const result = await validateAndProcessRequest(formData);
-
-    if (result.errors) {
-        return result;
-    }
-
-    const { data, requestId } = result;
-
-    if (!requestId) {
-        return { errors: { form: ["ID de solicitud no encontrado."]}};
-    }
-
-    const updatedRequest = editRequest(requestId, data as Omit<BudgetRequest, 'id' | 'createdAt' | 'status' | 'comments' | 'requester' | 'currency'> & { status?: 'En revisión' | 'Archived' });
+    const updatedRequest = editRequest(requestId, {
+      ...rest,
+      proyecto,
+      supportingDocumentationUrls: urls,
+      items,
+      offSchedule: false
+    });
 
     if (!updatedRequest) {
       return { errors: { form: ["No se pudo actualizar la solicitud."]}};
