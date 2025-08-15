@@ -64,12 +64,10 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
 
   const [selectedArea, setSelectedArea] = useState<Area | undefined>(request?.area);
   
-  // Robust initialization for projects and selectedProject
-  const initialProjects = isEditing && request?.area ? getProjectsByArea(request.area) : [];
-  const [projects, setProjects] = useState<Project[]>(initialProjects);
+  const [projects, setProjects] = useState<Project[]>(allProjects);
   
-  const initialSelectedProject = isEditing && request?.proyecto && initialProjects.length > 0
-    ? initialProjects.find(p => p.name === request.proyecto) || null
+  const initialSelectedProject = isEditing && request?.proyecto
+    ? projects.find(p => p.name === request.proyecto) || null
     : null;
   const [selectedProject, setSelectedProject] = useState<Project | null>(initialSelectedProject);
 
@@ -110,7 +108,11 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
         setSelectedPoaProduct('');
       }
     } else {
-      setProjects([]);
+       if (isEditing) {
+         setProjects(getProjectsByArea(request!.area));
+       } else {
+         setProjects(allProjects);
+       }
       setSelectedProject(null);
       setSelectedPoaProduct('');
     }
@@ -160,7 +162,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
     
     if (field === 'accountId') {
         const account = accountingAccounts.find(acc => acc.id === value);
-        item.name = account ? account.name : '';
+        item.name = account ? account.name : item.name;
     }
 
     if (field === 'name') {
@@ -183,7 +185,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
   useEffect(() => {
     searchNameQueries.forEach((query, index) => {
         if (items[index].name !== query) {
-            handleItemChange(index, 'name', query);
+            // handleItemChange(index, 'name', query);
         }
     });
   }, [searchNameQueries]);
@@ -405,7 +407,6 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                     </div>
                 </>
             ) : (
-                selectedArea && (
                 <div>
                     <Label htmlFor="proyecto">Proyecto (Requerido)</Label>
                     <Select name="proyecto" required onValueChange={handleProjectChange} value={selectedProject?.name}>
@@ -418,7 +419,6 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                     </Select>
                      {state.errors?.proyecto && <p className="text-destructive text-sm mt-1">{state.errors.proyecto as string}</p>}
                 </div>
-                )
             )}
 
 
