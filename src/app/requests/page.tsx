@@ -10,10 +10,15 @@ import type { BudgetRequest } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { HistoricalChart } from '@/components/historical-chart';
 import { StatusDistributionChart } from '@/components/status-distribution-chart';
+import { Separator } from '@/components/ui/separator';
 
 export default function RequestsPage() {
   const allRequests: BudgetRequest[] = getRequests();
   const requests = allRequests.filter(r => r.status !== 'Archived');
+
+  const standardRequests = requests.filter(r => !r.offSchedule);
+  const offScheduleRequests = requests.filter(r => r.offSchedule);
+
   const historicalData = getMonthlyHistoricalData();
 
   const totalRequests = requests.length;
@@ -160,13 +165,25 @@ export default function RequestsPage() {
       <div className="grid grid-cols-1 gap-6">
         <Card>
             <CardHeader>
-                <CardTitle>Todas las Solicitudes</CardTitle>
-                <CardDescription>Filtre y ordene todas las solicitudes enviadas.</CardDescription>
+                <CardTitle>Solicitudes Dentro de Programación</CardTitle>
+                <CardDescription>Filtre y ordene todas las solicitudes enviadas dentro de la programación financiera.</CardDescription>
             </CardHeader>
             <CardContent>
-                <RequestList requests={requests} />
+                <RequestList requests={standardRequests} />
             </CardContent>
         </Card>
+        
+        {offScheduleRequests.length > 0 && (
+          <Card>
+              <CardHeader>
+                  <CardTitle>Solicitudes de Proyectos Fuera de POA</CardTitle>
+                  <CardDescription>Filtre y ordene todas las solicitudes para proyectos no incluidos en la programación financiera inicial.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                  <RequestList requests={offScheduleRequests} />
+              </CardContent>
+          </Card>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
              <Card>
