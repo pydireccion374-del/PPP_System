@@ -42,8 +42,6 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     }
   }
   
-  const selectedProject = request.proyecto ? projects.find(p => p.name === request.proyecto) : null;
-  
   const handlePrint = () => {
     const printContent = document.getElementById(`print-content-wrapper-${request.id}`);
     if (!printContent) return;
@@ -74,10 +72,23 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             display: flex;
             flex-direction: column;
         }
+        .page-break {
+            page-break-before: always;
+        }
         header, footer {
             flex-shrink: 0;
+            position: fixed;
+            width: calc(100% - 2cm);
+        }
+        header {
+          top: 0;
+        }
+        footer {
+          bottom: 0;
         }
         main {
+            margin-top: 150px;
+            margin-bottom: 80px;
             flex-grow: 1;
         }
         table {
@@ -103,6 +114,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .gap-x-2 { column-gap: 0.5rem; }
         .gap-y-1 { row-gap: 0.25rem; }
         .gap-2 { gap: 0.5rem; }
+        .gap-4 { gap: 1rem; }
         .gap-8 { gap: 2rem; }
         .mb-0 { margin-bottom: 0; }
         .mb-1 { margin-bottom: 0.25rem; }
@@ -125,9 +137,12 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .text-right { text-align: right; }
         .text-center { text-align: center; }
         .mx-auto { margin-left: auto; margin-right: auto; }
+        .p-2 { padding: 0.5rem; }
         .pt-2 { padding-top: 0.5rem; }
         .pt-4 { padding-top: 1rem; }
+        .border { border: 1px solid #ccc; }
         .border-t { border-top-width: 1px; border-top-style: solid; border-top-color: #ccc; }
+        .rounded { border-radius: 0.25rem; }
         .w-1\\/2 { width: 50%; }
         .w-20 { width: 5rem; }
         .flex { display: flex; }
@@ -164,6 +179,25 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .full-width {
             grid-column: 1 / -1;
         }
+        .summary-section {
+            margin-top: 1rem;
+            padding: 0.5rem;
+            border: 1px solid #eee;
+            border-radius: 4px;
+        }
+        .summary-title {
+            font-size: 12pt;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 0.25rem;
+        }
+        .summary-content {
+            font-size: 9pt;
+            min-height: 20px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
         .no-print { display: none; }
     `);
     printWindow.document.write('</style>');
@@ -174,32 +208,51 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     printWindow.document.close();
     printWindow.focus(); 
     
-    // Use timeout to ensure styles are loaded
     setTimeout(() => {
         printWindow.print();
         printWindow.close();
     }, 250);
   };
+  
+   const CommonHeader = () => (
+    <header className="mb-2">
+        <div className="flex items-start gap-4">
+            <div className="h-16 w-16 flex-shrink-0">
+                <img src="https://www.cultura.gob.do/images/theme/logo-cultura-fondo-claro.png" alt="Logo del Ministerio de Cultura" className="h-full w-full" />
+            </div>
+            <div className="flex flex-col text-left">
+                <span className="text-xs font-light tracking-wider text-gob-blue">GOBIERNO DE LA</span>
+                <span className="text-base font-bold tracking-wide text-gob-blue">REPÚBLICA DOMINICANA</span>
+                <div className="w-20 my-1" style={{borderTop: '2px solid #EE2A24'}}></div>
+                <span className="text-base font-bold text-red-600 tracking-wide">MINISTERIO DE</span>
+                <span className="text-base font-bold text-red-600 tracking-wide">CULTURA</span>
+            </div>
+        </div>
+        <div className="mt-4">
+            <h1 className="font-bold text-xl text-center">Formulario de Solicitud de Presupuesto</h1>
+        </div>
+    </header>
+  );
+
+  const CommonFooter = () => (
+     <footer className="text-center pt-2">
+        <div className="text-center text-xs pt-2 border-t mt-4">
+            <div className="flex flex-col justify-center items-center">
+            <p className="text-gob-blue mb-0">
+                Av. George Washington esq. Presidente Vicini Burgos, Santo Domingo, República Dominicana.
+            </p>
+            <div className="flex justify-center items-center">
+                <p className="text-gob-grey">Teléfono: 809-221-4141</p>
+                <p className="font-bold text-gob-orange ml-2">CULTURA.GOB.DO</p>
+            </div>
+            </div>
+        </div>
+    </footer>
+  );
 
   const PrintContent = () => (
      <div className="print-container">
-        <header className="mb-2">
-             <div className="flex items-start gap-4">
-                <div className="h-16 w-16 flex-shrink-0">
-                    <img src="https://www.cultura.gob.do/images/theme/logo-cultura-fondo-claro.png" alt="Logo del Ministerio de Cultura" className="h-full w-full" />
-                </div>
-                <div className="flex flex-col text-left">
-                    <span className="text-xs font-light tracking-wider text-gob-blue">GOBIERNO DE LA</span>
-                    <span className="text-base font-bold tracking-wide text-gob-blue">REPÚBLICA DOMINICANA</span>
-                    <div className="w-20 my-1" style={{borderTop: '2px solid #EE2A24'}}></div>
-                    <span className="text-base font-bold text-red-600 tracking-wide">MINISTERIO DE</span>
-                    <span className="text-base font-bold text-red-600 tracking-wide">CULTURA</span>
-                </div>
-            </div>
-             <div className="mt-4">
-                <h1 className="font-bold text-xl text-center">Formulario de Solicitud de Presupuesto</h1>
-            </div>
-        </header>
+        <CommonHeader />
         <main>
             <div className="grid grid-cols-3 gap-x-2 gap-y-1 mb-2">
                  <div className="field-group">
@@ -228,7 +281,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                 
                  <div className="field-group full-width">
                     <div className="field-label">Proyecto</div>
-                    <div className="field-box">{request.proyecto || 'N/A'}</div>
+                    <div className="field-box">{request.offSchedule ? request.projectName : request.proyecto || 'N/A'}</div>
                 </div>
                  
                  {(request.startDate || request.endDate) && (
@@ -292,28 +345,81 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                     </tbody>
                 </table>
             </div>
-        </main>
-        <footer className="text-center pt-2">
              <div className="grid grid-cols-2 gap-8 mt-12">
                 <div>
-                    <div className="border-t w-1/2 mx-auto pt-2 text-xs">Firma Aprobador</div>
+                    <div className="border-t w-1/2 mx-auto pt-2 text-xs text-center">Firma Aprobador</div>
                 </div>
                  <div>
-                    <div className="border-t w-1/2 mx-auto pt-2 text-xs">Gestor del Presupuesto</div>
+                    <div className="border-t w-1/2 mx-auto pt-2 text-xs text-center">Gestor del Presupuesto</div>
                 </div>
              </div>
-            <div className="text-center text-xs pt-2 border-t mt-4">
-                 <div className="flex flex-col justify-center items-center">
-                    <p className="text-gob-blue mb-0">
-                        Av. George Washington esq. Presidente Vicini Burgos, Santo Domingo, República Dominicana.
-                    </p>
-                    <div className="flex justify-center items-center">
-                        <p className="text-gob-grey">Teléfono: 809-221-4141</p>
-                        <p className="font-bold text-gob-orange ml-2">CULTURA.GOB.DO</p>
+        </main>
+        {request.offSchedule && (
+           <>
+            <div className="page-break"></div>
+            <CommonHeader />
+            <main>
+                <h2 className="font-bold text-lg text-center mb-4">Resumen del Proyecto</h2>
+                
+                <div className="summary-section mb-2">
+                    <h3 className="summary-title">Justificación</h3>
+                    {request.antecedentes && <div className="mb-2"><strong className="field-label">Antecedentes:</strong><p className="summary-content">{request.antecedentes}</p></div>}
+                    {request.vinculacionPPP && <div><strong className="field-label">Vinculación a otros PPP:</strong><p className="summary-content">{request.vinculacionPPP}</p></div>}
+                </div>
+                
+                <div className="summary-section mb-2">
+                    <h3 className="summary-title">Objetivos</h3>
+                    {request.general && <div className="mb-2"><strong className="field-label">General:</strong><p className="summary-content">{request.general}</p></div>}
+                    {request.especificos && <div><strong className="field-label">Específicos:</strong><p className="summary-content">{request.especificos}</p></div>}
+                </div>
+
+                <div className="summary-section mb-2">
+                    <h3 className="summary-title">Estrategia</h3>
+                    {request.actividades && <div className="mb-2"><strong className="field-label">Actividades:</strong><p className="summary-content">{request.actividades}</p></div>}
+                    {request.modeloIntervencion && <div><strong className="field-label">Modelo de Intervención:</strong><p className="summary-content">{request.modeloIntervencion}</p></div>}
+                </div>
+                
+                <div className="summary-section mb-2">
+                    <h3 className="summary-title">Alcance</h3>
+                    {request.alcance && <div><p className="summary-content">{request.alcance}</p></div>}
+                </div>
+
+                <div className="summary-section mb-2">
+                    <h3 className="summary-title">Hitos y Cronograma</h3>
+                    {request.milestones && request.milestones.length > 0 ? (
+                         <table>
+                            <thead>
+                                <tr>
+                                    <th>Actividad</th>
+                                    <th className="text-center">Inicio</th>
+                                    <th className="text-center">Fin</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {request.milestones.map((milestone, index) => (
+                                    <tr key={index}>
+                                        <td>{milestone.activity}</td>
+                                        <td className="text-center">{format(new Date(milestone.startDate), 'dd/MM/yyyy')}</td>
+                                        <td className="text-center">{format(new Date(milestone.endDate), 'dd/MM/yyyy')}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    ) : <p className="text-xs text-center">No se definieron hitos.</p>}
+                </div>
+                
+                <div className="summary-section mb-2">
+                    <h3 className="summary-title">Estructura de Gobernabilidad</h3>
+                     <div className="grid grid-cols-3 gap-2">
+                        {request.responsable && <div><strong className="field-label">Responsable:</strong><p className="summary-content">{request.responsable}</p></div>}
+                        {request.supervisor && <div><strong className="field-label">Supervisor:</strong><p className="summary-content">{request.supervisor}</p></div>}
+                        {request.areasInvolucradas && <div><strong className="field-label">Áreas Involucradas:</strong><p className="summary-content">{request.areasInvolucradas}</p></div>}
                     </div>
-                 </div>
-            </div>
-        </footer>
+                </div>
+            </main>
+           </>
+        )}
+        <CommonFooter />
     </div>
   )
 
@@ -324,7 +430,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
       </div>
        <Dialog>
         <DialogTrigger asChild>
-            <Button variant="outline" className="no-print h-9 w-9 p-0">
+            <Button variant="outline" className="no-print h-9 w-9 p-0" onClick={(e) => e.stopPropagation()}>
                 <Printer className="h-4 w-4" />
                 <span className="sr-only">Imprimir / Previsualizar</span>
             </Button>
@@ -352,3 +458,5 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     </>
   );
 }
+
+      
