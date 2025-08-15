@@ -87,6 +87,21 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
   const [searchQuery, setSearchQuery] = useState('');
   const [itemError, setItemError] = useState<string | null>(null);
   
+  // States for controlled inputs to prevent data loss on validation error
+  const [justification, setJustification] = useState(request?.justification || '');
+  const [antecedentes, setAntecedentes] = useState(request?.antecedentes || '');
+  const [vinculacionPPP, setVinculacionPPP] = useState(request?.vinculacionPPP || '');
+  const [objetivos, setObjetivos] = useState(request?.objetivos || '');
+  const [general, setGeneral] = useState(request?.general || '');
+  const [especificos, setEspecificos] = useState(request?.especificos || '');
+  const [actividades, setActividades] = useState(request?.actividades || '');
+  const [modeloIntervencion, setModeloIntervencion] = useState(request?.modeloIntervencion || '');
+  const [alcance, setAlcance] = useState(request?.alcance || '');
+  const [startDate, setStartDate] = useState(request?.startDate ? format(new Date(request.startDate), 'yyyy-MM-dd') : '');
+  const [endDate, setEndDate] = useState(request?.endDate ? format(new Date(request.endDate), 'yyyy-MM-dd') : '');
+  const [areasInvolucradas, setAreasInvolucradas] = useState(request?.areasInvolucradas || '');
+
+
   useEffect(() => {
     getAccountingAccounts().then(accounts => {
         setAccountingAccounts(accounts);
@@ -395,12 +410,12 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
             <div className="md:col-span-2 grid md:grid-cols-2 gap-4">
                <div>
                   <Label htmlFor="startDate">Fecha de Inicio</Label>
-                   <Input type="date" id="startDate" name="startDate" defaultValue={request?.startDate ? format(new Date(request.startDate), 'yyyy-MM-dd') : ''} required />
+                   <Input type="date" id="startDate" name="startDate" value={startDate} onChange={(e) => setStartDate(e.target.value)} required />
                    {state.errors?.startDate && <p className="text-destructive text-sm mt-1">{state.errors.startDate as string}</p>}
                 </div>
                  <div>
                     <Label htmlFor="endDate">Fecha de Finalización</Label>
-                    <Input type="date" id="endDate" name="endDate" defaultValue={request?.endDate ? format(new Date(request.endDate), 'yyyy-MM-dd') : ''} required />
+                    <Input type="date" id="endDate" name="endDate" value={endDate} onChange={(e) => setEndDate(e.target.value)} required />
                     {state.errors?.endDate && <p className="text-destructive text-sm mt-1">{state.errors.endDate as string}</p>}
                 </div>
             </div>
@@ -443,7 +458,8 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         name="justification"
                         placeholder="¿Cuál es la finalidad última de este proyecto?"
                         rows={2}
-                        defaultValue={request?.justification || ''}
+                        value={justification}
+                        onChange={(e) => setJustification(e.target.value)}
                       />
                        {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification as string}</p>}
                     </div>
@@ -453,7 +469,8 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                             name="antecedentes"
                             placeholder="¿Qué se ha hecho anteriormente con relación a este tema?"
                             rows={2}
-                            defaultValue={request?.antecedentes || ''}
+                            value={antecedentes}
+                            onChange={(e) => setAntecedentes(e.target.value)}
                          />
                          {state.errors?.antecedentes && <p className="text-destructive text-sm mt-1">{state.errors.antecedentes as string}</p>}
                     </div>
@@ -463,7 +480,8 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         name="vinculacionPPP"
                         placeholder="¿Cómo se alinea este proyecto a los Objetivos de Desarrollo Sostenibles (ODS), Estrategia Nacional de Desarrollo (END), Plan de Gobierno, Plan Nacional Plurianual del Sectorial Público (PNPSP), Plan Estratégico Institucional (PEI) u otra política pública vigente?"
                         rows={2}
-                        defaultValue={request?.vinculacionPPP || ''}
+                        value={vinculacionPPP}
+                        onChange={(e) => setVinculacionPPP(e.target.value)}
                       />
                        {state.errors?.vinculacionPPP && <p className="text-destructive text-sm mt-1">{state.errors.vinculacionPPP as string}</p>}
                     </div>
@@ -478,7 +496,8 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         name="general"
                         placeholder="¿Cuál es la finalidad última de este proyecto?"
                         rows={2}
-                        defaultValue={request?.general || ''}
+                        value={general}
+                        onChange={(e) => setGeneral(e.target.value)}
                       />
                        {state.errors?.general && <p className="text-destructive text-sm mt-1">{state.errors.general as string}</p>}
                     </div>
@@ -488,7 +507,8 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         name="especificos"
                         placeholder="¿Cuáles son las metas concretas y medibles que se pretenden alcanzar?"
                         rows={2}
-                        defaultValue={request?.especificos || ''}
+                        value={especificos}
+                        onChange={(e) => setEspecificos(e.target.value)}
                       />
                        {state.errors?.especificos && <p className="text-destructive text-sm mt-1">{state.errors.especificos as string}</p>}
                     </div>
@@ -503,7 +523,8 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                             name="actividades"
                             placeholder="¿Qué es lo que vamos a hacer para conseguir los objetivos? [Ejemplo: Desarrollar capacidades en los artistas, proyectos de ley, proveer recursos, remodelaciones, formación, promoción, manifestaciones culturales, etc.)."
                             rows={3}
-                            defaultValue={request?.actividades || ''}
+                            value={actividades}
+                            onChange={(e) => setActividades(e.target.value)}
                         />
                         {state.errors?.actividades && <p className="text-destructive text-sm mt-1">{state.errors.actividades as string}</p>}
                     </div>
@@ -513,7 +534,8 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                             name="modeloIntervencion"
                             placeholder="¿Cuáles son las herramientas que vamos a utilizar para ejecutar el proyecto? [Ejemplo: asistencia técnica, donaciones, cursos, talleres, acuerdos interinstitucionales, eventos culturales, etc.]."
                             rows={3}
-                            defaultValue={request?.modeloIntervencion || ''}
+                            value={modeloIntervencion}
+                            onChange={(e) => setModeloIntervencion(e.target.value)}
                         />
                         {state.errors?.modeloIntervencion && <p className="text-destructive text-sm mt-1">{state.errors.modeloIntervencion as string}</p>}
                     </div>
@@ -600,7 +622,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                 </div>
                                 <div className="space-y-2">
                                     <Label>Denominación</Label>
-                                     <Popover open={popoverOpen.name} onOpenChange={(open) => setPopoverOpen(p => ({...p, name: open}))}>
+                                     <Popover open={popoverOpen.name} onOpenChange={(open) => { if (!open) { handleItemChange('name', searchQuery); } setPopoverOpen(p => ({...p, name: open})); }}>
                                         <PopoverTrigger asChild>
                                             <Button variant="outline" role="combobox" className="w-full justify-between h-auto min-h-10 text-left whitespace-normal">
                                                 <span className="truncate">{currentItem.name || "Seleccionar denominación..."}</span>
@@ -609,7 +631,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                         </PopoverTrigger>
                                         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                                             <Command>
-                                                <CommandInput placeholder="Buscar o crear denominación..." value={searchQuery} onValueChange={(value) => { setSearchQuery(value); handleItemChange('name', value); }} />
+                                                <CommandInput placeholder="Buscar o crear denominación..." value={searchQuery} onValueChange={setSearchQuery} />
                                                 <CommandEmpty>No se encontró la cuenta.</CommandEmpty>
                                                 <CommandList>
                                                     {filteredAccounts.map(account => (
@@ -663,7 +685,8 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         placeholder="Proporcione una razón clara para la solicitud del presupuesto."
                         required
                         rows={3}
-                        defaultValue={request?.justification || ''}
+                        value={justification}
+                        onChange={(e) => setJustification(e.target.value)}
                         />
                         {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification as string}</p>}
                     </div>
@@ -747,7 +770,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                 </div>
                                 <div className="space-y-2">
                                     <Label>Denominación</Label>
-                                    <Popover open={popoverOpen.name} onOpenChange={(open) => setPopoverOpen(p => ({...p, name: open}))}>
+                                    <Popover open={popoverOpen.name} onOpenChange={(open) => { if (!open) { handleItemChange('name', searchQuery); } setPopoverOpen(p => ({...p, name: open})); }}>
                                         <PopoverTrigger asChild>
                                             <Button variant="outline" role="combobox" className="w-full justify-between h-auto min-h-10 text-left whitespace-normal">
                                                 <span className="truncate">{currentItem.name || "Seleccionar denominación..."}</span>
@@ -756,7 +779,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                         </PopoverTrigger>
                                         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                                             <Command>
-                                                <CommandInput placeholder="Buscar o crear denominación..." value={searchQuery} onValueChange={(value) => { setSearchQuery(value); handleItemChange('name', value); }} />
+                                                <CommandInput placeholder="Buscar o crear denominación..." value={searchQuery} onValueChange={setSearchQuery} />
                                                 <CommandEmpty>No se encontró la cuenta.</CommandEmpty>
                                                 <CommandList>
                                                     {filteredAccounts.map(account => (
@@ -816,7 +839,8 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                             name="alcance"
                             placeholder="Describa el alcance del proyecto..."
                             rows={3}
-                            defaultValue={request?.alcance || ''}
+                            value={alcance}
+                            onChange={(e) => setAlcance(e.target.value)}
                          />
                          {state.errors?.alcance && <p className="text-destructive text-sm mt-1">{state.errors.alcance as string}</p>}
                     </div>
@@ -911,7 +935,8 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                id="areasInvolucradas"
                                name="areasInvolucradas"
                                placeholder="Liste otras áreas..."
-                               defaultValue={request?.areasInvolucradas || ''}
+                               value={areasInvolucradas}
+                               onChange={(e) => setAreasInvolucradas(e.target.value)}
                            />
                            {state.errors?.areasInvolucradas && <p className="text-destructive text-sm mt-1">{state.errors.areasInvolucradas as string}</p>}
                        </div>
@@ -1029,3 +1054,4 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
     
 
     
+
