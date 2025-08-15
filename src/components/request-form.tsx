@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useActionState, useEffect, useState } from 'react';
+import React, { useActionState, useEffect, useMemo, useState } from 'react';
 import { createRequest, updateRequest } from '@/app/actions';
 import {
   Card,
@@ -82,12 +82,30 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
   const [popoverOpen, setPopoverOpen] = useState<{name: boolean, code: boolean}>({name: false, code: false});
   const [searchQuery, setSearchQuery] = useState('');
-  const [itemError, setItemError] = useState<string | null>(null);
   
   // States for controlled inputs to prevent data loss on validation error
   const [justification, setJustification] = useState(request?.justification || '');
   const [startDate, setStartDate] = useState(request?.startDate ? format(new Date(request.startDate), 'yyyy-MM-dd') : '');
   const [endDate, setEndDate] = useState(request?.endDate ? format(new Date(request.endDate), 'yyyy-MM-dd') : '');
+
+  // Validation state for the modal
+  const [itemErrors, setItemErrors] = useState<{ name?: string; quantity?: string }>({});
+
+  const validateItem = (item: BudgetItem) => {
+    const errors: { name?: string; quantity?: string } = {};
+    if (!item.name.trim()) {
+      errors.name = 'La denominación es requerida.';
+    }
+    if (isNaN(item.quantity) || item.quantity < 1) {
+      errors.quantity = 'La cantidad debe ser al menos 1.';
+    }
+    setItemErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const isItemFormValid = useMemo(() => {
+    return currentItem.name.trim() !== '' && !isNaN(currentItem.quantity) && currentItem.quantity >= 1;
+  }, [currentItem]);
 
 
   useEffect(() => {
@@ -168,6 +186,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 
     updatedItem.total = updatedItem.quantity * updatedItem.unitPrice;
     setCurrentItem(updatedItem);
+    validateItem(updatedItem);
   };
   
 
@@ -177,14 +196,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   }
   
   const handleSaveItem = () => {
-    setItemError(null);
-
-    if (!currentItem.name || currentItem.name.trim() === '') {
-      setItemError('La denominación es requerida.');
-      return;
-    }
-    if (currentItem.quantity < 1) {
-      setItemError('La cantidad debe ser al menos 1.');
+    if (!validateItem(currentItem)) {
       return;
     }
 
@@ -198,14 +210,14 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     setEditingItemIndex(null);
     setCurrentItem(initialBudgetItem);
     setIsItemModalOpen(false);
-    setItemError(null);
+    setItemErrors({});
   };
 
   const handleEditItem = (index: number) => {
     setEditingItemIndex(index);
     setCurrentItem(items[index]);
     setIsItemModalOpen(true);
-    setItemError(null);
+    setItemErrors({});
   };
 
   const removeItem = (index: number) => {
@@ -226,6 +238,14 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
         account.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         account.id.toLowerCase().includes(searchQuery.toLowerCase())
       );
+
+  const getButtonTooltip = () => {
+    if (isItemFormValid) return null;
+    const errors = [];
+    if (currentItem.name.trim() === '') errors.push('La denominación es requerida.');
+    if (isNaN(currentItem.quantity) || currentItem.quantity < 1) errors.push('La cantidad debe ser al menos 1.');
+    return errors.join(' ');
+  };
 
   return (
     <TooltipProvider>
@@ -365,9 +385,9 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                     </CardContent>
                 </Card>
 
-                <Dialog open={isItemModalOpen} onOpenChange={(open) => { setIsItemModalOpen(open); if(!open) setItemError(null); }}>
+                <Dialog open={isItemModalOpen} onOpenChange={(open) => { setIsItemModalOpen(open); if(!open) setItemErrors({}); }}>
                     <DialogTrigger asChild>
-                    <Button variant="outline" size="sm" className="mt-4" type="button" onClick={() => { setEditingItemIndex(null); setCurrentItem(initialBudgetItem); setIsItemModalOpen(true); setItemError(null); }}>
+                    <Button variant="outline" size="sm" className="mt-4" type="button" onClick={() => { setEditingItemIndex(null); setCurrentItem(initialBudgetItem); setIsItemModalOpen(true); setItemErrors({}); }}>
                             <Plus className="mr-2 h-4 w-4" /> Añadir Rubro
                         </Button>
                     </DialogTrigger>
@@ -402,7 +422,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                             </Popover>
                         </div>
                         <div className="space-y-2">
-                            <Label>Denominación</Label>
+                            <Label htmlFor="item-name">Denominación</Label>
                               <Popover open={popoverOpen.name} onOpenChange={(open) => { setPopoverOpen(p => ({...p, name: open})); }}>
                                 <PopoverTrigger asChild>
                                     <Button variant="outline" role="combobox" className="w-full justify-between h-auto min-h-10 text-left whitespace-normal">
@@ -425,6 +445,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                     </Command>
                                 </PopoverContent>
                             </Popover>
+                             {itemErrors.name && <p className="text-destructive text-sm mt-1">{itemErrors.name}</p>}
                         </div>
                         <div className="space-y-2">
                         <Label htmlFor="item-detail">Detalle del Rubro</Label>
@@ -434,6 +455,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                         <div className="space-y-2">
                             <Label htmlFor="item-quantity">Cantidad</Label>
                             <Input id="item-quantity" type="number" value={currentItem.quantity} onChange={(e) => handleItemChange('quantity', e.target.value)} />
+                             {itemErrors.quantity && <p className="text-destructive text-sm mt-1">{itemErrors.quantity}</p>}
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="item-unitPrice">Precio Unit. (DOP)</Label>
@@ -442,14 +464,25 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                         </div>
                         <div>
                             <div className="text-right font-medium">Total: {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(currentItem.total)}</div>
-                            {itemError && <p className="text-destructive text-sm text-right mt-1">{itemError}</p>}
                         </div>
                     </div>
                     <DialogFooter>
                         <DialogClose asChild><Button variant="outline">Cancelar</Button></DialogClose>
-                        <Button onClick={handleSaveItem}>
-                        {editingItemIndex !== null ? 'Guardar Cambios' : 'Añadir Rubro'}
-                        </Button>
+                          <Tooltip>
+                              <TooltipTrigger asChild>
+                                  {/* Wrapping button in a span to allow tooltip on disabled button */}
+                                  <span>
+                                      <Button onClick={handleSaveItem} disabled={!isItemFormValid} aria-disabled={!isItemFormValid}>
+                                          {editingItemIndex !== null ? 'Guardar Cambios' : 'Añadir Rubro'}
+                                      </Button>
+                                  </span>
+                              </TooltipTrigger>
+                              {getButtonTooltip() && (
+                                  <TooltipContent>
+                                      <p>{getButtonTooltip()}</p>
+                                  </TooltipContent>
+                              )}
+                          </Tooltip>
                     </DialogFooter>
                     </DialogContent>
                 </Dialog>
