@@ -23,11 +23,12 @@ import {
 } from '@/components/ui/select';
 import { areas, getCurrentUser } from '@/lib/data';
 import { Button } from './ui/button';
-import { Edit, ArrowUpDown, ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { Edit, ArrowUpDown, ChevronLeft, ChevronRight, Search, Printer } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Label } from './ui/label';
 import { format } from 'date-fns';
 import { Input } from './ui/input';
+import { PrintRequestButton } from './print-request-button';
 
 interface RequestListProps {
   requests: BudgetRequest[];
@@ -298,6 +299,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
               {paginatedRequests.length > 0 ? (
                   paginatedRequests.map(request => {
                     const canEdit = (request.status === 'Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin';
+                    const isApproved = request.status === 'Approved';
                     
                     return (
                         <TableRow key={request.id} onClick={() => router.push(`/requests/${request.id}`)} className="cursor-pointer">
@@ -326,6 +328,11 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
                                         <span className="sr-only">Modificar Solicitud</span>
                                     </Link>
                                 </Button>
+                                )}
+                                {isApproved && (
+                                  <div onClick={(e) => e.stopPropagation()}>
+                                    <PrintRequestButton request={request} />
+                                  </div>
                                 )}
                               </div>
                             </TableCell>

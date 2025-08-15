@@ -22,7 +22,12 @@ import { format } from 'date-fns';
 export function PrintRequestButton({ request }: { request: BudgetRequest }) {
 
   if (request.status !== 'Approved') {
-    return null;
+    return (
+       <Button variant="ghost" size="icon" disabled>
+          <Printer className="h-4 w-4" />
+          <span className="sr-only">Imprimir</span>
+       </Button>
+    )
   }
 
   const translateStatus = (status: BudgetRequest['status']) => {
@@ -40,7 +45,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
   const selectedProject = request.proyecto ? projects.find(p => p.name === request.proyecto) : null;
   
   const handlePrint = () => {
-    const printContent = document.getElementById('print-content-wrapper');
+    const printContent = document.getElementById(`print-content-wrapper-${request.id}`);
     if (!printContent) return;
 
     const printWindow = window.open('', '', 'height=800,width=800');
@@ -159,6 +164,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .full-width {
             grid-column: 1 / -1;
         }
+        .no-print { display: none; }
     `);
     printWindow.document.write('</style>');
     printWindow.document.write('</head><body>');
@@ -313,14 +319,14 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
 
   return (
     <>
-      <div id="print-content-wrapper" className="hidden">
+      <div id={`print-content-wrapper-${request.id}`} className="hidden">
         <PrintContent />
       </div>
        <Dialog>
         <DialogTrigger asChild>
-            <Button variant="outline" className="no-print">
-                <Printer className="mr-2 h-4 w-4" />
-                Imprimir / Previsualizar
+            <Button variant="outline" className="no-print h-9 w-9 p-0">
+                <Printer className="h-4 w-4" />
+                <span className="sr-only">Imprimir / Previsualizar</span>
             </Button>
         </DialogTrigger>
         <DialogContent className="max-w-4xl h-[90vh] flex flex-col">
