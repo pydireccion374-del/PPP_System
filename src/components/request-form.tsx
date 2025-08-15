@@ -301,7 +301,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                             id="projectName"
                             name="projectName"
                             placeholder="Escriba el nombre del proyecto" 
-                            defaultValue={request?.projectName}
+                            defaultValue={request?.projectName || ''}
                             required 
                         />
                         {state.errors?.projectName && <p className="text-destructive text-sm mt-1">{state.errors.projectName as string}</p>}
@@ -443,7 +443,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         name="justification"
                         placeholder="¿Cuál es la finalidad última de este proyecto?"
                         rows={2}
-                        defaultValue={request?.justification}
+                        defaultValue={request?.justification || ''}
                       />
                        {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification as string}</p>}
                     </div>
@@ -453,7 +453,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                             name="antecedentes"
                             placeholder="¿Qué se ha hecho anteriormente con relación a este tema?"
                             rows={2}
-                            defaultValue={request?.antecedentes}
+                            defaultValue={request?.antecedentes || ''}
                          />
                          {state.errors?.antecedentes && <p className="text-destructive text-sm mt-1">{state.errors.antecedentes as string}</p>}
                     </div>
@@ -463,7 +463,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         name="vinculacionPPP"
                         placeholder="¿Cómo se alinea este proyecto a los Objetivos de Desarrollo Sostenibles (ODS), Estrategia Nacional de Desarrollo (END), Plan de Gobierno, Plan Nacional Plurianual del Sectorial Público (PNPSP), Plan Estratégico Institucional (PEI) u otra política pública vigente?"
                         rows={2}
-                        defaultValue={request?.vinculacionPPP}
+                        defaultValue={request?.vinculacionPPP || ''}
                       />
                        {state.errors?.vinculacionPPP && <p className="text-destructive text-sm mt-1">{state.errors.vinculacionPPP as string}</p>}
                     </div>
@@ -478,7 +478,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         name="general"
                         placeholder="¿Cuál es la finalidad última de este proyecto?"
                         rows={2}
-                        defaultValue={request?.general}
+                        defaultValue={request?.general || ''}
                       />
                        {state.errors?.general && <p className="text-destructive text-sm mt-1">{state.errors.general as string}</p>}
                     </div>
@@ -488,7 +488,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         name="especificos"
                         placeholder="¿Cuáles son las metas concretas y medibles que se pretenden alcanzar?"
                         rows={2}
-                        defaultValue={request?.especificos}
+                        defaultValue={request?.especificos || ''}
                       />
                        {state.errors?.especificos && <p className="text-destructive text-sm mt-1">{state.errors.especificos as string}</p>}
                     </div>
@@ -503,7 +503,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                             name="actividades"
                             placeholder="¿Qué es lo que vamos a hacer para conseguir los objetivos? [Ejemplo: Desarrollar capacidades en los artistas, proyectos de ley, proveer recursos, remodelaciones, formación, promoción, manifestaciones culturales, etc.)."
                             rows={3}
-                            defaultValue={request?.actividades}
+                            defaultValue={request?.actividades || ''}
                         />
                         {state.errors?.actividades && <p className="text-destructive text-sm mt-1">{state.errors.actividades as string}</p>}
                     </div>
@@ -513,7 +513,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                             name="modeloIntervencion"
                             placeholder="¿Cuáles son las herramientas que vamos a utilizar para ejecutar el proyecto? [Ejemplo: asistencia técnica, donaciones, cursos, talleres, acuerdos interinstitucionales, eventos culturales, etc.]."
                             rows={3}
-                            defaultValue={request?.modeloIntervencion}
+                            defaultValue={request?.modeloIntervencion || ''}
                         />
                         {state.errors?.modeloIntervencion && <p className="text-destructive text-sm mt-1">{state.errors.modeloIntervencion as string}</p>}
                     </div>
@@ -663,7 +663,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                         placeholder="Proporcione una razón clara para la solicitud del presupuesto."
                         required
                         rows={3}
-                        defaultValue={request?.justification}
+                        defaultValue={request?.justification || ''}
                         />
                         {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification as string}</p>}
                     </div>
@@ -816,7 +816,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                             name="alcance"
                             placeholder="Describa el alcance del proyecto..."
                             rows={3}
-                            defaultValue={request?.alcance}
+                            defaultValue={request?.alcance || ''}
                          />
                          {state.errors?.alcance && <p className="text-destructive text-sm mt-1">{state.errors.alcance as string}</p>}
                     </div>
@@ -911,7 +911,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                id="areasInvolucradas"
                                name="areasInvolucradas"
                                placeholder="Liste otras áreas..."
-                               defaultValue={request?.areasInvolucradas}
+                               defaultValue={request?.areasInvolucradas || ''}
                            />
                            {state.errors?.areasInvolucradas && <p className="text-destructive text-sm mt-1">{state.errors.areasInvolucradas as string}</p>}
                        </div>
