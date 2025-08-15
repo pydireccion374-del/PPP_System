@@ -81,8 +81,6 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
   const [popoverOpen, setPopoverOpen] = useState<{name: boolean, code: boolean}>({name: false, code: false});
   const [searchQuery, setSearchQuery] = useState('');
-  const [itemError, setItemError] = useState<string | null>(null);
-
   
   // States for controlled inputs
   const [justification, setJustification] = useState(request?.justification || '');
@@ -174,20 +172,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   }
   
   const handleSaveItem = () => {
-    setItemError(null);
-
-    if (!currentItem.name || currentItem.name.trim() === '') {
-      setItemError('La denominación es requerida.');
-      return;
-    }
-    if (currentItem.quantity < 1) {
-      setItemError('La cantidad debe ser al menos 1.');
-      return;
-    }
-     if (currentItem.unitPrice < 0) {
-      setItemError('El precio unitario no puede ser negativo.');
-      return;
-    }
+    if (isFormInvalid) return;
 
     if (editingItemIndex !== null) {
       const newItems = [...items];
@@ -199,14 +184,12 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     setEditingItemIndex(null);
     setCurrentItem(initialBudgetItem);
     setIsItemModalOpen(false);
-    setItemError(null);
   };
 
   const handleEditItem = (index: number) => {
     setEditingItemIndex(index);
     setCurrentItem(items[index]);
     setIsItemModalOpen(true);
-    setItemError(null);
   };
 
   const removeItem = (index: number) => {
@@ -227,6 +210,25 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
         account.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         account.id.toLowerCase().includes(searchQuery.toLowerCase())
       );
+
+  const itemErrors = {
+    name: !currentItem.name.trim() ? 'La denominación es requerida.' : null,
+    quantity: currentItem.quantity < 1 ? 'La cantidad debe ser al menos 1.' : null,
+    unitPrice: currentItem.unitPrice < 1 ? 'El precio unitario debe ser al menos 1.' : null,
+  };
+
+  const isFormInvalid = Object.values(itemErrors).some(v => v !== null);
+
+  const tooltipContent = isFormInvalid ? (
+    <div className="text-left">
+      <p className="font-semibold mb-1">Campos requeridos:</p>
+      <ul className="list-disc pl-4">
+        {Object.values(itemErrors).filter(v => v !== null).map((error, i) => (
+          <li key={i}>{error}</li>
+        ))}
+      </ul>
+    </div>
+  ) : 'Añadir Rubro';
 
 
   return (
@@ -325,6 +327,16 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                 />
                 {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification as string}</p>}
             </div>
+            
+            {availableProjectBudget !== null && totalAmount > availableProjectBudget && (
+                <Alert variant="warning">
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertTitle>Presupuesto Excedido</AlertTitle>
+                    <AlertDescription>
+                        El monto solicitado de {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAmount)} excede el presupuesto disponible de {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(availableProjectBudget)} para este proyecto.
+                    </AlertDescription>
+                </Alert>
+            )}
 
             <Separator />
               <div>
@@ -367,9 +379,9 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                     </CardContent>
                 </Card>
 
-                <Dialog open={isItemModalOpen} onOpenChange={(open) => { setIsItemModalOpen(open); if(!open) setItemError(null); }}>
+                <Dialog open={isItemModalOpen} onOpenChange={(open) => { setIsItemModalOpen(open); }}>
                     <DialogTrigger asChild>
-                    <Button variant="outline" size="sm" className="mt-4" type="button" onClick={() => { setEditingItemIndex(null); setCurrentItem(initialBudgetItem); setIsItemModalOpen(true); setItemError(null); }}>
+                    <Button variant="outline" size="sm" className="mt-4" type="button" onClick={() => { setEditingItemIndex(null); setCurrentItem(initialBudgetItem); setIsItemModalOpen(true); }}>
                             <Plus className="mr-2 h-4 w-4" /> Añadir Rubro
                         </Button>
                     </DialogTrigger>
@@ -427,6 +439,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                       </Command>
                                   </PopoverContent>
                               </Popover>
+                              {itemErrors.name && <p className="text-destructive text-sm mt-1">{itemErrors.name}</p>}
                         </div>
                         <div className="space-y-2">
                         <Label htmlFor="item-detail">Detalle del Rubro</Label>
@@ -436,22 +449,30 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                         <div className="space-y-2">
                             <Label htmlFor="item-quantity">Cantidad</Label>
                             <Input id="item-quantity" type="number" value={currentItem.quantity} onChange={(e) => handleItemChange('quantity', e.target.value)} />
+                             {itemErrors.quantity && <p className="text-destructive text-sm mt-1">{itemErrors.quantity}</p>}
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="item-unitPrice">Precio Unit. (DOP)</Label>
                             <Input id="item-unitPrice" type="number" value={currentItem.unitPrice} onChange={(e) => handleItemChange('unitPrice', e.target.value)} />
+                             {itemErrors.unitPrice && <p className="text-destructive text-sm mt-1">{itemErrors.unitPrice}</p>}
                         </div>
                         </div>
                         <div>
                             <div className="text-right font-medium">Total: {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(currentItem.total)}</div>
-                            {itemError && <p className="text-destructive text-sm text-right mt-1">{itemError}</p>}
                         </div>
                     </div>
                     <DialogFooter>
                         <DialogClose asChild><Button variant="outline">Cancelar</Button></DialogClose>
-                        <Button onClick={handleSaveItem}>
-                        {editingItemIndex !== null ? 'Guardar Cambios' : 'Añadir Rubro'}
-                        </Button>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <div className={isFormInvalid ? 'cursor-not-allowed' : ''}>
+                                    <Button onClick={handleSaveItem} aria-disabled={isFormInvalid} disabled={isFormInvalid}>
+                                        {editingItemIndex !== null ? 'Guardar Cambios' : 'Añadir Rubro'}
+                                    </Button>
+                                </div>
+                            </TooltipTrigger>
+                            {isFormInvalid && <TooltipContent side="top">{tooltipContent}</TooltipContent>}
+                        </Tooltip>
                     </DialogFooter>
                     </DialogContent>
                 </Dialog>
