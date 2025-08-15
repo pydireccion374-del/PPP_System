@@ -52,10 +52,10 @@ const offScheduleRequestSchema = z.object({
   projectName: z.string().min(1, "El nombre del proyecto es requerido para solicitudes fuera de programación."),
   poaProduct: z.string().optional(),
   amount: z.coerce.number().positive('El monto debe ser positivo.'),
-  justification: z.string().min(1, 'La justificación es requerida.'),
+  justification: z.string().optional(), // No longer required as it is composed of other fields
   antecedentes: z.string().optional(),
   vinculacionPPP: z.string().optional(),
-  objetivos: z.string().optional(),
+  objetivos: z.string().optional(), // No longer required, as it's a section title
   general: z.string().optional(),
   especificos: z.string().optional(),
   actividades: z.string().optional(),
@@ -143,6 +143,8 @@ export async function createOffScheduleRequest(prevState: any, formData: FormDat
   }
   
   const { items: itemsJson, milestones: milestonesJson, ...rest } = validatedFields.data;
+  
+  const fullJustification = `Antecedentes: ${rest.antecedentes || 'N/A'}\nVinculación a otros PPP: ${rest.vinculacionPPP || 'N/A'}`;
 
   let items: BudgetItem[] = [];
   try {
@@ -172,6 +174,7 @@ export async function createOffScheduleRequest(prevState: any, formData: FormDat
   
   const newRequest = addRequest({
     ...rest,
+    justification: fullJustification,
     offSchedule: true,
     currency: 'DOP',
     supportingDocumentationUrls: urls,
@@ -281,3 +284,5 @@ export async function getAiSuggestion(justification: string, supportingDocumenta
         return { error: "No se pudo obtener la sugerencia de IA." };
     }
 }
+
+    

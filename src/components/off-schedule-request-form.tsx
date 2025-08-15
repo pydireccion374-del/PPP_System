@@ -269,7 +269,7 @@ export function OffScheduleRequestForm() {
                           disabled={!selectedArea}
                       >
                           <span className="truncate">
-                              {selectedPoaProduct || "Vincular a un producto POA existente"}
+                              {selectedPoaProduct || (selectedArea ? "Vincular a un producto POA existente" : "Seleccione un área primero")}
                           </span>
                           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
@@ -330,7 +330,8 @@ export function OffScheduleRequestForm() {
           
           <input type="hidden" name="amount" value={totalAmount} />
           <input type="hidden" name="items" value={JSON.stringify(items)} />
-          <input type="hidden" name="milestones" value={JSON.stringify(milestones)} />
+          <input type="hidden" name="milestones" value={JSON.stringify(milestones.filter(m => m.activity || m.startDate || m.endDate))} />
+          <input type="hidden" name="justification" value={justification} />
 
           <div className="space-y-4">
               <Separator />
@@ -339,17 +340,7 @@ export function OffScheduleRequestForm() {
                   <p className="text-sm italic text-muted-foreground mb-2">¿Por qué queremos lograr esto?</p>
               </div>
               <div>
-                <Textarea
-                  id="justification"
-                  name="justification"
-                  placeholder="¿Cuál es la finalidad última de este proyecto?"
-                  rows={2}
-                  value={justification}
-                  onChange={(e) => setJustification(e.target.value)}
-                />
-                  {state.errors?.justification && <p className="text-destructive text-sm mt-1">{state.errors.justification as string}</p>}
-              </div>
-              <div>
+                  <Label htmlFor="antecedentes">Antecedentes</Label>
                   <Textarea
                       id="antecedentes"
                       name="antecedentes"
@@ -361,10 +352,11 @@ export function OffScheduleRequestForm() {
                     {state.errors?.antecedentes && <p className="text-destructive text-sm mt-1">{state.errors.antecedentes as string}</p>}
               </div>
               <div>
+                <Label htmlFor="vinculacionPPP">Vinculación a otros PPP</Label>
                 <Textarea
                   id="vinculacionPPP"
                   name="vinculacionPPP"
-                  placeholder="¿Cómo se alinea este proyecto a los Objetivos de Desarrollo Sostenibles (ODS), Estrategia Nacional de Desarrollo (END), Plan de Gobierno, Plan Nacional Plurianual del Sectorial Público (PNPSP), Plan Estratégico Institucional (PEI) u otra política pública vigente?"
+                  placeholder="¿Cómo se alinea este proyecto a los ODS, END, Plan de Gobierno, PNPSP, PEI u otra política pública vigente?"
                   rows={2}
                   value={vinculacionPPP}
                   onChange={(e) => setVinculacionPPP(e.target.value)}
@@ -377,6 +369,7 @@ export function OffScheduleRequestForm() {
                 <p className="text-sm italic text-muted-foreground mb-2">¿Qué queremos lograr?</p>
               </div>
               <div>
+                <Label htmlFor="general">General</Label>
                 <Textarea
                   id="general"
                   name="general"
@@ -388,6 +381,7 @@ export function OffScheduleRequestForm() {
                   {state.errors?.general && <p className="text-destructive text-sm mt-1">{state.errors.general as string}</p>}
               </div>
               <div>
+                <Label htmlFor="especificos">Específicos</Label>
                 <Textarea
                   id="especificos"
                   name="especificos"
@@ -404,6 +398,7 @@ export function OffScheduleRequestForm() {
                   <p className="text-sm italic text-muted-foreground mb-2">¿Cómo lo vamos a lograr?</p>
               </div>
               <div>
+                  <Label htmlFor="actividades">Actividades</Label>
                   <Textarea
                       id="actividades"
                       name="actividades"
@@ -415,6 +410,7 @@ export function OffScheduleRequestForm() {
                   {state.errors?.actividades && <p className="text-destructive text-sm mt-1">{state.errors.actividades as string}</p>}
               </div>
               <div>
+                  <Label htmlFor="modeloIntervencion">Modelo de Intervención</Label>
                   <Textarea
                       id="modeloIntervencion"
                       name="modeloIntervencion"
@@ -723,3 +719,5 @@ export function OffScheduleRequestForm() {
     </TooltipProvider>
   );
 }
+
+    
