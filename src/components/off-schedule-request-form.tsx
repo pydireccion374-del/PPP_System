@@ -234,7 +234,7 @@ export function OffScheduleRequestForm() {
     <form action={dispatchFormAction}>
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">Nueva Solicitud Fuera de Programación</CardTitle>
+          <CardTitle className="font-headline">Proyecto Fuera de POA</CardTitle>
           <CardDescription>
             Complete el formulario para una solicitud que no está en la programación financiera. (Usuario: {currentUser.name})
           </CardDescription>
