@@ -64,10 +64,10 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
 
   const [selectedArea, setSelectedArea] = useState<Area | undefined>(request?.area);
   
-  const [projects, setProjects] = useState<Project[]>(allProjects);
+  const [projects, setProjects] = useState<Project[]>([]);
   
   const initialSelectedProject = isEditing && request?.proyecto
-    ? projects.find(p => p.name === request.proyecto) || null
+    ? allProjects.find(p => p.name === request.proyecto) || null
     : null;
   const [selectedProject, setSelectedProject] = useState<Project | null>(initialSelectedProject);
 
@@ -108,11 +108,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
         setSelectedPoaProduct('');
       }
     } else {
-       if (isEditing) {
-         setProjects(getProjectsByArea(request!.area));
-       } else {
-         setProjects(allProjects);
-       }
+      setProjects([]); // Clear projects if no area is selected
       setSelectedProject(null);
       setSelectedPoaProduct('');
     }
@@ -203,7 +199,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
   };
 
   const handleProjectChange = (projectName: string) => {
-    const project = projects.find(p => p.name === projectName) || null;
+    const project = allProjects.find(p => p.name === projectName) || null;
     setSelectedProject(project);
   }
 
@@ -249,9 +245,10 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
           const newPopoverOpen = items.map(() => false);
           newPopoverOpen[index] = open;
           setPopoverNameOpen(newPopoverOpen);
-          if (!open) { 
-            handleItemChange(index, 'name', searchNameQueries[index]);
-          }
+           if (!open) {
+                // When closing the popover, commit the current search query as the item name
+                handleItemChange(index, 'name', searchNameQueries[index]);
+            }
       }
   };
 
@@ -384,7 +381,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                 <CommandItem
                                                     key={project.id}
                                                     value={project.name}
-                                                    onSelect={() => {
+                                                    onSelect={(currentValue) => {
                                                         setSelectedPoaProduct(project.name === selectedPoaProduct ? "" : project.name)
                                                         setPoaProductPopoverOpen(false)
                                                     }}
@@ -410,8 +407,8 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                 <div>
                     <Label htmlFor="proyecto">Proyecto (Requerido)</Label>
                     <Select name="proyecto" required onValueChange={handleProjectChange} value={selectedProject?.name}>
-                        <SelectTrigger id="proyecto">
-                        <SelectValue placeholder="Seleccione un proyecto (Requerido)" />
+                        <SelectTrigger id="proyecto" disabled={!selectedArea || projects.length === 0}>
+                        <SelectValue placeholder="Seleccione un proyecto" />
                         </SelectTrigger>
                         <SelectContent>
                           {projects.map(project => <SelectItem key={project.id} value={project.name}>{project.name}</SelectItem>)}
@@ -636,6 +633,9 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                     value={account.id}
                                                     onSelect={() => {
                                                         handleItemChange(index, 'accountId', account.id);
+                                                        const newQueries = [...searchNameQueries];
+                                                        newQueries[index] = account.name;
+                                                        setSearchNameQueries(newQueries);
                                                         togglePopover('code', index, false);
                                                     }}
                                                 >
@@ -657,15 +657,17 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                     <Popover open={popoverNameOpen[index]} onOpenChange={(open) => togglePopover('name', index, open)}>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
-                                                <Button
-                                                variant="outline"
-                                                role="combobox"
-                                                aria-expanded={popoverNameOpen[index]}
-                                                className="w-full justify-between text-left h-auto"
-                                                >
-                                                <span className="truncate">{item.name || "Seleccione"}</span>
-                                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                                </Button>
+                                                <PopoverTrigger asChild>
+                                                    <Button
+                                                    variant="outline"
+                                                    role="combobox"
+                                                    aria-expanded={popoverNameOpen[index]}
+                                                    className="w-full justify-between text-left h-auto"
+                                                    >
+                                                    <span className="truncate">{item.name || "Seleccione"}</span>
+                                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                                    </Button>
+                                                </PopoverTrigger>
                                             </TooltipTrigger>
                                             <TooltipContent>
                                                 <p>{item.name}</p>
@@ -687,6 +689,9 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                     value={account.name}
                                                     onSelect={() => {
                                                         handleItemChange(index, 'name', account.name);
+                                                        const newQueries = [...searchNameQueries];
+                                                        newQueries[index] = account.name;
+                                                        setSearchNameQueries(newQueries);
                                                         togglePopover('name', index, false);
                                                     }}
                                                 >
@@ -968,6 +973,9 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                     value={account.id}
                                                     onSelect={() => {
                                                         handleItemChange(index, 'accountId', account.id);
+                                                        const newQueries = [...searchNameQueries];
+                                                        newQueries[index] = account.name;
+                                                        setSearchNameQueries(newQueries);
                                                         togglePopover('code', index, false);
                                                     }}
                                                 >
@@ -989,15 +997,17 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                     <Popover open={popoverNameOpen[index]} onOpenChange={(open) => togglePopover('name', index, open)}>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
-                                                <Button
-                                                variant="outline"
-                                                role="combobox"
-                                                aria-expanded={popoverNameOpen[index]}
-                                                className="w-full justify-between text-left h-auto"
-                                                >
-                                                <span className="truncate">{item.name || "Seleccione"}</span>
-                                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                                </Button>
+                                                <PopoverTrigger asChild>
+                                                    <Button
+                                                    variant="outline"
+                                                    role="combobox"
+                                                    aria-expanded={popoverNameOpen[index]}
+                                                    className="w-full justify-between text-left h-auto"
+                                                    >
+                                                    <span className="truncate">{item.name || "Seleccione"}</span>
+                                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                                    </Button>
+                                                </PopoverTrigger>
                                             </TooltipTrigger>
                                             <TooltipContent>
                                                 <p>{item.name}</p>
@@ -1019,6 +1029,9 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                     value={account.name}
                                                     onSelect={() => {
                                                         handleItemChange(index, 'name', account.name);
+                                                        const newQueries = [...searchNameQueries];
+                                                        newQueries[index] = account.name;
+                                                        setSearchNameQueries(newQueries);
                                                         togglePopover('name', index, false);
                                                     }}
                                                 >
