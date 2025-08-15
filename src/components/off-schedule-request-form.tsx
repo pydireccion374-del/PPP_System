@@ -73,7 +73,6 @@ export function OffScheduleRequestForm() {
   const [justification, setJustification] = useState('');
   const [antecedentes, setAntecedentes] = useState('');
   const [vinculacionPPP, setVinculacionPPP] = useState('');
-  const [objetivos, setObjetivos] = useState('');
   const [general, setGeneral] = useState('');
   const [especificos, setEspecificos] = useState('');
   const [actividades, setActividades] = useState('');
@@ -221,7 +220,10 @@ export function OffScheduleRequestForm() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="area">Área Solicitante</Label>
-              <Select name="area" required onValueChange={(value: Area) => setSelectedArea(value)}>
+              <Select name="area" required onValueChange={(value: Area) => {
+                  setSelectedArea(value);
+                  setSelectedPoaProduct(''); // Reset POA product when area changes
+              }}>
                 <SelectTrigger id="area">
                   <SelectValue placeholder="Seleccione un área" />
                 </SelectTrigger>
@@ -281,44 +283,44 @@ export function OffScheduleRequestForm() {
                               value={searchPoaQuery}
                               onValueChange={setSearchPoaQuery}
                           />
-                          <CommandEmpty>No se encontró el producto.</CommandEmpty>
                           <CommandList>
-                              <CommandGroup>
-                                  <CommandItem
-                                      key="none"
-                                      value=""
-                                      onSelect={() => {
-                                          setSelectedPoaProduct('');
-                                          setPoaProductPopoverOpen(false);
-                                      }}
-                                  >
-                                      <Check
-                                          className={cn(
-                                          "mr-2 h-4 w-4",
-                                          !selectedPoaProduct ? "opacity-100" : "opacity-0"
-                                          )}
-                                      />
-                                      Ninguno
-                                  </CommandItem>
-                                  {filteredPoaProducts.map((project) => (
-                                      <CommandItem
-                                          key={project.id}
-                                          value={project.name}
-                                          onSelect={(currentValue) => {
-                                              setSelectedPoaProduct(project.name === selectedPoaProduct ? "" : project.name)
-                                              setPoaProductPopoverOpen(false)
-                                          }}
-                                      >
-                                          <Check
-                                              className={cn(
-                                              "mr-2 h-4 w-4",
-                                              selectedPoaProduct === project.name ? "opacity-100" : "opacity-0"
-                                              )}
-                                          />
-                                          {project.name}
-                                      </CommandItem>
-                                  ))}
-                              </CommandGroup>
+                            <CommandEmpty>No se encontró el producto.</CommandEmpty>
+                            <CommandGroup>
+                                <CommandItem
+                                    key="none"
+                                    value=""
+                                    onSelect={() => {
+                                        setSelectedPoaProduct('');
+                                        setPoaProductPopoverOpen(false);
+                                    }}
+                                >
+                                    <Check
+                                        className={cn(
+                                        "mr-2 h-4 w-4",
+                                        !selectedPoaProduct ? "opacity-100" : "opacity-0"
+                                        )}
+                                    />
+                                    Ninguno
+                                </CommandItem>
+                                {filteredPoaProducts.map((project) => (
+                                    <CommandItem
+                                        key={project.id}
+                                        value={project.name}
+                                        onSelect={() => {
+                                            setSelectedPoaProduct(project.name === selectedPoaProduct ? "" : project.name)
+                                            setPoaProductPopoverOpen(false)
+                                        }}
+                                    >
+                                        <Check
+                                            className={cn(
+                                            "mr-2 h-4 w-4",
+                                            selectedPoaProduct === project.name ? "opacity-100" : "opacity-0"
+                                            )}
+                                        />
+                                        {project.name}
+                                    </CommandItem>
+                                ))}
+                            </CommandGroup>
                           </CommandList>
                       </Command>
                   </PopoverContent>
@@ -331,8 +333,7 @@ export function OffScheduleRequestForm() {
           <input type="hidden" name="amount" value={totalAmount} />
           <input type="hidden" name="items" value={JSON.stringify(items)} />
           <input type="hidden" name="milestones" value={JSON.stringify(milestones.filter(m => m.activity || m.startDate || m.endDate))} />
-          <input type="hidden" name="justification" value={justification} />
-
+          
           <div className="space-y-4">
               <Separator />
               <div className="text-center">
@@ -402,7 +403,7 @@ export function OffScheduleRequestForm() {
                   <Textarea
                       id="actividades"
                       name="actividades"
-                      placeholder="¿Qué es lo que vamos a hacer para conseguir los objetivos? [Ejemplo: Desarrollar capacidades en los artistas, proyectos de ley, proveer recursos, remodelaciones, formación, promoción, manifestaciones culturales, etc.)."
+                      placeholder="¿Qué es lo que vamos a hacer para conseguir los objetivos? [Ejemplo: Desarrollar capacidades en los artistas, proyectos de ley, proveer recursos, remodelaciones, formación, promoción, manifestaciones culturales, etc.]."
                       rows={3}
                       value={actividades}
                       onChange={(e) => setActividades(e.target.value)}
@@ -720,4 +721,5 @@ export function OffScheduleRequestForm() {
   );
 }
 
+    
     
