@@ -111,6 +111,9 @@ export function OffScheduleRequestForm() {
     if (!item.name?.trim()) {
       errors.name = 'La denominación es requerida.';
     }
+    if (!item.detail?.trim()) {
+      errors.detail = 'El detalle es requerido.';
+    }
     if (isNaN(item.quantity) || item.quantity < 1) {
       errors.quantity = 'La cantidad debe ser al menos 1.';
     }
@@ -218,9 +221,9 @@ export function OffScheduleRequestForm() {
   const tooltipContent = isItemFormInvalid ? (
     <div className="text-left">
       <p className="font-semibold mb-1">Campos requeridos:</p>
-      <ul className="list-disc pl-4">
-        {Object.values(itemErrors).filter(v => v !== null).map((error, i) => (
-          <li key={i}>{error}</li>
+       <ul className="list-disc pl-4">
+        {Object.entries(itemErrors).map(([key, error]) => (
+            error && <li key={key}>{error}</li>
         ))}
       </ul>
     </div>
@@ -549,10 +552,11 @@ export function OffScheduleRequestForm() {
                               </Popover>
                                 {itemErrors.name && <p className="text-destructive text-sm mt-1">{itemErrors.name}</p>}
                           </div>
-                          <div className="space-y-2">
-                          <Label htmlFor="item-detail">Detalle del Rubro</Label>
-                          <Textarea id="item-detail" value={currentItem.detail} onChange={(e) => handleItemChange('detail', e.target.value)} />
-                          </div>
+                           <div className="space-y-2">
+                              <Label htmlFor="item-detail">Detalle del Rubro</Label>
+                              <Textarea id="item-detail" value={currentItem.detail} onChange={(e) => handleItemChange('detail', e.target.value)} />
+                              {itemErrors.detail && <p className="text-destructive text-sm mt-1">{itemErrors.detail}</p>}
+                           </div>
                           <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-2">
                               <Label htmlFor="item-quantity">Cantidad</Label>

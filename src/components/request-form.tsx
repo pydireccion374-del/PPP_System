@@ -144,11 +144,14 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     if (!item.name?.trim()) {
       errors.name = 'La denominación es requerida.';
     }
+    if (!item.detail?.trim()) {
+      errors.detail = 'El detalle es requerido.';
+    }
     if (isNaN(item.quantity) || item.quantity < 1) {
       errors.quantity = 'La cantidad debe ser al menos 1.';
     }
     if (isNaN(item.unitPrice) || item.unitPrice < 1) {
-      errors.unitPrice = 'El precio unitario debe ser al menos 1.';
+        errors.unitPrice = 'El precio unitario debe ser al menos 1.';
     }
     setItemErrors(errors);
     return Object.values(errors).every(v => v === null);
@@ -235,8 +238,8 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     <div className="text-left">
       <p className="font-semibold mb-1">Campos requeridos:</p>
       <ul className="list-disc pl-4">
-        {Object.values(itemErrors).filter(v => v !== null).map((error, i) => (
-          <li key={i}>{error}</li>
+        {Object.entries(itemErrors).map(([key, error]) => (
+            error && <li key={key}>{error}</li>
         ))}
       </ul>
     </div>
@@ -457,8 +460,9 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                               {itemErrors.name && <p className="text-destructive text-sm mt-1">{itemErrors.name}</p>}
                         </div>
                         <div className="space-y-2">
-                        <Label htmlFor="item-detail">Detalle del Rubro</Label>
-                        <Textarea id="item-detail" value={currentItem.detail} onChange={(e) => handleItemChange('detail', e.target.value)} />
+                            <Label htmlFor="item-detail">Detalle del Rubro</Label>
+                            <Textarea id="item-detail" value={currentItem.detail} onChange={(e) => handleItemChange('detail', e.target.value)} />
+                            {itemErrors.detail && <p className="text-destructive text-sm mt-1">{itemErrors.detail}</p>}
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
