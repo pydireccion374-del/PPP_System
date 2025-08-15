@@ -1002,15 +1002,15 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                     variant="outline"
                                                     role="combobox"
                                                     aria-expanded={popoverNameOpen[index]}
-                                                    className="w-full justify-between text-left h-auto"
+                                                    className="w-full justify-between text-left h-auto min-h-10 whitespace-normal"
                                                     >
-                                                    <span className="truncate">{item.name || "Seleccione"}</span>
+                                                    <span className="truncate">{searchNameQueries[index] || "Seleccione"}</span>
                                                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                                     </Button>
                                                 </PopoverTrigger>
                                             </TooltipTrigger>
                                             <TooltipContent>
-                                                <p>{item.name}</p>
+                                                <p>{searchNameQueries[index]}</p>
                                             </TooltipContent>
                                         </Tooltip>
                                         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
@@ -1029,9 +1029,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                                     value={account.name}
                                                     onSelect={() => {
                                                         handleItemChange(index, 'name', account.name);
-                                                        const newQueries = [...searchNameQueries];
-                                                        newQueries[index] = account.name;
-                                                        setSearchNameQueries(newQueries);
+                                                        handleSearchQueryChange('name', index, account.name)
                                                         togglePopover('name', index, false);
                                                     }}
                                                 >
@@ -1205,3 +1203,5 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
     </TooltipProvider>
   );
 }
+
+    
