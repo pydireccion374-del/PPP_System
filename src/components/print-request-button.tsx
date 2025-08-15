@@ -252,15 +252,13 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             <div>
                 <h2 className="font-semibold mb-1 text-base">Desglose de Rubros</h2>
                  <div className="grid grid-cols-2 gap-2 mb-2">
-                    {selectedProject && selectedProject.assignedAmount != null && (
-                         <div className="field-group">
-                            <div className="field-label">Presupuesto Asignado del Proyecto (DOP)</div>
-                            <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(selectedProject.assignedAmount)}</div>
-                        </div>
-                    )}
-                     <div className="field-group">
+                    <div className="field-group">
                         <div className="field-label">Monto Solicitado (DOP)</div>
                         <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(request.amount)}</div>
+                    </div>
+                     <div className="field-group">
+                        <div className="field-label">Monto Aprobado (DOP)</div>
+                        <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(request.approvedAmount ?? request.amount)}</div>
                     </div>
                 </div>
                  <table>

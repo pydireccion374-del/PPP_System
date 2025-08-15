@@ -27,7 +27,7 @@ export default function RequestsPage() {
   
   const totalAmountApproved = requests
     .filter(r => r.status === 'Approved')
-    .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
+    .reduce((sum, r) => sum + (r.approvedAmount ?? r.amount), 0);
     
   const totalAmountPending = requests
     .filter(r => r.status === 'Pending')

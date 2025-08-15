@@ -25,7 +25,7 @@ export type BudgetRequest = {
   projectName?: string;
   poaProduct?: string;
   amount: number;
-  assignedAmount?: number;
+  approvedAmount?: number;
   currency: 'DOP';
   justification: string;
   antecedentes?: string;

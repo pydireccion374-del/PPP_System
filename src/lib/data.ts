@@ -774,7 +774,7 @@ const initialRequests: BudgetRequest[] = [
         area: 'Viceministerio de Identidad Cultural y Ciudadanía',
         proyecto: 'Desfile Nacional de Carnaval',
         amount: 1675000,
-        assignedAmount: 1675000,
+        approvedAmount: 1675000,
         currency: 'DOP',
         justification: 'Presupuesto ajustado para la logística del Desfile Nacional de Carnaval, enfocándose en elementos esenciales para asegurar la viabilidad del evento con un presupuesto reducido. Cubre principalmente el alquiler de sonido y la contratación de jurados y presentadores, que son cruciales para el desarrollo del desfile.',
         antecedentes: 'El año pasado, el evento se realizó con un presupuesto mayor, pero este año se han optimizado los costos sin sacrificar la calidad del desfile. Se cuenta con la experiencia previa para una ejecución eficiente.',
@@ -846,7 +846,7 @@ const initialRequests: BudgetRequest[] = [
       area: 'Dirección de Comunicaciones',
       proyecto: 'Crear página web para la iniciativa "El poder de las buenas palabras"',
       amount: 550000,
-      assignedAmount: 550000,
+      approvedAmount: 550000,
       currency: 'DOP',
       justification: 'Fondos para el desarrollo y lanzamiento de la nueva página web de la iniciativa, incluyendo diseño, programación y contenido inicial. Es fundamental para ampliar el alcance de la campaña.',
       requester: users.alice,
@@ -909,7 +909,7 @@ const initialRequests: BudgetRequest[] = [
       area: 'Dirección de Recursos Humanos',
       proyecto: 'Detección, planificación y ejecución del Plan Anual de Capacitacion (PAC) MINC 2025',
       amount: 200000,
-      assignedAmount: 200000,
+      approvedAmount: 200000,
       currency: 'DOP',
       justification: 'Contratación de servicios de catering y alquiler de locación para las jornadas de capacitación del personal. Se ha reducido el alcance para ajustar el presupuesto.',
       requester: users.alice,
@@ -1058,9 +1058,9 @@ export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected' 
     const request = db.requests[requestIndex];
     request.status = status;
     if (status === 'Approved') {
-        request.assignedAmount = assignedAmount ?? request.amount;
-    } else if (status !== 'Archived') { // Don't delete assigned amount when archiving
-        delete request.assignedAmount;
+        request.approvedAmount = assignedAmount ?? request.amount;
+    } else if (status !== 'Archived') { // Don't delete approved amount when archiving
+        delete request.approvedAmount;
     }
     if (comment) {
         request.comments.push({
@@ -1098,8 +1098,8 @@ export const getMonthlyHistoricalData = (): HistoricalData[] => {
         }
         
         monthlyData[monthYear].requested += req.amount;
-        if (req.status === 'Approved' && req.assignedAmount) {
-            monthlyData[monthYear].approved += req.assignedAmount;
+        if (req.status === 'Approved' && req.approvedAmount) {
+            monthlyData[monthYear].approved += req.approvedAmount;
         }
     });
 

@@ -223,12 +223,12 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                   <div className="text-xs text-muted-foreground">Solicitado</div>
                 </div>
               </div>
-              {request.assignedAmount != null && (
+              {request.approvedAmount != null && (
                 <div className="flex items-center gap-2">
                   <CheckCircle className="size-4 text-green-500" />
                   <div>
-                    <span className="font-semibold text-base">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.assignedAmount)}</span>
-                    <div className="text-xs text-muted-foreground">Asignado</div>
+                    <span className="font-semibold text-base">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.approvedAmount)}</span>
+                    <div className="text-xs text-muted-foreground">Aprobado</div>
                   </div>
                 </div>
               )}

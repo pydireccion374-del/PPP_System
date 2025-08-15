@@ -91,12 +91,12 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                         <AlertDialogHeader>
                             <AlertDialogTitle>Aprobar Solicitud</AlertDialogTitle>
                             <AlertDialogDescription>
-                                Opcionalmente, puede ajustar el monto asignado y añadir un comentario.
+                                Opcionalmente, puede ajustar el monto aprobado y añadir un comentario.
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                         <div className="space-y-4 my-4">
                             <div className="space-y-2">
-                                <Label htmlFor="assignedAmount">Monto Asignado (DOP)</Label>
+                                <Label htmlFor="assignedAmount">Monto Aprobado (DOP)</Label>
                                 <Input
                                     id="assignedAmount"
                                     name="assignedAmount"

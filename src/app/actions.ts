@@ -110,7 +110,7 @@ export async function createRequest(prevState: any, formData: FormData) {
   const allRequests = getRequests();
   const committedBudgetForProject = allRequests
       .filter(r => r.proyecto === proyecto && (r.status === 'Approved' || r.status === 'Pending' || r.status === 'En revisión'))
-      .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
+      .reduce((sum, r) => sum + (r.approvedAmount ?? r.amount), 0);
   
   const availableBudget = selectedProject.assignedAmount - committedBudgetForProject;
 
@@ -200,7 +200,7 @@ export async function updateRequest(prevState: any, formData: FormData) {
         const allRequests = getRequests();
         const committedBudgetForProject = allRequests
             .filter(r => r.proyecto === proyecto && (r.status === 'Approved' || r.status === 'Pending' || r.status === 'En revisión') && r.id !== requestId)
-            .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
+            .reduce((sum, r) => sum + (r.approvedAmount ?? r.amount), 0);
         
         const availableBudget = selectedProject.assignedAmount - committedBudgetForProject;
 
