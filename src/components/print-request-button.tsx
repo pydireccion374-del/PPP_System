@@ -62,7 +62,6 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
           font-size: 10pt; 
           line-height: 1.2;
           color: black;
-          counter-reset: page;
         }
         .print-container {
             width: 100%;
@@ -91,16 +90,6 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         }
         th {
             background-color: #f2f2f2;
-        }
-        .page-number {
-            position: fixed;
-            bottom: 0;
-            right: 0;
-            font-size: 8pt;
-        }
-        .page-number::after {
-            counter-increment: page;
-            content: "Página " counter(page);
         }
         .grid { display: grid; }
         .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -301,7 +290,6 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             </div>
         </main>
         <footer className="text-center pt-2">
-             <div className="page-number"></div>
              <div className="grid grid-cols-2 gap-8 mt-12">
                 <div>
                     <div className="border-t w-1/2 mx-auto pt-2 text-xs">Firma Aprobador</div>
