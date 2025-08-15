@@ -348,5 +348,3 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     </>
   );
 }
-
-    
