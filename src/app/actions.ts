@@ -162,7 +162,7 @@ async function validateAndProcessRequest(formData: FormData) {
   }
   
   let milestones: MilestoneItem[] = [];
-    if (milestonesJson) {
+    if (milestonesJson && validatedFields.data.offSchedule) {
         try {
             const parsedMilestones = JSON.parse(milestonesJson);
             if (parsedMilestones && parsedMilestones.length > 0) {

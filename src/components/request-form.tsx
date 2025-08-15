@@ -65,7 +65,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
 
   const [selectedArea, setSelectedArea] = useState<Area | undefined>(request?.area);
   
-  const [projects, setProjects] = useState<Project[]>(allProjects);
+  const [projects, setProjects] = useState<Project[]>([]);
   
   const initialSelectedProject = isEditing && request?.proyecto
     ? allProjects.find(p => p.name === request.proyecto) || null
@@ -442,7 +442,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
           
           <input type="hidden" name="amount" value={totalAmount} />
           <input type="hidden" name="items" value={JSON.stringify(items)} />
-          <input type="hidden" name="milestones" value={JSON.stringify(milestones)} />
+          {isOffSchedule && <input type="hidden" name="milestones" value={JSON.stringify(milestones)} />}
 
            <div className="space-y-4">
              {isOffSchedule ? (
@@ -1046,12 +1046,3 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
     </TooltipProvider>
   );
 }
-
-    
-
-    
-
-    
-
-    
-
