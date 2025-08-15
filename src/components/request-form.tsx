@@ -443,18 +443,29 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                                       </Button>
                                   </PopoverTrigger>
                                   <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                                      <Command onValueChange={setSearchQuery}>
-                                          <CommandInput placeholder="Buscar o crear denominación..." value={searchQuery} />
-                                          <CommandEmpty>No se encontró la cuenta.</CommandEmpty>
-                                          <CommandList>
-                                              {filteredAccounts.map(account => (
-                                                  <CommandItem key={account.name} value={account.name} onSelect={(value) => { handleItemChange('name', value); setPopoverOpen(p => ({...p, name: false})); }}>
-                                                      <Check className={cn("mr-2 h-4 w-4", currentItem.name === account.name ? "opacity-100" : "opacity-0")} />
-                                                      {account.name} ({account.id})
-                                                  </CommandItem>
-                                              ))}
-                                          </CommandList>
-                                      </Command>
+                                    <Command>
+                                        <CommandInput
+                                            placeholder="Buscar o crear denominación..."
+                                            value={currentItem.name}
+                                            onValueChange={(value) => handleItemChange('name', value)}
+                                        />
+                                        <CommandEmpty>No se encontró la cuenta. Puedes crear una nueva.</CommandEmpty>
+                                        <CommandList>
+                                            {filteredAccounts.map(account => (
+                                                <CommandItem
+                                                    key={account.name}
+                                                    value={account.name}
+                                                    onSelect={(value) => {
+                                                        handleItemChange('name', value);
+                                                        setPopoverOpen(p => ({...p, name: false}));
+                                                    }}
+                                                >
+                                                    <Check className={cn("mr-2 h-4 w-4", currentItem.name === account.name ? "opacity-100" : "opacity-0")} />
+                                                    {account.name} ({account.id})
+                                                </CommandItem>
+                                            ))}
+                                        </CommandList>
+                                    </Command>
                                   </PopoverContent>
                               </Popover>
                               {itemErrors.name && <p className="text-destructive text-sm mt-1">{itemErrors.name}</p>}
