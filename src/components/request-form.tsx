@@ -89,22 +89,25 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [endDate, setEndDate] = useState(request?.endDate ? format(new Date(request.endDate), 'yyyy-MM-dd') : '');
 
   // Validation state for the modal
-  const [itemErrors, setItemErrors] = useState<{ name?: string; quantity?: string }>({});
+  const [itemErrors, setItemErrors] = useState<{ name?: string; quantity?: string; unitPrice?: string }>({});
 
   const validateItem = (item: BudgetItem) => {
-    const errors: { name?: string; quantity?: string } = {};
+    const errors: { name?: string; quantity?: string; unitPrice?: string } = {};
     if (!item.name.trim()) {
       errors.name = 'La denominación es requerida.';
     }
     if (isNaN(item.quantity) || item.quantity < 1) {
       errors.quantity = 'La cantidad debe ser al menos 1.';
     }
+    if (isNaN(item.unitPrice) || item.unitPrice < 0) {
+      errors.unitPrice = 'El precio unitario debe ser 0 o mayor.';
+    }
     setItemErrors(errors);
     return Object.keys(errors).length === 0;
   };
 
   const isItemFormValid = useMemo(() => {
-    return currentItem.name.trim() !== '' && !isNaN(currentItem.quantity) && currentItem.quantity >= 1;
+    return currentItem.name.trim() !== '' && !isNaN(currentItem.quantity) && currentItem.quantity >= 1 && !isNaN(currentItem.unitPrice) && currentItem.unitPrice >= 0;
   }, [currentItem]);
 
 
@@ -244,6 +247,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     const errors = [];
     if (currentItem.name.trim() === '') errors.push('La denominación es requerida.');
     if (isNaN(currentItem.quantity) || currentItem.quantity < 1) errors.push('La cantidad debe ser al menos 1.');
+    if (isNaN(currentItem.unitPrice) || currentItem.unitPrice < 0) errors.push('El precio unitario debe ser 0 o mayor.');
     return errors.join(' ');
   };
 
@@ -460,6 +464,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                         <div className="space-y-2">
                             <Label htmlFor="item-unitPrice">Precio Unit. (DOP)</Label>
                             <Input id="item-unitPrice" type="number" value={currentItem.unitPrice} onChange={(e) => handleItemChange('unitPrice', e.target.value)} />
+                             {itemErrors.unitPrice && <p className="text-destructive text-sm mt-1">{itemErrors.unitPrice}</p>}
                         </div>
                         </div>
                         <div>
