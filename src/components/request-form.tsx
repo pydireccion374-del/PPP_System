@@ -165,7 +165,6 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
 
     if (field === 'name') {
         const account = accountingAccounts.find(acc => acc.name === value);
-        // It's crucial to check if an account was found before trying to access its id
         item.accountId = account ? account.id : '';
     }
 
@@ -173,7 +172,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
         let numValue = Number(value) || 0;
         
         if (field === 'quantity') item.quantity = numValue;
-        if (field === 'unitPrice') item.unitPrice = numValue;
+        if (field === 'unitPrice') item.unitPrice = Math.floor(numValue);
     }
 
     item.total = item.quantity * item.unitPrice;
@@ -731,7 +730,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                         type="number" 
                                         placeholder="Precio Unit. (DOP)" 
                                         value={item.unitPrice} 
-                                        onChange={(e) => handleItemChange(index, 'unitPrice', Math.floor(Number(e.target.value)))}
+                                        onChange={(e) => handleItemChange(index, 'unitPrice', e.target.value)}
                                         min="0"
                                         step="1"
                                         required
