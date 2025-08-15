@@ -22,10 +22,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send, Check, Loader2, Edit } from 'lucide-react';
+import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send, Check, Edit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { areas, areaDetails, getRequests, getProjectsByArea, getCurrentUser, projects as allProjects } from '@/lib/data';
-import type { Area, BudgetItem, Project, BudgetRequest, AccountingAccount, User } from '@/lib/types';
+import type { Area, BudgetItem, Project, BudgetRequest, AccountingAccount } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
@@ -59,7 +59,6 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const currentUser = getCurrentUser();
 
   const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
-  const [accountsLoading, setAccountsLoading] = useState(true);
 
   const [selectedArea, setSelectedArea] = useState<Area | undefined>(request?.area);
   
@@ -82,40 +81,17 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
   const [popoverOpen, setPopoverOpen] = useState<{name: boolean, code: boolean}>({name: false, code: false});
   const [searchQuery, setSearchQuery] = useState('');
+  const [itemError, setItemError] = useState<string | null>(null);
+
   
-  // States for controlled inputs to prevent data loss on validation error
+  // States for controlled inputs
   const [justification, setJustification] = useState(request?.justification || '');
   const [startDate, setStartDate] = useState(request?.startDate ? format(new Date(request.startDate), 'yyyy-MM-dd') : '');
   const [endDate, setEndDate] = useState(request?.endDate ? format(new Date(request.endDate), 'yyyy-MM-dd') : '');
 
-  // Validation state for the modal
-  const [itemErrors, setItemErrors] = useState<{ name?: string; quantity?: string; unitPrice?: string }>({});
-
-  const validateItem = (item: BudgetItem) => {
-    const errors: { name?: string; quantity?: string; unitPrice?: string } = {};
-    if (!item.name.trim()) {
-      errors.name = 'La denominación es requerida.';
-    }
-    if (isNaN(item.quantity) || item.quantity < 1) {
-      errors.quantity = 'La cantidad debe ser al menos 1.';
-    }
-    if (isNaN(item.unitPrice) || item.unitPrice < 0) {
-      errors.unitPrice = 'El precio unitario debe ser 0 o mayor.';
-    }
-    setItemErrors(errors);
-    return Object.keys(errors).length === 0;
-  };
-
-  const isItemFormValid = useMemo(() => {
-    return currentItem.name.trim() !== '' && !isNaN(currentItem.quantity) && currentItem.quantity >= 1 && !isNaN(currentItem.unitPrice) && currentItem.unitPrice >= 0;
-  }, [currentItem]);
-
 
   useEffect(() => {
-    getAccountingAccounts().then(accounts => {
-        setAccountingAccounts(accounts);
-        setAccountsLoading(false);
-    });
+    getAccountingAccounts().then(setAccountingAccounts);
   }, []);
 
   // Effect to update projects list and clear selected project when area changes
@@ -189,7 +165,6 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 
     updatedItem.total = updatedItem.quantity * updatedItem.unitPrice;
     setCurrentItem(updatedItem);
-    validateItem(updatedItem);
   };
   
 
@@ -199,7 +174,18 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   }
   
   const handleSaveItem = () => {
-    if (!validateItem(currentItem)) {
+    setItemError(null);
+
+    if (!currentItem.name || currentItem.name.trim() === '') {
+      setItemError('La denominación es requerida.');
+      return;
+    }
+    if (currentItem.quantity < 1) {
+      setItemError('La cantidad debe ser al menos 1.');
+      return;
+    }
+     if (currentItem.unitPrice < 0) {
+      setItemError('El precio unitario no puede ser negativo.');
       return;
     }
 
@@ -213,14 +199,14 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     setEditingItemIndex(null);
     setCurrentItem(initialBudgetItem);
     setIsItemModalOpen(false);
-    setItemErrors({});
+    setItemError(null);
   };
 
   const handleEditItem = (index: number) => {
     setEditingItemIndex(index);
     setCurrentItem(items[index]);
     setIsItemModalOpen(true);
-    setItemErrors({});
+    setItemError(null);
   };
 
   const removeItem = (index: number) => {
@@ -242,14 +228,6 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
         account.id.toLowerCase().includes(searchQuery.toLowerCase())
       );
 
-  const getButtonTooltip = () => {
-    if (isItemFormValid) return null;
-    const errors = [];
-    if (currentItem.name.trim() === '') errors.push('La denominación es requerida.');
-    if (isNaN(currentItem.quantity) || currentItem.quantity < 1) errors.push('La cantidad debe ser al menos 1.');
-    if (isNaN(currentItem.unitPrice) || currentItem.unitPrice < 0) errors.push('El precio unitario debe ser 0 o mayor.');
-    return errors.join(' ');
-  };
 
   return (
     <TooltipProvider>
@@ -389,9 +367,9 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                     </CardContent>
                 </Card>
 
-                <Dialog open={isItemModalOpen} onOpenChange={(open) => { setIsItemModalOpen(open); if(!open) setItemErrors({}); }}>
+                <Dialog open={isItemModalOpen} onOpenChange={(open) => { setIsItemModalOpen(open); if(!open) setItemError(null); }}>
                     <DialogTrigger asChild>
-                    <Button variant="outline" size="sm" className="mt-4" type="button" onClick={() => { setEditingItemIndex(null); setCurrentItem(initialBudgetItem); setIsItemModalOpen(true); setItemErrors({}); }}>
+                    <Button variant="outline" size="sm" className="mt-4" type="button" onClick={() => { setEditingItemIndex(null); setCurrentItem(initialBudgetItem); setIsItemModalOpen(true); setItemError(null); }}>
                             <Plus className="mr-2 h-4 w-4" /> Añadir Rubro
                         </Button>
                     </DialogTrigger>
@@ -426,30 +404,29 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                             </Popover>
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="item-name">Denominación</Label>
-                              <Popover open={popoverOpen.name} onOpenChange={(open) => { setPopoverOpen(p => ({...p, name: open})); }}>
-                                <PopoverTrigger asChild>
-                                    <Button variant="outline" role="combobox" className="w-full justify-between h-auto min-h-10 text-left whitespace-normal">
-                                        <span className="truncate">{currentItem.name || "Seleccionar denominación..."}</span>
-                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                    </Button>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                                    <Command onValueChange={setSearchQuery}>
-                                        <CommandInput placeholder="Buscar o crear denominación..." value={searchQuery} />
-                                        <CommandEmpty>No se encontró la cuenta.</CommandEmpty>
-                                        <CommandList>
-                                            {filteredAccounts.map(account => (
-                                                <CommandItem key={account.name} value={account.name} onSelect={(value) => { handleItemChange('name', value); setPopoverOpen(p => ({...p, name: false})); }}>
-                                                    <Check className={cn("mr-2 h-4 w-4", currentItem.name === account.name ? "opacity-100" : "opacity-0")} />
-                                                    {account.name} ({account.id})
-                                                </CommandItem>
-                                            ))}
-                                        </CommandList>
-                                    </Command>
-                                </PopoverContent>
-                            </Popover>
-                             {itemErrors.name && <p className="text-destructive text-sm mt-1">{itemErrors.name}</p>}
+                            <Label>Denominación</Label>
+                                <Popover open={popoverOpen.name} onOpenChange={(open) => { setPopoverOpen(p => ({...p, name: open})); }}>
+                                  <PopoverTrigger asChild>
+                                      <Button variant="outline" role="combobox" className="w-full justify-between h-auto min-h-10 text-left whitespace-normal">
+                                          <span className="truncate">{currentItem.name || "Seleccionar denominación..."}</span>
+                                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                      </Button>
+                                  </PopoverTrigger>
+                                  <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                      <Command onValueChange={setSearchQuery}>
+                                          <CommandInput placeholder="Buscar o crear denominación..." value={searchQuery} />
+                                          <CommandEmpty>No se encontró la cuenta.</CommandEmpty>
+                                          <CommandList>
+                                              {filteredAccounts.map(account => (
+                                                  <CommandItem key={account.name} value={account.name} onSelect={(value) => { handleItemChange('name', value); setPopoverOpen(p => ({...p, name: false})); }}>
+                                                      <Check className={cn("mr-2 h-4 w-4", currentItem.name === account.name ? "opacity-100" : "opacity-0")} />
+                                                      {account.name} ({account.id})
+                                                  </CommandItem>
+                                              ))}
+                                          </CommandList>
+                                      </Command>
+                                  </PopoverContent>
+                              </Popover>
                         </div>
                         <div className="space-y-2">
                         <Label htmlFor="item-detail">Detalle del Rubro</Label>
@@ -459,35 +436,22 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                         <div className="space-y-2">
                             <Label htmlFor="item-quantity">Cantidad</Label>
                             <Input id="item-quantity" type="number" value={currentItem.quantity} onChange={(e) => handleItemChange('quantity', e.target.value)} />
-                             {itemErrors.quantity && <p className="text-destructive text-sm mt-1">{itemErrors.quantity}</p>}
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="item-unitPrice">Precio Unit. (DOP)</Label>
                             <Input id="item-unitPrice" type="number" value={currentItem.unitPrice} onChange={(e) => handleItemChange('unitPrice', e.target.value)} />
-                             {itemErrors.unitPrice && <p className="text-destructive text-sm mt-1">{itemErrors.unitPrice}</p>}
                         </div>
                         </div>
                         <div>
                             <div className="text-right font-medium">Total: {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(currentItem.total)}</div>
+                            {itemError && <p className="text-destructive text-sm text-right mt-1">{itemError}</p>}
                         </div>
                     </div>
                     <DialogFooter>
                         <DialogClose asChild><Button variant="outline">Cancelar</Button></DialogClose>
-                          <Tooltip>
-                              <TooltipTrigger asChild>
-                                  {/* Wrapping button in a span to allow tooltip on disabled button */}
-                                  <span>
-                                      <Button onClick={handleSaveItem} disabled={!isItemFormValid} aria-disabled={!isItemFormValid}>
-                                          {editingItemIndex !== null ? 'Guardar Cambios' : 'Añadir Rubro'}
-                                      </Button>
-                                  </span>
-                              </TooltipTrigger>
-                              {getButtonTooltip() && (
-                                  <TooltipContent>
-                                      <p>{getButtonTooltip()}</p>
-                                  </TooltipContent>
-                              )}
-                          </Tooltip>
+                        <Button onClick={handleSaveItem}>
+                        {editingItemIndex !== null ? 'Guardar Cambios' : 'Añadir Rubro'}
+                        </Button>
                     </DialogFooter>
                     </DialogContent>
                 </Dialog>
