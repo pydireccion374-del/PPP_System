@@ -22,19 +22,18 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { File, Plus, Save, Trash2, Check } from 'lucide-react';
+import { File, Plus, Save, Trash2, Check, Edit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { areas, areaDetails, getCurrentUser, projects as allProjects } from '@/lib/data';
 import type { Area, BudgetItem, MilestoneItem, AccountingAccount } from '@/lib/types';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { ChevronsUpDown } from 'lucide-react';
-import { TooltipProvider } from './ui/tooltip';
+import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from './ui/tooltip';
 import { cn } from '@/lib/utils';
 import { Separator } from './ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from './ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
-import { Edit } from 'lucide-react';
 
 const initialState = {
   errors: {},
@@ -68,9 +67,9 @@ export function OffScheduleRequestForm() {
   const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
   const [popoverOpen, setPopoverOpen] = useState<{name: boolean, code: boolean}>({name: false, code: false});
   const [searchQuery, setSearchQuery] = useState('');
-  const [itemError, setItemError] = useState<string | null>(null);
+  const [itemErrors, setItemErrors] = useState<Record<string, string | null>>({});
   
-  const [justification, setJustification] = useState('');
+  // States for controlled inputs
   const [antecedentes, setAntecedentes] = useState('');
   const [vinculacionPPP, setVinculacionPPP] = useState('');
   const [general, setGeneral] = useState('');
@@ -106,6 +105,25 @@ export function OffScheduleRequestForm() {
     const newTotal = items.reduce((sum, item) => sum + (item.total || 0), 0);
     setTotalAmount(newTotal);
   }, [items]);
+
+  const validateItem = (item: BudgetItem) => {
+    const errors: Record<string, string | null> = {};
+    if (!item.name?.trim()) {
+      errors.name = 'La denominación es requerida.';
+    }
+    if (isNaN(item.quantity) || item.quantity < 1) {
+      errors.quantity = 'La cantidad debe ser al menos 1.';
+    }
+    if (isNaN(item.unitPrice) || item.unitPrice < 1) {
+        errors.unitPrice = 'El precio unitario debe ser al menos 1.';
+    }
+    setItemErrors(errors);
+    return Object.values(errors).every(v => v === null);
+  };
+  
+  useEffect(() => {
+    validateItem(currentItem);
+  }, [currentItem]);
 
  const handleItemChange = (field: keyof BudgetItem, value: string | number) => {
     let updatedItem = {...currentItem, [field]: value};
@@ -145,16 +163,7 @@ export function OffScheduleRequestForm() {
   };
 
   const handleSaveItem = () => {
-    setItemError(null);
-
-    if (!currentItem.name || currentItem.name.trim() === '') {
-      setItemError('La denominación es requerida.');
-      return;
-    }
-    if (currentItem.quantity < 1) {
-      setItemError('La cantidad debe ser al menos 1.');
-      return;
-    }
+    if (!validateItem(currentItem)) return;
 
     if (editingItemIndex !== null) {
       const newItems = [...items];
@@ -166,14 +175,12 @@ export function OffScheduleRequestForm() {
     setEditingItemIndex(null);
     setCurrentItem(initialBudgetItem);
     setIsItemModalOpen(false);
-    setItemError(null);
   };
 
   const handleEditItem = (index: number) => {
     setEditingItemIndex(index);
     setCurrentItem(items[index]);
     setIsItemModalOpen(true);
-    setItemError(null);
   };
 
   const removeItem = (index: number) => {
@@ -205,6 +212,19 @@ export function OffScheduleRequestForm() {
         account.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         account.id.toLowerCase().includes(searchQuery.toLowerCase())
       );
+  
+  const isItemFormInvalid = Object.values(itemErrors).some(v => v !== null);
+
+  const tooltipContent = isItemFormInvalid ? (
+    <div className="text-left">
+      <p className="font-semibold mb-1">Campos requeridos:</p>
+      <ul className="list-disc pl-4">
+        {Object.values(itemErrors).filter(v => v !== null).map((error, i) => (
+          <li key={i}>{error}</li>
+        ))}
+      </ul>
+    </div>
+  ) : 'Añadir Rubro';
 
   return (
     <TooltipProvider>
@@ -467,9 +487,9 @@ export function OffScheduleRequestForm() {
                       </CardContent>
                   </Card>
 
-                  <Dialog open={isItemModalOpen} onOpenChange={(open) => { setIsItemModalOpen(open); if(!open) setItemError(null); }}>
+                  <Dialog open={isItemModalOpen} onOpenChange={(open) => { setIsItemModalOpen(open); }}>
                       <DialogTrigger asChild>
-                      <Button variant="outline" size="sm" className="mt-4" type="button" onClick={() => { setEditingItemIndex(null); setCurrentItem(initialBudgetItem); setIsItemModalOpen(true); setItemError(null); }}>
+                      <Button variant="outline" size="sm" className="mt-4" type="button" onClick={() => { setEditingItemIndex(null); setCurrentItem(initialBudgetItem); setIsItemModalOpen(true); }}>
                               <Plus className="mr-2 h-4 w-4" /> Añadir Rubro
                           </Button>
                       </DialogTrigger>
@@ -527,6 +547,7 @@ export function OffScheduleRequestForm() {
                                       </Command>
                                   </PopoverContent>
                               </Popover>
+                                {itemErrors.name && <p className="text-destructive text-sm mt-1">{itemErrors.name}</p>}
                           </div>
                           <div className="space-y-2">
                           <Label htmlFor="item-detail">Detalle del Rubro</Label>
@@ -536,22 +557,30 @@ export function OffScheduleRequestForm() {
                           <div className="space-y-2">
                               <Label htmlFor="item-quantity">Cantidad</Label>
                               <Input id="item-quantity" type="number" value={currentItem.quantity} onChange={(e) => handleItemChange('quantity', e.target.value)} />
+                              {itemErrors.quantity && <p className="text-destructive text-sm mt-1">{itemErrors.quantity}</p>}
                           </div>
                           <div className="space-y-2">
                               <Label htmlFor="item-unitPrice">Precio Unit. (DOP)</Label>
                               <Input id="item-unitPrice" type="number" value={currentItem.unitPrice} onChange={(e) => handleItemChange('unitPrice', e.target.value)} />
+                              {itemErrors.unitPrice && <p className="text-destructive text-sm mt-1">{itemErrors.unitPrice}</p>}
                           </div>
                           </div>
                           <div>
                               <div className="text-right font-medium">Total: {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(currentItem.total)}</div>
-                              {itemError && <p className="text-destructive text-sm text-right mt-1">{itemError}</p>}
                           </div>
                       </div>
                       <DialogFooter>
                           <DialogClose asChild><Button variant="outline">Cancelar</Button></DialogClose>
-                          <Button onClick={handleSaveItem}>
-                          {editingItemIndex !== null ? 'Guardar Cambios' : 'Añadir Rubro'}
-                          </Button>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <div className={isItemFormInvalid ? 'cursor-not-allowed' : ''}>
+                                        <Button onClick={handleSaveItem} aria-disabled={isItemFormInvalid} disabled={isItemFormInvalid}>
+                                            {editingItemIndex !== null ? 'Guardar Cambios' : 'Añadir Rubro'}
+                                        </Button>
+                                    </div>
+                                </TooltipTrigger>
+                                {isItemFormInvalid && <TooltipContent side="top">{tooltipContent}</TooltipContent>}
+                            </Tooltip>
                       </DialogFooter>
                       </DialogContent>
                   </Dialog>
@@ -720,6 +749,3 @@ export function OffScheduleRequestForm() {
     </TooltipProvider>
   );
 }
-
-    
-    
