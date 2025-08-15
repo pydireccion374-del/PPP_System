@@ -85,6 +85,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
   const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
   const [popoverOpen, setPopoverOpen] = useState<{name: boolean, code: boolean}>({name: false, code: false});
   const [searchQuery, setSearchQuery] = useState('');
+  const [itemError, setItemError] = useState<string | null>(null);
   
   useEffect(() => {
     getAccountingAccounts().then(accounts => {
@@ -103,7 +104,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
         setSelectedPoaProduct('');
       }
     } else {
-      setProjects([]); 
+      setProjects(allProjects); 
     }
   }, [selectedArea, isEditing, request?.area]);
 
@@ -187,6 +188,18 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
   }
   
   const handleSaveItem = () => {
+    setItemError(null); // Reset error on each save attempt
+
+    // Validations
+    if (!currentItem.name || currentItem.name.trim() === '') {
+      setItemError('La denominación es requerida.');
+      return;
+    }
+    if (currentItem.quantity < 1) {
+      setItemError('La cantidad debe ser al menos 1.');
+      return;
+    }
+
     if (editingItemIndex !== null) {
       const newItems = [...items];
       newItems[editingItemIndex] = currentItem;
@@ -197,12 +210,14 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
     setEditingItemIndex(null);
     setCurrentItem(initialBudgetItem);
     setIsItemModalOpen(false);
+    setItemError(null);
   };
 
   const handleEditItem = (index: number) => {
     setEditingItemIndex(index);
     setCurrentItem(items[index]);
     setIsItemModalOpen(true);
+    setItemError(null);
   };
 
   const removeItem = (index: number) => {
@@ -364,7 +379,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
             ) : (
                 <div>
                     <Label htmlFor="proyecto">Proyecto (Requerido)</Label>
-                    <Select name="proyecto" required onValueChange={handleProjectChange} value={selectedProject?.name}>
+                    <Select name="proyecto" required onValueChange={handleProjectChange} value={selectedProject?.name || ''}>
                         <SelectTrigger id="proyecto" disabled={!selectedArea}>
                         <SelectValue placeholder="Seleccione un proyecto" />
                         </SelectTrigger>
@@ -547,9 +562,9 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                             </CardContent>
                         </Card>
 
-                        <Dialog open={isItemModalOpen} onOpenChange={setIsItemModalOpen}>
+                        <Dialog open={isItemModalOpen} onOpenChange={(open) => { setIsItemModalOpen(open); if(!open) setItemError(null); }}>
                             <DialogTrigger asChild>
-                            <Button variant="outline" size="sm" className="mt-4" type="button" onClick={() => { setEditingItemIndex(null); setCurrentItem(initialBudgetItem); setIsItemModalOpen(true); }}>
+                            <Button variant="outline" size="sm" className="mt-4" type="button" onClick={() => { setEditingItemIndex(null); setCurrentItem(initialBudgetItem); setIsItemModalOpen(true); setItemError(null); }}>
                                     <Plus className="mr-2 h-4 w-4" /> Añadir Rubro
                                 </Button>
                             </DialogTrigger>
@@ -573,7 +588,7 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                             <CommandEmpty>No se encontró la cuenta.</CommandEmpty>
                                             <CommandList>
                                                 {filteredAccounts.map(account => (
-                                                    <CommandItem key={account.id} value={account.id} onSelect={(value) => { handleItemChange('accountId', value); setPopoverOpen(p => ({...p, code: false})); }}>
+                                                    <CommandItem key={account.id} value={account.id} onSelect={(value) => { handleItemChange('accountId', account.id); setPopoverOpen(p => ({...p, code: false})); }}>
                                                         <Check className={cn("mr-2 h-4 w-4", currentItem.accountId === account.id ? "opacity-100" : "opacity-0")} />
                                                         {account.id} - {account.name}
                                                     </CommandItem>
@@ -585,32 +600,27 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                 </div>
                                 <div className="space-y-2">
                                     <Label>Denominación</Label>
-                                    <Popover open={popoverOpen.name} onOpenChange={(open) => {
-                                            setPopoverOpen(p => ({...p, name: open}));
-                                            if (!open) { // When closing popover
-                                                handleItemChange('name', searchQuery);
-                                            }
-                                        }}>
-                                    <PopoverTrigger asChild>
-                                        <Button variant="outline" role="combobox" className="w-full justify-between h-auto min-h-10 text-left whitespace-normal">
-                                            <span className="truncate">{currentItem.name || "Seleccionar denominación..."}</span>
-                                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                        </Button>
-                                    </PopoverTrigger>
-                                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                                        <Command shouldFilter={false}>
-                                            <CommandInput placeholder="Buscar o crear denominación..." value={searchQuery} onValueChange={(value) => { setSearchQuery(value); handleItemChange('name', value); }} />
-                                            <CommandEmpty>No se encontró la cuenta.</CommandEmpty>
-                                            <CommandList>
-                                                {filteredAccounts.map(account => (
-                                                    <CommandItem key={account.name} value={account.name} onSelect={(value) => { handleItemChange('name', value); setSearchQuery(value); setPopoverOpen(p => ({...p, name: false})); }}>
-                                                        <Check className={cn("mr-2 h-4 w-4", currentItem.name === account.name ? "opacity-100" : "opacity-0")} />
-                                                        {account.name} ({account.id})
-                                                    </CommandItem>
-                                                ))}
-                                            </CommandList>
-                                        </Command>
-                                    </PopoverContent>
+                                     <Popover open={popoverOpen.name} onOpenChange={(open) => setPopoverOpen(p => ({...p, name: open}))}>
+                                        <PopoverTrigger asChild>
+                                            <Button variant="outline" role="combobox" className="w-full justify-between h-auto min-h-10 text-left whitespace-normal">
+                                                <span className="truncate">{currentItem.name || "Seleccionar denominación..."}</span>
+                                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                            </Button>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                            <Command>
+                                                <CommandInput placeholder="Buscar o crear denominación..." value={searchQuery} onValueChange={(value) => { setSearchQuery(value); handleItemChange('name', value); }} />
+                                                <CommandEmpty>No se encontró la cuenta.</CommandEmpty>
+                                                <CommandList>
+                                                    {filteredAccounts.map(account => (
+                                                        <CommandItem key={account.name} value={account.name} onSelect={(value) => { handleItemChange('name', value); setSearchQuery(value); setPopoverOpen(p => ({...p, name: false})); }}>
+                                                            <Check className={cn("mr-2 h-4 w-4", currentItem.name === account.name ? "opacity-100" : "opacity-0")} />
+                                                            {account.name} ({account.id})
+                                                        </CommandItem>
+                                                    ))}
+                                                </CommandList>
+                                            </Command>
+                                        </PopoverContent>
                                     </Popover>
                                 </div>
                                 <div className="space-y-2">
@@ -627,7 +637,10 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                     <Input id="item-unitPrice" type="number" value={currentItem.unitPrice} onChange={(e) => handleItemChange('unitPrice', e.target.value)} />
                                 </div>
                                 </div>
-                                <div className="text-right font-medium">Total: {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(currentItem.total)}</div>
+                                <div>
+                                    <div className="text-right font-medium">Total: {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(currentItem.total)}</div>
+                                    {itemError && <p className="text-destructive text-sm text-right mt-1">{itemError}</p>}
+                                </div>
                             </div>
                             <DialogFooter>
                                 <DialogClose asChild><Button variant="outline">Cancelar</Button></DialogClose>
@@ -696,9 +709,9 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                             </CardContent>
                         </Card>
 
-                        <Dialog open={isItemModalOpen} onOpenChange={setIsItemModalOpen}>
+                        <Dialog open={isItemModalOpen} onOpenChange={(open) => { setIsItemModalOpen(open); if(!open) setItemError(null); }}>
                             <DialogTrigger asChild>
-                            <Button variant="outline" size="sm" className="mt-4" type="button" onClick={() => { setEditingItemIndex(null); setCurrentItem(initialBudgetItem); setIsItemModalOpen(true); }}>
+                            <Button variant="outline" size="sm" className="mt-4" type="button" onClick={() => { setEditingItemIndex(null); setCurrentItem(initialBudgetItem); setIsItemModalOpen(true); setItemError(null); }}>
                                     <Plus className="mr-2 h-4 w-4" /> Añadir Rubro
                                 </Button>
                             </DialogTrigger>
@@ -734,32 +747,27 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                 </div>
                                 <div className="space-y-2">
                                     <Label>Denominación</Label>
-                                    <Popover open={popoverOpen.name} onOpenChange={(open) => {
-                                            setPopoverOpen(p => ({...p, name: open}));
-                                            if (!open && searchQuery) {
-                                                handleItemChange('name', searchQuery);
-                                            }
-                                        }}>
-                                    <PopoverTrigger asChild>
-                                        <Button variant="outline" role="combobox" className="w-full justify-between h-auto min-h-10 text-left whitespace-normal">
-                                            <span className="truncate">{currentItem.name || "Seleccionar denominación..."}</span>
-                                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                        </Button>
-                                    </PopoverTrigger>
-                                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                                        <Command shouldFilter={false}>
-                                            <CommandInput placeholder="Buscar o crear denominación..." value={searchQuery} onValueChange={setSearchQuery} />
-                                            <CommandEmpty>No se encontró la cuenta. Puede crear una nueva.</CommandEmpty>
-                                            <CommandList>
-                                                {filteredAccounts.map(account => (
-                                                    <CommandItem key={account.name} value={account.name} onSelect={(value) => { handleItemChange('name', value); setSearchQuery(value); setPopoverOpen(p => ({...p, name: false})); }}>
-                                                        <Check className={cn("mr-2 h-4 w-4", currentItem.name === account.name ? "opacity-100" : "opacity-0")} />
-                                                        {account.name} ({account.id})
-                                                    </CommandItem>
-                                                ))}
-                                            </CommandList>
-                                        </Command>
-                                    </PopoverContent>
+                                    <Popover open={popoverOpen.name} onOpenChange={(open) => setPopoverOpen(p => ({...p, name: open}))}>
+                                        <PopoverTrigger asChild>
+                                            <Button variant="outline" role="combobox" className="w-full justify-between h-auto min-h-10 text-left whitespace-normal">
+                                                <span className="truncate">{currentItem.name || "Seleccionar denominación..."}</span>
+                                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                            </Button>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                            <Command>
+                                                <CommandInput placeholder="Buscar o crear denominación..." value={searchQuery} onValueChange={(value) => { setSearchQuery(value); handleItemChange('name', value); }} />
+                                                <CommandEmpty>No se encontró la cuenta.</CommandEmpty>
+                                                <CommandList>
+                                                    {filteredAccounts.map(account => (
+                                                        <CommandItem key={account.name} value={account.name} onSelect={(value) => { handleItemChange('name', value); setSearchQuery(value); setPopoverOpen(p => ({...p, name: false})); }}>
+                                                            <Check className={cn("mr-2 h-4 w-4", currentItem.name === account.name ? "opacity-100" : "opacity-0")} />
+                                                            {account.name} ({account.id})
+                                                        </CommandItem>
+                                                    ))}
+                                                </CommandList>
+                                            </Command>
+                                        </PopoverContent>
                                     </Popover>
                                 </div>
                                 <div className="space-y-2">
@@ -776,7 +784,10 @@ export function RequestForm({ request, isOffSchedule = false }: { request?: Budg
                                     <Input id="item-unitPrice" type="number" value={currentItem.unitPrice} onChange={(e) => handleItemChange('unitPrice', e.target.value)} />
                                 </div>
                                 </div>
-                                <div className="text-right font-medium">Total: {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(currentItem.total)}</div>
+                                <div>
+                                    <div className="text-right font-medium">Total: {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(currentItem.total)}</div>
+                                    {itemError && <p className="text-destructive text-sm text-right mt-1">{itemError}</p>}
+                                </div>
                             </div>
                             <DialogFooter>
                                 <DialogClose asChild><Button variant="outline">Cancelar</Button></DialogClose>
