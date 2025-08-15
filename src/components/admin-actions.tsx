@@ -96,10 +96,10 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                         </AlertDialogHeader>
                         <div className="space-y-4 my-4">
                             <div className="space-y-2">
-                                <Label htmlFor="assignedAmount">Monto Aprobado (DOP)</Label>
+                                <Label htmlFor="approvedAmount">Monto Aprobado (DOP)</Label>
                                 <Input
-                                    id="assignedAmount"
-                                    name="assignedAmount"
+                                    id="approvedAmount"
+                                    name="approvedAmount"
                                     type="number"
                                     placeholder="Dejar en blanco para usar el monto solicitado"
                                 />

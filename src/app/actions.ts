@@ -239,8 +239,8 @@ export async function updateRequestStatusAction(id: string, formData: FormData) 
 
   const status = formData.get('status') as 'Approved' | 'Rejected' | 'Modificación' | 'Archived' | 'En revisión';
   let comment = formData.get('comment') as string;
-  const assignedAmountRaw = formData.get('assignedAmount') as string;
-  const assignedAmount = assignedAmountRaw ? parseFloat(assignedAmountRaw.replace(/[^0-9.-]+/g,"")) : undefined;
+  const approvedAmountRaw = formData.get('approvedAmount') as string;
+  const approvedAmount = approvedAmountRaw ? parseFloat(approvedAmountRaw.replace(/[^0-9.-]+/g,"")) : undefined;
 
 
   if (!status || ((status === 'Rejected' || status === 'Modificación') && !comment)) {
@@ -252,7 +252,7 @@ export async function updateRequestStatusAction(id: string, formData: FormData) 
       comment = 'La solicitud está siendo revisada por un administrador.'
   }
 
-  updateStatus(id, status, comment, assignedAmount);
+  updateStatus(id, status, comment, approvedAmount);
   revalidatePath('/requests');
   revalidatePath(`/requests/${id}`);
   

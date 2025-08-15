@@ -81,12 +81,12 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
   const [popoverOpen, setPopoverOpen] = useState<{name: boolean, code: boolean}>({name: false, code: false});
   const [searchQuery, setSearchQuery] = useState('');
+  const [itemErrors, setItemErrors] = useState<Record<string, string | null>>({});
   
   // States for controlled inputs
   const [justification, setJustification] = useState(request?.justification || '');
   const [startDate, setStartDate] = useState(request?.startDate ? format(new Date(request.startDate), 'yyyy-MM-dd') : '');
   const [endDate, setEndDate] = useState(request?.endDate ? format(new Date(request.endDate), 'yyyy-MM-dd') : '');
-
 
   useEffect(() => {
     getAccountingAccounts().then(setAccountingAccounts);
@@ -111,7 +111,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
         const allRequests = getRequests();
         const committedBudget = allRequests
             .filter(r => r.proyecto === selectedProject.name && (r.status === 'Approved' || r.status === 'Pending' || r.status === 'En revisión') && r.id !== request?.id)
-            .reduce((sum, r) => sum + (r.assignedAmount ?? r.amount), 0);
+            .reduce((sum, r) => sum + (r.approvedAmount ?? r.amount), 0);
         const available = selectedProject.assignedAmount - committedBudget;
         setAvailableProjectBudget(available);
         setCommittedProjectBudget(committedBudget);
@@ -138,6 +138,26 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     const newTotal = items.reduce((sum, item) => sum + (item.total || 0), 0);
     setTotalAmount(newTotal);
   }, [items]);
+  
+  const validateItem = (item: BudgetItem) => {
+    const errors: Record<string, string | null> = {};
+    if (!item.name?.trim()) {
+      errors.name = 'La denominación es requerida.';
+    }
+    if (isNaN(item.quantity) || item.quantity < 1) {
+      errors.quantity = 'La cantidad debe ser al menos 1.';
+    }
+    if (isNaN(item.unitPrice) || item.unitPrice < 1) {
+      errors.unitPrice = 'El precio unitario debe ser al menos 1.';
+    }
+    setItemErrors(errors);
+    return Object.values(errors).every(v => v === null);
+  };
+  
+  useEffect(() => {
+    validateItem(currentItem);
+  }, [currentItem]);
+
 
  const handleItemChange = (field: keyof BudgetItem, value: string | number) => {
     let updatedItem = {...currentItem, [field]: value};
@@ -172,7 +192,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   }
   
   const handleSaveItem = () => {
-    if (isFormInvalid) return;
+    if (!validateItem(currentItem)) return;
 
     if (editingItemIndex !== null) {
       const newItems = [...items];
@@ -202,8 +222,6 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     }
   };
 
-  const currentAvailableBudget = availableProjectBudget !== null ? availableProjectBudget - totalAmount : null;
-
   const filteredAccounts = searchQuery === ''
     ? accountingAccounts
     : accountingAccounts.filter(account =>
@@ -211,15 +229,9 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
         account.id.toLowerCase().includes(searchQuery.toLowerCase())
       );
 
-  const itemErrors = {
-    name: !currentItem.name.trim() ? 'La denominación es requerida.' : null,
-    quantity: currentItem.quantity < 1 ? 'La cantidad debe ser al menos 1.' : null,
-    unitPrice: currentItem.unitPrice < 1 ? 'El precio unitario debe ser al menos 1.' : null,
-  };
+  const isItemFormInvalid = Object.values(itemErrors).some(v => v !== null);
 
-  const isFormInvalid = Object.values(itemErrors).some(v => v !== null);
-
-  const tooltipContent = isFormInvalid ? (
+  const tooltipContent = isItemFormInvalid ? (
     <div className="text-left">
       <p className="font-semibold mb-1">Campos requeridos:</p>
       <ul className="list-disc pl-4">
@@ -304,6 +316,9 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                         <p className="text-sm">Presupuesto Asignado: <span className="font-normal">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount!)}</span></p>
                         {committedProjectBudget !== null && (
                            <p className="text-sm">Presupuesto Comprometido: <span className="font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(committedProjectBudget)}</span></p>
+                        )}
+                         {availableProjectBudget !== null && (
+                           <p className="text-sm">Presupuesto Disponible: <span className="font-bold text-green-600">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(availableProjectBudget)}</span></p>
                         )}
                     </div>
                 )}
@@ -465,13 +480,13 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
                         <DialogClose asChild><Button variant="outline">Cancelar</Button></DialogClose>
                         <Tooltip>
                             <TooltipTrigger asChild>
-                                <div className={isFormInvalid ? 'cursor-not-allowed' : ''}>
-                                    <Button onClick={handleSaveItem} aria-disabled={isFormInvalid} disabled={isFormInvalid}>
+                                <div className={isItemFormInvalid ? 'cursor-not-allowed' : ''}>
+                                    <Button onClick={handleSaveItem} aria-disabled={isItemFormInvalid} disabled={isItemFormInvalid}>
                                         {editingItemIndex !== null ? 'Guardar Cambios' : 'Añadir Rubro'}
                                     </Button>
                                 </div>
                             </TooltipTrigger>
-                            {isFormInvalid && <TooltipContent side="top">{tooltipContent}</TooltipContent>}
+                            {isItemFormInvalid && <TooltipContent side="top">{tooltipContent}</TooltipContent>}
                         </Tooltip>
                     </DialogFooter>
                     </DialogContent>
@@ -483,10 +498,10 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
              <div className="p-4 bg-muted rounded-lg text-right">
                 <p className="text-sm font-medium">Monto Total Solicitado:</p>
                 <p className="text-2xl font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAmount)}</p>
-                {currentAvailableBudget !== null && (
+                {availableProjectBudget !== null && (
                     <>
-                        <p className="text-sm font-medium mt-2">Presupuesto Disponible del Proyecto:</p>
-                        <p className={`text-lg font-bold ${currentAvailableBudget < 0 ? 'text-destructive' : ''}`}>{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(currentAvailableBudget)}</p>
+                        <p className="text-sm font-medium mt-2">Presupuesto Restante del Proyecto:</p>
+                        <p className={`text-lg font-bold ${totalAmount > availableProjectBudget ? 'text-destructive' : ''}`}>{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(availableProjectBudget)}</p>
                     </>
                 )}
              </div>
