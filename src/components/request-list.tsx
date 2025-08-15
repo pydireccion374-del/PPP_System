@@ -110,8 +110,8 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
 
       switch (sort) {
         case 'proyecto':
-          valA = a.proyecto || '';
-          valB = b.proyecto || '';
+          valA = a.offSchedule ? a.projectName || '' : a.proyecto || '';
+          valB = b.offSchedule ? b.projectName || '' : b.proyecto || '';
           break;
         case 'area':
           valA = a.area;
@@ -154,6 +154,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
     const searchMatch = !searchQuery || 
         request.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (request.proyecto && request.proyecto.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (request.projectName && request.projectName.toLowerCase().includes(searchQuery.toLowerCase())) ||
         request.area.toLowerCase().includes(searchQuery.toLowerCase()) ||
         request.requester.name.toLowerCase().includes(searchQuery.toLowerCase());
 
@@ -304,7 +305,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
                     return (
                         <TableRow key={request.id} onClick={() => router.push(`/requests/${request.id}`)} className="cursor-pointer">
                             <TableCell className="font-medium min-w-[120px]">{request.id}</TableCell>
-                            <TableCell className="hidden md:table-cell">{request.proyecto || '-'}</TableCell>
+                            <TableCell className="hidden md:table-cell">{request.offSchedule ? request.projectName : request.proyecto || '-'}</TableCell>
                             <TableCell className="hidden lg:table-cell">{request.area}</TableCell>
                             <TableCell className="hidden md:table-cell">{request.requester.name}</TableCell>
                             <TableCell className="hidden lg:table-cell">
@@ -377,3 +378,5 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
     </div>
   );
 }
+
+    
