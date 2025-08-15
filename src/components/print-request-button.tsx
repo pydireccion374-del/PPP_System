@@ -185,13 +185,6 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             border: 1px solid #eee;
             border-radius: 4px;
         }
-        .summary-title {
-            font-size: 12pt;
-            font-weight: bold;
-            margin-bottom: 0.5rem;
-            border-bottom: 1px solid #ccc;
-            padding-bottom: 0.25rem;
-        }
         .summary-content {
             font-size: 9pt;
             min-height: 20px;
@@ -357,35 +350,29 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         {request.offSchedule && (
            <>
             <div className="page-break"></div>
-            <CommonHeader />
-            <main>
+            <main style={{ marginTop: '1cm', marginBottom: '1cm' }}>
                 <h2 className="font-bold text-lg text-center mb-4">Resumen del Proyecto</h2>
                 
                 <div className="summary-section mb-2">
-                    <h3 className="summary-title">Justificación</h3>
                     {request.antecedentes && <div className="mb-2"><strong className="field-label">Antecedentes:</strong><p className="summary-content">{request.antecedentes}</p></div>}
                     {request.vinculacionPPP && <div><strong className="field-label">Vinculación a otros PPP:</strong><p className="summary-content">{request.vinculacionPPP}</p></div>}
                 </div>
                 
                 <div className="summary-section mb-2">
-                    <h3 className="summary-title">Objetivos</h3>
                     {request.general && <div className="mb-2"><strong className="field-label">General:</strong><p className="summary-content">{request.general}</p></div>}
                     {request.especificos && <div><strong className="field-label">Específicos:</strong><p className="summary-content">{request.especificos}</p></div>}
                 </div>
 
                 <div className="summary-section mb-2">
-                    <h3 className="summary-title">Estrategia</h3>
                     {request.actividades && <div className="mb-2"><strong className="field-label">Actividades:</strong><p className="summary-content">{request.actividades}</p></div>}
                     {request.modeloIntervencion && <div><strong className="field-label">Modelo de Intervención:</strong><p className="summary-content">{request.modeloIntervencion}</p></div>}
                 </div>
                 
                 <div className="summary-section mb-2">
-                    <h3 className="summary-title">Alcance</h3>
                     {request.alcance && <div><p className="summary-content">{request.alcance}</p></div>}
                 </div>
 
                 <div className="summary-section mb-2">
-                    <h3 className="summary-title">Hitos y Cronograma</h3>
                     {request.milestones && request.milestones.length > 0 ? (
                          <table>
                             <thead>
@@ -409,7 +396,6 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
                 </div>
                 
                 <div className="summary-section mb-2">
-                    <h3 className="summary-title">Estructura de Gobernabilidad</h3>
                      <div className="grid grid-cols-3 gap-2">
                         {request.responsable && <div><strong className="field-label">Responsable:</strong><p className="summary-content">{request.responsable}</p></div>}
                         {request.supervisor && <div><strong className="field-label">Supervisor:</strong><p className="summary-content">{request.supervisor}</p></div>}
@@ -458,5 +444,3 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     </>
   );
 }
-
-      
