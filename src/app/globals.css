@@ -36,10 +36,10 @@
     --color-in-review: 45 93% 47%; /* Amarillo */
     --color-archived: 260 60% 65%; /* Morado */
     --color-requested: hsl(var(--color-pending));
-    --sidebar-background: 210 82% 33%;
+    --sidebar-background: 211 100% 23%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 210 40% 98%;
-    --sidebar-primary-foreground: 210 82% 33%;
+    --sidebar-primary-foreground: 211 100% 23%;
     --sidebar-accent: 210 67% 64%;
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 210 67% 64%;
@@ -54,13 +54,13 @@
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
     --primary: 210 97% 81%;
-    --primary-foreground: 210 82% 33%;
+    --primary-foreground: 211 100% 23%;
     --secondary: 210 67% 64%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217.2 32.6% 17.5%;
     --muted-foreground: 215 20.2% 65.1%;
     --accent: 210 97% 81%;
-    --accent-foreground: 210 82% 33%;
+    --accent-foreground: 211 100% 23%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
     --border: 217.2 32.6% 17.5%;
@@ -78,10 +78,10 @@
     --color-in-review: 45 93% 47%; /* Amarillo */
     --color-archived: 260 60% 65%; /* Morado */
     --color-requested: hsl(var(--color-pending));
-    --sidebar-background: 210 82% 33%;
+    --sidebar-background: 211 100% 23%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 210 40% 98%;
-    --sidebar-primary-foreground: 210 82% 33%;
+    --sidebar-primary-foreground: 211 100% 23%;
     --sidebar-accent: 210 67% 64%;
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 210 67% 64%;
