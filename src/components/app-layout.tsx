@@ -19,6 +19,7 @@ import {
   Home,
   PlusCircle,
   Trash2,
+  CalendarOff,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
@@ -41,6 +42,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   const isDashboardActive = (pathname === '/requests' || (pathname.startsWith('/requests/') && !pathname.startsWith('/requests/new') && !pathname.startsWith('/requests/edit') && !pathname.startsWith('/requests/trash')));
   const isNewRequestActive = pathname === '/requests/new';
+  const isNewOffScheduleActive = pathname === '/requests/new-off-schedule';
   const isTrashActive = pathname === '/requests/trash';
 
   return (
@@ -79,6 +81,18 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <Link href="/requests/new">
                   <PlusCircle />
                   <span>Nueva Solicitud</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem className="mx-2">
+              <SidebarMenuButton
+                asChild
+                isActive={isNewOffScheduleActive}
+                tooltip="Proyecto Fuera de POA"
+              >
+                <Link href="/requests/new-off-schedule">
+                  <CalendarOff />
+                  <span>Proyecto Fuera de POA</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
