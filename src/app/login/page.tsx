@@ -26,7 +26,7 @@ export default function LoginPage() {
             <p className="font-artifex mt-4 text-xl font-light text-foreground/80 tracking-widest">GOBIERNO DE LA</p>
             <p className="font-artifex text-2xl font-semibold text-foreground tracking-wider">REPÚBLICA DOMINICANA</p>
             <hr className="w-24 my-2 border-red-600 border-2" />
-            <p className="font-artifex text-2xl font-semibold text-foreground tracking-wider">MINISTERIO DE CULTURA</p>
+            <p className="font-artifex text-2xl font-semibold text-red-600 tracking-wider">MINISTERIO DE CULTURA</p>
         </div>
       <Card className="w-full max-w-sm">
         <CardHeader>
