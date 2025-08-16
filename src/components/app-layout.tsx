@@ -51,10 +51,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <SidebarHeader className="p-0">
           <Link href="/requests">
             <Logo />
-            <div className="hidden group-data-[state=expanded]:flex flex-col items-center text-center p-2 pt-0">
-                <p className="text-sm text-sidebar-foreground/80">Dirección de Planificación y Desarrollo</p>
-                <p className="text-xs text-sidebar-foreground/70 mt-2">Sistema de Presupuesto</p>
-            </div>
           </Link>
            <SidebarSeparator />
         </SidebarHeader>
