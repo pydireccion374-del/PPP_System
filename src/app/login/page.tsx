@@ -1,4 +1,6 @@
 
+'use client';
+
 import {
   Card,
   CardContent,
@@ -10,8 +12,29 @@ import {
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { LogIn } from 'lucide-react';
+import { auth, googleProvider, signInWithPopup } from '@/lib/firebase';
+import { useRouter } from 'next/navigation';
+
 
 export default function LoginPage() {
+  const router = useRouter();
+
+  const handleGoogleSignIn = async () => {
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      // This gives you a Google Access Token. You can use it to access the Google API.
+      // const credential = GoogleAuthProvider.credentialFromResult(result);
+      // const token = credential.accessToken;
+      // The signed-in user info.
+      const user = result.user;
+      console.log(user);
+      router.push('/requests');
+    } catch (error) {
+      // Handle Errors here.
+      console.error(error);
+    }
+  };
+
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">
         <div className="flex flex-col items-center mb-6">
@@ -34,12 +57,12 @@ export default function LoginPage() {
           <CardDescription>Acceda a su cuenta para continuar</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {/* Form fields can be added here later */}
-          <p className="text-sm text-center text-muted-foreground">
-            Funcionalidad de formulario de inicio de sesión se añadirá en el futuro.
-          </p>
+            <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
+                <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 381.5 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4l-64.2 64.2c-20.4-18.9-49.3-30.7-82-30.7-65.7 0-119.5 53.8-119.5 119.5s53.8 119.5 119.5 119.5c51.9 0 94.7-33.8 110.7-79.9H248V261.8h239.2z"></path></svg>
+                Iniciar Sesión con Google
+            </Button>
         </CardContent>
-        <CardFooter>
+        <CardFooter className="flex-col gap-4">
           <Button asChild className="w-full">
             <Link href="/requests">
               <LogIn className="mr-2" />
@@ -51,5 +74,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
-    
