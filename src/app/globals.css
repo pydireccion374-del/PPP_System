@@ -3,6 +3,55 @@
 @tailwind utilities;
 
 @layer base {
+  @font-face {
+    font-family: 'Artifex-CF';
+    src: url('/fonts/Artifex-CF-Extra-Light.otf') format('opentype');
+    font-weight: 200;
+    font-style: normal;
+  }
+
+  @font-face {
+    font-family: 'Artifex-CF';
+    src: url('/fonts/Artifex-CF-Light.otf') format('opentype');
+    font-weight: 300;
+    font-style: normal;
+  }
+
+  @font-face {
+    font-family: 'Artifex-CF';
+    src: url('/fonts/fonnts.com-Artifex-CF-Book-.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+  }
+
+  @font-face {
+    font-family: 'Artifex-CF';
+    src: url('/fonts/fonnts.com-Artifex-CF-.otf') format('opentype');
+    font-weight: 500;
+    font-style: normal;
+  }
+
+  @font-face {
+    font-family: 'Artifex-CF';
+    src: url('/fonts/fonnts.com-Artifex-CF-Demi-Bold.otf') format('opentype');
+    font-weight: 600;
+    font-style: normal;
+  }
+
+  @font-face {
+    font-family: 'Artifex-CF';
+    src: url('/fonts/fonnts.com-Artifex-CF-Extra-Bold.otf') format('opentype');
+    font-weight: 800;
+    font-style: normal;
+  }
+
+  @font-face {
+    font-family: 'Artifex-CF';
+    src: url('/fonts/fonnts.com-Artifex-CF-Heavy.otf') format('opentype');
+    font-weight: 900;
+    font-style: normal;
+  }
+
   :root {
     --background: 210 40% 98%;
     --foreground: 222.2 84% 4.9%;
