@@ -83,7 +83,7 @@ function CommentItem({ comment }: { comment: Comment }) {
           {comment.text}
         </p>
         <p className="text-xs text-muted-foreground mt-1">
-          {formattedDate}
+          {formattedDate || '...'}
         </p>
       </div>
     </li>
@@ -93,6 +93,28 @@ function CommentItem({ comment }: { comment: Comment }) {
 export function RequestDetailsSheet({ request, isPage = false }: { request: BudgetRequest, isPage?: boolean }) {
   const currentUser = getCurrentUser();
   const [sortConfig, setSortConfig] = useState<SortConfig>({ key: null, direction: 'ascending' });
+  const [formattedCreatedAt, setFormattedCreatedAt] = useState('');
+  const [formattedStartDate, setFormattedStartDate] = useState('');
+  const [formattedEndDate, setFormattedEndDate] = useState('');
+  const [formattedMilestoneDates, setFormattedMilestoneDates] = useState<string[][]>([]);
+
+  useEffect(() => {
+    setFormattedCreatedAt(format(new Date(request.createdAt), 'dd/MM/yyyy'));
+    if (request.startDate) {
+        setFormattedStartDate(format(new Date(request.startDate), 'dd/MM/yyyy'));
+    }
+    if (request.endDate) {
+        setFormattedEndDate(format(new Date(request.endDate), 'dd/MM/yyyy'));
+    }
+    if (request.milestones) {
+        setFormattedMilestoneDates(
+            request.milestones.map(m => [
+                format(new Date(m.startDate), 'dd/MM/yyyy'),
+                format(new Date(m.endDate), 'dd/MM/yyyy'),
+            ])
+        );
+    }
+  }, [request]);
 
   const sortedItems = useMemo(() => {
     let sortableItems = request.items ? [...request.items] : [];
@@ -204,7 +226,7 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                     Solicitud: {request.id} {request.proyecto && `- ${request.proyecto}`} {request.projectName && `- ${request.projectName}`}
                 </TitleComponent>
                 <DescriptionComponent>
-                  Solicitado el {format(new Date(request.createdAt), 'dd/MM/yyyy')} por {request.requester.name}
+                  Solicitado el {formattedCreatedAt || '...'} por {request.requester.name}
                 </DescriptionComponent>
             </div>
         </CardHeader>
@@ -245,7 +267,7 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                         <div>
                             <div className="font-semibold">Período de Ejecución</div>
                             <div className="text-muted-foreground">
-                            {request.startDate ? format(new Date(request.startDate), 'dd/MM/yyyy') : 'N/A'} - {request.endDate ? format(new Date(request.endDate), 'dd/MM/yyyy') : 'N/A'}
+                            {formattedStartDate || 'N/A'} - {formattedEndDate || 'N/A'}
                             </div>
                         </div>
                     </div>
@@ -404,8 +426,8 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
                         {request.milestones.map((milestone, index) => (
                             <TableRow key={index}>
                                 <TableCell>{milestone.activity}</TableCell>
-                                <TableCell className="text-center">{format(new Date(milestone.startDate), 'dd/MM/yyyy')}</TableCell>
-                                <TableCell className="text-center">{format(new Date(milestone.endDate), 'dd/MM/yyyy')}</TableCell>
+                                <TableCell className="text-center">{formattedMilestoneDates[index]?.[0] || '...'}</TableCell>
+                                <TableCell className="text-center">{formattedMilestoneDates[index]?.[1] || '...'}</TableCell>
                             </TableRow>
                         ))}
                     </TableBody>

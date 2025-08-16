@@ -18,6 +18,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { Logo } from './logo';
 import { projects } from '@/lib/data';
 import { format } from 'date-fns';
+import { useEffect, useState } from 'react';
 
 export function PrintRequestButton({ request }: { request: BudgetRequest }) {
 
@@ -255,170 +256,196 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     </footer>
   );
 
-  const PrintContent = () => (
-     <div className="print-container">
-        <CommonHeader />
-        <main>
-            <div className="grid grid-cols-3 gap-x-2 gap-y-1 mb-2">
-                 <div className="field-group">
-                    <div className="field-label">ID de Solicitud</div>
-                    <div className="field-box">{request.id}</div>
-                </div>
-                <div className="field-group">
-                    <div className="field-label">Estado</div>
-                    <div className="field-box">{translateStatus(request.status)}</div>
-                </div>
-                <div className="field-group">
-                    <div className="field-label">Fecha de Solicitud</div>
-                    <div className="field-box">{format(new Date(request.createdAt), 'dd/MM/yyyy')}</div>
-                </div>
+  const PrintContent = () => {
+    const [formattedCreatedAt, setFormattedCreatedAt] = useState('');
+    const [formattedStartDate, setFormattedStartDate] = useState('');
+    const [formattedEndDate, setFormattedEndDate] = useState('');
+    const [formattedMilestoneDates, setFormattedMilestoneDates] = useState<string[][]>([]);
 
-                <div className="full-width grid grid-cols-2 gap-x-2">
-                    <div className="field-group">
-                        <div className="field-label">Área Solicitante</div>
-                        <div className="field-box">{request.area}</div>
-                    </div>
-                    <div className="field-group">
-                        <div className="field-label">Gestor del Presupuesto</div>
-                        <div className="field-box">{request.requester.name}</div>
-                    </div>
-                </div>
-                
-                 <div className="field-group full-width">
-                    <div className="field-label">Proyecto</div>
-                    <div className="field-box">{request.offSchedule ? request.projectName : request.proyecto || 'N/A'}</div>
-                </div>
-                 
-                 {(request.startDate || request.endDate) && (
-                    <div className="field-group full-width">
-                      <div className="field-label">Período de Ejecución</div>
-                       <div className='grid grid-cols-2 gap-2'>
-                          <div className="field-group">
-                              <div className="field-label">Fecha de Inicio</div>
-                              <div className="field-box">{request.startDate ? format(new Date(request.startDate), 'dd/MM/yyyy') : 'N/A'}</div>
-                          </div>
-                          <div className="field-group">
-                              <div className="field-label">Fecha de Finalización</div>
-                              <div className="field-box">{request.endDate ? format(new Date(request.endDate), 'dd/MM/yyyy') : 'N/A'}</div>
-                          </div>
-                       </div>
-                    </div>
-                 )}
-                 
-                 <div className="field-group full-width">
-                    <div className="field-label">Justificación</div>
-                    <div className="field-box" style={{minHeight: '40px'}}>{request.justification}</div>
-                </div>
-            </div>
 
-            <div className="my-2" style={{borderTop: '1px solid #ccc'}}></div>
-            
-            <div>
-                <h2 className="font-semibold mb-1 text-base">Desglose de Rubros</h2>
-                 <div className="grid grid-cols-2 gap-2 mb-2">
-                    <div className="field-group">
-                        <div className="field-label">Monto Solicitado (DOP)</div>
-                        <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(request.amount)}</div>
-                    </div>
+    useEffect(() => {
+        setFormattedCreatedAt(format(new Date(request.createdAt), 'dd/MM/yyyy'));
+        if (request.startDate) {
+            setFormattedStartDate(format(new Date(request.startDate), 'dd/MM/yyyy'));
+        }
+        if (request.endDate) {
+            setFormattedEndDate(format(new Date(request.endDate), 'dd/MM/yyyy'));
+        }
+        if (request.milestones) {
+            setFormattedMilestoneDates(
+                request.milestones.map(m => [
+                    format(new Date(m.startDate), 'dd/MM/yyyy'),
+                    format(new Date(m.endDate), 'dd/MM/yyyy'),
+                ])
+            );
+        }
+    }, [request]);
+
+    return (
+        <div className="print-container">
+            <CommonHeader />
+            <main>
+                <div className="grid grid-cols-3 gap-x-2 gap-y-1 mb-2">
                      <div className="field-group">
-                        <div className="field-label">Monto Aprobado (DOP)</div>
-                        <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(request.approvedAmount ?? request.amount)}</div>
+                        <div className="field-label">ID de Solicitud</div>
+                        <div className="field-box">{request.id}</div>
+                    </div>
+                    <div className="field-group">
+                        <div className="field-label">Estado</div>
+                        <div className="field-box">{translateStatus(request.status)}</div>
+                    </div>
+                    <div className="field-group">
+                        <div className="field-label">Fecha de Solicitud</div>
+                        <div className="field-box">{formattedCreatedAt || '...'}</div>
+                    </div>
+    
+                    <div className="full-width grid grid-cols-2 gap-x-2">
+                        <div className="field-group">
+                            <div className="field-label">Área Solicitante</div>
+                            <div className="field-box">{request.area}</div>
+                        </div>
+                        <div className="field-group">
+                            <div className="field-label">Gestor del Presupuesto</div>
+                            <div className="field-box">{request.requester.name}</div>
+                        </div>
+                    </div>
+                    
+                     <div className="field-group full-width">
+                        <div className="field-label">Proyecto</div>
+                        <div className="field-box">{request.offSchedule ? request.projectName : request.proyecto || 'N/A'}</div>
+                    </div>
+                     
+                     {(request.startDate || request.endDate) && (
+                        <div className="field-group full-width">
+                          <div className="field-label">Período de Ejecución</div>
+                           <div className='grid grid-cols-2 gap-2'>
+                              <div className="field-group">
+                                  <div className="field-label">Fecha de Inicio</div>
+                                  <div className="field-box">{formattedStartDate || 'N/A'}</div>
+                              </div>
+                              <div className="field-group">
+                                  <div className="field-label">Fecha de Finalización</div>
+                                  <div className="field-box">{formattedEndDate || 'N/A'}</div>
+                              </div>
+                           </div>
+                        </div>
+                     )}
+                     
+                     <div className="field-group full-width">
+                        <div className="field-label">Justificación</div>
+                        <div className="field-box" style={{minHeight: '40px'}}>{request.justification}</div>
                     </div>
                 </div>
-                 <table>
-                    <thead>
-                        <tr>
-                            <th>Auxiliar</th>
-                            <th>Denominación</th>
-                            <th>Detalle</th>
-                            <th className="text-center">Cantidad</th>
-                            <th className="text-right">Precio Unit. (DOP)</th>
-                            <th className="text-right">Total (DOP)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {request.items.map((item, index) => (
-                            <tr key={index}>
-                                <td className="text-xs">{item.accountId}</td>
-                                <td>{item.name}</td>
-                                <td>{item.detail}</td>
-                                <td className="text-center">{item.quantity}</td>
-                                <td className="text-right">{new Intl.NumberFormat('es-DO', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(item.unitPrice)}</td>
-                                <td className="text-right">{new Intl.NumberFormat('es-DO', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(item.total)}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-             <div className="grid grid-cols-2 gap-8 mt-12">
+    
+                <div className="my-2" style={{borderTop: '1px solid #ccc'}}></div>
+                
                 <div>
-                    <div className="border-t w-1/2 mx-auto pt-2 text-xs text-center">Firma Aprobador</div>
-                </div>
-                 <div>
-                    <div className="border-t w-1/2 mx-auto pt-2 text-xs text-center">Gestor del Presupuesto</div>
-                </div>
-             </div>
-        </main>
-        {request.offSchedule && (
-           <>
-            <div className="page-break"></div>
-             <main style={{ marginTop: '1cm', marginBottom: '1cm' }}>
-                
-                <div className="summary-section mb-2">
-                    {request.antecedentes && <div className="mb-2"><strong className="field-label">Antecedentes:</strong><p className="summary-content">{request.antecedentes}</p></div>}
-                    {request.vinculacionPPP && <div><strong className="field-label">Vinculación a otros PPP:</strong><p className="summary-content">{request.vinculacionPPP}</p></div>}
-                </div>
-                
-                <div className="summary-section mb-2">
-                    {request.general && <div className="mb-2"><strong className="field-label">General:</strong><p className="summary-content">{request.general}</p></div>}
-                    {request.especificos && <div><strong className="field-label">Específicos:</strong><p className="summary-content">{request.especificos}</p></div>}
-                </div>
-
-                <div className="summary-section mb-2">
-                    {request.actividades && <div className="mb-2"><strong className="field-label">Actividades:</strong><p className="summary-content">{request.actividades}</p></div>}
-                    {request.modeloIntervencion && <div><strong className="field-label">Modelo de Intervención:</strong><p className="summary-content">{request.modeloIntervencion}</p></div>}
-                </div>
-                
-                <div className="summary-section mb-2">
-                    {request.alcance && <div><p className="summary-content">{request.alcance}</p></div>}
-                </div>
-
-                <div className="summary-section mb-2">
-                    {request.milestones && request.milestones.length > 0 ? (
-                         <table>
-                            <thead>
-                                <tr>
-                                    <th>Actividad</th>
-                                    <th className="text-center">Inicio</th>
-                                    <th className="text-center">Fin</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {request.milestones.map((milestone, index) => (
-                                    <tr key={index}>
-                                        <td>{milestone.activity}</td>
-                                        <td className="text-center">{format(new Date(milestone.startDate), 'dd/MM/yyyy')}</td>
-                                        <td className="text-center">{format(new Date(milestone.endDate), 'dd/MM/yyyy')}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    ) : <p className="text-xs text-center">No se definieron hitos.</p>}
-                </div>
-                
-                <div className="summary-section mb-2">
-                     <div className="grid grid-cols-3 gap-2">
-                        {request.responsable && <div><strong className="field-label">Responsable:</strong><p className="summary-content">{request.responsable}</p></div>}
-                        {request.supervisor && <div><strong className="field-label">Supervisor:</strong><p className="summary-content">{request.supervisor}</p></div>}
-                        {request.areasInvolucradas && <div><strong className="field-label">Áreas Involucradas:</strong><p className="summary-content">{request.areasInvolucradas}</p></div>}
+                    <h2 className="font-semibold mb-1 text-base">Desglose de Rubros</h2>
+                     <div className="grid grid-cols-2 gap-2 mb-2">
+                        <div className="field-group">
+                            <div className="field-label">Monto Solicitado (DOP)</div>
+                            <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(request.amount)}</div>
+                        </div>
+                         <div className="field-group">
+                            <div className="field-label">Monto Aprobado (DOP)</div>
+                            <div className="field-box font-bold">{new Intl.NumberFormat('es-DO', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(request.approvedAmount ?? request.amount)}</div>
+                        </div>
                     </div>
+                     <table>
+                        <thead>
+                            <tr>
+                                <th>Auxiliar</th>
+                                <th>Denominación</th>
+                                <th>Detalle</th>
+                                <th className="text-center">Cantidad</th>
+                                <th className="text-right">Precio Unit. (DOP)</th>
+                                <th className="text-right">Total (DOP)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {request.items.map((item, index) => (
+                                <tr key={index}>
+                                    <td className="text-xs">{item.accountId}</td>
+                                    <td>{item.name}</td>
+                                    <td>{item.detail}</td>
+                                    <td className="text-center">{item.quantity}</td>
+                                    <td className="text-right">{new Intl.NumberFormat('es-DO', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(item.unitPrice)}</td>
+                                    <td className="text-right">{new Intl.NumberFormat('es-DO', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(item.total)}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
                 </div>
+                 <div className="grid grid-cols-2 gap-8 mt-12">
+                    <div>
+                        <div className="border-t w-1/2 mx-auto pt-2 text-xs text-center">Firma Aprobador</div>
+                    </div>
+                     <div>
+                        <div className="border-t w-1/2 mx-auto pt-2 text-xs text-center">Gestor del Presupuesto</div>
+                    </div>
+                 </div>
             </main>
-           </>
-        )}
-        <CommonFooter />
-    </div>
-  )
+            {request.offSchedule && (
+               <>
+                <div className="page-break"></div>
+                 <main style={{ marginTop: '1cm', marginBottom: '1cm' }}>
+                    
+                    <div className="summary-section mb-2">
+                        {request.antecedentes && <div className="mb-2"><strong className="field-label">Antecedentes:</strong><p className="summary-content">{request.antecedentes}</p></div>}
+                        {request.vinculacionPPP && <div><strong className="field-label">Vinculación a otros PPP:</strong><p className="summary-content">{request.vinculacionPPP}</p></div>}
+                    </div>
+                    
+                    <div className="summary-section mb-2">
+                        {request.general && <div className="mb-2"><strong className="field-label">General:</strong><p className="summary-content">{request.general}</p></div>}
+                        {request.especificos && <div><strong className="field-label">Específicos:</strong><p className="summary-content">{request.especificos}</p></div>}
+                    </div>
+    
+                    <div className="summary-section mb-2">
+                        {request.actividades && <div className="mb-2"><strong className="field-label">Actividades:</strong><p className="summary-content">{request.actividades}</p></div>}
+                        {request.modeloIntervencion && <div><strong className="field-label">Modelo de Intervención:</strong><p className="summary-content">{request.modeloIntervencion}</p></div>}
+                    </div>
+                    
+                    <div className="summary-section mb-2">
+                        {request.alcance && <div><p className="summary-content">{request.alcance}</p></div>}
+                    </div>
+    
+                    <div className="summary-section mb-2">
+                        {request.milestones && request.milestones.length > 0 ? (
+                             <table>
+                                <thead>
+                                    <tr>
+                                        <th>Actividad</th>
+                                        <th className="text-center">Inicio</th>
+                                        <th className="text-center">Fin</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {request.milestones.map((milestone, index) => (
+                                        <tr key={index}>
+                                            <td>{milestone.activity}</td>
+                                            <td className="text-center">{formattedMilestoneDates[index]?.[0] || '...'}</td>
+                                            <td className="text-center">{formattedMilestoneDates[index]?.[1] || '...'}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        ) : <p className="text-xs text-center">No se definieron hitos.</p>}
+                    </div>
+                    
+                    <div className="summary-section mb-2">
+                         <div className="grid grid-cols-3 gap-2">
+                            {request.responsable && <div><strong className="field-label">Responsable:</strong><p className="summary-content">{request.responsable}</p></div>}
+                            {request.supervisor && <div><strong className="field-label">Supervisor:</strong><p className="summary-content">{request.supervisor}</p></div>}
+                            {request.areasInvolucradas && <div><strong className="field-label">Áreas Involucradas:</strong><p className="summary-content">{request.areasInvolucradas}</p></div>}
+                        </div>
+                    </div>
+                </main>
+               </>
+            )}
+            <CommonFooter />
+        </div>
+      )
+  }
 
   return (
     <>
