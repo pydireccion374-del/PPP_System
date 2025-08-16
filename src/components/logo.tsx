@@ -12,7 +12,7 @@ export function Logo() {
       </svg>
       <div className="flex-col items-start hidden group-data-[state=expanded]:flex">
         <p className="font-artifex text-[0.6rem] font-light text-sidebar-foreground/80 tracking-wider">GOBIERNO DE LA</p>
-        <p className="font-artifex text-[0.8rem] font-semibold text-sidebar-foreground tracking-wider -mt-1">REPÚBLICA DOMINICANA</p>
+        <p className="font-artifex text-[0.8rem] font-semibold text-sidebar-foreground tracking-wider">REPÚBLICA DOMINICANA</p>
         <hr className="w-16 my-1 border-red-600 border-t-2" />
         <p className="font-artifex text-[0.8rem] font-semibold text-red-600 tracking-wider">MINISTERIO DE CULTURA</p>
       </div>
