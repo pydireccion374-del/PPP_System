@@ -1,7 +1,7 @@
 
 export function Logo() {
   return (
-    <div className="flex flex-col items-center justify-center p-2 text-sidebar-foreground group-data-[state=expanded]:items-start group-data-[state=collapsed]:p-2 group-data-[state=collapsed]:h-8">
+    <div className="flex flex-col items-center justify-center p-2 text-sidebar-foreground group-data-[state=expanded]:items-start group-data-[state=collapsed]:p-2">
        <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 120.51 120.6"
