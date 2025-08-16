@@ -22,7 +22,7 @@ export default function LoginPage() {
                             .cls-1-login { fill: #003876; }
                             .dark .cls-1-login { fill: #FFFFFF; }
                             .cls-2-login { fill: #ed232a; }
-                            .cls-3-login { font-size: 31px; font-family: 'PT Sans', sans-serif; font-weight: bold; }
+                            .cls-3-login { font-size: 31px; font-family: 'PT Sans', sans-serif; font-weight: bold; letter-spacing: 0.04em; }
                             .cls-4-login { font-size: 20px; font-family: 'PT Sans', sans-serif; font-weight: bold; }
                         `}
                     </style>

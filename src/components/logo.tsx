@@ -9,7 +9,7 @@ export function Logo() {
         <defs>
           <style>
             {`
-              .cls-1-logo { font-size: 31px; font-family: 'PT Sans', sans-serif; font-weight: bold; }
+              .cls-1-logo { font-size: 31px; font-family: 'PT Sans', sans-serif; font-weight: bold; letter-spacing: 0.04em;}
               .cls-2-logo { fill: #ed232a; }
             `}
           </style>
