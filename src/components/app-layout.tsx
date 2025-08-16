@@ -130,7 +130,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <DropdownMenuItem>Configuración</DropdownMenuItem>
                 <DropdownMenuItem>Soporte</DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>Cerrar Sesión</DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/login">Cerrar Sesión</Link>
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
