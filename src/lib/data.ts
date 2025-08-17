@@ -1117,3 +1117,5 @@ export const getMonthlyHistoricalData = (): HistoricalData[] => {
         approved: monthlyData[monthYear].approved,
     }));
 };
+
+    
