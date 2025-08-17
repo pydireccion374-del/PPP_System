@@ -1,6 +1,6 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getAuth, OAuthProvider, signInWithPopup } from 'firebase/auth';
+import { getAuth, OAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -21,4 +21,4 @@ const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const auth = getAuth(app);
 const microsoftProvider = new OAuthProvider('microsoft.com');
 
-export { app, auth, microsoftProvider, signInWithPopup };
+export { app, auth, microsoftProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword };
