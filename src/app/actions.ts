@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { z } from 'zod';
@@ -7,7 +6,7 @@ import { addRequest, getRequests, updateRequestStatus as updateStatus, projects,
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
-import { areas } from '@/lib/data';
+import { getAreas } from '@/lib/data';
 import type { BudgetItem, BudgetRequest, MilestoneItem } from '@/lib/types';
 
 const BudgetItemSchema = z.object({
@@ -26,9 +25,7 @@ const MilestoneItemSchema = z.object({
 });
 
 const standardRequestSchema = z.object({
-  area: z.custom<string>(val => areas.includes(val as any), {
-    message: "Área inválida.",
-  }),
+  area: z.string().min(1, "El área es requerida."),
   proyecto: z.string().min(1, "El proyecto es requerido para solicitudes dentro de la programación."),
   amount: z.coerce.number().positive('El monto debe ser positivo.'),
   justification: z.string().min(1, 'La justificación es requerida.'),
@@ -46,9 +43,7 @@ const standardRequestSchema = z.object({
 });
 
 const offScheduleRequestSchema = z.object({
-  area: z.custom<string>(val => areas.includes(val as any), {
-    message: "Área inválida.",
-  }),
+  area: z.string().min(1, "El área es requerida."),
   projectName: z.string().min(1, "El nombre del proyecto es requerido para solicitudes fuera de programación."),
   poaProduct: z.string().optional(),
   amount: z.coerce.number().positive('El monto debe ser positivo.'),
@@ -99,7 +94,6 @@ export async function createRequest(prevState: any, formData: FormData) {
 
   const { items: itemsJson, proyecto, ...rest } = validatedFields.data;
 
-  // Validate budget at the project level
   const selectedProject = projects.find(p => p.name === proyecto);
   if (!selectedProject || selectedProject.assignedAmount == null) {
       return { errors: { proyecto: [`El proyecto seleccionado no tiene un presupuesto asignado. No se puede crear la solicitud.`] } };
@@ -178,7 +172,6 @@ export async function createOffScheduleRequest(prevState: any, formData: FormDat
     supportingDocumentationUrls: urls,
     items,
     milestones,
-    // explicitly pass undefined for 'objetivos' to prevent it from being in the final object
     objetivos: undefined, 
   });
   
@@ -197,7 +190,6 @@ export async function updateRequest(prevState: any, formData: FormData) {
 
     const { items: itemsJson, requestId, proyecto, ...rest } = validatedFields.data;
 
-    // Budget validation for editing
     const selectedProject = projects.find(p => p.name === proyecto);
     if (selectedProject && selectedProject.assignedAmount != null) {
         const allRequests = await getRequests();
@@ -259,7 +251,6 @@ export async function updateRequestStatusAction(id: string, formData: FormData) 
   revalidatePath('/requests');
   revalidatePath(`/requests/${id}`);
   
-  // Redirect to refresh the page and show the updated status
   redirect(`/requests/${id}`);
 }
 
