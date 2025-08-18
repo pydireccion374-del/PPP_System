@@ -12,9 +12,8 @@ export const users: { [key: string]: User } = {
   'jack.b': { name: 'Jack Black', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=J', email: 'jack.b@cultura.gob.do', role: 'user' },
 };
 
-export const initialRequests: BudgetRequest[] = [
+export const initialRequests: Omit<BudgetRequest, 'id'>[] = [
     {
-        id: 'VICC-001',
         area: 'Viceministerio de Identidad Cultural y Ciudadanía',
         proyecto: 'Desfile Nacional de Carnaval',
         amount: 1675000,
@@ -38,7 +37,6 @@ export const initialRequests: BudgetRequest[] = [
         ]
     },
     {
-        id: 'VIND-001',
         area: 'Viceministerio de Industrias Culturales',
         proyecto: 'Feria Nacional de Artesanía FENART',
         amount: 1325000,
@@ -62,7 +60,6 @@ export const initialRequests: BudgetRequest[] = [
         ],
     },
     {
-      id: 'VPC-001',
       area: 'Viceministerio de Patrimonio Cultural',
       proyecto: 'Puesta en Valor Ingenio Boca de Nigua',
       amount: 3200000,
@@ -86,7 +83,6 @@ export const initialRequests: BudgetRequest[] = [
       ]
     },
     {
-      id: 'DCOM-001',
       area: 'Dirección de Comunicaciones',
       proyecto: 'Crear página web para la iniciativa "El poder de las buenas palabras"',
       amount: 550000,
@@ -108,7 +104,6 @@ export const initialRequests: BudgetRequest[] = [
       ]
     },
     {
-      id: 'DTIC-001',
       area: 'Dirección de Tecnología de la Información y Comunicaciones',
       proyecto: 'Restructuración y Mejora del Data Center - SEDE',
       amount: 450000,
@@ -128,7 +123,6 @@ export const initialRequests: BudgetRequest[] = [
       ]
     },
     {
-      id: 'VICC-002',
       area: 'Viceministerio de Identidad Cultural y Ciudadanía',
       proyecto: 'XXVII Feria Internacional del Libro de Santo Domingo 2025',
       amount: 2500000,
@@ -149,7 +143,6 @@ export const initialRequests: BudgetRequest[] = [
       ]
     },
     {
-      id: 'DRH-001',
       area: 'Dirección de Recursos Humanos',
       proyecto: 'Detección, planificación y ejecución del Plan Anual de Capacitacion (PAC) MINC 2025',
       amount: 200000,
@@ -171,7 +164,6 @@ export const initialRequests: BudgetRequest[] = [
       ],
     },
     {
-      id: 'DRH-002',
       area: 'Dirección de Recursos Humanos',
       proyecto: 'Organizar Concursos Públicos',
       amount: 500000,
@@ -191,7 +183,6 @@ export const initialRequests: BudgetRequest[] = [
       ],
     },
      {
-      id: 'DA-001',
       area: 'Dirección Administrativa',
       proyecto: 'Señalización de la Sede Central',
       amount: 150000,

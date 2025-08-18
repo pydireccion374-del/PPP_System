@@ -1,6 +1,6 @@
 import { collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, where } from 'firebase/firestore';
 import { db } from './firebase';
-import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Project, Comment } from '@/lib/types';
+import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Project, Comment, EditRequestData } from '@/lib/types';
 import { accountingAccounts } from '@/lib/accounting-data';
 import { projects } from '@/lib/projects-data';
 import { users } from '@/lib/requests-data';
@@ -149,24 +149,33 @@ export const getProjectsByArea = (area: Area) => {
 export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'status' | 'comments' | 'requester'>): Promise<BudgetRequest> => {
     const currentUser = await getCurrentUser();
 
-    // Generate custom ID
     const acronym = areaAcronyms[request.area] || 'DPD';
-    const q = query(requestsCollection, where("area", "==", request.area));
+    const q = query(requestsCollection, where("area", "==", request.area), orderBy('createdAt', 'desc'));
     const areaRequestsSnapshot = await getDocs(q);
-    const areaRequestsCount = areaRequestsSnapshot.size;
-    const newId = `${acronym}-${String(areaRequestsCount + 1).padStart(3, '0')}`;
+    const latestRequest = areaRequestsSnapshot.docs[0]?.data() as BudgetRequest | undefined;
+    
+    let newNumericId = 1;
+    if (latestRequest && latestRequest.id.includes('-')) {
+        const lastIdNumber = parseInt(latestRequest.id.split('-')[1], 10);
+        if (!isNaN(lastIdNumber)) {
+            newNumericId = lastIdNumber + 1;
+        }
+    } else if (areaRequestsSnapshot.size > 0) {
+        newNumericId = areaRequestsSnapshot.size + 1;
+    }
+
+    const newId = `${acronym}-${String(newNumericId).padStart(3, '0')}`;
 
     const newRequestData = {
         ...request,
-        id: newId, // Storing custom ID in the document as well for querying
+        id: newId,
         createdAt: serverTimestamp(),
         status: 'Pending',
         comments: [],
         requester: currentUser,
     };
     
-    const docRef = doc(requestsCollection, newId);
-    await addDoc(requestsCollection, newRequestData);
+    const docRef = await addDoc(requestsCollection, newRequestData);
 
     const docSnap = await getDoc(docRef);
     const data = docSnap.data();
@@ -174,16 +183,20 @@ export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt'
     return { id: docSnap.id, ...convertedData } as BudgetRequest;
 };
 
-export const editRequest = async (id: string, requestData: Omit<BudgetRequest, 'id' | 'createdAt' | 'comments' | 'requester' | 'currency'> & { status?: 'En revisión' | 'Archived' }): Promise<BudgetRequest | null> => {
+
+export const editRequest = async (id: string, requestData: EditRequestData): Promise<BudgetRequest | null> => {
     const requestRef = doc(db, 'requests', id);
     const originalRequestSnap = await getDoc(requestRef);
     if (!originalRequestSnap.exists()) return null;
 
-    const originalRequest = originalRequestSnap.data() as BudgetRequest;
+    const originalRequest = convertFirestoreTimestamps(originalRequestSnap.data()) as BudgetRequest;
     const currentUser = await getCurrentUser();
 
     const canEdit = (originalRequest.status === 'Modificación' && originalRequest.requester.email === currentUser.email) || currentUser.role === 'admin';
-    if (!canEdit) return null;
+    if (!canEdit) {
+      console.error("User does not have permission to edit this request.");
+      return null;
+    }
 
     const newStatus = requestData.status || 'En revisión';
     let commentText = 'Solicitud modificada y reenviada para aprobación.';
@@ -197,16 +210,19 @@ export const editRequest = async (id: string, requestData: Omit<BudgetRequest, '
         createdAt: new Date().toISOString(),
     };
 
-    const updatedData = {
+    const currentComments = originalRequest.comments || [];
+
+    const updatedData: Omit<EditRequestData, 'status'> & { status: string; comments: Comment[] } = {
         ...requestData,
         status: newStatus,
-        comments: [...originalRequest.comments, newComment],
+        comments: [...currentComments, newComment],
     };
 
-    await updateDoc(requestRef, updatedData);
+    await updateDoc(requestRef, updatedData as any);
 
     return await getRequestById(id);
 }
+
 
 export const updateRequestStatus = async (id: string, status: 'Approved' | 'Rejected' | 'Modificación' | 'Archived' | 'En revisión', comment: string, approvedAmount?: number) => {
     const requestRef = doc(db, 'requests', id);
@@ -214,11 +230,11 @@ export const updateRequestStatus = async (id: string, status: 'Approved' | 'Reje
     if (!originalRequestSnap.exists()) return null;
 
     const currentUser = await getCurrentUser();
-    const originalRequest = originalRequestSnap.data() as BudgetRequest;
+    const originalRequest = convertFirestoreTimestamps(originalRequestSnap.data()) as BudgetRequest;
     
     const updateData: any = {
         status: status,
-        comments: [...originalRequest.comments, {
+        comments: [...(originalRequest.comments || []), {
             user: currentUser,
             text: comment,
             createdAt: new Date().toISOString()
@@ -228,7 +244,7 @@ export const updateRequestStatus = async (id: string, status: 'Approved' | 'Reje
     if (status === 'Approved') {
         updateData.approvedAmount = approvedAmount ?? originalRequest.amount;
     } else if (status !== 'Archived') {
-        updateData.approvedAmount = null; // Or use deleteField()
+        updateData.approvedAmount = null; 
     }
     
     await updateDoc(requestRef, updateData);
@@ -237,8 +253,13 @@ export const updateRequestStatus = async (id: string, status: 'Approved' | 'Reje
 
 export const deleteRequest = async (id: string): Promise<boolean> => {
     const requestRef = doc(db, 'requests', id);
-    await deleteDoc(requestRef);
-    return true;
+    try {
+      await deleteDoc(requestRef);
+      return true;
+    } catch (error) {
+      console.error("Error deleting request:", error);
+      return false;
+    }
 }
 
 export const getMonthlyHistoricalData = async (): Promise<HistoricalData[]> => {
