@@ -12,24 +12,26 @@ export const getCurrentUser = (): Promise<User> => {
     return new Promise((resolve, reject) => {
         const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
             unsubscribe();
-            if (firebaseUser) {
+            if (firebaseUser && firebaseUser.email) {
                 // Try to find the user in our Firestore 'users' collection
-                const userDocRef = doc(db, 'users', firebaseUser.email!);
+                const userDocRef = doc(db, 'users', firebaseUser.email);
                 const userDocSnap = await getDoc(userDocRef);
 
                 if (userDocSnap.exists()) {
+                    // User exists in Firestore, return their data
                     resolve(userDocSnap.data() as User);
                 } else {
-                    // If not a known user, create a default user profile
+                    // If not a known user in Firestore, create a default temporary user profile
+                    // This user won't be saved back to Firestore automatically
                     resolve({
-                        name: firebaseUser.displayName || firebaseUser.email || 'Usuario Anónimo',
-                        avatarUrl: firebaseUser.photoURL || `https://ui-avatars.com/api/?name=${firebaseUser.email?.charAt(0)}&background=random`,
-                        email: firebaseUser.email!,
+                        name: firebaseUser.displayName || firebaseUser.email,
+                        avatarUrl: firebaseUser.photoURL || `https://ui-avatars.com/api/?name=${firebaseUser.email.charAt(0)}&background=random`,
+                        email: firebaseUser.email,
                         role: 'user',
                     });
                 }
             } else {
-                // No user is signed in, resolve with a default guest user
+                // No user is signed in, resolve with a default guest user for logged-out views
                  resolve({
                     name: 'Guest',
                     avatarUrl: `https://ui-avatars.com/api/?name=G&background=random`,

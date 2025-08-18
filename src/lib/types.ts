@@ -74,8 +74,6 @@ export type HistoricalData = {
 export type AreaDetails = {
   name: Area;
   managerEmail: string;
-  budget: number;
-  manager?: User; // Optional, can be populated after fetching
 };
 
 export type BudgetItem = {
