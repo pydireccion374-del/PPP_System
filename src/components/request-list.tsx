@@ -21,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { areas, getCurrentUser } from '@/lib/data';
+import { getAreas, getCurrentUser } from '@/lib/data';
 import { Button } from './ui/button';
 import { Edit, ArrowUpDown, ChevronLeft, ChevronRight, Search, Printer } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -29,6 +29,7 @@ import { Label } from './ui/label';
 import { format } from 'date-fns';
 import { Input } from './ui/input';
 import { PrintRequestButton } from './print-request-button';
+import { Skeleton } from './ui/skeleton';
 
 interface RequestListProps {
   requests: BudgetRequest[];
@@ -41,7 +42,23 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const currentUser = getCurrentUser();
+  const [currentUser, setCurrentUser] = React.useState<any>(null);
+  const [areas, setAreas] = React.useState<Area[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    async function loadData() {
+      setIsLoading(true);
+      const [user, areaList] = await Promise.all([
+        getCurrentUser(),
+        getAreas()
+      ]);
+      setCurrentUser(user);
+      setAreas(areaList);
+      setIsLoading(false);
+    }
+    loadData();
+  }, []);
 
   const statusFilter = searchParams.get('status') || 'all';
   const areaFilter = searchParams.get('area') || 'all';
@@ -231,6 +248,33 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
     }
   };
 
+  if (isLoading) {
+    return (
+        <div className="space-y-4">
+            <Skeleton className="h-10 w-full" />
+            <div className="rounded-lg border">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead><Skeleton className="h-5 w-24" /></TableHead>
+                            <TableHead><Skeleton className="h-5 w-32" /></TableHead>
+                            <TableHead><Skeleton className="h-5 w-24" /></TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {[...Array(ITEMS_PER_PAGE)].map((_, i) => (
+                            <TableRow key={i}>
+                                <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                                <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                                <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </div>
+        </div>
+    );
+  }
 
   return (
     <div>
@@ -299,6 +343,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
           <TableBody>
               {paginatedRequests.length > 0 ? (
                   paginatedRequests.map(request => {
+                    if (!currentUser) return null;
                     const canEdit = (request.status === 'Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin';
                     const isApproved = request.status === 'Approved';
                     

@@ -24,8 +24,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send, Check, Edit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { areas, areaDetails, getRequests, getProjectsByArea, getCurrentUser, projects as allProjects } from '@/lib/data';
-import type { Area, BudgetItem, Project, BudgetRequest, AccountingAccount } from '@/lib/types';
+import { getAreas, getRequests, getProjectsByArea, getCurrentUser, projects as allProjects } from '@/lib/data';
+import type { Area, BudgetItem, Project, BudgetRequest, AccountingAccount, User } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
@@ -56,8 +56,9 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [state, dispatchFormAction] = useActionState(formAction, initialState);
   const { toast } = useToast();
 
-  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
+  const [areas, setAreas] = useState<Area[]>([]);
   const [selectedArea, setSelectedArea] = useState<Area | undefined>(request?.area);
   const [projects, setProjects] = useState<Project[]>([]);
   
@@ -88,10 +89,14 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 
    useEffect(() => {
     async function loadInitialData() {
-        const user = await getCurrentUser();
+        const [user, accounts, areaList] = await Promise.all([
+          getCurrentUser(),
+          getAccountingAccounts(),
+          getAreas()
+        ]);
         setCurrentUser(user);
-        const accounts = await getAccountingAccounts();
         setAccountingAccounts(accounts);
+        setAreas(areaList);
     }
     loadInitialData();
   }, []);
@@ -310,13 +315,9 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 
           </div>
           
-            {selectedArea && (
+            {selectedArea && selectedProject && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 bg-muted rounded-lg col-span-1">
-                  <h4 className="font-semibold text-sm">Información del Área</h4>
-                  <p className="text-sm">Gestor: <span className="font-normal">{areaDetails[selectedArea].manager.name}</span></p>
-                </div>
-                 {selectedProject && selectedProject.assignedAmount != null && (
+                 {selectedProject.assignedAmount != null && (
                     <div className="p-4 bg-muted rounded-lg col-span-1">
                         <h4 className="font-semibold text-sm">Información del Proyecto</h4>
                         <p className="text-sm">Presupuesto Asignado: <span className="font-normal">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount!)}</span></p>

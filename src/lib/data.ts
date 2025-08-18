@@ -1,9 +1,8 @@
 import { collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, where } from 'firebase/firestore';
 import { db } from './firebase';
-import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Project, Comment, EditRequestData } from '@/lib/types';
+import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Comment, EditRequestData } from '@/lib/types';
 import { accountingAccounts } from '@/lib/accounting-data';
 import { projects } from '@/lib/projects-data';
-import { users } from '@/lib/requests-data';
 import { auth } from './firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 
@@ -11,24 +10,26 @@ import { onAuthStateChanged } from 'firebase/auth';
 // This function now resolves with the current Firebase Auth user
 export const getCurrentUser = (): Promise<User> => {
     return new Promise((resolve, reject) => {
-        const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+        const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
             unsubscribe();
             if (firebaseUser) {
-                // Check if the user is in our predefined list
-                const knownUser = Object.values(users).find(u => u.email === firebaseUser.email);
-                if (knownUser) {
-                    resolve(knownUser);
+                // Try to find the user in our Firestore 'users' collection
+                const userDocRef = doc(db, 'users', firebaseUser.email!);
+                const userDocSnap = await getDoc(userDocRef);
+
+                if (userDocSnap.exists()) {
+                    resolve(userDocSnap.data() as User);
                 } else {
                     // If not a known user, create a default user profile
                     resolve({
                         name: firebaseUser.displayName || firebaseUser.email || 'Usuario Anónimo',
                         avatarUrl: firebaseUser.photoURL || `https://ui-avatars.com/api/?name=${firebaseUser.email?.charAt(0)}&background=random`,
-                        email: firebaseUser.email || 'unknown@example.com',
+                        email: firebaseUser.email!,
                         role: 'user',
                     });
                 }
             } else {
-                // No user is signed in, resolve with a default guest user or reject
+                // No user is signed in, resolve with a default guest user
                  resolve({
                     name: 'Guest',
                     avatarUrl: `https://ui-avatars.com/api/?name=G&background=random`,
@@ -40,29 +41,15 @@ export const getCurrentUser = (): Promise<User> => {
     });
 };
 
+export const getAreas = async (): Promise<Area[]> => {
+    const areasCollection = collection(db, 'areas');
+    const q = query(areasCollection, orderBy('name'));
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map(doc => doc.data().name as Area);
+};
 
-export const areas: Area[] = [
-    'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)',
-    'Comisión Nacional Dominicana para la UNESCO',
-    'Dirección Administrativa',
-    'Dirección de Comunicaciones',
-    'Dirección de Cultura Dominicana en el Exterior',
-    'Dirección de Planificación y Desarrollo',
-    'Dirección de Recursos Humanos',
-    'Dirección de Revisión y Fiscalización',
-    'Dirección de Tecnología de la Información y Comunicaciones',
-    'Dirección Jurídica',
-    'Gobernación Plaza de la Cultura',
-    'Oficina de Acceso a la Información',
-    'Viceministerio de Creatividad y Formación Artística',
-    'Viceministerio de Desarrollo e Investigación Cultural',
-    'Viceministerio de Identidad Cultural y Ciudadanía',
-    'Viceministerio de Industrias Culturales',
-    'Viceministerio de Patrimonio Cultural',
-    'Viceministerio para la Descentralización y Coordinación Territorial',
-]
 
-const areaAcronyms: Record<Area, string> = {
+export const areaAcronyms: Record<Area, string> = {
     'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)': 'CIGCN',
     'Comisión Nacional Dominicana para la UNESCO': 'CNDU',
     'Dirección Administrativa': 'DA',
@@ -83,26 +70,6 @@ const areaAcronyms: Record<Area, string> = {
     'Viceministerio para la Descentralización y Coordinación Territorial': 'VDCT',
 };
 
-export const areaDetails: Record<Area, AreaDetails> = {
-    'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)': { manager: users.alice, budget: 100000 },
-    'Comisión Nacional Dominicana para la UNESCO': { manager: users.bob, budget: 120000 },
-    'Dirección Administrativa': { manager: users.charlie, budget: 200000 },
-    'Dirección de Comunicaciones': { manager: users.diana, budget: 150000 },
-    'Dirección de Cultura Dominicana en el Exterior': { manager: users.eve, budget: 180000 },
-    'Dirección de Planificación y Desarrollo': { manager: users.frank, budget: 250000 },
-    'Dirección de Recursos Humanos': { manager: users.alice, budget: 90000 },
-    'Dirección de Revisión y Fiscalización': { manager: users.bob, budget: 110000 },
-    'Dirección de Tecnología de la Información y Comunicaciones': { manager: users.charlie, budget: 300000 },
-    'Dirección Jurídica': { manager: users.diana, budget: 80000 },
-    'Gobernación Plaza de la Cultura': { manager: users.eve, budget: 130000 },
-    'Oficina de Acceso a la Información': { manager: users.frank, budget: 70000 },
-    'Viceministerio de Creatividad y Formación Artística': { manager: users.alice, budget: 220000 },
-    'Viceministerio de Desarrollo e Investigación Cultural': { manager: users.bob, budget: 190000 },
-    'Viceministerio de Identidad Cultural y Ciudadanía': { manager: users.charlie, budget: 160000 },
-    'Viceministerio de Industrias Culturales': { manager: users.diana, budget: 140000 },
-    'Viceministerio de Patrimonio Cultural': { manager: users.eve, budget: 280000 },
-    'Viceministerio para la Descentralización y Coordinación Territorial': { manager: users.frank, budget: 170000 },
-};
 
 export { accountingAccounts, projects };
 
@@ -152,18 +119,22 @@ export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt'
     const acronym = areaAcronyms[request.area] || 'DPD';
     const q = query(requestsCollection, where("area", "==", request.area), orderBy('createdAt', 'desc'));
     const areaRequestsSnapshot = await getDocs(q);
-    const latestRequest = areaRequestsSnapshot.docs[0]?.data() as BudgetRequest | undefined;
     
     let newNumericId = 1;
-    if (latestRequest && latestRequest.id.includes('-')) {
-        const lastIdNumber = parseInt(latestRequest.id.split('-')[1], 10);
-        if (!isNaN(lastIdNumber)) {
-            newNumericId = lastIdNumber + 1;
-        }
-    } else if (areaRequestsSnapshot.size > 0) {
-        newNumericId = areaRequestsSnapshot.size + 1;
-    }
+    const existingIds = areaRequestsSnapshot.docs.map(d => d.data().id as string);
+    if (existingIds.length > 0) {
+        const numericIds = existingIds
+            .map(id => id.split('-')[1])
+            .filter(numStr => !isNaN(parseInt(numStr, 10)))
+            .map(numStr => parseInt(numStr, 10));
 
+        if (numericIds.length > 0) {
+           newNumericId = Math.max(...numericIds) + 1;
+        } else {
+           newNumericId = areaRequestsSnapshot.size + 1;
+        }
+    }
+    
     const newId = `${acronym}-${String(newNumericId).padStart(3, '0')}`;
 
     const newRequestData = {
@@ -177,15 +148,26 @@ export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt'
     
     const docRef = await addDoc(requestsCollection, newRequestData);
 
+    // Update the document with its own Firestore-generated ID to make it queryable
+    await updateDoc(docRef, { firestoreId: docRef.id });
+
     const docSnap = await getDoc(docRef);
     const data = docSnap.data();
     const convertedData = convertFirestoreTimestamps(data);
-    return { id: docSnap.id, ...convertedData } as BudgetRequest;
+    return { ...convertedData, id: newId, firestoreId: docRef.id } as BudgetRequest;
 };
 
 
 export const editRequest = async (id: string, requestData: EditRequestData): Promise<BudgetRequest | null> => {
-    const requestRef = doc(db, 'requests', id);
+    const q = query(requestsCollection, where("id", "==", id));
+    const querySnapshot = await getDocs(q);
+    
+    if (querySnapshot.empty) {
+        console.error(`No request found with custom ID: ${id}`);
+        return null;
+    }
+    
+    const requestRef = querySnapshot.docs[0].ref;
     const originalRequestSnap = await getDoc(requestRef);
     if (!originalRequestSnap.exists()) return null;
 
@@ -225,7 +207,15 @@ export const editRequest = async (id: string, requestData: EditRequestData): Pro
 
 
 export const updateRequestStatus = async (id: string, status: 'Approved' | 'Rejected' | 'Modificación' | 'Archived' | 'En revisión', comment: string, approvedAmount?: number) => {
-    const requestRef = doc(db, 'requests', id);
+    const q = query(requestsCollection, where("id", "==", id));
+    const querySnapshot = await getDocs(q);
+
+    if (querySnapshot.empty) {
+        console.error(`No request found with custom ID: ${id}`);
+        return null;
+    }
+
+    const requestRef = querySnapshot.docs[0].ref;
     const originalRequestSnap = await getDoc(requestRef);
     if (!originalRequestSnap.exists()) return null;
 
@@ -252,7 +242,15 @@ export const updateRequestStatus = async (id: string, status: 'Approved' | 'Reje
 };
 
 export const deleteRequest = async (id: string): Promise<boolean> => {
-    const requestRef = doc(db, 'requests', id);
+    const q = query(requestsCollection, where("id", "==", id));
+    const querySnapshot = await getDocs(q);
+
+    if (querySnapshot.empty) {
+        console.error(`No request found with custom ID: ${id}`);
+        return false;
+    }
+    const requestRef = querySnapshot.docs[0].ref;
+
     try {
       await deleteDoc(requestRef);
       return true;

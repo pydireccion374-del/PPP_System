@@ -24,8 +24,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { File, Plus, Save, Trash2, Check, Edit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { areas, areaDetails, getCurrentUser, projects as allProjects } from '@/lib/data';
-import type { Area, BudgetItem, MilestoneItem, AccountingAccount } from '@/lib/types';
+import { getAreas, getCurrentUser, projects as allProjects } from '@/lib/data';
+import type { Area, BudgetItem, MilestoneItem, AccountingAccount, User } from '@/lib/types';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { ChevronsUpDown } from 'lucide-react';
@@ -51,9 +51,9 @@ export function OffScheduleRequestForm() {
   const [state, dispatchFormAction] = useActionState(createOffScheduleRequest, initialState);
   const { toast } = useToast();
 
-  const currentUser = getCurrentUser();
-  const supervisors = Object.values(areaDetails).map(detail => detail.manager);
-  const uniqueSupervisors = Array.from(new Map(supervisors.map(s => [s.email, s])).values());
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [areas, setAreas] = useState<Area[]>([]);
+  const [supervisors, setSupervisors] = useState<User[]>([]);
 
   const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
   const [selectedArea, setSelectedArea] = useState<Area | undefined>();
@@ -86,7 +86,22 @@ export function OffScheduleRequestForm() {
   const [searchPoaQuery, setSearchPoaQuery] = useState('');
 
   useEffect(() => {
-    getAccountingAccounts().then(setAccountingAccounts);
+    async function loadInitialData() {
+        const [user, areaList, accounts] = await Promise.all([
+            getCurrentUser(),
+            getAreas(),
+            getAccountingAccounts()
+        ]);
+        setCurrentUser(user);
+        setAreas(areaList);
+        setAccountingAccounts(accounts);
+
+        // This is a placeholder for supervisor logic. 
+        // In a real app, you'd fetch a list of users with a 'manager' or 'supervisor' role.
+        // For now, we'll just use the current user as an example.
+        if(user) setSupervisors([user]); 
+    }
+    loadInitialData();
   }, []);
 
   useEffect(() => {
@@ -222,6 +237,10 @@ export function OffScheduleRequestForm() {
       </ul>
     </div>
   ) : 'Añadir Rubro';
+
+  if (!currentUser) {
+    return <div>Cargando formulario...</div>
+  }
 
   return (
     <TooltipProvider>
@@ -699,7 +718,7 @@ export function OffScheduleRequestForm() {
                               <SelectValue placeholder="Seleccione una opción" />
                           </SelectTrigger>
                           <SelectContent>
-                              {uniqueSupervisors.map(user => <SelectItem key={user.email} value={user.name}>{user.name}</SelectItem>)}
+                              {supervisors.map(user => <SelectItem key={user.email} value={user.name}>{user.name}</SelectItem>)}
                           </SelectContent>
                       </Select>
                       {state.errors?.supervisor && <p className="text-destructive text-sm mt-1">{state.errors.supervisor as string}</p>}
