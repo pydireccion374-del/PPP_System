@@ -43,11 +43,11 @@ export const getCurrentUser = (): Promise<User> => {
     });
 };
 
-export const getAreas = async (): Promise<Area[]> => {
+export const getAreas = async (): Promise<AreaDetails[]> => {
     const areasCollection = collection(db, 'areas');
     const q = query(areasCollection, orderBy('name'));
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => doc.data().name as Area);
+    return snapshot.docs.map(doc => doc.data() as AreaDetails);
 };
 
 
@@ -111,8 +111,8 @@ export const getRequestById = async (id: string): Promise<BudgetRequest | null> 
 };
 
 
-export const getProjectsByArea = (area: Area) => {
-  return projects.filter(p => p.area === area);
+export const getProjectsByArea = (area: Area, allProjects: Project[]) => {
+  return allProjects.filter(p => p.area === area);
 }
 
 export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'status' | 'comments' | 'requester'>): Promise<BudgetRequest> => {
