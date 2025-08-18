@@ -59,6 +59,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
   const [areas, setAreas] = useState<AreaDetails[]>([]);
+  const [userArea, setUserArea] = useState<AreaDetails | null>(null);
   const [selectedArea, setSelectedArea] = useState<string | undefined>(request?.area);
   
   const initialSelectedProject = isEditing && request?.proyecto
@@ -96,6 +97,13 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
         setCurrentUser(user);
         setAccountingAccounts(accounts);
         setAreas(areaList);
+        if (user && user.role !== 'admin') {
+            const areaForUser = areaList.find(a => a.managerEmail === user.email);
+            if (areaForUser) {
+                setUserArea(areaForUser);
+                setSelectedArea(areaForUser.name);
+            }
+        }
     }
     loadInitialData();
   }, []);
@@ -243,6 +251,8 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     </div>
   ) : 'Añadir Rubro';
 
+  const isAreaSelectionDisabled = currentUser?.role !== 'admin' && !!userArea;
+
   if (!currentUser) {
       return <div>Cargando...</div>;
   }
@@ -268,10 +278,16 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="area">Área Solicitante</Label>
-              <Select name="area" required onValueChange={(value: string) => {
+              <Select 
+                name="area" 
+                required 
+                onValueChange={(value: string) => {
                     setSelectedArea(value);
                     setSelectedProject(null);
-                }} defaultValue={request?.area}>
+                }} 
+                value={selectedArea}
+                disabled={isAreaSelectionDisabled}
+              >
                 <SelectTrigger id="area">
                   <SelectValue placeholder="Seleccione un área" />
                 </SelectTrigger>

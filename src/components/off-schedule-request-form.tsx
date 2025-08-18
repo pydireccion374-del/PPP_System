@@ -53,6 +53,7 @@ export function OffScheduleRequestForm() {
 
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [areas, setAreas] = useState<AreaDetails[]>([]);
+  const [userArea, setUserArea] = useState<AreaDetails | null>(null);
   const [supervisors, setSupervisors] = useState<User[]>([]);
 
   const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
@@ -95,6 +96,14 @@ export function OffScheduleRequestForm() {
         setCurrentUser(user);
         setAreas(areaList);
         setAccountingAccounts(accounts);
+        
+        if (user && user.role !== 'admin') {
+            const areaForUser = areaList.find(a => a.managerEmail === user.email);
+            if (areaForUser) {
+                setUserArea(areaForUser);
+                setSelectedArea(areaForUser);
+            }
+        }
 
         // This is a placeholder for supervisor logic. 
         // In a real app, you'd fetch a list of users with a 'manager' or 'supervisor' role.
@@ -237,6 +246,8 @@ export function OffScheduleRequestForm() {
       </ul>
     </div>
   ) : 'Añadir Rubro';
+  
+  const isAreaSelectionDisabled = currentUser?.role !== 'admin' && !!userArea;
 
   if (!currentUser) {
     return <div>Cargando formulario...</div>
@@ -256,11 +267,17 @@ export function OffScheduleRequestForm() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="area">Área Solicitante</Label>
-              <Select name="area" required onValueChange={(value: string) => {
+              <Select 
+                name="area" 
+                required 
+                onValueChange={(value: string) => {
                   const areaDetails = areas.find(a => a.name === value);
                   setSelectedArea(areaDetails);
                   setSelectedPoaProduct(''); // Reset POA product when area changes
-              }}>
+                }}
+                value={selectedArea?.name}
+                disabled={isAreaSelectionDisabled}
+              >
                 <SelectTrigger id="area">
                   <SelectValue placeholder="Seleccione un área" />
                 </SelectTrigger>
