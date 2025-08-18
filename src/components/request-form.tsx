@@ -60,7 +60,6 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
   const [areas, setAreas] = useState<AreaDetails[]>([]);
   const [selectedArea, setSelectedArea] = useState<string | undefined>(request?.area);
-  const [projects, setProjects] = useState<Project[]>([]);
   
   const initialSelectedProject = isEditing && request?.proyecto
     ? allProjects.find(p => p.name === request.proyecto) || null
@@ -101,18 +100,12 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     loadInitialData();
   }, []);
 
-  // Effect to update projects list and clear selected project when area changes
-   useEffect(() => {
+  const projects = useMemo(() => {
     if (selectedArea) {
-      const areaProjects = allProjects.filter(p => p.area === selectedArea);
-      setProjects(areaProjects);
-      if (!isEditing || (isEditing && request?.area !== selectedArea)) {
-        setSelectedProject(null);
-      }
-    } else {
-      setProjects(allProjects); 
+      return allProjects.filter(p => p.area === selectedArea);
     }
-  }, [selectedArea, isEditing, request?.area]);
+    return [];
+  }, [selectedArea]);
 
 
   useEffect(() => {
@@ -275,7 +268,10 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="area">Área Solicitante</Label>
-              <Select name="area" required onValueChange={(value: string) => setSelectedArea(value)} defaultValue={request?.area}>
+              <Select name="area" required onValueChange={(value: string) => {
+                    setSelectedArea(value);
+                    setSelectedProject(null);
+                }} defaultValue={request?.area}>
                 <SelectTrigger id="area">
                   <SelectValue placeholder="Seleccione un área" />
                 </SelectTrigger>
