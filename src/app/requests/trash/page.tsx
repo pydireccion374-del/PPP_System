@@ -7,8 +7,8 @@ import type { BudgetRequest } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft } from 'lucide-react';
 
-export default function TrashPage() {
-  const allRequests: BudgetRequest[] = getRequests();
+export default async function TrashPage() {
+  const allRequests: BudgetRequest[] = await getRequests();
   const archivedRequests = allRequests.filter(r => r.status === 'Archived');
 
   return (

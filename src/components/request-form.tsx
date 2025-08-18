@@ -56,12 +56,9 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [state, dispatchFormAction] = useActionState(formAction, initialState);
   const { toast } = useToast();
 
-  const currentUser = getCurrentUser();
-
+  const [currentUser, setCurrentUser] = useState<any>(null);
   const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
-
   const [selectedArea, setSelectedArea] = useState<Area | undefined>(request?.area);
-  
   const [projects, setProjects] = useState<Project[]>([]);
   
   const initialSelectedProject = isEditing && request?.proyecto
@@ -89,8 +86,14 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const [startDate, setStartDate] = useState(request?.startDate ? format(new Date(request.startDate), 'yyyy-MM-dd') : '');
   const [endDate, setEndDate] = useState(request?.endDate ? format(new Date(request.endDate), 'yyyy-MM-dd') : '');
 
-  useEffect(() => {
-    getAccountingAccounts().then(setAccountingAccounts);
+   useEffect(() => {
+    async function loadInitialData() {
+        const user = await getCurrentUser();
+        setCurrentUser(user);
+        const accounts = await getAccountingAccounts();
+        setAccountingAccounts(accounts);
+    }
+    loadInitialData();
   }, []);
 
   // Effect to update projects list and clear selected project when area changes
@@ -108,18 +111,21 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 
 
   useEffect(() => {
-    if (selectedProject?.assignedAmount != null) {
-        const allRequests = getRequests();
-        const committedBudget = allRequests
-            .filter(r => r.proyecto === selectedProject.name && (r.status === 'Approved' || r.status === 'Pending' || r.status === 'En revisión') && r.id !== request?.id)
-            .reduce((sum, r) => sum + (r.approvedAmount ?? r.amount), 0);
-        const available = selectedProject.assignedAmount - committedBudget;
-        setAvailableProjectBudget(available);
-        setCommittedProjectBudget(committedBudget);
-    } else {
-        setAvailableProjectBudget(null);
-        setCommittedProjectBudget(null);
-    }
+    const calculateBudget = async () => {
+        if (selectedProject?.assignedAmount != null) {
+            const allRequests = await getRequests();
+            const committedBudget = allRequests
+                .filter(r => r.proyecto === selectedProject.name && (r.status === 'Approved' || r.status === 'Pending' || r.status === 'En revisión') && r.id !== request?.id)
+                .reduce((sum, r) => sum + (r.approvedAmount ?? r.amount), 0);
+            const available = selectedProject.assignedAmount - committedBudget;
+            setAvailableProjectBudget(available);
+            setCommittedProjectBudget(committedBudget);
+        } else {
+            setAvailableProjectBudget(null);
+            setCommittedProjectBudget(null);
+        }
+    };
+    calculateBudget();
   }, [selectedProject, request?.id, items]);
 
   useEffect(() => {
@@ -239,6 +245,9 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     </div>
   ) : 'Añadir Rubro';
 
+  if (!currentUser) {
+      return <div>Cargando...</div>;
+  }
 
   return (
     <TooltipProvider>

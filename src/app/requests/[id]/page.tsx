@@ -8,8 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 // but for now, we can render the sheet content directly for simplicity
 // in case a user lands on this URL directly.
 
-export default function RequestDetailPage({ params }: { params: { id: string } }) {
-  const request = getRequestById(params.id);
+export default async function RequestDetailPage({ params }: { params: { id: string } }) {
+  const request = await getRequestById(params.id);
 
   if (!request) {
     notFound();

@@ -105,7 +105,7 @@ export async function createRequest(prevState: any, formData: FormData) {
       return { errors: { proyecto: [`El proyecto seleccionado no tiene un presupuesto asignado. No se puede crear la solicitud.`] } };
   }
 
-  const allRequests = getRequests();
+  const allRequests = await getRequests();
   const committedBudgetForProject = allRequests
       .filter(r => r.proyecto === proyecto && (r.status === 'Approved' || r.status === 'Pending' || r.status === 'En revisión'))
       .reduce((sum, r) => sum + (r.approvedAmount ?? r.amount), 0);
@@ -119,7 +119,7 @@ export async function createRequest(prevState: any, formData: FormData) {
   const items = JSON.parse(itemsJson) as BudgetItem[];
   const urls = await processFiles(formData);
 
-  const newRequest = addRequest({
+  const newRequest = await addRequest({
     ...rest,
     proyecto,
     offSchedule: false,
@@ -170,7 +170,7 @@ export async function createOffScheduleRequest(prevState: any, formData: FormDat
 
   const urls = await processFiles(formData);
   
-  const newRequest = addRequest({
+  const newRequest = await addRequest({
     ...rest,
     justification: fullJustification,
     offSchedule: true,
@@ -200,7 +200,7 @@ export async function updateRequest(prevState: any, formData: FormData) {
     // Budget validation for editing
     const selectedProject = projects.find(p => p.name === proyecto);
     if (selectedProject && selectedProject.assignedAmount != null) {
-        const allRequests = getRequests();
+        const allRequests = await getRequests();
         const committedBudgetForProject = allRequests
             .filter(r => r.proyecto === proyecto && (r.status === 'Approved' || r.status === 'Pending' || r.status === 'En revisión') && r.id !== requestId)
             .reduce((sum, r) => sum + (r.approvedAmount ?? r.amount), 0);
@@ -215,7 +215,7 @@ export async function updateRequest(prevState: any, formData: FormData) {
     const items = JSON.parse(itemsJson) as BudgetItem[];
     const urls = await processFiles(formData);
 
-    const updatedRequest = editRequest(requestId, {
+    const updatedRequest = await editRequest(requestId, {
       ...rest,
       proyecto,
       supportingDocumentationUrls: urls,
@@ -234,7 +234,7 @@ export async function updateRequest(prevState: any, formData: FormData) {
 
 
 export async function updateRequestStatusAction(id: string, formData: FormData) {
-  const currentUser = getCurrentUser();
+  const currentUser = await getCurrentUser();
   if (currentUser.role !== 'admin') {
       console.error("Acción no autorizada: Intento de actualizar estado sin privilegios de administrador.");
       return;
@@ -255,7 +255,7 @@ export async function updateRequestStatusAction(id: string, formData: FormData) 
       comment = 'La solicitud está siendo revisada por un administrador.'
   }
 
-  updateStatus(id, status, comment, approvedAmount);
+  await updateStatus(id, status, comment, approvedAmount);
   revalidatePath('/requests');
   revalidatePath(`/requests/${id}`);
   
@@ -264,12 +264,12 @@ export async function updateRequestStatusAction(id: string, formData: FormData) 
 }
 
 export async function deleteRequestAction(id: string) {
-    const currentUser = getCurrentUser();
+    const currentUser = await getCurrentUser();
     if (currentUser.role !== 'admin') {
         console.error("Acción no autorizada: Intento de eliminar solicitud sin privilegios de administrador.");
         return;
     }
-    deleteDataRequest(id);
+    await deleteDataRequest(id);
     revalidatePath('/requests');
     redirect('/requests');
 }
@@ -284,6 +284,3 @@ export async function getAiSuggestion(justification: string, supportingDocumenta
         return { error: "No se pudo obtener la sugerencia de IA." };
     }
 }
-
-    
-    

@@ -1,28 +1,45 @@
-
-import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Project } from '@/lib/types';
+import { collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, where } from 'firebase/firestore';
+import { db } from './firebase';
+import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Project, Comment } from '@/lib/types';
 import { accountingAccounts } from '@/lib/accounting-data';
 import { projects } from '@/lib/projects-data';
-import { users, initialRequests } from '@/lib/requests-data';
+import { users } from '@/lib/requests-data';
+import { auth } from './firebase';
+import { onAuthStateChanged } from 'firebase/auth';
 
 
-// Simulate getting the current user. In a real app, this would come from an auth provider.
-export const getCurrentUser = (): User => {
-    // This is a placeholder. In a real app, you would get the current user from your auth provider.
-    const loggedInUserEmail = 'eurys.paredes@cultura.gob.do'; // or get from a client-side auth state
-    const user = Object.values(users).find(u => u.email === loggedInUserEmail);
+// This function now resolves with the current Firebase Auth user
+export const getCurrentUser = (): Promise<User> => {
+    return new Promise((resolve, reject) => {
+        const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+            unsubscribe();
+            if (firebaseUser) {
+                // Check if the user is in our predefined list
+                const knownUser = Object.values(users).find(u => u.email === firebaseUser.email);
+                if (knownUser) {
+                    resolve(knownUser);
+                } else {
+                    // If not a known user, create a default user profile
+                    resolve({
+                        name: firebaseUser.displayName || firebaseUser.email || 'Usuario Anónimo',
+                        avatarUrl: firebaseUser.photoURL || `https://ui-avatars.com/api/?name=${firebaseUser.email?.charAt(0)}&background=random`,
+                        email: firebaseUser.email || 'unknown@example.com',
+                        role: 'user',
+                    });
+                }
+            } else {
+                // No user is signed in, resolve with a default guest user or reject
+                 resolve({
+                    name: 'Guest',
+                    avatarUrl: `https://ui-avatars.com/api/?name=G&background=random`,
+                    email: 'guest@example.com',
+                    role: 'user',
+                });
+            }
+        }, reject);
+    });
+};
 
-    if (user) {
-        return user;
-    }
-    
-    // Fallback for unknown users
-    return {
-        name: loggedInUserEmail.split('@')[0],
-        avatarUrl: `https://ui-avatars.com/api/?name=${loggedInUserEmail.split('@')[0]}&background=random`,
-        email: loggedInUserEmail,
-        role: 'user', // Default to 'user' role for unknown users
-    };
-}
 
 export const areas: Area[] = [
     'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)',
@@ -89,124 +106,84 @@ export const areaDetails: Record<Area, AreaDetails> = {
 
 export { accountingAccounts, projects };
 
+const requestsCollection = collection(db, 'requests');
 
-export const historicalData: Record<string, HistoricalData[]> = {
-  'PROJ-041': [
-    { month: 'Enero', requested: 28000000, approved: 27500000 },
-    { month: 'Febrero', requested: 31000000, approved: 30000000 },
-  ],
-  'PROJ-055': [
-    { month: 'Marzo', requested: 1200000, approved: 1100000 },
-    { month: 'Abril', requested: 1400000, approved: 1350000 },
-  ],
-  'PROJ-120': [
-    { month: 'Mayo', requested: 3500000, approved: 3400000 },
-    { month: 'Junio', requested: 3200000, approved: 3100000 },
-  ],
-  'Dirección de Comunicaciones': [
-    { month: 'Enero', requested: 195000, approved: 176000 },
-    { month: 'Febrero', requested: 165000, approved: 146000 },
-    { month: 'Marzo', requested: 225000, approved: 211000 },
-    { month: 'Abril', requested: 205000, approved: 186000 },
-    { month: 'Mayo', requested: 255000, approved: 226000 },
-    { month: 'Junio', requested: 240000, approved: 216000 },
-  ],
-  'Dirección de Tecnología de la Información y Comunicaciones': [
-    { month: 'Enero', requested: 270000, approved: 236000 },
-    { month: 'Febrero', requested: 240000, approved: 206000 },
-    { month: 'Marzo', requested: 300000, approved: 271000 },
-    { month: 'Abril', requested: 280000, approved: 246000 },
-    { month: 'Mayo', requested: 330000, approved: 286000 },
-    { month: 'Junio', requested: 315000, approved: 276000 },
-  ],
-  'Viceministerio de Identidad Cultural y Ciudadanía': [
-    { month: 'Enero', requested: 360000, approved: 308000 },
-    { month: 'Febrero', requested: 330000, approved: 278000 },
-    { month: 'Marzo', requested: 390000, approved: 343000 },
-    { month: 'Abril', requested: 370000, approved: 318000 },
-    { month: 'Mayo', requested: 420000, approved: 358000 },
-    { month: 'Junio', requested: 405000, approved: 348000 },
-  ],
-  'Dirección de Recursos Humanos': [
-    { month: 'Enero', requested: 240000, approved: 212000 },
-    { month: 'Febrero', requested: 210000, approved: 182000 },
-    { month: 'Marzo', requested: 270000, approved: 247000 },
-    { month: 'Abril', requested: 250000, approved: 222000 },
-    { month: 'Mayo', requested: 300000, approved: 262000 },
-    { month: 'Junio', requested: 285000, approved: 252000 },
-  ],
-  'general': [
-    { month: 'Enero', requested: 5500000, approved: 5200000 },
-    { month: 'Febrero', requested: 4800000, approved: 4500000 },
-    { month: 'Marzo', requested: 6200000, approved: 6000000 },
-    { month: 'Abril', requested: 5800000, approved: 5600000 },
-    { month: 'Mayo', requested: 6500000, approved: 6300000 },
-    { month: 'Junio', requested: 6100000, approved: 5900000 },
-  ],
-};
-
-
-
-// To persist data across hot reloads in development, we use a global variable
-const globalForDb = global as unknown as {
-  db: {
-    requests: BudgetRequest[];
-    projects: Project[];
-  };
-};
-
-const db =
-  globalForDb.db ||
-  (globalForDb.db = {
-    requests: initialRequests,
-    projects
-  });
-
-export const getRequests = (): BudgetRequest[] => {
-  // Always return a direct reference to the "live" data, sorted as required.
-  return db.requests.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-};
-
-export const getRequestById = (id: string) => {
-  return db.requests.find(req => req.id.trim() === id.trim());
-};
-
-export const getProjectsByArea = (area: Area) => {
-  return db.projects.filter(p => p.area === area);
+const convertFirestoreTimestamps = (data: any) => {
+    for (const key in data) {
+        if (data[key] && typeof data[key].toDate === 'function') {
+            data[key] = data[key].toDate().toISOString();
+        }
+        if (key === 'comments' && Array.isArray(data[key])) {
+            data[key] = data[key].map(convertFirestoreTimestamps);
+        }
+    }
+    return data;
 }
 
-export const addRequest = (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'status' | 'comments' | 'requester'>) => {
-  const acronym = areaAcronyms[request.area] || 'DPD';
-  // Count requests only for the specific area to generate a new sequential ID
-  const areaRequestsCount = db.requests.filter(r => r.area === request.area).length;
-  const newId = `${acronym}-${String(areaRequestsCount + 1).padStart(3, '0')}`;
-  
-  const newRequest: BudgetRequest = {
-    ...request,
-    id: newId,
-    createdAt: new Date().toISOString(),
-    status: 'Pending',
-    comments: [],
-    requester: getCurrentUser(),
-  };
-  db.requests.unshift(newRequest);
-  return newRequest;
+export const getRequests = async (): Promise<BudgetRequest[]> => {
+    const q = query(requestsCollection, orderBy('createdAt', 'desc'));
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map(doc => {
+        const data = doc.data();
+        const convertedData = convertFirestoreTimestamps(data);
+        return { id: doc.id, ...convertedData } as BudgetRequest;
+    });
 };
 
-export const editRequest = (id: string, requestData: Omit<BudgetRequest, 'id' | 'createdAt' | 'comments' | 'requester' | 'currency'> & { status?: 'En revisión' | 'Archived' }) => {
-    const requestIndex = db.requests.findIndex(req => req.id === id);
-    if (requestIndex === -1) {
-        return null;
+export const getRequestById = async (id: string): Promise<BudgetRequest | null> => {
+    const docRef = doc(db, 'requests', id);
+    const docSnap = await getDoc(docRef);
+    if (docSnap.exists()) {
+        const data = docSnap.data();
+        const convertedData = convertFirestoreTimestamps(data);
+        return { id: docSnap.id, ...convertedData } as BudgetRequest;
     }
+    return null;
+};
 
-    const originalRequest = db.requests[requestIndex];
-    const currentUser = getCurrentUser();
+
+export const getProjectsByArea = (area: Area) => {
+  return projects.filter(p => p.area === area);
+}
+
+export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'status' | 'comments' | 'requester'>): Promise<BudgetRequest> => {
+    const currentUser = await getCurrentUser();
+
+    // Generate custom ID
+    const acronym = areaAcronyms[request.area] || 'DPD';
+    const q = query(requestsCollection, where("area", "==", request.area));
+    const areaRequestsSnapshot = await getDocs(q);
+    const areaRequestsCount = areaRequestsSnapshot.size;
+    const newId = `${acronym}-${String(areaRequestsCount + 1).padStart(3, '0')}`;
+
+    const newRequestData = {
+        ...request,
+        id: newId, // Storing custom ID in the document as well for querying
+        createdAt: serverTimestamp(),
+        status: 'Pending',
+        comments: [],
+        requester: currentUser,
+    };
+    
+    const docRef = doc(requestsCollection, newId);
+    await addDoc(requestsCollection, newRequestData);
+
+    const docSnap = await getDoc(docRef);
+    const data = docSnap.data();
+    const convertedData = convertFirestoreTimestamps(data);
+    return { id: docSnap.id, ...convertedData } as BudgetRequest;
+};
+
+export const editRequest = async (id: string, requestData: Omit<BudgetRequest, 'id' | 'createdAt' | 'comments' | 'requester' | 'currency'> & { status?: 'En revisión' | 'Archived' }): Promise<BudgetRequest | null> => {
+    const requestRef = doc(db, 'requests', id);
+    const originalRequestSnap = await getDoc(requestRef);
+    if (!originalRequestSnap.exists()) return null;
+
+    const originalRequest = originalRequestSnap.data() as BudgetRequest;
+    const currentUser = await getCurrentUser();
 
     const canEdit = (originalRequest.status === 'Modificación' && originalRequest.requester.email === currentUser.email) || currentUser.role === 'admin';
-
-    if (!canEdit) {
-        return null; // O manejar como un error
-    }
+    if (!canEdit) return null;
 
     const newStatus = requestData.status || 'En revisión';
     let commentText = 'Solicitud modificada y reenviada para aprobación.';
@@ -214,57 +191,58 @@ export const editRequest = (id: string, requestData: Omit<BudgetRequest, 'id' | 
         commentText = 'Solicitud archivada por el usuario durante la modificación.';
     }
 
-    const updatedRequest: BudgetRequest = {
-        ...originalRequest,
+    const newComment: Comment = {
+        user: currentUser,
+        text: commentText,
+        createdAt: new Date().toISOString(),
+    };
+
+    const updatedData = {
         ...requestData,
         status: newStatus,
-        comments: [
-            ...originalRequest.comments,
-            {
-                user: currentUser,
-                text: commentText,
-                createdAt: new Date().toISOString(),
-            },
-        ],
+        comments: [...originalRequest.comments, newComment],
     };
-    db.requests[requestIndex] = updatedRequest;
-    return updatedRequest;
+
+    await updateDoc(requestRef, updatedData);
+
+    return await getRequestById(id);
 }
 
-export const updateRequestStatus = (id: string, status: 'Approved' | 'Rejected' | 'Modificación' | 'Archived' | 'En revisión', comment: string, approvedAmount?: number) => {
-  const requestIndex = db.requests.findIndex(req => req.id === id);
-  if (requestIndex > -1) {
-    const request = db.requests[requestIndex];
-    request.status = status;
+export const updateRequestStatus = async (id: string, status: 'Approved' | 'Rejected' | 'Modificación' | 'Archived' | 'En revisión', comment: string, approvedAmount?: number) => {
+    const requestRef = doc(db, 'requests', id);
+    const originalRequestSnap = await getDoc(requestRef);
+    if (!originalRequestSnap.exists()) return null;
+
+    const currentUser = await getCurrentUser();
+    const originalRequest = originalRequestSnap.data() as BudgetRequest;
+    
+    const updateData: any = {
+        status: status,
+        comments: [...originalRequest.comments, {
+            user: currentUser,
+            text: comment,
+            createdAt: new Date().toISOString()
+        }]
+    };
+
     if (status === 'Approved') {
-        request.approvedAmount = approvedAmount ?? request.amount;
-    } else if (status !== 'Archived') { // Don't delete approved amount when archiving
-        delete request.approvedAmount;
+        updateData.approvedAmount = approvedAmount ?? originalRequest.amount;
+    } else if (status !== 'Archived') {
+        updateData.approvedAmount = null; // Or use deleteField()
     }
-    if (comment) {
-        request.comments.push({
-          user: getCurrentUser(), 
-          text: comment,
-          createdAt: new Date().toISOString(),
-        });
-    }
-    db.requests[requestIndex] = request;
-    return request;
-  }
-  return null;
+    
+    await updateDoc(requestRef, updateData);
+    return await getRequestById(id);
 };
 
-export const deleteRequest = (id: string) => {
-    const requestIndex = db.requests.findIndex(req => req.id === id);
-    if (requestIndex > -1) {
-        db.requests.splice(requestIndex, 1);
-        return true;
-    }
-    return false;
+export const deleteRequest = async (id: string): Promise<boolean> => {
+    const requestRef = doc(db, 'requests', id);
+    await deleteDoc(requestRef);
+    return true;
 }
 
-export const getMonthlyHistoricalData = (): HistoricalData[] => {
-    const requests = getRequests();
+export const getMonthlyHistoricalData = async (): Promise<HistoricalData[]> => {
+    const requests = await getRequests();
     const monthlyData: { [key: string]: { requested: number; approved: number } } = {};
     const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 

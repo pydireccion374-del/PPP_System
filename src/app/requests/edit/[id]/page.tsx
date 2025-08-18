@@ -2,9 +2,9 @@ import { RequestForm } from '@/components/request-form';
 import { getRequestById, getCurrentUser } from '@/lib/data';
 import { notFound } from 'next/navigation';
 
-export default function EditRequestPage({ params }: { params: { id: string } }) {
-  const request = getRequestById(params.id);
-  const currentUser = getCurrentUser();
+export default async function EditRequestPage({ params }: { params: { id: string } }) {
+  const request = await getRequestById(params.id);
+  const currentUser = await getCurrentUser();
 
   if (!request) {
     notFound();

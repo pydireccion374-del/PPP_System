@@ -35,15 +35,33 @@ import {
 import { Button } from '@/components/ui/button';
 import { getCurrentUser } from '@/lib/data';
 import { ThemeToggle } from './theme-toggle';
+import { useEffect, useState } from 'react';
+import type { User } from '@/lib/types';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const currentUser = getCurrentUser();
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const user = await getCurrentUser();
+      setCurrentUser(user);
+    };
+    fetchUser();
+  }, []);
 
   const isDashboardActive = (pathname === '/requests' || (pathname.startsWith('/requests/') && !pathname.startsWith('/requests/new') && !pathname.startsWith('/requests/edit') && !pathname.startsWith('/requests/trash')));
   const isNewRequestActive = pathname === '/requests/new';
   const isNewOffScheduleActive = pathname === '/requests/new-off-schedule';
   const isTrashActive = pathname === '/requests/trash';
+
+  if (!currentUser) {
+    return (
+        <div className="flex h-screen items-center justify-center">
+            <div>Cargando...</div>
+        </div>
+    );
+  }
 
   return (
     <SidebarProvider>

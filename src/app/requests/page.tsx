@@ -12,14 +12,14 @@ import { HistoricalChart } from '@/components/historical-chart';
 import { StatusDistributionChart } from '@/components/status-distribution-chart';
 import { Separator } from '@/components/ui/separator';
 
-export default function RequestsPage() {
-  const allRequests: BudgetRequest[] = getRequests();
+export default async function RequestsPage() {
+  const allRequests: BudgetRequest[] = await getRequests();
   const requests = allRequests.filter(r => r.status !== 'Archived');
 
   const standardRequests = requests.filter(r => !r.offSchedule);
   const offScheduleRequests = requests.filter(r => r.offSchedule);
 
-  const historicalData = getMonthlyHistoricalData();
+  const historicalData = await getMonthlyHistoricalData();
 
   const totalRequests = requests.length;
   const approvedRequestsCount = requests.filter(r => r.status === 'Approved').length;
