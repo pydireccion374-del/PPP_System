@@ -66,6 +66,9 @@ export function OffScheduleRequestForm() {
   const [currentItem, setCurrentItem] = useState<BudgetItem>(initialBudgetItem);
   const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
   const [itemErrors, setItemErrors] = useState<Record<string, string | null>>({});
+
+  const [accountIdPopoverOpen, setAccountIdPopoverOpen] = useState(false);
+  const [namePopoverOpen, setNamePopoverOpen] = useState(false);
   
   // States for controlled inputs
   const [antecedentes, setAntecedentes] = useState('');
@@ -494,29 +497,71 @@ export function OffScheduleRequestForm() {
                       <div className="space-y-4 py-4">
                            <div className="space-y-2">
                                 <Label>Auxiliar</Label>
-                                <Select onValueChange={(value) => handleItemChange('accountId', value)} value={currentItem.accountId}>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Seleccionar auxiliar..." />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {accountingAccounts.map(account => (
-                                            <SelectItem key={account.id} value={account.id}>{account.id} - {account.name}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                <Popover open={accountIdPopoverOpen} onOpenChange={setAccountIdPopoverOpen}>
+                                    <PopoverTrigger asChild>
+                                        <Button variant="outline" role="combobox" aria-expanded={accountIdPopoverOpen} className="w-full justify-between">
+                                        {currentItem.accountId || "Seleccionar auxiliar..."}
+                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                        </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                        <Command>
+                                            <CommandInput placeholder="Buscar auxiliar..." />
+                                            <CommandList>
+                                                <CommandEmpty>No se encontró el auxiliar.</CommandEmpty>
+                                                <CommandGroup>
+                                                {accountingAccounts.map((account) => (
+                                                    <CommandItem
+                                                    key={account.id}
+                                                    value={account.id}
+                                                    onSelect={(currentValue) => {
+                                                        handleItemChange('accountId', currentValue === currentItem.accountId ? '' : currentValue);
+                                                        setAccountIdPopoverOpen(false);
+                                                    }}
+                                                    >
+                                                    <Check className={cn("mr-2 h-4 w-4", currentItem.accountId === account.id ? "opacity-100" : "opacity-0")}/>
+                                                    {account.id} - {account.name}
+                                                    </CommandItem>
+                                                ))}
+                                                </CommandGroup>
+                                            </CommandList>
+                                        </Command>
+                                    </PopoverContent>
+                                </Popover>
                             </div>
                             <div className="space-y-2">
                                 <Label>Denominación</Label>
-                                <Select onValueChange={(value) => handleItemChange('name', value)} value={currentItem.name}>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Seleccionar denominación..." />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {accountingAccounts.map(account => (
-                                            <SelectItem key={account.name} value={account.name}>{account.name} ({account.id})</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                <Popover open={namePopoverOpen} onOpenChange={setNamePopoverOpen}>
+                                    <PopoverTrigger asChild>
+                                        <Button variant="outline" role="combobox" aria-expanded={namePopoverOpen} className="w-full justify-between">
+                                            <span className="truncate">{currentItem.name || "Seleccionar denominación..."}</span>
+                                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                        </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                        <Command>
+                                            <CommandInput placeholder="Buscar denominación..." />
+                                            <CommandList>
+                                                <CommandEmpty>No se encontró la denominación.</CommandEmpty>
+                                                <CommandGroup>
+                                                    {accountingAccounts.map((account) => (
+                                                        <CommandItem
+                                                        key={account.name}
+                                                        value={account.name}
+                                                        onSelect={(currentValue) => {
+                                                            handleItemChange('name', currentValue === currentItem.name ? '' : currentValue);
+                                                            setNamePopoverOpen(false);
+                                                        }}
+                                                        >
+                                                        <Check className={cn("mr-2 h-4 w-4", currentItem.name === account.name ? "opacity-100" : "opacity-0")}/>
+                                                        {account.name} ({account.id})
+                                                        </CommandItem>
+                                                    ))}
+                                                </CommandGroup>
+                                            </CommandList>
+                                        </Command>
+                                    </PopoverContent>
+                                </Popover>
                                 {itemErrors.name && <p className="text-destructive text-sm mt-1">{itemErrors.name}</p>}
                             </div>
                            <div className="space-y-2">
