@@ -25,7 +25,7 @@ import { Button } from '@/components/ui/button';
 import { File, Plus, Save, Trash2, Check, Edit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { getAreas, getCurrentUser, projects as allProjects } from '@/lib/data';
-import type { Area, BudgetItem, MilestoneItem, AccountingAccount, User } from '@/lib/types';
+import type { AreaDetails, BudgetItem, MilestoneItem, AccountingAccount, User, Project } from '@/lib/types';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { ChevronsUpDown } from 'lucide-react';
@@ -52,11 +52,11 @@ export function OffScheduleRequestForm() {
   const { toast } = useToast();
 
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [areas, setAreas] = useState<Area[]>([]);
+  const [areas, setAreas] = useState<AreaDetails[]>([]);
   const [supervisors, setSupervisors] = useState<User[]>([]);
 
   const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
-  const [selectedArea, setSelectedArea] = useState<Area | undefined>();
+  const [selectedArea, setSelectedArea] = useState<AreaDetails | undefined>();
   const [items, setItems] = useState<BudgetItem[]>([]);
   const [milestones, setMilestones] = useState<MilestoneItem[]>([{ activity: '', startDate: '', endDate: '' }]);
   const [totalAmount, setTotalAmount] = useState(0);
@@ -220,7 +220,7 @@ export function OffScheduleRequestForm() {
     }
   };
 
-  const poaProductsForArea = selectedArea ? allProjects.filter(p => p.area === selectedArea) : [];
+  const poaProductsForArea = selectedArea ? allProjects.filter(p => p.area === selectedArea.name) : [];
   const filteredPoaProducts = searchPoaQuery === ''
     ? poaProductsForArea
     : poaProductsForArea.filter(p => p.name.toLowerCase().includes(searchPoaQuery.toLowerCase()));
@@ -256,15 +256,16 @@ export function OffScheduleRequestForm() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="area">Área Solicitante</Label>
-              <Select name="area" required onValueChange={(value: Area) => {
-                  setSelectedArea(value);
+              <Select name="area" required onValueChange={(value: string) => {
+                  const areaDetails = areas.find(a => a.name === value);
+                  setSelectedArea(areaDetails);
                   setSelectedPoaProduct(''); // Reset POA product when area changes
               }}>
                 <SelectTrigger id="area">
                   <SelectValue placeholder="Seleccione un área" />
                 </SelectTrigger>
                 <SelectContent>
-                  {areas.map(area => <SelectItem key={area} value={area}>{area}</SelectItem>)}
+                  {areas.map(area => <SelectItem key={area.name} value={area.name}>{area.name}</SelectItem>)}
                 </SelectContent>
               </Select>
                {state.errors?.area && <p className="text-destructive text-sm mt-1">{state.errors.area as string}</p>}
@@ -705,7 +706,7 @@ export function OffScheduleRequestForm() {
                               <SelectValue placeholder="Seleccione una opción" />
                           </SelectTrigger>
                           <SelectContent>
-                              {areas.map(area => <SelectItem key={area} value={area}>{area}</SelectItem>)}
+                              {areas.map(area => <SelectItem key={area.name} value={area.name}>{area.name}</SelectItem>)}
                           </SelectContent>
                       </Select>
                       {state.errors?.responsable && <p className="text-destructive text-sm mt-1">{state.errors.responsable as string}</p>}

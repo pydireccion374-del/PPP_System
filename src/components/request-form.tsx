@@ -24,8 +24,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send, Check, Edit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { getAreas, getRequests, getProjectsByArea, getCurrentUser, projects as allProjects } from '@/lib/data';
-import type { Area, BudgetItem, Project, BudgetRequest, AccountingAccount, User } from '@/lib/types';
+import { getAreas, getRequests, getCurrentUser, projects as allProjects } from '@/lib/data';
+import type { AreaDetails, BudgetItem, Project, BudgetRequest, AccountingAccount, User } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
@@ -58,8 +58,8 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
-  const [areas, setAreas] = useState<Area[]>([]);
-  const [selectedArea, setSelectedArea] = useState<Area | undefined>(request?.area);
+  const [areas, setAreas] = useState<AreaDetails[]>([]);
+  const [selectedArea, setSelectedArea] = useState<string | undefined>(request?.area);
   const [projects, setProjects] = useState<Project[]>([]);
   
   const initialSelectedProject = isEditing && request?.proyecto
@@ -104,7 +104,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   // Effect to update projects list and clear selected project when area changes
    useEffect(() => {
     if (selectedArea) {
-      const areaProjects = getProjectsByArea(selectedArea);
+      const areaProjects = allProjects.filter(p => p.area === selectedArea);
       setProjects(areaProjects);
       if (!isEditing || (isEditing && request?.area !== selectedArea)) {
         setSelectedProject(null);
@@ -275,12 +275,12 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="area">Área Solicitante</Label>
-              <Select name="area" required onValueChange={(value: Area) => setSelectedArea(value)} defaultValue={request?.area}>
+              <Select name="area" required onValueChange={(value: string) => setSelectedArea(value)} defaultValue={request?.area}>
                 <SelectTrigger id="area">
                   <SelectValue placeholder="Seleccione un área" />
                 </SelectTrigger>
                 <SelectContent>
-                  {areas.map(area => <SelectItem key={area} value={area}>{area}</SelectItem>)}
+                  {areas.map(area => <SelectItem key={area.name} value={area.name}>{area.name}</SelectItem>)}
                 </SelectContent>
               </Select>
                {state.errors?.area && <p className="text-destructive text-sm mt-1">{state.errors.area as string}</p>}

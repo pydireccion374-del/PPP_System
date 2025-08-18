@@ -13,7 +13,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import type { BudgetRequest, Area } from '@/lib/types';
+import type { BudgetRequest, Area, AreaDetails } from '@/lib/types';
 import {
   Select,
   SelectContent,
@@ -43,7 +43,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [currentUser, setCurrentUser] = React.useState<any>(null);
-  const [areas, setAreas] = React.useState<Area[]>([]);
+  const [areas, setAreas] = React.useState<AreaDetails[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
 
   React.useEffect(() => {
@@ -288,7 +288,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value="all">Todas las Áreas</SelectItem>
-                        {areas.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                        {areas.map(d => <SelectItem key={d.name} value={d.name}>{d.name}</SelectItem>)}
                     </SelectContent>
                 </Select>
             </div>
