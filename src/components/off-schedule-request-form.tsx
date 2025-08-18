@@ -67,6 +67,7 @@ export function OffScheduleRequestForm() {
   const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
   const [popoverOpen, setPopoverOpen] = useState<{name: boolean, code: boolean}>({name: false, code: false});
   const [searchQuery, setSearchQuery] = useState('');
+  const [itemNameSearch, setItemNameSearch] = useState('');
   const [itemErrors, setItemErrors] = useState<Record<string, string | null>>({});
   
   // States for controlled inputs
@@ -183,6 +184,7 @@ export function OffScheduleRequestForm() {
   const handleEditItem = (index: number) => {
     setEditingItemIndex(index);
     setCurrentItem(items[index]);
+    setItemNameSearch(items[index].name);
     setIsItemModalOpen(true);
   };
 
@@ -214,6 +216,13 @@ export function OffScheduleRequestForm() {
     : accountingAccounts.filter(account =>
         account.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         account.id.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+      
+  const filteredItemNames = itemNameSearch === ''
+    ? accountingAccounts
+    : accountingAccounts.filter(account =>
+        account.name.toLowerCase().includes(itemNameSearch.toLowerCase()) ||
+        account.id.toLowerCase().includes(itemNameSearch.toLowerCase())
       );
   
   const isItemFormInvalid = Object.values(itemErrors).some(v => v !== null);
@@ -490,9 +499,9 @@ export function OffScheduleRequestForm() {
                       </CardContent>
                   </Card>
 
-                  <Dialog open={isItemModalOpen} onOpenChange={(open) => { setIsItemModalOpen(open); }}>
+                  <Dialog open={isItemModalOpen} onOpenChange={(open) => { setIsItemModalOpen(open); if (!open) { setItemNameSearch(''); setSearchQuery(''); } }}>
                       <DialogTrigger asChild>
-                      <Button variant="outline" size="sm" className="mt-4" type="button" onClick={() => { setEditingItemIndex(null); setCurrentItem(initialBudgetItem); setIsItemModalOpen(true); }}>
+                      <Button variant="outline" size="sm" className="mt-4" type="button" onClick={() => { setEditingItemIndex(null); setCurrentItem(initialBudgetItem); setItemNameSearch(''); setIsItemModalOpen(true); }}>
                               <Plus className="mr-2 h-4 w-4" /> Añadir Rubro
                           </Button>
                       </DialogTrigger>
@@ -516,7 +525,7 @@ export function OffScheduleRequestForm() {
                                       <CommandEmpty>No se encontró la cuenta.</CommandEmpty>
                                       <CommandList>
                                           {filteredAccounts.map(account => (
-                                              <CommandItem key={account.id} value={account.id} onSelect={(value) => { handleItemChange('accountId', account.id); setPopoverOpen(p => ({...p, code: false})); }}>
+                                              <CommandItem key={account.id} value={account.id} onSelect={() => { handleItemChange('accountId', account.id); setPopoverOpen(p => ({...p, code: false})); }}>
                                                   <Check className={cn("mr-2 h-4 w-4", currentItem.accountId === account.id ? "opacity-100" : "opacity-0")} />
                                                   {account.id} - {account.name}
                                               </CommandItem>
@@ -539,17 +548,18 @@ export function OffScheduleRequestForm() {
                                     <Command>
                                         <CommandInput
                                             placeholder="Buscar o crear denominación..."
-                                            value={currentItem.name}
-                                            onValueChange={(value) => handleItemChange('name', value)}
+                                            value={itemNameSearch}
+                                            onValueChange={setItemNameSearch}
                                         />
                                         <CommandEmpty>No se encontró la cuenta. Puedes crear una nueva.</CommandEmpty>
                                         <CommandList>
-                                            {filteredAccounts.map(account => (
+                                            {filteredItemNames.map(account => (
                                                 <CommandItem
                                                     key={account.name}
                                                     value={account.name}
                                                     onSelect={(value) => {
-                                                        handleItemChange('name', value);
+                                                        handleItemChange('name', account.name);
+                                                        setItemNameSearch(account.name);
                                                         setPopoverOpen(p => ({...p, name: false}));
                                                     }}
                                                 >
