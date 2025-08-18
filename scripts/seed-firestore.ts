@@ -1,3 +1,6 @@
+import { config } from 'dotenv';
+config();
+
 import { db } from '@/lib/firebase';
 import { collection, doc, writeBatch } from 'firebase/firestore';
 import type { User, AreaDetails } from '@/lib/types';
