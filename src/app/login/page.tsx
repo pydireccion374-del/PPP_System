@@ -11,23 +11,24 @@ import {
   CardFooter
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import Link from 'next/link';
 import { LogIn } from 'lucide-react';
-import { auth, microsoftProvider, signInWithPopup, signInWithEmailAndPassword } from '@/lib/firebase';
+import { auth, microsoftProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertTriangle } from 'lucide-react';
 import { MinistryLogo } from '@/components/ministry-logo';
+import { Separator } from '@/components/ui/separator';
 
+type AuthMode = 'login' | 'register';
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
-
+  const [authMode, setAuthMode] = useState<AuthMode>('login');
 
   const handleMicrosoftSignIn = async () => {
     setError(null);
@@ -42,28 +43,60 @@ export default function LoginPage() {
     }
   };
   
-  const handleEmailSignIn = async (e: React.FormEvent) => {
+  const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-      router.push('/requests');
-    } catch (error: any) {
-      console.error(error);
-      switch (error.code) {
-        case 'auth/user-not-found':
-        case 'auth/wrong-password':
-          setError('Correo electrónico o contraseña incorrectos.');
-          break;
-        case 'auth/invalid-email':
-          setError('El formato del correo electrónico no es válido.');
-          break;
-        default:
-          setError('Ocurrió un error al iniciar sesión. Por favor, inténtelo de nuevo.');
-          break;
+    
+    if (authMode === 'login') {
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        router.push('/requests');
+      } catch (error: any) {
+        console.error(error);
+        switch (error.code) {
+          case 'auth/user-not-found':
+          case 'auth/wrong-password':
+          case 'auth/invalid-credential':
+            setError('Correo electrónico o contraseña incorrectos.');
+            break;
+          case 'auth/invalid-email':
+            setError('El formato del correo electrónico no es válido.');
+            break;
+          default:
+            setError('Ocurrió un error al iniciar sesión. Por favor, inténtelo de nuevo.');
+            break;
+        }
+      }
+    } else { // Register mode
+      try {
+        await createUserWithEmailAndPassword(auth, email, password);
+        // Optionally, redirect to login or directly into the app
+        setAuthMode('login');
+        setError('¡Cuenta creada! Ahora puede iniciar sesión.');
+      } catch (error: any) {
+        console.error(error);
+        switch (error.code) {
+          case 'auth/email-already-in-use':
+            setError('Este correo electrónico ya está registrado.');
+            break;
+          case 'auth/weak-password':
+            setError('La contraseña debe tener al menos 6 caracteres.');
+            break;
+          case 'auth/invalid-email':
+            setError('El formato del correo electrónico no es válido.');
+            break;
+          default:
+            setError('Ocurrió un error al registrar la cuenta.');
+            break;
+        }
       }
     }
   };
+
+  const toggleAuthMode = () => {
+    setAuthMode(prev => prev === 'login' ? 'register' : 'login');
+    setError(null);
+  }
 
 
   return (
@@ -77,8 +110,10 @@ export default function LoginPage() {
         </div>
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-          <CardTitle>Iniciar Sesión</CardTitle>
-          <CardDescription>Acceda a su cuenta para continuar</CardDescription>
+          <CardTitle>{authMode === 'login' ? 'Iniciar Sesión' : 'Crear Cuenta'}</CardTitle>
+          <CardDescription>
+            {authMode === 'login' ? 'Acceda a su cuenta para continuar' : 'Cree una nueva cuenta para empezar'}
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
             <Button variant="outline" className="w-full" onClick={handleMicrosoftSignIn}>
@@ -93,7 +128,7 @@ export default function LoginPage() {
                 <span className="bg-background px-2 text-muted-foreground">O continuar con</span>
               </div>
             </div>
-             <form onSubmit={handleEmailSignIn} className="space-y-4">
+             <form onSubmit={handleEmailAuth} className="space-y-4">
                 <div className="space-y-2">
                     <Label htmlFor="email">Correo Electrónico</Label>
                     <Input 
@@ -116,24 +151,25 @@ export default function LoginPage() {
                     />
                 </div>
                 {error && (
-                    <Alert variant="destructive">
+                    <Alert variant={error.startsWith('¡Cuenta creada!') ? 'default' : 'destructive'}>
                         <AlertTriangle className="h-4 w-4" />
-                        <AlertTitle>Error de inicio de sesión</AlertTitle>
+                        <AlertTitle>{authMode === 'login' ? 'Error de inicio de sesión' : 'Aviso'}</AlertTitle>
                         <AlertDescription>{error}</AlertDescription>
                     </Alert>
                 )}
                 <Button type="submit" className="w-full">
-                    Iniciar Sesión con Correo
+                  {authMode === 'login' ? 'Iniciar Sesión' : 'Registrar Cuenta'}
                 </Button>
             </form>
         </CardContent>
-        <CardFooter className="flex-col gap-4">
-          <Button asChild className="w-full" variant="secondary">
-            <Link href="/requests">
-              <LogIn className="mr-2" />
-              Continuar sin iniciar sesión
-            </Link>
-          </Button>
+        <CardFooter className="flex-col gap-4 text-center">
+          <Separator />
+          <p className="text-sm text-muted-foreground">
+            {authMode === 'login' ? '¿No tiene una cuenta?' : '¿Ya tiene una cuenta?'}
+            <Button variant="link" onClick={toggleAuthMode} className="pl-1">
+              {authMode === 'login' ? 'Regístrese' : 'Inicie sesión'}
+            </Button>
+          </p>
         </CardFooter>
       </Card>
     </div>
