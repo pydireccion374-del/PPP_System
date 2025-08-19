@@ -2,7 +2,7 @@
 'use server';
 
 import { z } from 'zod';
-import { addRequest, getRequests, updateRequestStatus as updateStatus, projects, editRequest, deleteRequest as deleteDataRequest, getCurrentUser } from '@/lib/data';
+import { addRequest, getRequests, updateRequestStatus as updateStatus, getProjects, editRequest, deleteRequest as deleteDataRequest, getCurrentUser } from '@/lib/data';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
@@ -93,7 +93,7 @@ export async function createRequest(prevState: any, formData: FormData) {
   }
 
   const { items: itemsJson, proyecto, ...rest } = validatedFields.data;
-
+  const projects = await getProjects();
   const selectedProject = projects.find(p => p.name === proyecto);
   if (!selectedProject || selectedProject.assignedAmount == null) {
       return { errors: { proyecto: [`El proyecto seleccionado no tiene un presupuesto asignado. No se puede crear la solicitud.`] } };
@@ -199,7 +199,7 @@ export async function updateRequest(prevState: any, formData: FormData) {
     }
 
     const { items: itemsJson, requestId, proyecto, ...rest } = validatedFields.data;
-
+    const projects = await getProjects();
     const selectedProject = projects.find(p => p.name === proyecto);
     if (selectedProject && selectedProject.assignedAmount != null) {
         const allRequests = await getRequests();

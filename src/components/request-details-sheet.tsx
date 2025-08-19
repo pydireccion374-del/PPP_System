@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import Link from 'next/link';
@@ -49,7 +48,7 @@ import { AdminActions } from '@/components/admin-actions';
 import { format } from 'date-fns';
 import { useEffect, useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { getCurrentUser, projects } from '@/lib/data';
+import { getCurrentUser } from '@/lib/data';
 import { SheetHeader, SheetTitle, SheetDescription } from './ui/sheet';
 import { Skeleton } from './ui/skeleton';
 
@@ -198,8 +197,6 @@ export function RequestDetailsSheet({ request, isPage = false, currentUser: init
 
   const showAdminActions = currentUser?.role === 'admin';
   
-  const project = projects.find(p => p.name === request.proyecto);
-
   const SortableHeader = ({ column, label, className }: { column: keyof BudgetItem; label: string, className?: string }) => (
     <Button variant="ghost" onClick={() => requestSort(column)} className={cn("px-1 w-full justify-start", className)}>
       {label}

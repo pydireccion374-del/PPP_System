@@ -16,7 +16,6 @@ import type { BudgetRequest } from '@/lib/types';
 import { Separator } from './ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Logo } from './logo';
-import { projects } from '@/lib/data';
 import { format } from 'date-fns';
 import { useEffect, useState } from 'react';
 

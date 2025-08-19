@@ -1,9 +1,8 @@
 
 import { collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, where } from 'firebase/firestore';
 import { db } from './firebase';
-import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Comment, EditRequestData } from '@/lib/types';
+import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Comment, EditRequestData, Project } from '@/lib/types';
 import { accountingAccounts } from '@/lib/accounting-data';
-import { projects } from '@/lib/projects-data';
 import { auth } from './firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 
@@ -67,7 +66,14 @@ export const areaAcronyms: Record<Area, string> = {
 };
 
 
-export { accountingAccounts, projects };
+export { accountingAccounts };
+
+export const getProjects = async (): Promise<Project[]> => {
+    const projectsCollection = collection(db, 'projects');
+    const q = query(projectsCollection, orderBy('name'));
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as Project));
+};
 
 const requestsCollection = collection(db, 'requests');
 
@@ -126,7 +132,6 @@ export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt'
         if (numericIds.length > 0) {
            newNumericId = Math.max(...numericIds) + 1;
         } else {
-           // Fallback in case parsing fails for all existing IDs
            newNumericId = areaRequestsSnapshot.size + 1;
         }
     }

@@ -24,7 +24,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send, Check, Edit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { getAreas, getRequests, getCurrentUser, projects as allProjects } from '@/lib/data';
+import { getAreas, getRequests, getCurrentUser, getProjects } from '@/lib/data';
 import type { AreaDetails, BudgetItem, Project, BudgetRequest, AccountingAccount, User } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
@@ -58,6 +58,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
   const { toast } = useToast();
 
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [allProjects, setAllProjects] = useState<Project[]>([]);
   const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
   const [areas, setAreas] = useState<AreaDetails[]>([]);
   const [userArea, setUserArea] = useState<AreaDetails | null>(null);
@@ -92,14 +93,16 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
    useEffect(() => {
     async function loadInitialData() {
         setIsLoading(true);
-        const [user, accounts, areaList] = await Promise.all([
+        const [user, accounts, areaList, projects] = await Promise.all([
           getCurrentUser(),
           getAccountingAccounts(),
-          getAreas()
+          getAreas(),
+          getProjects()
         ]);
         setCurrentUser(user);
         setAccountingAccounts(accounts);
         setAreas(areaList);
+        setAllProjects(projects);
         if (user && user.role !== 'admin') {
             const areaForUser = areaList.find(a => a.managerEmail === user.email);
             if (areaForUser) {
@@ -117,7 +120,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
       return allProjects.filter(p => p.area === selectedArea);
     }
     return [];
-  }, [selectedArea]);
+  }, [selectedArea, allProjects]);
 
 
   useEffect(() => {
