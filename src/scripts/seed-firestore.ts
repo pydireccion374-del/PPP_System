@@ -30,7 +30,7 @@ export const users: User[] = [
 ];
 
 // Data for areas collection
-const areas: AreaDetails[] = [
+export const areas: AreaDetails[] = [
   { name: 'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)', managerEmail: 'alice@example.com' },
   { name: 'Comisión Nacional Dominicana para la UNESCO', managerEmail: 'bob@example.com' },
   { name: 'Dirección Administrativa', managerEmail: 'charlie@example.com' },
