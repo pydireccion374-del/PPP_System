@@ -124,9 +124,11 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
           margin-bottom: 1rem;
         }
         footer {
-          bottom: 0;
-          width: 100%;
           position: fixed;
+          bottom: 0;
+          left: 1cm;
+          right: 1cm;
+          width: calc(100% - 2cm);
         }
         main {
             flex-grow: 1;
@@ -152,6 +154,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .gap-x-2 { column-gap: 0.5rem; }
         .gap-y-1 { row-gap: 0.25rem; }
+        .gap-2 { gap: 0.5rem; }
         .gap-4 { gap: 1rem; }
         .gap-8 { gap: 2rem; }
         .mb-1 { margin-bottom: 0.25rem; }
@@ -164,6 +167,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .font-semibold { font-weight: 600; }
         .font-extralight { font-weight: 200; }
         .font-medium { font-weight: 500; }
+        .font-normal { font-weight: 400; }
         .font-artifex { font-family: 'Artifex-CF', serif; }
         .tracking-wider { letter-spacing: 0.05em; }
         .text-lg { font-size: 1.125rem; }
@@ -180,11 +184,13 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .flex { display: flex; }
         .flex-col { flex-direction: column; }
         .items-start { align-items: flex-start; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
         .h-24 { height: 6rem; }
         .w-24 { width: 6rem; }
         .my-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
-        .text-red-600 { color: #DC2626; }
-        .text-primary { color: #003876; }
+        .text-primary-print { color: #0D2D50; }
+        .text-red-print { color: #8D1C3D; }
         
         .field-group {
             margin-bottom: 0.25rem;
@@ -235,15 +241,15 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
   
    const CommonHeader = () => (
     <header className="mb-4">
-        <div className="flex items-start gap-4">
-            <MinistryLogo className="h-24 w-24 text-primary" />
-             <div className="flex flex-col items-start pt-2">
-                <p className="font-artifex text-sm font-extralight text-primary tracking-wider">GOBIERNO DE LA</p>
-                <p className="font-artifex text-lg font-medium text-primary tracking-wider">REPÚBLICA DOMINICANA</p>
-                <hr className="w-24 my-1 border-red-600 border-t-2" />
-                <p className="font-artifex text-lg font-medium text-red-600 tracking-wider">MINISTERIO DE CULTURA</p>
-            </div>
+       <div className="flex flex-col items-center justify-center p-2 text-center">
+        <MinistryLogo className="h-24 w-24 text-primary-print" />
+        <div className="flex flex-col items-center mt-2">
+            <p className="font-artifex font-extralight" style={{ fontSize: '10px', color: '#000', letterSpacing: '0.15em' }}>GOBIERNO DE LA</p>
+            <p className="font-artifex font-medium" style={{ fontSize: '12px', color: '#000', letterSpacing: '0.15em' }}>REPÚBLICA DOMINICANA</p>
+            <hr className="w-16 my-1" style={{ borderColor: '#8D1C3D', borderTopWidth: '2px' }} />
+            <p className="font-artifex font-medium" style={{ fontSize: '12px', color: '#8D1C3D', letterSpacing: '0.1em' }}>MINISTERIO DE CULTURA</p>
         </div>
+       </div>
         <div className="mt-4">
             <h1 className="font-bold text-lg text-center">Formulario de Solicitud de Presupuesto</h1>
         </div>
