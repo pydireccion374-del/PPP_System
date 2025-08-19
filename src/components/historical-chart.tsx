@@ -16,11 +16,9 @@ export function HistoricalChart({ data }: { data: HistoricalData[] }) {
     const chartConfig = {
         requested: {
           label: 'Solicitado',
-          color: 'hsl(var(--color-pending))',
         },
         approved: {
           label: 'Aprobado',
-          color: 'hsl(var(--color-approved))'
         },
       } satisfies ChartConfig;
 
@@ -38,8 +36,8 @@ export function HistoricalChart({ data }: { data: HistoricalData[] }) {
         <YAxis tickFormatter={(value) => `$${Number(value) / 1000}k`} />
         <Tooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
         <Legend content={<ChartLegendContent />} />
-        <Bar dataKey="requested" radius={4} />
-        <Bar dataKey="approved" radius={4} />
+        <Bar dataKey="requested" fill="hsl(var(--color-pending))" radius={4} />
+        <Bar dataKey="approved" fill="hsl(var(--color-approved))" radius={4} />
       </BarChart>
     </ChartContainer>
   );
