@@ -37,15 +37,19 @@ import { getCurrentUser } from '@/lib/data';
 import { ThemeToggle } from './theme-toggle';
 import { useEffect, useState } from 'react';
 import type { User } from '@/lib/types';
+import { Skeleton } from './ui/skeleton';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchUser = async () => {
+      setIsLoading(true);
       const user = await getCurrentUser();
       setCurrentUser(user);
+      setIsLoading(false);
     };
     fetchUser();
   }, []);
@@ -54,13 +58,38 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const isNewRequestActive = pathname === '/requests/new';
   const isNewOffScheduleActive = pathname === '/requests/new-off-schedule';
   const isTrashActive = pathname === '/requests/trash';
+  
+  const UserMenuSkeleton = () => (
+    <div className="flex items-center gap-2">
+      <Skeleton className="h-10 w-10 rounded-full" />
+    </div>
+  );
 
-  if (!currentUser) {
-    return (
-        <div className="flex h-screen items-center justify-center">
-            <div>Cargando...</div>
-        </div>
-    );
+  const UserMenu = () => {
+      if (!currentUser) return null;
+      return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="rounded-full">
+                <Avatar>
+                <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} data-ai-hint="person" />
+                <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <span className="sr-only">Menú de usuario</span>
+            </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+            <DropdownMenuLabel>{currentUser.name}</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>Configuración</DropdownMenuItem>
+            <DropdownMenuItem>Soporte</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+                <Link href="/login">Cerrar Sesión</Link>
+            </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+      )
   }
 
   return (
@@ -132,27 +161,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="rounded-full">
-                  <Avatar>
-                    <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} data-ai-hint="person" />
-                    <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                  <span className="sr-only">Menú de usuario</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>{currentUser.name}</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>Configuración</DropdownMenuItem>
-                <DropdownMenuItem>Soporte</DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/login">Cerrar Sesión</Link>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {isLoading ? <UserMenuSkeleton /> : <UserMenu />}
           </div>
         </header>
         <main className="flex-1 p-4 sm:p-6">{children}</main>

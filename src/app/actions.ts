@@ -112,6 +112,11 @@ export async function createRequest(prevState: any, formData: FormData) {
 
   const items = JSON.parse(itemsJson) as BudgetItem[];
   const urls = await processFiles(formData);
+  const currentUser = await getCurrentUser();
+
+  if (!currentUser) {
+    return { errors: { form: ["No se ha podido identificar al usuario. Por favor, inicie sesión de nuevo."]}};
+  }
 
   const newRequest = await addRequest({
     ...rest,
@@ -120,7 +125,7 @@ export async function createRequest(prevState: any, formData: FormData) {
     currency: 'DOP',
     supportingDocumentationUrls: urls,
     items,
-  });
+  }, currentUser);
   
   revalidatePath('/requests');
   redirect('/requests');
@@ -163,6 +168,11 @@ export async function createOffScheduleRequest(prevState: any, formData: FormDat
   }
 
   const urls = await processFiles(formData);
+  const currentUser = await getCurrentUser();
+
+  if (!currentUser) {
+    return { errors: { form: ["No se ha podido identificar al usuario. Por favor, inicie sesión de nuevo."]}};
+  }
   
   const newRequest = await addRequest({
     ...rest,
@@ -173,7 +183,7 @@ export async function createOffScheduleRequest(prevState: any, formData: FormDat
     items,
     milestones,
     objetivos: undefined, 
-  });
+  }, currentUser);
   
   revalidatePath('/requests');
   redirect('/requests');
@@ -206,6 +216,11 @@ export async function updateRequest(prevState: any, formData: FormData) {
     
     const items = JSON.parse(itemsJson) as BudgetItem[];
     const urls = await processFiles(formData);
+    const currentUser = await getCurrentUser();
+
+    if (!currentUser) {
+        return { errors: { form: ["No se ha podido identificar al usuario. Por favor, inicie sesión de nuevo."]}};
+    }
 
     const updatedRequest = await editRequest(requestId, {
       ...rest,
@@ -213,7 +228,7 @@ export async function updateRequest(prevState: any, formData: FormData) {
       supportingDocumentationUrls: urls,
       items,
       offSchedule: false
-    });
+    }, currentUser);
 
     if (!updatedRequest) {
       return { errors: { form: ["No se pudo actualizar la solicitud."]}};
@@ -227,7 +242,7 @@ export async function updateRequest(prevState: any, formData: FormData) {
 
 export async function updateRequestStatusAction(id: string, formData: FormData) {
   const currentUser = await getCurrentUser();
-  if (currentUser.role !== 'admin') {
+  if (!currentUser || currentUser.role !== 'admin') {
       console.error("Acción no autorizada: Intento de actualizar estado sin privilegios de administrador.");
       return;
   }
@@ -247,7 +262,7 @@ export async function updateRequestStatusAction(id: string, formData: FormData) 
       comment = 'La solicitud está siendo revisada por un administrador.'
   }
 
-  await updateStatus(id, status, comment, approvedAmount);
+  await updateStatus(id, status, comment, currentUser, approvedAmount);
   revalidatePath('/requests');
   revalidatePath(`/requests/${id}`);
   
@@ -256,7 +271,7 @@ export async function updateRequestStatusAction(id: string, formData: FormData) 
 
 export async function deleteRequestAction(id: string) {
     const currentUser = await getCurrentUser();
-    if (currentUser.role !== 'admin') {
+    if (!currentUser || currentUser.role !== 'admin') {
         console.error("Acción no autorizada: Intento de eliminar solicitud sin privilegios de administrador.");
         return;
     }

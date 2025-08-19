@@ -8,37 +8,30 @@ import { auth } from './firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 
 
-// This function now resolves with the current Firebase Auth user
-export const getCurrentUser = (): Promise<User> => {
+// This function now resolves with the current Firebase Auth user or null
+export const getCurrentUser = (): Promise<User | null> => {
     return new Promise((resolve, reject) => {
         const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
             unsubscribe();
             if (firebaseUser && firebaseUser.email) {
-                // Try to find the user in our Firestore 'users' collection
                 const userDocRef = doc(db, 'users', firebaseUser.email);
                 const userDocSnap = await getDoc(userDocRef);
 
                 if (userDocSnap.exists()) {
-                    // User exists in Firestore, return their data
                     resolve(userDocSnap.data() as User);
                 } else {
-                    // If not a known user in Firestore, create a default temporary user profile
-                    // This user won't be saved back to Firestore automatically
+                    // This user is authenticated with Firebase but doesn't have a profile in our 'users' collection.
+                    // We can still resolve with their basic info.
                     resolve({
                         name: firebaseUser.displayName || firebaseUser.email,
                         avatarUrl: firebaseUser.photoURL || `https://ui-avatars.com/api/?name=${firebaseUser.email.charAt(0)}&background=random`,
                         email: firebaseUser.email,
-                        role: 'user',
+                        role: 'user', // Default to 'user' role
                     });
                 }
             } else {
-                // No user is signed in, resolve with a default guest user for logged-out views
-                 resolve({
-                    name: 'Guest',
-                    avatarUrl: `https://ui-avatars.com/api/?name=G&background=random`,
-                    email: 'guest@example.com',
-                    role: 'user',
-                });
+                // No user is signed in
+                resolve(null);
             }
         }, reject);
     });
@@ -116,9 +109,7 @@ export const getProjectsByArea = (area: Area, allProjects: Project[]) => {
   return allProjects.filter(p => p.area === area);
 }
 
-export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'status' | 'comments' | 'requester'>): Promise<BudgetRequest> => {
-    const currentUser = await getCurrentUser();
-
+export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'status' | 'comments' | 'requester'>, requester: User): Promise<BudgetRequest> => {
     const acronym = areaAcronyms[request.area] || 'DPD';
     const q = query(requestsCollection, where("area", "==", request.area));
     const areaRequestsSnapshot = await getDocs(q);
@@ -149,7 +140,7 @@ export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt'
         createdAt: serverTimestamp(),
         status: 'Pending',
         comments: [],
-        requester: currentUser,
+        requester: requester,
     };
     
     await setDoc(docRef, newRequestData);
@@ -161,7 +152,7 @@ export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt'
 };
 
 
-export const editRequest = async (id: string, requestData: EditRequestData): Promise<BudgetRequest | null> => {
+export const editRequest = async (id: string, requestData: EditRequestData, currentUser: User): Promise<BudgetRequest | null> => {
     const requestRef = doc(db, 'requests', id);
     const originalRequestSnap = await getDoc(requestRef);
     
@@ -171,8 +162,7 @@ export const editRequest = async (id: string, requestData: EditRequestData): Pro
     }
     
     const originalRequest = convertFirestoreTimestamps(originalRequestSnap.data()) as BudgetRequest;
-    const currentUser = await getCurrentUser();
-
+    
     const canEdit = (originalRequest.status === 'Modificación' && originalRequest.requester.email === currentUser.email) || currentUser.role === 'admin';
     if (!canEdit) {
       console.error("User does not have permission to edit this request.");
@@ -205,7 +195,7 @@ export const editRequest = async (id: string, requestData: EditRequestData): Pro
 }
 
 
-export const updateRequestStatus = async (id: string, status: 'Approved' | 'Rejected' | 'Modificación' | 'Archived' | 'En revisión', comment: string, approvedAmount?: number) => {
+export const updateRequestStatus = async (id: string, status: 'Approved' | 'Rejected' | 'Modificación' | 'Archived' | 'En revisión', comment: string, currentUser: User, approvedAmount?: number) => {
     const requestRef = doc(db, 'requests', id);
     const originalRequestSnap = await getDoc(requestRef);
     
@@ -214,7 +204,6 @@ export const updateRequestStatus = async (id: string, status: 'Approved' | 'Reje
         return null;
     }
 
-    const currentUser = await getCurrentUser();
     const originalRequest = convertFirestoreTimestamps(originalRequestSnap.data()) as BudgetRequest;
     
     const updateData: any = {

@@ -34,6 +34,7 @@ import { cn } from '@/lib/utils';
 import { Separator } from './ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from './ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
+import { Skeleton } from './ui/skeleton';
 
 const initialState = {
   errors: {},
@@ -85,9 +86,11 @@ export function OffScheduleRequestForm() {
   const [selectedPoaProduct, setSelectedPoaProduct] = useState('');
   const [poaProductPopoverOpen, setPoaProductPopoverOpen] = useState(false);
   const [searchPoaQuery, setSearchPoaQuery] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     async function loadInitialData() {
+        setIsLoading(true);
         const [user, areaList, accounts] = await Promise.all([
             getCurrentUser(),
             getAreas(),
@@ -109,6 +112,7 @@ export function OffScheduleRequestForm() {
         // In a real app, you'd fetch a list of users with a 'manager' or 'supervisor' role.
         // For now, we'll just use the current user as an example.
         if(user) setSupervisors([user]); 
+        setIsLoading(false);
     }
     loadInitialData();
   }, []);
@@ -249,8 +253,23 @@ export function OffScheduleRequestForm() {
   
   const isAreaSelectionDisabled = currentUser?.role !== 'admin' && !!userArea;
 
-  if (!currentUser) {
-    return <div>Cargando formulario...</div>
+  if (isLoading) {
+    return (
+        <Card>
+            <CardHeader>
+                <Skeleton className="h-8 w-1/2" />
+                <Skeleton className="h-4 w-3/4" />
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-20 w-full" />
+                <Skeleton className="h-10 w-full" />
+            </CardContent>
+            <CardFooter>
+                 <Skeleton className="h-10 w-32" />
+            </CardFooter>
+        </Card>
+    )
   }
 
   return (
@@ -260,7 +279,7 @@ export function OffScheduleRequestForm() {
         <CardHeader>
           <CardTitle className="font-headline">Proyecto Fuera de POA</CardTitle>
           <CardDescription>
-            Complete el formulario para una solicitud que no está en la programación financiera. (Usuario: {currentUser.name})
+            Complete el formulario para una solicitud que no está en la programación financiera. (Usuario: {currentUser?.name})
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-6">
