@@ -3,17 +3,21 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { ConditionalLayout } from '@/components/conditional-layout';
 import { ThemeProvider } from '@/components/theme-provider';
+import { getCurrentUser } from '@/lib/data';
 
 export const metadata: Metadata = {
   title: 'SistemPre',
   description: 'Sistema de solicitud y seguimiento de presupuesto',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+
+  const currentUser = await getCurrentUser();
+
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
@@ -31,7 +35,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <ConditionalLayout>
+          <ConditionalLayout currentUser={currentUser}>
               {children}
           </ConditionalLayout>
           <Toaster />
