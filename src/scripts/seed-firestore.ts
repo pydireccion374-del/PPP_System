@@ -51,6 +51,15 @@ export const areas: AreaDetails[] = [
   { name: 'Viceministerio para la Descentralización y Coordinación Territorial', managerEmail: 'eurys.paredes@cultura.gob.do' },
 ];
 
+const slugify = (text: string) => {
+    return text.toString().toLowerCase()
+        .replace(/\s+/g, '-')           // Replace spaces with -
+        .replace(/[^\w\-]+/g, '')       // Remove all non-word chars
+        .replace(/\-\-+/g, '-')         // Replace multiple - with single -
+        .replace(/^-+/, '')             // Trim - from start of text
+        .replace(/-+$/, '');            // Trim - from end of text
+}
+
 
 async function seedDatabase() {
   console.log('Starting to seed database...');
@@ -68,7 +77,8 @@ async function seedDatabase() {
   // Seed areas
   const areasCollection = collection(db, 'areas');
   areas.forEach(area => {
-    const areaRef = doc(areasCollection); // Auto-generate ID for areas
+    const areaId = slugify(area.name);
+    const areaRef = doc(areasCollection, areaId);
     batch.set(areaRef, area);
   });
   console.log(`${areas.length} areas prepared for batch.`);

@@ -319,7 +319,7 @@ export function OffScheduleRequestForm({ currentUser, areaFromQuery }: { current
                   <SelectValue placeholder="Seleccione un área" />
                 </SelectTrigger>
                 <SelectContent>
-                  {areas.map(area => <SelectItem key={area.name} value={area.name}>{area.name}</SelectItem>)}
+                  {areas.map(area => <SelectItem key={area.id} value={area.name}>{area.name}</SelectItem>)}
                 </SelectContent>
               </Select>
                {state.errors?.area && <p className="text-destructive text-sm mt-1">{state.errors.area as string}</p>}
@@ -777,7 +777,7 @@ export function OffScheduleRequestForm({ currentUser, areaFromQuery }: { current
                               <SelectValue placeholder="Seleccione una opción" />
                           </SelectTrigger>
                           <SelectContent>
-                              {areas.map(area => <SelectItem key={area.name} value={area.name}>{area.name}</SelectItem>)}
+                              {areas.map(area => <SelectItem key={area.id} value={area.name}>{area.name}</SelectItem>)}
                           </SelectContent>
                       </Select>
                       {state.errors?.responsable && <p className="text-destructive text-sm mt-1">{state.errors.responsable as string}</p>}

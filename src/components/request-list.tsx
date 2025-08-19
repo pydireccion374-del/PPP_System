@@ -276,7 +276,7 @@ export function RequestList({ requests, currentUser, disableStatusFilter = false
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="all">Todas las Áreas</SelectItem>
-                            {areas.map(d => <SelectItem key={d.name} value={d.name}>{d.name}</SelectItem>)}
+                            {areas.map(d => <SelectItem key={d.id} value={d.name}>{d.name}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>
