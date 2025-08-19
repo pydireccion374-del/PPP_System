@@ -49,13 +49,13 @@ export function AppLayout({ children, currentUser }: { children: React.ReactNode
   const isTrashActive = pathname === '/requests/trash';
   
   useEffect(() => {
-    // Redirect if user is logged in and tries to access /login
-    if (currentUser && pathname.startsWith('/login')) {
-      router.push('/requests');
-    }
     // Redirect if user is not logged in and tries to access a protected route
-    if (!currentUser && !pathname.startsWith('/login')) {
+    if (!currentUser && pathname !== '/login') {
       router.push('/login');
+    }
+    // Redirect if user is logged in and tries to access /login
+    if (currentUser && pathname === '/login') {
+      router.push('/requests');
     }
   }, [currentUser, pathname, router]);
 
@@ -99,12 +99,12 @@ export function AppLayout({ children, currentUser }: { children: React.ReactNode
   }
   
   // If we are on the login page, just render the children without the main layout
-  if (pathname.startsWith('/login')) {
+  if (pathname === '/login') {
     return <>{children}</>;
   }
   
   // While redirecting or if user status is not determined for protected routes, show a loader
-  if (!currentUser && !pathname.startsWith('/login')) {
+  if (!currentUser) {
     return <div className="flex h-screen w-screen items-center justify-center"><p>Cargando...</p></div>;
   }
 
