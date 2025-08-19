@@ -13,7 +13,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import type { BudgetRequest, Area, AreaDetails } from '@/lib/types';
+import type { BudgetRequest, Area, AreaDetails, User } from '@/lib/types';
 import {
   Select,
   SelectContent,
@@ -42,16 +42,17 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [currentUser, setCurrentUser] = React.useState<any>(null);
+  const [currentUser, setCurrentUser] = React.useState<User | null>(null);
   const [areas, setAreas] = React.useState<AreaDetails[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
 
   React.useEffect(() => {
     async function loadData() {
       setIsLoading(true);
+      // Fetch data that is relevant for the entire list, like areas for filtering
       const [user, areaList] = await Promise.all([
-        getCurrentUser(),
-        getAreas()
+          getCurrentUser(), // Still needed for role-based logic (canEdit)
+          getAreas()
       ]);
       setCurrentUser(user);
       setAreas(areaList);
@@ -343,8 +344,7 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
           <TableBody>
               {paginatedRequests.length > 0 ? (
                   paginatedRequests.map(request => {
-                    if (!currentUser) return null;
-                    const canEdit = (request.status === 'Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin';
+                    const canEdit = currentUser && ((request.status === 'Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin');
                     const isApproved = request.status === 'Approved';
                     
                     return (
@@ -423,5 +423,3 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
     </div>
   );
 }
-
-    
