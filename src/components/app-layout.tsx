@@ -1,7 +1,7 @@
 
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   SidebarProvider,
   Sidebar,
@@ -36,9 +36,12 @@ import { Button } from '@/components/ui/button';
 import { ThemeToggle } from './theme-toggle';
 import type { User } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
+import React from 'react';
+import { auth } from '@/lib/firebase';
 
 export function AppLayout({ children, currentUser }: { children: React.ReactNode, currentUser: User | null }) {
   const pathname = usePathname();
+  const router = useRouter();
 
   const isDashboardActive = (pathname === '/requests' || (pathname.startsWith('/requests/') && !pathname.startsWith('/requests/new') && !pathname.startsWith('/requests/edit') && !pathname.startsWith('/requests/trash')));
   const isNewRequestActive = pathname === '/requests/new';
@@ -50,6 +53,11 @@ export function AppLayout({ children, currentUser }: { children: React.ReactNode
       <Skeleton className="h-10 w-10 rounded-full" />
     </div>
   );
+
+  const handleLogout = async () => {
+    await auth.signOut();
+    router.push('/login');
+  };
 
   const UserMenu = () => {
       if (!currentUser) return null;
@@ -70,12 +78,28 @@ export function AppLayout({ children, currentUser }: { children: React.ReactNode
             <DropdownMenuItem>Configuración</DropdownMenuItem>
             <DropdownMenuItem>Soporte</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-                <Link href="/login">Cerrar Sesión</Link>
+            <DropdownMenuItem onClick={handleLogout}>
+                Cerrar Sesión
             </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
       )
+  }
+  
+  if (pathname.startsWith('/login') && currentUser) {
+      router.push('/requests');
+      return <div className="flex h-screen w-screen items-center justify-center"><p>Redirigiendo...</p></div>;
+  }
+
+  if (!pathname.startsWith('/login') && !currentUser) {
+      if (typeof window !== 'undefined') {
+        router.push('/login');
+      }
+      return <div className="flex h-screen w-screen items-center justify-center"><p>Redirigiendo...</p></div>;
+  }
+  
+  if (pathname.startsWith('/login')) {
+    return <>{children}</>;
   }
 
   return (
