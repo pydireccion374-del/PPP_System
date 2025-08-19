@@ -85,6 +85,11 @@ async function processFiles(formData: FormData) {
 }
 
 export async function createRequest(prevState: any, formData: FormData) {
+  const currentUser = await getCurrentUser();
+  if (!currentUser) {
+    return { errors: { form: ["No se ha podido identificar al usuario. Por favor, inicie sesión de nuevo."]}};
+  }
+
   const rawData = Object.fromEntries(formData.entries());
   const validatedFields = standardRequestSchema.safeParse(rawData);
 
@@ -112,12 +117,7 @@ export async function createRequest(prevState: any, formData: FormData) {
 
   const items = JSON.parse(itemsJson) as BudgetItem[];
   const urls = await processFiles(formData);
-  const currentUser = await getCurrentUser();
-
-  if (!currentUser) {
-    return { errors: { form: ["No se ha podido identificar al usuario. Por favor, inicie sesión de nuevo."]}};
-  }
-
+  
   const newRequest = await addRequest({
     ...rest,
     proyecto,
@@ -132,6 +132,11 @@ export async function createRequest(prevState: any, formData: FormData) {
 }
 
 export async function createOffScheduleRequest(prevState: any, formData: FormData) {
+  const currentUser = await getCurrentUser();
+  if (!currentUser) {
+    return { errors: { form: ["No se ha podido identificar al usuario. Por favor, inicie sesión de nuevo."]}};
+  }
+
   const rawData = Object.fromEntries(formData.entries());
   const validatedFields = offScheduleRequestSchema.safeParse(rawData);
 
@@ -168,11 +173,6 @@ export async function createOffScheduleRequest(prevState: any, formData: FormDat
   }
 
   const urls = await processFiles(formData);
-  const currentUser = await getCurrentUser();
-
-  if (!currentUser) {
-    return { errors: { form: ["No se ha podido identificar al usuario. Por favor, inicie sesión de nuevo."]}};
-  }
   
   const newRequest = await addRequest({
     ...rest,
@@ -191,6 +191,11 @@ export async function createOffScheduleRequest(prevState: any, formData: FormDat
 
 
 export async function updateRequest(prevState: any, formData: FormData) {
+    const currentUser = await getCurrentUser();
+    if (!currentUser) {
+        return { errors: { form: ["No se ha podido identificar al usuario. Por favor, inicie sesión de nuevo."]}};
+    }
+    
     const rawData = Object.fromEntries(formData.entries());
     const validatedFields = updateRequestSchema.safeParse(rawData);
 
@@ -216,11 +221,6 @@ export async function updateRequest(prevState: any, formData: FormData) {
     
     const items = JSON.parse(itemsJson) as BudgetItem[];
     const urls = await processFiles(formData);
-    const currentUser = await getCurrentUser();
-
-    if (!currentUser) {
-        return { errors: { form: ["No se ha podido identificar al usuario. Por favor, inicie sesión de nuevo."]}};
-    }
 
     const updatedRequest = await editRequest(requestId, {
       ...rest,
