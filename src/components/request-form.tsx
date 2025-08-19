@@ -22,7 +22,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send, Check, Edit } from 'lucide-react';
+import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send, Check, Edit, User as UserIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { getAreas, getRequests, getProjects } from '@/lib/data';
 import type { AreaDetails, BudgetItem, Project, BudgetRequest, AccountingAccount, User } from '@/lib/types';
@@ -37,6 +37,7 @@ import { Separator } from './ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from './ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Skeleton } from './ui/skeleton';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 const initialState = {
   errors: {},
@@ -58,11 +59,14 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
   const { toast } = useToast();
 
   const [allProjects, setAllProjects] = useState<Project[]>([]);
+  const [allUsers, setAllUsers] = useState<User[]>([]);
   const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
   const [areas, setAreas] = useState<AreaDetails[]>([]);
   const [userArea, setUserArea] = useState<AreaDetails | null>(null);
-  const [selectedArea, setSelectedArea] = useState<string | undefined>(request?.area);
   
+  const [selectedAreaDetails, setSelectedAreaDetails] = useState<AreaDetails | null>(request ? areas.find(a => a.name === request.area) || null : null);
+  const [manager, setManager] = useState<User | null>(null);
+
   const initialSelectedProject = isEditing && request?.proyecto
     ? allProjects.find(p => p.name === request.proyecto) || null
     : null;
@@ -92,32 +96,52 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
    useEffect(() => {
     async function loadInitialData() {
         setIsLoading(true);
-        const [accounts, areaList, projects] = await Promise.all([
+        const [accounts, areaList, projects, users] = await Promise.all([
           getAccountingAccounts(),
           getAreas(),
-          getProjects()
+          getProjects(),
+          // This is a placeholder, in a real app you might need a dedicated function to get all users
+          import('@/lib/data').then(m => m.getRequests().then(reqs => {
+            const userMap = new Map<string, User>();
+            reqs.forEach(r => userMap.set(r.requester.email, r.requester));
+            return Array.from(userMap.values());
+          }))
         ]);
         setAccountingAccounts(accounts);
         setAreas(areaList);
         setAllProjects(projects);
-        if (currentUser && currentUser.role !== 'admin') {
+        setAllUsers(users);
+
+        if (request) {
+            const area = areaList.find(a => a.name === request.area);
+            setSelectedAreaDetails(area || null);
+        } else if (currentUser && currentUser.role !== 'admin') {
             const areaForUser = areaList.find(a => a.managerEmail === currentUser.email);
             if (areaForUser) {
                 setUserArea(areaForUser);
-                setSelectedArea(areaForUser.name);
+                setSelectedAreaDetails(areaForUser);
             }
         }
         setIsLoading(false);
     }
     loadInitialData();
-  }, [currentUser]);
+  }, [currentUser, request]);
+
+  useEffect(() => {
+    if (selectedAreaDetails) {
+        const foundManager = allUsers.find(u => u.email === selectedAreaDetails.managerEmail);
+        setManager(foundManager || null);
+    } else {
+        setManager(null);
+    }
+  }, [selectedAreaDetails, allUsers]);
 
   const projects = useMemo(() => {
-    if (selectedArea) {
-      return allProjects.filter(p => p.area === selectedArea);
+    if (selectedAreaDetails) {
+      return allProjects.filter(p => p.area === selectedAreaDetails.name);
     }
     return [];
-  }, [selectedArea, allProjects]);
+  }, [selectedAreaDetails, allProjects]);
 
 
   useEffect(() => {
@@ -295,19 +319,20 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
         </CardHeader>
         <CardContent className="grid gap-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="area">Área Solicitante</Label>
-              {isAreaSelectionDisabled && selectedArea && (
-                <input type="hidden" name="area" value={selectedArea} />
+              {isAreaSelectionDisabled && selectedAreaDetails && (
+                <input type="hidden" name="area" value={selectedAreaDetails.name} />
               )}
               <Select 
                 name="area" 
                 required 
                 onValueChange={(value: string) => {
-                    setSelectedArea(value);
+                    const area = areas.find(a => a.name === value);
+                    setSelectedAreaDetails(area || null);
                     setSelectedProject(null);
                 }} 
-                value={selectedArea}
+                value={selectedAreaDetails?.name}
                 disabled={isAreaSelectionDisabled}
               >
                 <SelectTrigger id="area">
@@ -317,13 +342,27 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
                   {areas.map(area => <SelectItem key={area.name} value={area.name}>{area.name}</SelectItem>)}
                 </SelectContent>
               </Select>
-               {state.errors?.area && <p className="text-destructive text-sm mt-1">{state.errors.area as string}</p>}
+              {state.errors?.area && <p className="text-destructive text-sm mt-1">{state.errors.area as string}</p>}
+               {manager && (
+                  <Card className="mt-2">
+                      <CardContent className="p-3 flex items-center gap-3">
+                            <Avatar className="h-10 w-10">
+                                <AvatarImage src={manager.avatarUrl} alt={manager.name} />
+                                <AvatarFallback>{manager.name.slice(0,2)}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                                <p className="text-sm font-semibold">{manager.name}</p>
+                                <p className="text-xs text-muted-foreground">{manager.email}</p>
+                            </div>
+                      </CardContent>
+                  </Card>
+                )}
             </div>
 
             <div>
                 <Label htmlFor="proyecto">Proyecto (Requerido)</Label>
                 <Select name="proyecto" required onValueChange={handleProjectChange} value={selectedProject?.name || ''}>
-                    <SelectTrigger id="proyecto" disabled={!selectedArea}>
+                    <SelectTrigger id="proyecto" disabled={!selectedAreaDetails}>
                     <SelectValue placeholder="Seleccione un proyecto" />
                     </SelectTrigger>
                     <SelectContent>
@@ -349,7 +388,7 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
 
           </div>
           
-            {selectedArea && selectedProject && (
+            {selectedAreaDetails && selectedProject && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                  {selectedProject.assignedAmount != null && (
                     <div className="p-4 bg-muted rounded-lg col-span-1">
@@ -654,5 +693,7 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
     </TooltipProvider>
   );
 }
+
+    
 
     

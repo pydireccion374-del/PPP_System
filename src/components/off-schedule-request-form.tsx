@@ -35,6 +35,7 @@ import { Separator } from './ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from './ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Skeleton } from './ui/skeleton';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 const initialState = {
   errors: {},
@@ -53,12 +54,15 @@ export function OffScheduleRequestForm({ currentUser }: { currentUser: User | nu
   const { toast } = useToast();
 
   const [areas, setAreas] = useState<AreaDetails[]>([]);
+  const [allUsers, setAllUsers] = useState<User[]>([]);
   const [allProjects, setAllProjects] = useState<Project[]>([]);
   const [userArea, setUserArea] = useState<AreaDetails | null>(null);
   const [supervisors, setSupervisors] = useState<User[]>([]);
 
   const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
-  const [selectedArea, setSelectedArea] = useState<AreaDetails | undefined>();
+  const [selectedAreaDetails, setSelectedAreaDetails] = useState<AreaDetails | undefined>();
+  const [manager, setManager] = useState<User | null>(null);
+  
   const [items, setItems] = useState<BudgetItem[]>([]);
   const [milestones, setMilestones] = useState<MilestoneItem[]>([{ activity: '', startDate: '', endDate: '' }]);
   const [totalAmount, setTotalAmount] = useState(0);
@@ -91,21 +95,51 @@ export function OffScheduleRequestForm({ currentUser }: { currentUser: User | nu
   useEffect(() => {
     async function loadInitialData() {
         setIsLoading(true);
-        const [areaList, accounts, projects] = await Promise.all([
+        const [areaList, accounts, projects, users] = await Promise.all([
             getAreas(),
             getAccountingAccounts(),
-            getProjects()
+            getProjects(),
+             // This is a placeholder, in a real app you might need a dedicated function to get all users
+            import('@/lib/data').then(m => m.getRequests().then(reqs => {
+                const userMap = new Map<string, User>();
+                reqs.forEach(r => userMap.set(r.requester.email, r.requester));
+                // Add seeded users too to have all managers
+                 const seededUsers: User[] = [
+                    { name: 'Alice Johnson', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=A', email: 'alice@example.com', role: 'user' },
+                    { name: 'Bob Williams', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=B', email: 'bob@example.com', role: 'user' },
+                    { name: 'Charlie Brown', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=C', email: 'charlie@example.com', role: 'user' },
+                    { name: 'Diana Prince', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=D', email: 'diana@example.com', role: 'user' },
+                    { name: 'Eve Adams', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=E', email: 'eve@example.com', role: 'user' },
+                    { name: 'Frank Miller', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=F', email: 'frank@example.com', role: 'user' },
+                    { name: 'Grace Lee', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=G', email: 'grace@example.com', role: 'user' },
+                    { name: 'Henry Scott', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=H', email: 'henry@example.com', role: 'user' },
+                    { name: 'Ivy Green', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=I', email: 'ivy@example.com', role: 'user' },
+                    { name: 'Jack King', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=J', email: 'jack@example.com', role: 'user' },
+                    { name: 'Karen Wright', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=K', email: 'karen@example.com', role: 'user' },
+                    { name: 'Leo Young', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=L', email: 'leo@example.com', role: 'user' },
+                    { name: 'Mona Hall', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=M', email: 'mona@example.com', role: 'user' },
+                    { name: 'Nate Allen', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=N', email: 'nate@example.com', role: 'user' },
+                    { name: 'Olivia Nelson', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=O', email: 'olivia@example.com', role: 'user' },
+                    { name: 'Paul Carter', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=P', email: 'paul@example.com', role: 'user' },
+                    { name: 'Eurys Paredes', avatarUrl: 'https://ui-avatars.com/api/?name=Eurys+Paredes&background=0D8ABC&color=fff', email: 'eurys.paredes@cultura.gob.do', role: 'admin' },
+                    { name: 'Paola Carter', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=P', email: 'paola.carter@example.com', role: 'user' },
+                    { name: 'Jack Black', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=J', email: 'jack.b@cultura.gob.do', role: 'user' },
+                ];
+                seededUsers.forEach(u => userMap.set(u.email, u));
+                return Array.from(userMap.values());
+              }))
         ]);
         
         setAreas(areaList);
         setAccountingAccounts(accounts);
         setAllProjects(projects);
+        setAllUsers(users);
         
         if (currentUser && currentUser.role !== 'admin') {
             const areaForUser = areaList.find(a => a.managerEmail === currentUser.email);
             if (areaForUser) {
                 setUserArea(areaForUser);
-                setSelectedArea(areaForUser);
+                setSelectedAreaDetails(areaForUser);
             }
         }
 
@@ -117,6 +151,15 @@ export function OffScheduleRequestForm({ currentUser }: { currentUser: User | nu
     }
     loadInitialData();
   }, [currentUser]);
+
+  useEffect(() => {
+    if (selectedAreaDetails) {
+        const foundManager = allUsers.find(u => u.email === selectedAreaDetails.managerEmail);
+        setManager(foundManager || null);
+    } else {
+        setManager(null);
+    }
+  }, [selectedAreaDetails, allUsers]);
 
   useEffect(() => {
     if (state?.errors) {
@@ -234,7 +277,7 @@ export function OffScheduleRequestForm({ currentUser }: { currentUser: User | nu
     }
   };
 
-  const poaProductsForArea = selectedArea ? allProjects.filter(p => p.area === selectedArea.name) : [];
+  const poaProductsForArea = selectedAreaDetails ? allProjects.filter(p => p.area === selectedAreaDetails.name) : [];
   const filteredPoaProducts = searchPoaQuery === ''
     ? poaProductsForArea
     : poaProductsForArea.filter(p => p.name.toLowerCase().includes(searchPoaQuery.toLowerCase()));
@@ -285,20 +328,20 @@ export function OffScheduleRequestForm({ currentUser }: { currentUser: User | nu
         </CardHeader>
         <CardContent className="grid gap-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="area">Área Solicitante</Label>
-              {isAreaSelectionDisabled && selectedArea && (
-                <input type="hidden" name="area" value={selectedArea.name} />
+              {isAreaSelectionDisabled && selectedAreaDetails && (
+                <input type="hidden" name="area" value={selectedAreaDetails.name} />
               )}
               <Select 
                 name="area" 
                 required 
                 onValueChange={(value: string) => {
                   const areaDetails = areas.find(a => a.name === value);
-                  setSelectedArea(areaDetails);
+                  setSelectedAreaDetails(areaDetails);
                   setSelectedPoaProduct(''); // Reset POA product when area changes
                 }}
-                value={selectedArea?.name}
+                value={selectedAreaDetails?.name}
                 disabled={isAreaSelectionDisabled}
               >
                 <SelectTrigger id="area">
@@ -309,6 +352,20 @@ export function OffScheduleRequestForm({ currentUser }: { currentUser: User | nu
                 </SelectContent>
               </Select>
                {state.errors?.area && <p className="text-destructive text-sm mt-1">{state.errors.area as string}</p>}
+               {manager && (
+                  <Card className="mt-2">
+                      <CardContent className="p-3 flex items-center gap-3">
+                            <Avatar className="h-10 w-10">
+                                <AvatarImage src={manager.avatarUrl} alt={manager.name} />
+                                <AvatarFallback>{manager.name.slice(0,2)}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                                <p className="text-sm font-semibold">{manager.name}</p>
+                                <p className="text-xs text-muted-foreground">{manager.email}</p>
+                            </div>
+                      </CardContent>
+                  </Card>
+                )}
             </div>
 
             <div>
@@ -345,10 +402,10 @@ export function OffScheduleRequestForm({ currentUser }: { currentUser: User | nu
                           role="combobox"
                           aria-expanded={poaProductPopoverOpen}
                           className="w-full justify-between"
-                          disabled={!selectedArea}
+                          disabled={!selectedAreaDetails}
                       >
                           <span className="truncate">
-                              {selectedPoaProduct || (selectedArea ? "Vincular a un producto POA existente" : "Seleccione un área primero")}
+                              {selectedPoaProduct || (selectedAreaDetails ? "Vincular a un producto POA existente" : "Seleccione un área primero")}
                           </span>
                           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
@@ -825,3 +882,5 @@ export function OffScheduleRequestForm({ currentUser }: { currentUser: User | nu
     </TooltipProvider>
   );
 }
+
+    
