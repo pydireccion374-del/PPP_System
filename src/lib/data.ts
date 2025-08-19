@@ -1,5 +1,5 @@
 
-import { collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, where } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, where } from 'firebase/firestore';
 import { db } from './firebase';
 import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Comment, EditRequestData } from '@/lib/types';
 import { accountingAccounts } from '@/lib/accounting-data';
@@ -124,7 +124,8 @@ export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt'
     const areaRequestsSnapshot = await getDocs(q);
     
     let newNumericId = 1;
-    const existingIds = areaRequestsSnapshot.docs.map(d => d.data().id as string);
+    const existingIds = areaRequestsSnapshot.docs.map(d => d.id as string);
+    
     if (existingIds.length > 0) {
         const numericIds = existingIds
             .map(id => id.split('-')[1])
@@ -134,11 +135,13 @@ export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt'
         if (numericIds.length > 0) {
            newNumericId = Math.max(...numericIds) + 1;
         } else {
+           // Fallback in case parsing fails for all existing IDs
            newNumericId = areaRequestsSnapshot.size + 1;
         }
     }
     
     const newId = `${acronym}-${String(newNumericId).padStart(3, '0')}`;
+    const docRef = doc(db, 'requests', newId);
 
     const newRequestData = {
         ...request,
@@ -149,31 +152,24 @@ export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt'
         requester: currentUser,
     };
     
-    const docRef = await addDoc(requestsCollection, newRequestData);
-
-    // Update the document with its own Firestore-generated ID to make it queryable
-    await updateDoc(docRef, { firestoreId: docRef.id });
+    await setDoc(docRef, newRequestData);
 
     const docSnap = await getDoc(docRef);
     const data = docSnap.data();
     const convertedData = convertFirestoreTimestamps(data);
-    return { ...convertedData, id: newId, firestoreId: docRef.id } as BudgetRequest;
+    return { ...convertedData, id: newId } as BudgetRequest;
 };
 
 
 export const editRequest = async (id: string, requestData: EditRequestData): Promise<BudgetRequest | null> => {
-    const q = query(requestsCollection, where("id", "==", id));
-    const querySnapshot = await getDocs(q);
+    const requestRef = doc(db, 'requests', id);
+    const originalRequestSnap = await getDoc(requestRef);
     
-    if (querySnapshot.empty) {
-        console.error(`No request found with custom ID: ${id}`);
+    if (!originalRequestSnap.exists()) {
+        console.error(`No request found with ID: ${id}`);
         return null;
     }
     
-    const requestRef = querySnapshot.docs[0].ref;
-    const originalRequestSnap = await getDoc(requestRef);
-    if (!originalRequestSnap.exists()) return null;
-
     const originalRequest = convertFirestoreTimestamps(originalRequestSnap.data()) as BudgetRequest;
     const currentUser = await getCurrentUser();
 
@@ -210,17 +206,13 @@ export const editRequest = async (id: string, requestData: EditRequestData): Pro
 
 
 export const updateRequestStatus = async (id: string, status: 'Approved' | 'Rejected' | 'Modificación' | 'Archived' | 'En revisión', comment: string, approvedAmount?: number) => {
-    const q = query(requestsCollection, where("id", "==", id));
-    const querySnapshot = await getDocs(q);
-
-    if (querySnapshot.empty) {
-        console.error(`No request found with custom ID: ${id}`);
+    const requestRef = doc(db, 'requests', id);
+    const originalRequestSnap = await getDoc(requestRef);
+    
+    if (!originalRequestSnap.exists()) {
+        console.error(`No request found with ID: ${id}`);
         return null;
     }
-
-    const requestRef = querySnapshot.docs[0].ref;
-    const originalRequestSnap = await getDoc(requestRef);
-    if (!originalRequestSnap.exists()) return null;
 
     const currentUser = await getCurrentUser();
     const originalRequest = convertFirestoreTimestamps(originalRequestSnap.data()) as BudgetRequest;
@@ -245,15 +237,8 @@ export const updateRequestStatus = async (id: string, status: 'Approved' | 'Reje
 };
 
 export const deleteRequest = async (id: string): Promise<boolean> => {
-    const q = query(requestsCollection, where("id", "==", id));
-    const querySnapshot = await getDocs(q);
-
-    if (querySnapshot.empty) {
-        console.error(`No request found with custom ID: ${id}`);
-        return false;
-    }
-    const requestRef = querySnapshot.docs[0].ref;
-
+    const requestRef = doc(db, 'requests', id);
+    
     try {
       await deleteDoc(requestRef);
       return true;

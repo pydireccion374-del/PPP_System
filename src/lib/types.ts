@@ -20,7 +20,6 @@ export type Area =
 
 export type BudgetRequest = {
   id: string;
-  firestoreId?: string; // The native Firestore document ID
   area: Area;
   proyecto?: string;
   projectName?: string;
@@ -103,6 +102,6 @@ export type Project = {
   assignedAmount?: number;
 };
 
-export type EditRequestData = Omit<BudgetRequest, 'id' | 'createdAt' | 'comments' | 'requester' | 'currency' | 'firestoreId'> & {
+export type EditRequestData = Omit<BudgetRequest, 'id' | 'createdAt' | 'comments' | 'requester' | 'currency'> & {
   status?: 'En revisión' | 'Archived';
 };
