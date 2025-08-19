@@ -54,7 +54,7 @@ const getAccountingAccounts = async (): Promise<AccountingAccount[]> => {
 const initialBudgetItem: BudgetItem = { accountId: '', name: '', detail: '', quantity: 1, unitPrice: 0, total: 0 };
 
 
-export function RequestForm({ request, currentUser }: { request?: BudgetRequest, currentUser: User | null }) {
+export function RequestForm({ request, currentUser, manager: managerProp }: { request?: BudgetRequest, currentUser: User | null; manager?: User | null }) {
   const searchParams = useSearchParams();
   const areaFromQuery = searchParams.get('area');
 
@@ -69,8 +69,8 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
   const [areas, setAreas] = useState<AreaDetails[]>([]);
   const [userArea, setUserArea] = useState<AreaDetails | null>(null);
   
-  const [selectedAreaDetails, setSelectedAreaDetails] = useState<AreaDetails | null>(request ? areas.find(a => a.name === request.area) || null : null);
-  const [manager, setManager] = useState<User | null>(null);
+  const [selectedAreaDetails, setSelectedAreaDetails] = useState<AreaDetails | null>(null);
+  const [manager, setManager] = useState<User | null>(managerProp || null);
 
   const initialSelectedProject = isEditing && request?.proyecto
     ? allProjects.find(p => p.name === request.proyecto) || null
@@ -110,24 +110,27 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
         setAreas(areaList);
         setAllProjects(projects);
         setAllUsers(allUsersData);
-
+        
+        let initialArea: AreaDetails | undefined;
         if (request) {
-            const area = areaList.find(a => a.name === request.area);
-            setSelectedAreaDetails(area || null);
+            initialArea = areaList.find(a => a.name === request.area);
         } else if (areaFromQuery) {
-            const area = areaList.find(a => a.name === areaFromQuery);
-            setSelectedAreaDetails(area || null);
+            initialArea = areaList.find(a => a.name === areaFromQuery);
         } else if (currentUser && currentUser.role !== 'admin') {
-            const areaForUser = areaList.find(a => a.managerEmail === currentUser.email);
-            if (areaForUser) {
-                setUserArea(areaForUser);
-                setSelectedAreaDetails(areaForUser);
-            }
+            initialArea = areaList.find(a => a.managerEmail === currentUser.email);
+            if (initialArea) setUserArea(initialArea);
         }
+        setSelectedAreaDetails(initialArea || null);
+
+        if (isEditing && request?.proyecto) {
+          const project = projects.find(p => p.name === request.proyecto) || null;
+          setSelectedProject(project);
+        }
+
         setIsLoading(false);
     }
     loadInitialData();
-  }, [currentUser, request, areaFromQuery]);
+  }, [currentUser, request, areaFromQuery, isEditing]);
 
   useEffect(() => {
     if (selectedAreaDetails) {
@@ -306,6 +309,7 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
     <TooltipProvider>
     <form action={dispatchFormAction}>
       {isEditing && <input type="hidden" name="requestId" value={request.id} />}
+      {managerProp && <input type="hidden" name="actingAsUserEmail" value={managerProp.email} />}
       <Card>
         <CardHeader>
           <CardTitle className="font-headline">
@@ -698,4 +702,3 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
     
 
     
-

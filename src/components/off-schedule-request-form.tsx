@@ -36,6 +36,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Skeleton } from './ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { useSearchParams } from 'next/navigation';
 
 const initialState = {
   errors: {},
@@ -49,9 +50,11 @@ const getAccountingAccounts = async (): Promise<AccountingAccount[]> => {
 
 const initialBudgetItem: BudgetItem = { accountId: '', name: '', detail: '', quantity: 1, unitPrice: 0, total: 0 };
 
-export function OffScheduleRequestForm({ currentUser }: { currentUser: User | null }) {
+export function OffScheduleRequestForm({ currentUser, manager: managerProp }: { currentUser: User | null; manager?: User | null; }) {
   const [state, dispatchFormAction] = useActionState(createOffScheduleRequest, initialState);
   const { toast } = useToast();
+  const searchParams = useSearchParams();
+  const areaFromQuery = searchParams.get('area');
 
   const [areas, setAreas] = useState<AreaDetails[]>([]);
   const [allUsers, setAllUsers] = useState<User[]>([]);
@@ -61,7 +64,7 @@ export function OffScheduleRequestForm({ currentUser }: { currentUser: User | nu
 
   const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
   const [selectedAreaDetails, setSelectedAreaDetails] = useState<AreaDetails | undefined>();
-  const [manager, setManager] = useState<User | null>(null);
+  const [manager, setManager] = useState<User | null>(managerProp || null);
   
   const [items, setItems] = useState<BudgetItem[]>([]);
   const [milestones, setMilestones] = useState<MilestoneItem[]>([{ activity: '', startDate: '', endDate: '' }]);
@@ -108,13 +111,14 @@ export function OffScheduleRequestForm({ currentUser }: { currentUser: User | nu
         setAllProjects(projects);
         setAllUsers(users);
         
-        if (currentUser && currentUser.role !== 'admin') {
-            const areaForUser = areaList.find(a => a.managerEmail === currentUser.email);
-            if (areaForUser) {
-                setUserArea(areaForUser);
-                setSelectedAreaDetails(areaForUser);
-            }
+        let initialArea: AreaDetails | undefined;
+        if (areaFromQuery) {
+            initialArea = areaList.find(a => a.name === areaFromQuery);
+        } else if (currentUser && currentUser.role !== 'admin') {
+            initialArea = areaList.find(a => a.managerEmail === currentUser.email);
+            if (initialArea) setUserArea(initialArea);
         }
+        setSelectedAreaDetails(initialArea);
 
         // This is a placeholder for supervisor logic. 
         // In a real app, you'd fetch a list of users with a 'manager' or 'supervisor' role.
@@ -123,7 +127,7 @@ export function OffScheduleRequestForm({ currentUser }: { currentUser: User | nu
         setIsLoading(false);
     }
     loadInitialData();
-  }, [currentUser]);
+  }, [currentUser, areaFromQuery]);
 
   useEffect(() => {
     if (selectedAreaDetails) {
@@ -268,7 +272,7 @@ export function OffScheduleRequestForm({ currentUser }: { currentUser: User | nu
     </div>
   ) : 'Añadir Rubro';
   
-  const isAreaSelectionDisabled = currentUser?.role !== 'admin' && !!userArea;
+  const isAreaSelectionDisabled = (currentUser?.role !== 'admin' && !!userArea) || !!areaFromQuery;
 
   if (isLoading) {
     return (
@@ -292,6 +296,7 @@ export function OffScheduleRequestForm({ currentUser }: { currentUser: User | nu
   return (
     <TooltipProvider>
     <form action={dispatchFormAction}>
+      {managerProp && <input type="hidden" name="actingAsUserEmail" value={managerProp.email} />}
       <Card>
         <CardHeader>
           <CardTitle className="font-headline">Proyecto Fuera de POA</CardTitle>

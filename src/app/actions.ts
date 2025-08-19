@@ -7,7 +7,8 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
 import { getAreas } from '@/lib/data';
-import type { BudgetItem, BudgetRequest, MilestoneItem } from '@/lib/types';
+import type { BudgetItem, BudgetRequest, MilestoneItem, User } from '@/lib/types';
+import { users as allUsersData } from '@/scripts/seed-firestore';
 
 const BudgetItemSchema = z.object({
   accountId: z.string().optional(),
@@ -40,6 +41,7 @@ const standardRequestSchema = z.object({
             return z.array(BudgetItemSchema).safeParse(parsedItems).success;
         } catch { return false; }
     }, 'Se requiere al menos un rubro con todos los campos válidos.'),
+  actingAsUserEmail: z.string().email().optional(),
 });
 
 const offScheduleRequestSchema = z.object({
@@ -69,6 +71,7 @@ const offScheduleRequestSchema = z.object({
         } catch { return false; }
     }, 'Se requiere al menos un rubro con todos los campos válidos.'),
   milestones: z.string().optional(),
+  actingAsUserEmail: z.string().email().optional(),
 });
 
 
@@ -84,12 +87,15 @@ async function processFiles(formData: FormData) {
     return fileNames.map(name => `https://example.com/uploads/${name}`);
 }
 
-export async function createRequest(prevState: any, formData: FormData) {
-  const currentUser = await getCurrentUser();
-  if (!currentUser) {
-    return { errors: { form: ["No se ha podido identificar al usuario. Por favor, inicie sesión de nuevo."]}};
-  }
+async function determineRequester(actingAsUserEmail?: string): Promise<User | null> {
+    if (actingAsUserEmail) {
+        const actingUser = allUsersData.find(u => u.email === actingAsUserEmail);
+        return actingUser || null;
+    }
+    return await getCurrentUser();
+}
 
+export async function createRequest(prevState: any, formData: FormData) {
   const rawData = Object.fromEntries(formData.entries());
   const validatedFields = standardRequestSchema.safeParse(rawData);
 
@@ -97,7 +103,13 @@ export async function createRequest(prevState: any, formData: FormData) {
     return { errors: validatedFields.error.flatten().fieldErrors };
   }
 
-  const { items: itemsJson, proyecto, ...rest } = validatedFields.data;
+  const { items: itemsJson, proyecto, actingAsUserEmail, ...rest } = validatedFields.data;
+
+  const requester = await determineRequester(actingAsUserEmail);
+  if (!requester) {
+    return { errors: { form: ["No se ha podido identificar al usuario. Por favor, inicie sesión de nuevo."]}};
+  }
+
   const projects = await getProjects();
   const selectedProject = projects.find(p => p.name === proyecto);
   if (!selectedProject || selectedProject.assignedAmount == null) {
@@ -125,18 +137,13 @@ export async function createRequest(prevState: any, formData: FormData) {
     currency: 'DOP',
     supportingDocumentationUrls: urls,
     items,
-  }, currentUser);
+  }, requester);
   
   revalidatePath('/requests');
   redirect('/requests');
 }
 
 export async function createOffScheduleRequest(prevState: any, formData: FormData) {
-  const currentUser = await getCurrentUser();
-  if (!currentUser) {
-    return { errors: { form: ["No se ha podido identificar al usuario. Por favor, inicie sesión de nuevo."]}};
-  }
-
   const rawData = Object.fromEntries(formData.entries());
   const validatedFields = offScheduleRequestSchema.safeParse(rawData);
 
@@ -144,7 +151,12 @@ export async function createOffScheduleRequest(prevState: any, formData: FormDat
     return { errors: validatedFields.error.flatten().fieldErrors };
   }
   
-  const { items: itemsJson, milestones: milestonesJson, ...rest } = validatedFields.data;
+  const { items: itemsJson, milestones: milestonesJson, actingAsUserEmail, ...rest } = validatedFields.data;
+  
+  const requester = await determineRequester(actingAsUserEmail);
+  if (!requester) {
+    return { errors: { form: ["No se ha podido identificar al usuario. Por favor, inicie sesión de nuevo."]}};
+  }
   
   const fullJustification = `Antecedentes: ${rest.antecedentes || 'N/A'}\nVinculación a otros PPP: ${rest.vinculacionPPP || 'N/A'}`;
 
@@ -183,7 +195,7 @@ export async function createOffScheduleRequest(prevState: any, formData: FormDat
     items,
     milestones,
     objetivos: undefined, 
-  }, currentUser);
+  }, requester);
   
   revalidatePath('/requests');
   redirect('/requests');
