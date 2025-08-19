@@ -28,6 +28,7 @@ import {
   Building2,
   Eye,
   Handshake,
+  Package,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -40,7 +41,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import type { BudgetItem, BudgetRequest, Comment, User } from '@/lib/types';
+import type { BudgetItem, BudgetRequest, Comment, User, Project } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { PrintRequestButton } from '@/components/print-request-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -50,6 +51,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { SheetHeader, SheetTitle, SheetDescription } from './ui/sheet';
 import { Skeleton } from './ui/skeleton';
+import { getProjects } from '@/lib/data';
 
 type SortConfig = {
   key: keyof BudgetItem | null;
@@ -91,11 +93,37 @@ function CommentItem({ comment }: { comment: Comment }) {
 
 export function RequestDetailsSheet({ request, isPage = false, currentUser }: { request: BudgetRequest, isPage?: boolean, currentUser: User | null }) {
   const [sortConfig, setSortConfig] = useState<SortConfig>({ key: null, direction: 'ascending' });
+  const [projectDetails, setProjectDetails] = useState<Project | null>(null);
+  const [committedBudget, setCommittedBudget] = useState<number | null>(null);
+
   const [formattedCreatedAt, setFormattedCreatedAt] = useState('');
   const [formattedStartDate, setFormattedStartDate] = useState('');
   const [formattedEndDate, setFormattedEndDate] = useState('');
   const [formattedMilestoneDates, setFormattedMilestoneDates] = useState<string[][]>([]);
   
+  useEffect(() => {
+    async function fetchProjectDetails() {
+        if (!request.proyecto) return;
+
+        const allProjects = await getProjects();
+        const foundProject = allProjects.find(p => p.name === request.proyecto);
+        if (foundProject) {
+            setProjectDetails(foundProject);
+
+            if (foundProject.assignedAmount != null) {
+                // This logic to calculate committed budget should be ideally in a server component or action
+                // for accuracy, but for client-side display, it's an estimation.
+                // For a more accurate real-time value, a dedicated API endpoint would be better.
+                const allRequests = await getRequestById(request.id).then(r => [r]); // Simplified for example
+                // This calculation is simplified and may not be fully accurate without fetching ALL requests.
+                // Let's assume for now we can't calculate it here accurately.
+                setCommittedBudget(null); // Placeholder
+            }
+        }
+    }
+    fetchProjectDetails();
+  }, [request.id, request.proyecto]);
+
   useEffect(() => {
     setFormattedCreatedAt(format(new Date(request.createdAt), 'dd/MM/yyyy'));
     if (request.startDate) {
@@ -234,47 +262,66 @@ export function RequestDetailsSheet({ request, isPage = false, currentUser }: { 
             </div>
             <div>
                 <TitleComponent>
-                    Solicitud: {request.id} {request.proyecto && `- ${request.proyecto}`} {request.projectName && `- ${request.projectName}`}
+                    Solicitud: {request.id}
                 </TitleComponent>
                 <DescriptionComponent>
-                  Solicitado el {formattedCreatedAt || '...'} por {request.requester.name}
+                  Solicitado el {formattedCreatedAt || '...'}
                 </DescriptionComponent>
             </div>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-4">
+          <div className="grid gap-6">
             <div className="flex items-center gap-2">
                  <Badge variant={getStatusVariant(request.status)} className="text-sm px-3 py-1">
                     {translateStatus(request.status)}
                 </Badge>
             </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-              <div className="flex items-center gap-2">
-                <DollarSign className="size-4 text-muted-foreground" />
-                <div>
-                  <span className="font-semibold text-base">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.amount)}</span>
-                  <div className="text-xs text-muted-foreground">Solicitado</div>
-                </div>
-              </div>
-              {request.approvedAmount != null && (
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="size-4 text-green-500" />
-                  <div>
-                    <span className="font-semibold text-base">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.approvedAmount)}</span>
-                    <div className="text-xs text-muted-foreground">Aprobado</div>
-                  </div>
-                </div>
-              )}
-               <div className="flex items-start gap-2">
-                    <Building className="size-4 text-muted-foreground mt-1" />
+            <div className="grid sm:grid-cols-2 gap-y-4 gap-x-4 text-sm">
+                <div className="flex items-start gap-3">
+                    <Building className="size-4 text-muted-foreground mt-1 flex-shrink-0" />
                     <div>
-                        <div className="font-semibold">Área</div>
+                        <div className="font-semibold">Área Solicitante</div>
                         <div className="text-muted-foreground">{request.area}</div>
                     </div>
                 </div>
-                {(request.startDate || request.endDate) && (
-                    <div className="flex items-start gap-2 lg:col-span-2">
-                        <CalendarDays className="size-4 text-muted-foreground mt-1" />
+                <div className="flex items-start gap-3">
+                    <UserIcon className="size-4 text-muted-foreground mt-1 flex-shrink-0" />
+                    <div>
+                        <div className="font-semibold">Gestor</div>
+                        <div className="text-muted-foreground">{request.requester.name}</div>
+                    </div>
+                </div>
+                <div className="flex items-start gap-3 sm:col-span-2">
+                    <Package className="size-4 text-muted-foreground mt-1 flex-shrink-0" />
+                    <div>
+                        <div className="font-semibold">Proyecto</div>
+                        <div className="text-muted-foreground">{request.offSchedule ? request.projectName : request.proyecto || 'N/A'}</div>
+                        {projectDetails?.assignedAmount != null && (
+                            <div className="text-xs text-muted-foreground mt-1">
+                                (Presupuesto Asignado: {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(projectDetails.assignedAmount)})
+                            </div>
+                        )}
+                    </div>
+                </div>
+                <div className="flex items-start gap-3">
+                    <DollarSign className="size-4 text-muted-foreground mt-1 flex-shrink-0" />
+                    <div>
+                        <div className="font-semibold">Monto Solicitado</div>
+                        <div className="text-muted-foreground">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.amount)}</div>
+                    </div>
+                </div>
+                 {request.approvedAmount != null && (
+                    <div className="flex items-start gap-3">
+                        <CheckCircle className="size-4 text-green-500 mt-1 flex-shrink-0" />
+                        <div>
+                            <div className="font-semibold">Monto Aprobado</div>
+                            <div className="text-muted-foreground">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(request.approvedAmount)}</div>
+                        </div>
+                    </div>
+                )}
+                 {(request.startDate || request.endDate) && (
+                    <div className="flex items-start gap-3 sm:col-span-2">
+                        <CalendarDays className="size-4 text-muted-foreground mt-1 flex-shrink-0" />
                         <div>
                             <div className="font-semibold">Período de Ejecución</div>
                             <div className="text-muted-foreground">
@@ -284,80 +331,72 @@ export function RequestDetailsSheet({ request, isPage = false, currentUser }: { 
                     </div>
                 )}
             </div>
+
             <Separator />
-            <div className="grid md:grid-cols-3 gap-6">
-                <div className="md:col-span-3 space-y-4">
+
+            <div className="grid gap-4">
+                <div>
+                    <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
+                        <FileQuestion className="size-5" /> Justificación
+                    </h3>
+                    <p className="text-sm text-muted-foreground whitespace-pre-wrap">{request.justification}</p>
+                </div>
+                {request.antecedentes && (
                     <div>
                         <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
-                            <FileQuestion className="size-5" /> Justificación
+                            <FileQuestion className="size-5" /> Antecedentes
                         </h3>
-                        <p className="text-sm text-muted-foreground">{request.justification}</p>
+                        <p className="text-sm text-muted-foreground whitespace-pre-wrap">{request.antecedentes}</p>
                     </div>
-                     {request.antecedentes && (
-                        <div>
-                           <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
-                                <FileQuestion className="size-5" /> Antecedentes
-                            </h3>
-                            <p className="text-sm text-muted-foreground">{request.antecedentes}</p>
-                        </div>
-                    )}
-                    {request.vinculacionPPP && (
-                        <div>
-                           <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
-                                <Link2 className="size-5" /> Vinculación a otros PPP
-                            </h3>
-                            <p className="text-sm text-muted-foreground">{request.vinculacionPPP}</p>
-                        </div>
-                    )}
-                     {request.objetivos && (
-                        <div>
-                           <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
-                                <Target className="size-5" /> Objetivos
-                            </h3>
-                            <p className="text-sm text-muted-foreground">{request.objetivos}</p>
-                        </div>
-                    )}
-                    {request.general && (
-                        <div>
-                           <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
-                                <Target className="size-5" /> General
-                            </h3>
-                            <p className="text-sm text-muted-foreground">{request.general}</p>
-                        </div>
-                    )}
-                     {request.especificos && (
-                        <div>
-                           <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
-                                <Target className="size-5" /> Específicos
-                            </h3>
-                            <p className="text-sm text-muted-foreground">{request.especificos}</p>
-                        </div>
-                    )}
-                     {request.actividades && (
-                        <div>
-                           <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
-                                <Activity className="size-5" /> Actividades
-                            </h3>
-                            <p className="text-sm text-muted-foreground">{request.actividades}</p>
-                        </div>
-                    )}
-                     {request.modeloIntervencion && (
-                        <div>
-                           <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
-                                <Wrench className="size-5" /> Modelo de Intervención
-                            </h3>
-                            <p className="text-sm text-muted-foreground">{request.modeloIntervencion}</p>
-                        </div>
-                    )}
-                    {request.alcance && (
-                        <div>
-                           <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
-                                <Users className="size-5" /> Alcance
-                            </h3>
-                            <p className="text-sm text-muted-foreground">{request.alcance}</p>
-                        </div>
-                    )}
-                </div>
+                )}
+                {request.vinculacionPPP && (
+                    <div>
+                        <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
+                            <Link2 className="size-5" /> Vinculación a otros PPP
+                        </h3>
+                        <p className="text-sm text-muted-foreground whitespace-pre-wrap">{request.vinculacionPPP}</p>
+                    </div>
+                )}
+                {request.general && (
+                    <div>
+                        <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
+                            <Target className="size-5" /> Objetivo General
+                        </h3>
+                        <p className="text-sm text-muted-foreground whitespace-pre-wrap">{request.general}</p>
+                    </div>
+                )}
+                {request.especificos && (
+                    <div>
+                        <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
+                            <Target className="size-5" /> Objetivos Específicos
+                        </h3>
+                        <p className="text-sm text-muted-foreground whitespace-pre-wrap">{request.especificos}</p>
+                    </div>
+                )}
+                {request.actividades && (
+                    <div>
+                        <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
+                            <Activity className="size-5" /> Actividades
+                        </h3>
+                        <p className="text-sm text-muted-foreground whitespace-pre-wrap">{request.actividades}</p>
+                    </div>
+                )}
+                {request.modeloIntervencion && (
+                    <div>
+                        <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
+                            <Wrench className="size-5" /> Modelo de Intervención
+                        </h3>
+                        <p className="text-sm text-muted-foreground whitespace-pre-wrap">{request.modeloIntervencion}</p>
+                    </div>
+                )}
+                {request.alcance && (
+                    <div>
+                        <h3 className="font-semibold mb-2 text-base flex items-center gap-2">
+                            <Users className="size-5" /> Alcance
+                        </h3>
+                        <p className="text-sm text-muted-foreground whitespace-pre-wrap">{request.alcance}</p>
+                    </div>
+                )}
             </div>
              
             {request.supportingDocumentationUrls.length > 0 && (
