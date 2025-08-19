@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -109,49 +108,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleAdminLogin = async () => {
-      setError(null);
-      setIsLoading(true);
-      const adminEmail = 'eurys.paredes@cultura.gob.do';
-      const adminPassword = 'password123';
-
-      try {
-          await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
-          router.push('/requests');
-      } catch (error: any) {
-          // If the user does not exist in Firebase Auth, create it.
-          if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
-              try {
-                  await createUserWithEmailAndPassword(auth, adminEmail, adminPassword);
-                  // After creation, try to sign in again. The seed script handles Firestore data.
-                  await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
-                  router.push('/requests');
-              } catch (creationError: any) {
-                  // This can happen if the user exists in Auth but not in the seed, or other issues.
-                  if ((creationError as any).code === 'auth/email-already-in-use') {
-                     // If it's already in use, just try to sign in again.
-                      try {
-                          await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
-                          router.push('/requests');
-                      } catch (finalLoginError) {
-                           setError('No se pudo iniciar sesión como administrador.');
-                           console.error("Admin login failed after attempting to handle creation:", finalLoginError);
-                      }
-                  } else {
-                    setError('No se pudo crear el usuario administrador de demostración.');
-                    console.error("Admin demo user creation failed:", creationError);
-                  }
-              }
-          } else {
-              // Handle other errors like wrong password
-              setError('No se pudo iniciar sesión como administrador.');
-              console.error("Admin login failed:", error);
-          }
-      } finally {
-          setIsLoading(false);
-      }
-  }
-
   const toggleAuthMode = () => {
     setAuthMode(prev => prev === 'login' ? 'register' : 'login');
     setError(null);
@@ -236,14 +192,8 @@ export default function LoginPage() {
               {authMode === 'login' ? 'Regístrese' : 'Inicie sesión'}
             </Button>
           </p>
-           <Separator />
-            <Button variant="secondary" className="w-full mt-2" onClick={handleAdminLogin} disabled={isLoading}>
-                Entrar como Administrador (Demo)
-            </Button>
         </CardFooter>
       </Card>
     </div>
   );
 }
-
-    
