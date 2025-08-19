@@ -3,7 +3,7 @@ import { collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, query, 
 import { db } from './firebase';
 import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Comment, EditRequestData, Project } from '@/lib/types';
 import { accountingAccounts } from '@/lib/accounting-data';
-import { slugify, areas as allAreasData, users as allUsersData } from '@/scripts/seed-firestore';
+import { users as allUsersData } from '@/scripts/seed-firestore';
 
 // This function now resolves with the current Firebase Auth user or null
 export const getCurrentUser = async (): Promise<User> => {
@@ -23,11 +23,7 @@ export const getAreas = async (): Promise<AreaDetails[]> => {
     const q = query(areasCollection, orderBy('name'));
     const snapshot = await getDocs(q);
     const areas = snapshot.docs.map(doc => ({id: doc.id, ...doc.data()} as AreaDetails));
-
-    // Remove duplicates to prevent React key errors
-    const uniqueAreas = Array.from(new Map(areas.map(area => [area.name, area])).values());
-    
-    return uniqueAreas;
+    return areas;
 };
 
 
