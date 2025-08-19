@@ -9,7 +9,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 
 // This function now resolves with the current Firebase Auth user or null
 export const getCurrentUser = (): Promise<User | null> => {
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
         const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
             unsubscribe();
             if (firebaseUser && firebaseUser.email) {
@@ -24,7 +24,7 @@ export const getCurrentUser = (): Promise<User | null> => {
                     }
                 } catch (error) {
                     console.error("Error fetching user from Firestore:", error);
-                    resolve(null);
+                    reject(error);
                 }
             } else {
                 // No Firebase user is signed in.
@@ -32,7 +32,7 @@ export const getCurrentUser = (): Promise<User | null> => {
             }
         }, (error) => {
              console.error("Auth state change error:", error);
-             resolve(null);
+             reject(error);
         });
     });
 };
