@@ -112,50 +112,26 @@ export default function LoginPage() {
   const handleAdminLogin = async () => {
       setError(null);
       setIsLoading(true);
+      const adminEmail = 'eurys.paredes@cultura.gob.do';
+      const adminPassword = 'password123';
+
       try {
-          await signInWithEmailAndPassword(auth, 'eurys.paredes@cultura.gob.do', 'password123');
+          await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
           router.push('/requests');
       } catch (error: any) {
           if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
               try {
-                  // Attempt to create the Firebase Auth user first
-                  const userCredential = await createUserWithEmailAndPassword(auth, 'eurys.paredes@cultura.gob.do', 'password123');
-                  
-                  // Now, ensure the Firestore document exists and has the admin role.
-                  // The seed script should have already created this user, but this makes it robust.
-                  const userDocRef = doc(db, 'users', 'eurys.paredes@cultura.gob.do');
-                  const userDoc = await getDoc(userDocRef);
-
-                  if (userDoc.exists()) {
-                      // If user exists (from seed), just ensure role is admin
-                      await setDoc(userDocRef, { role: 'admin' }, { merge: true });
-                  } else {
-                      // If user for some reason doesn't exist in Firestore, create it
-                      await checkAndCreateUser(userCredential.user);
-                      await setDoc(userDocRef, { role: 'admin' }, { merge: true });
-                  }
-                  
-                  // Now that the user is created and configured, sign in again and redirect.
-                  await signInWithEmailAndPassword(auth, 'eurys.paredes@cultura.gob.do', 'password123');
+                  await createUserWithEmailAndPassword(auth, adminEmail, adminPassword);
+                  // After creation, try to sign in again. The seed script handles Firestore data.
+                  await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
                   router.push('/requests');
-
-              } catch(e: any) {
-                  // This inner catch handles failures during the creation/setup process.
-                  if (e.code === 'auth/email-already-in-use') {
-                    // This is an expected race condition if another process created it. Just sign in.
-                     try {
-                        await signInWithEmailAndPassword(auth, 'eurys.paredes@cultura.gob.do', 'password123');
-                        router.push('/requests');
-                     } catch (signInError) {
-                        setError('No se pudo iniciar sesión como administrador.');
-                     }
-                  } else {
-                     setError('No se pudo crear el usuario administrador de demostración.');
-                  }
+              } catch (creationError: any) {
+                   setError('No se pudo crear o iniciar sesión como administrador de demostración.');
+                   console.error("Admin user creation/login failed:", creationError);
               }
           } else {
               setError('No se pudo iniciar sesión como administrador.');
-              console.error(error);
+              console.error("Admin login failed:", error);
           }
       } finally {
           setIsLoading(false);
