@@ -24,7 +24,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send, Check, Edit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { getAreas, getRequests, getCurrentUser, getProjects } from '@/lib/data';
+import { getAreas, getRequests, getProjects } from '@/lib/data';
 import type { AreaDetails, BudgetItem, Project, BudgetRequest, AccountingAccount, User } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
@@ -51,13 +51,12 @@ const getAccountingAccounts = async (): Promise<AccountingAccount[]> => {
 const initialBudgetItem: BudgetItem = { accountId: '', name: '', detail: '', quantity: 1, unitPrice: 0, total: 0 };
 
 
-export function RequestForm({ request }: { request?: BudgetRequest }) {
+export function RequestForm({ request, currentUser }: { request?: BudgetRequest, currentUser: User | null }) {
   const isEditing = !!request;
   const formAction = isEditing ? updateRequest : createRequest;
   const [state, dispatchFormAction] = useActionState(formAction, initialState);
   const { toast } = useToast();
 
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [allProjects, setAllProjects] = useState<Project[]>([]);
   const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
   const [areas, setAreas] = useState<AreaDetails[]>([]);
@@ -93,18 +92,16 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
    useEffect(() => {
     async function loadInitialData() {
         setIsLoading(true);
-        const [user, accounts, areaList, projects] = await Promise.all([
-          getCurrentUser(),
+        const [accounts, areaList, projects] = await Promise.all([
           getAccountingAccounts(),
           getAreas(),
           getProjects()
         ]);
-        setCurrentUser(user);
         setAccountingAccounts(accounts);
         setAreas(areaList);
         setAllProjects(projects);
-        if (user && user.role !== 'admin') {
-            const areaForUser = areaList.find(a => a.managerEmail === user.email);
+        if (currentUser && currentUser.role !== 'admin') {
+            const areaForUser = areaList.find(a => a.managerEmail === currentUser.email);
             if (areaForUser) {
                 setUserArea(areaForUser);
                 setSelectedArea(areaForUser.name);
@@ -113,7 +110,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
         setIsLoading(false);
     }
     loadInitialData();
-  }, []);
+  }, [currentUser]);
 
   const projects = useMemo(() => {
     if (selectedArea) {

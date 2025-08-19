@@ -25,7 +25,7 @@ export default async function EditRequestPage({ params }: { params: { id: string
 
   return (
     <div className="max-w-4xl mx-auto">
-      <RequestForm request={request} />
+      <RequestForm request={request} currentUser={currentUser} />
     </div>
   );
 }

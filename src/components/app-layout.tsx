@@ -33,26 +33,12 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { getCurrentUser } from '@/lib/data';
 import { ThemeToggle } from './theme-toggle';
-import { useEffect, useState } from 'react';
 import type { User } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
 
-export function AppLayout({ children }: { children: React.ReactNode }) {
+export function AppLayout({ children, currentUser }: { children: React.ReactNode, currentUser: User | null }) {
   const pathname = usePathname();
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchUser = async () => {
-      setIsLoading(true);
-      const user = await getCurrentUser();
-      setCurrentUser(user);
-      setIsLoading(false);
-    };
-    fetchUser();
-  }, []);
 
   const isDashboardActive = (pathname === '/requests' || (pathname.startsWith('/requests/') && !pathname.startsWith('/requests/new') && !pathname.startsWith('/requests/edit') && !pathname.startsWith('/requests/trash')));
   const isNewRequestActive = pathname === '/requests/new';
@@ -161,7 +147,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            {isLoading ? <UserMenuSkeleton /> : <UserMenu />}
+            {currentUser ? <UserMenu /> : <UserMenuSkeleton />}
           </div>
         </header>
         <main className="flex-1 p-4 sm:p-6">{children}</main>

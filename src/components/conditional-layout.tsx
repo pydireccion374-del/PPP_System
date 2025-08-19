@@ -3,8 +3,9 @@
 
 import { usePathname } from 'next/navigation';
 import { AppLayout } from './app-layout';
+import type { User } from '@/lib/types';
 
-export function ConditionalLayout({ children }: { children: React.ReactNode }) {
+export function ConditionalLayout({ children, currentUser }: { children: React.ReactNode, currentUser: User | null }) {
   const pathname = usePathname();
 
   const isLoginPage = pathname === '/login';
@@ -13,5 +14,5 @@ export function ConditionalLayout({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
   }
 
-  return <AppLayout>{children}</AppLayout>;
+  return <AppLayout currentUser={currentUser}>{children}</AppLayout>;
 }

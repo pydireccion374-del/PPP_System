@@ -118,7 +118,7 @@ export async function createRequest(prevState: any, formData: FormData) {
   const items = JSON.parse(itemsJson) as BudgetItem[];
   const urls = await processFiles(formData);
   
-  const newRequest = await addRequest({
+  await addRequest({
     ...rest,
     proyecto,
     offSchedule: false,
@@ -174,7 +174,7 @@ export async function createOffScheduleRequest(prevState: any, formData: FormDat
 
   const urls = await processFiles(formData);
   
-  const newRequest = await addRequest({
+  await addRequest({
     ...rest,
     justification: fullJustification,
     offSchedule: true,

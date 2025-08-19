@@ -48,7 +48,6 @@ import { AdminActions } from '@/components/admin-actions';
 import { format } from 'date-fns';
 import { useEffect, useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { getCurrentUser } from '@/lib/data';
 import { SheetHeader, SheetTitle, SheetDescription } from './ui/sheet';
 import { Skeleton } from './ui/skeleton';
 
@@ -90,29 +89,13 @@ function CommentItem({ comment }: { comment: Comment }) {
   );
 }
 
-export function RequestDetailsSheet({ request, isPage = false, currentUser: initialUser }: { request: BudgetRequest, isPage?: boolean, currentUser: User | null }) {
-  const [currentUser, setCurrentUser] = useState<User | null>(initialUser);
-  const [isLoadingUser, setIsLoadingUser] = useState(!initialUser);
-
+export function RequestDetailsSheet({ request, isPage = false, currentUser }: { request: BudgetRequest, isPage?: boolean, currentUser: User | null }) {
   const [sortConfig, setSortConfig] = useState<SortConfig>({ key: null, direction: 'ascending' });
   const [formattedCreatedAt, setFormattedCreatedAt] = useState('');
   const [formattedStartDate, setFormattedStartDate] = useState('');
   const [formattedEndDate, setFormattedEndDate] = useState('');
   const [formattedMilestoneDates, setFormattedMilestoneDates] = useState<string[][]>([]);
   
-  useEffect(() => {
-    const fetchUser = async () => {
-      if (!currentUser) {
-        setIsLoadingUser(true);
-        const user = await getCurrentUser();
-        setCurrentUser(user);
-        setIsLoadingUser(false);
-      }
-    };
-    fetchUser();
-  }, [currentUser]);
-
-
   useEffect(() => {
     setFormattedCreatedAt(format(new Date(request.createdAt), 'dd/MM/yyyy'));
     if (request.startDate) {
@@ -208,7 +191,7 @@ export function RequestDetailsSheet({ request, isPage = false, currentUser: init
   const TitleComponent = isPage ? CardTitle : SheetTitle;
   const DescriptionComponent = isPage ? CardDescription : SheetDescription;
 
-  if (isLoadingUser) {
+  if (!currentUser && showAdminActions) {
     return (
         <div className="flex flex-col gap-6 p-1">
              <Card>
