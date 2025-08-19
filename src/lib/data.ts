@@ -35,7 +35,12 @@ export const getAreas = async (): Promise<AreaDetails[]> => {
     const areasCollection = collection(db, 'areas');
     const q = query(areasCollection, orderBy('name'));
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => doc.data() as AreaDetails);
+    const areas = snapshot.docs.map(doc => doc.data() as AreaDetails);
+
+    // Remove duplicates to prevent React key errors
+    const uniqueAreas = Array.from(new Map(areas.map(area => [area.name, area])).values());
+    
+    return uniqueAreas;
 };
 
 

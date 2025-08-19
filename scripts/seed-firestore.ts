@@ -25,6 +25,7 @@ const users: User[] = [
     { name: 'Olivia Nelson', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=O', email: 'olivia@example.com', role: 'user' },
     { name: 'Paul Carter', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=P', email: 'paul@example.com', role: 'user' },
     { name: 'Eurys Paredes', avatarUrl: 'https://ui-avatars.com/api/?name=Eurys+Paredes&background=0D8ABC&color=fff', email: 'eurys.paredes@cultura.gob.do', role: 'admin' },
+    { name: 'Paola Carter', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=P', email: 'paola.carter@example.com', role: 'user' },
     { name: 'Jack Black', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=J', email: 'jack.b@cultura.gob.do', role: 'user' },
 ];
 
@@ -45,7 +46,7 @@ const areas: AreaDetails[] = [
   { name: 'Viceministerio de Creatividad y Formación Artística', managerEmail: 'mona@example.com' },
   { name: 'Viceministerio de Desarrollo e Investigación Cultural', managerEmail: 'nate@example.com' },
   { name: 'Viceministerio de Identidad Cultural y Ciudadanía', managerEmail: 'olivia@example.com' },
-  { name: 'Viceministerio de Industrias Culturales', managerEmail: 'paul@example.com' },
+  { name: 'Viceministerio de Industrias Culturales', managerEmail: 'paola.carter@example.com' },
   { name: 'Viceministerio de Patrimonio Cultural', managerEmail: 'jack.b@cultura.gob.do' },
   { name: 'Viceministerio para la Descentralización y Coordinación Territorial', managerEmail: 'eurys.paredes@cultura.gob.do' },
 ];
