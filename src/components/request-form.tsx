@@ -372,10 +372,10 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
                             <h4 className="font-semibold text-sm">Información del Proyecto</h4>
                             <p className="text-sm">Presupuesto Asignado: <span className="font-normal">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount!)}</span></p>
                             {committedProjectBudget !== null && (
-                            <p className="text-sm">Presupuesto Comprometido: <span className="font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(committedProjectBudget)}</span></p>
+                            <p className="text-sm">Presupuesto Comprometido: <span className={cn('font-bold', committedProjectBudget > 0 && 'text-yellow-600')}>{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(committedProjectBudget)}</span></p>
                             )}
                             {availableProjectBudget !== null && (
-                            <p className="text-sm">Presupuesto Disponible: <span className="font-bold text-green-600">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(availableProjectBudget)}</span></p>
+                            <p className="text-sm">Presupuesto Disponible: <span className={cn('font-bold', availableProjectBudget > 0 ? 'text-green-600' : 'text-destructive')}>{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(availableProjectBudget)}</span></p>
                             )}
                         </div>
                     ) : null}
@@ -691,4 +691,3 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
     
 
     
-
