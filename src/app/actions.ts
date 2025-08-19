@@ -6,7 +6,6 @@ import { addRequest, getRequests, updateRequestStatus as updateStatus, getProjec
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
-import { getAreas } from '@/lib/data';
 import type { BudgetItem, BudgetRequest, MilestoneItem, User } from '@/lib/types';
 import { users as allUsersData } from '@/scripts/seed-firestore';
 
@@ -41,7 +40,6 @@ const standardRequestSchema = z.object({
             return z.array(BudgetItemSchema).safeParse(parsedItems).success;
         } catch { return false; }
     }, 'Se requiere al menos un rubro con todos los campos válidos.'),
-  actingAsUserEmail: z.string().email().optional(),
 });
 
 const offScheduleRequestSchema = z.object({
@@ -71,7 +69,6 @@ const offScheduleRequestSchema = z.object({
         } catch { return false; }
     }, 'Se requiere al menos un rubro con todos los campos válidos.'),
   milestones: z.string().optional(),
-  actingAsUserEmail: z.string().email().optional(),
 });
 
 
@@ -87,11 +84,20 @@ async function processFiles(formData: FormData) {
     return fileNames.map(name => `https://example.com/uploads/${name}`);
 }
 
-async function determineRequester(actingAsUserEmail?: string): Promise<User | null> {
-    if (actingAsUserEmail) {
-        const actingUser = allUsersData.find(u => u.email === actingAsUserEmail);
-        return actingUser || null;
+async function getRequester(formData: FormData): Promise<User | null> {
+    const areaName = formData.get('area') as string;
+    if (!areaName) return await getCurrentUser();
+
+    // In a real app, you would fetch this from the DB.
+    // For now, we use the static seed data.
+    const { areas } = await import('@/scripts/seed-firestore');
+    const selectedArea = areas.find(a => a.name === areaName);
+
+    if (selectedArea) {
+      const manager = allUsersData.find(u => u.email === selectedArea.managerEmail);
+      return manager || await getCurrentUser();
     }
+    
     return await getCurrentUser();
 }
 
@@ -103,9 +109,9 @@ export async function createRequest(prevState: any, formData: FormData) {
     return { errors: validatedFields.error.flatten().fieldErrors };
   }
 
-  const { items: itemsJson, proyecto, actingAsUserEmail, ...rest } = validatedFields.data;
+  const { items: itemsJson, proyecto, ...rest } = validatedFields.data;
 
-  const requester = await determineRequester(actingAsUserEmail);
+  const requester = await getRequester(formData);
   if (!requester) {
     return { errors: { form: ["No se ha podido identificar al usuario. Por favor, inicie sesión de nuevo."]}};
   }
@@ -140,6 +146,7 @@ export async function createRequest(prevState: any, formData: FormData) {
   }, requester);
   
   revalidatePath('/requests');
+  revalidatePath(`/dashboard/${encodeURIComponent(rest.area)}`);
   redirect('/requests');
 }
 
@@ -151,9 +158,9 @@ export async function createOffScheduleRequest(prevState: any, formData: FormDat
     return { errors: validatedFields.error.flatten().fieldErrors };
   }
   
-  const { items: itemsJson, milestones: milestonesJson, actingAsUserEmail, ...rest } = validatedFields.data;
+  const { items: itemsJson, milestones: milestonesJson, ...rest } = validatedFields.data;
   
-  const requester = await determineRequester(actingAsUserEmail);
+  const requester = await getRequester(formData);
   if (!requester) {
     return { errors: { form: ["No se ha podido identificar al usuario. Por favor, inicie sesión de nuevo."]}};
   }
@@ -198,6 +205,7 @@ export async function createOffScheduleRequest(prevState: any, formData: FormDat
   }, requester);
   
   revalidatePath('/requests');
+  revalidatePath(`/dashboard/${encodeURIComponent(rest.area)}`);
   redirect('/requests');
 }
 
@@ -247,6 +255,7 @@ export async function updateRequest(prevState: any, formData: FormData) {
     }
     
     revalidatePath('/requests');
+    revalidatePath(`/dashboard/${encodeURIComponent(updatedRequest.area)}`);
     revalidatePath(`/requests/${updatedRequest.id}`);
     redirect(`/requests/${updatedRequest.id}`);
 }
@@ -263,6 +272,7 @@ export async function updateRequestStatusAction(id: string, formData: FormData) 
   let comment = formData.get('comment') as string;
   const approvedAmountRaw = formData.get('approvedAmount') as string;
   const approvedAmount = approvedAmountRaw ? parseFloat(approvedAmountRaw.replace(/[^0-9.-]+/g,"")) : undefined;
+  const areaName = formData.get('areaName') as string;
 
 
   if (!status) {
@@ -281,20 +291,34 @@ export async function updateRequestStatusAction(id: string, formData: FormData) 
 
   await updateStatus(id, status, comment, currentUser, approvedAmount);
   revalidatePath('/requests');
+  if (areaName) {
+    revalidatePath(`/dashboard/${encodeURIComponent(areaName)}`);
+  }
   revalidatePath(`/requests/${id}`);
   
-  redirect(`/requests/${id}`);
+  if (areaName) {
+    redirect(`/dashboard/${encodeURIComponent(areaName)}`);
+  } else {
+    redirect('/requests');
+  }
 }
 
-export async function deleteRequestAction(id: string) {
+export async function deleteRequestAction(id: string, formData: FormData) {
     const currentUser = await getCurrentUser();
     if (!currentUser || currentUser.role !== 'admin') {
         console.error("Acción no autorizada: Intento de eliminar solicitud sin privilegios de administrador.");
         return;
     }
+    const areaName = formData.get('areaName') as string;
+
     await deleteDataRequest(id);
     revalidatePath('/requests');
-    redirect('/requests');
+    if (areaName) {
+        revalidatePath(`/dashboard/${encodeURIComponent(areaName)}`);
+        redirect(`/dashboard/${encodeURIComponent(areaName)}`);
+    } else {
+        redirect('/requests');
+    }
 }
 
 

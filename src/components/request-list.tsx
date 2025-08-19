@@ -36,11 +36,12 @@ interface RequestListProps {
   requests: BudgetRequest[];
   currentUser: User | null;
   disableStatusFilter?: boolean;
+  disableAreaFilter?: boolean;
 }
 
 const ITEMS_PER_PAGE = 7;
 
-export function RequestList({ requests, currentUser, disableStatusFilter = false }: RequestListProps) {
+export function RequestList({ requests, currentUser, disableStatusFilter = false, disableAreaFilter = false }: RequestListProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -50,15 +51,17 @@ export function RequestList({ requests, currentUser, disableStatusFilter = false
   React.useEffect(() => {
     async function loadData() {
       setIsLoading(true);
-      const areaList = await getAreas();
-      setAreas(areaList);
+      if (!disableAreaFilter) {
+          const areaList = await getAreas();
+          setAreas(areaList);
+      }
       setIsLoading(false);
     }
     loadData();
-  }, []);
+  }, [disableAreaFilter]);
 
   const statusFilter = searchParams.get('status') || 'all';
-  const areaFilter = searchParams.get('area') || 'all';
+  const areaFilter = disableAreaFilter ? 'all' : (searchParams.get('area') || 'all');
   const searchQuery = searchParams.get('q') || '';
   const sort = searchParams.get('sort') || 'createdAt';
   const order = searchParams.get('order') || 'desc';
@@ -151,7 +154,7 @@ export function RequestList({ requests, currentUser, disableStatusFilter = false
 
   const filteredRequests = sortedRequests.filter(request => {
     const statusMatch = disableStatusFilter || statusFilter === 'all' || request.status === statusFilter;
-    const areaMatch = areaFilter === 'all' || request.area === areaFilter;
+    const areaMatch = disableAreaFilter || areaFilter === 'all' || request.area === areaFilter;
     const searchMatch = !searchQuery || 
         request.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (request.proyecto && request.proyecto.toLowerCase().includes(searchQuery.toLowerCase())) ||
@@ -264,19 +267,21 @@ export function RequestList({ requests, currentUser, disableStatusFilter = false
     <div>
        <div className="mb-4 flex flex-col gap-4">
          <div className="grid sm:grid-cols-4 gap-2 w-full">
-            <div className="sm:col-span-1">
-                <Label htmlFor='area-filter' className="text-sm font-medium text-muted-foreground">Área:</Label>
-                <Select value={areaFilter} onValueChange={(value) => handleFilterChange('area', value)}>
-                    <SelectTrigger id='area-filter' className="w-full h-9">
-                        <SelectValue placeholder="Filtrar por área" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">Todas las Áreas</SelectItem>
-                        {areas.map(d => <SelectItem key={d.name} value={d.name}>{d.name}</SelectItem>)}
-                    </SelectContent>
-                </Select>
-            </div>
-            <div className="sm:col-span-3">
+            {!disableAreaFilter && (
+                <div className="sm:col-span-1">
+                    <Label htmlFor='area-filter' className="text-sm font-medium text-muted-foreground">Área:</Label>
+                    <Select value={areaFilter} onValueChange={(value) => handleFilterChange('area', value)}>
+                        <SelectTrigger id='area-filter' className="w-full h-9">
+                            <SelectValue placeholder="Filtrar por área" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">Todas las Áreas</SelectItem>
+                            {areas.map(d => <SelectItem key={d.name} value={d.name}>{d.name}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                </div>
+            )}
+            <div className={cn(!disableAreaFilter ? "sm:col-span-3" : "sm:col-span-4")}>
                 <Label htmlFor="search-filter" className="text-sm font-medium text-muted-foreground">Búsqueda Rápida:</Label>
                 <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />

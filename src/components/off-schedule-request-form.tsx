@@ -36,7 +36,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Skeleton } from './ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
-import { useSearchParams } from 'next/navigation';
+import { users as allUsersData } from '@/scripts/seed-firestore';
 
 const initialState = {
   errors: {},
@@ -50,21 +50,18 @@ const getAccountingAccounts = async (): Promise<AccountingAccount[]> => {
 
 const initialBudgetItem: BudgetItem = { accountId: '', name: '', detail: '', quantity: 1, unitPrice: 0, total: 0 };
 
-export function OffScheduleRequestForm({ currentUser, manager: managerProp }: { currentUser: User | null; manager?: User | null; }) {
+export function OffScheduleRequestForm({ currentUser, areaFromQuery }: { currentUser: User | null; areaFromQuery?: string; }) {
   const [state, dispatchFormAction] = useActionState(createOffScheduleRequest, initialState);
   const { toast } = useToast();
-  const searchParams = useSearchParams();
-  const areaFromQuery = searchParams.get('area');
 
   const [areas, setAreas] = useState<AreaDetails[]>([]);
-  const [allUsers, setAllUsers] = useState<User[]>([]);
   const [allProjects, setAllProjects] = useState<Project[]>([]);
   const [userArea, setUserArea] = useState<AreaDetails | null>(null);
   const [supervisors, setSupervisors] = useState<User[]>([]);
 
   const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
   const [selectedAreaDetails, setSelectedAreaDetails] = useState<AreaDetails | undefined>();
-  const [manager, setManager] = useState<User | null>(managerProp || null);
+  const [manager, setManager] = useState<User | null>(null);
   
   const [items, setItems] = useState<BudgetItem[]>([]);
   const [milestones, setMilestones] = useState<MilestoneItem[]>([{ activity: '', startDate: '', endDate: '' }]);
@@ -98,18 +95,15 @@ export function OffScheduleRequestForm({ currentUser, manager: managerProp }: { 
   useEffect(() => {
     async function loadInitialData() {
         setIsLoading(true);
-        const [areaList, accounts, projects, users] = await Promise.all([
+        const [areaList, accounts, projects] = await Promise.all([
             getAreas(),
             getAccountingAccounts(),
             getProjects(),
-             // This is a placeholder, in a real app you might need a dedicated function to get all users
-            import('@/scripts/seed-firestore').then(m => m.users)
         ]);
         
         setAreas(areaList);
         setAccountingAccounts(accounts);
         setAllProjects(projects);
-        setAllUsers(users);
         
         let initialArea: AreaDetails | undefined;
         if (areaFromQuery) {
@@ -131,12 +125,12 @@ export function OffScheduleRequestForm({ currentUser, manager: managerProp }: { 
 
   useEffect(() => {
     if (selectedAreaDetails) {
-        const foundManager = allUsers.find(u => u.email === selectedAreaDetails.managerEmail);
+        const foundManager = allUsersData.find(u => u.email === selectedAreaDetails.managerEmail);
         setManager(foundManager || null);
     } else {
         setManager(null);
     }
-  }, [selectedAreaDetails, allUsers]);
+  }, [selectedAreaDetails]);
 
   useEffect(() => {
     if (state?.errors) {
@@ -296,12 +290,11 @@ export function OffScheduleRequestForm({ currentUser, manager: managerProp }: { 
   return (
     <TooltipProvider>
     <form action={dispatchFormAction}>
-      {managerProp && <input type="hidden" name="actingAsUserEmail" value={managerProp.email} />}
       <Card>
         <CardHeader>
           <CardTitle className="font-headline">Proyecto Fuera de POA</CardTitle>
           <CardDescription>
-            Complete el formulario para una solicitud que no está en la programación financiera. (Usuario: {currentUser?.name})
+            Complete el formulario para una solicitud que no está en la programación financiera.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-6">
@@ -860,5 +853,3 @@ export function OffScheduleRequestForm({ currentUser, manager: managerProp }: { 
     </TooltipProvider>
   );
 }
-
-    

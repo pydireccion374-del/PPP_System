@@ -10,7 +10,6 @@ import type { BudgetRequest } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { HistoricalChart } from '@/components/historical-chart';
 import { StatusDistributionChart } from '@/components/status-distribution-chart';
-import { Separator } from '@/components/ui/separator';
 
 export default async function RequestsPage() {
   const [allRequests, currentUser] = await Promise.all([
@@ -67,7 +66,7 @@ export default async function RequestsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-artifex font-bold tracking-tight">Solicitudes de Presupuesto</h1>
+          <h1 className="text-2xl font-artifex font-bold tracking-tight">Dashboard Principal</h1>
           <p className="text-muted-foreground">
             Vea, gestione y dé seguimiento a todas las solicitudes de presupuesto.
           </p>

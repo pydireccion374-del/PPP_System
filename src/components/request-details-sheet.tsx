@@ -255,7 +255,7 @@ export function RequestDetailsSheet({ request, isPage = false, currentUser }: { 
       <Card>
         <CardHeader>
              <div className="flex w-full items-start justify-end gap-2 flex-shrink-0 mb-4">
-                {showAdminActions && <AdminActions requestId={request.id} currentStatus={request.status} />}
+                {showAdminActions && <AdminActions requestId={request.id} request={request} />}
                 <PrintRequestButton request={request} />
             </div>
             <div>

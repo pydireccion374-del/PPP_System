@@ -39,7 +39,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { Skeleton } from './ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { users as allUsersData } from '@/scripts/seed-firestore';
-import { useSearchParams } from 'next/navigation';
 
 const initialState = {
   errors: {},
@@ -54,23 +53,19 @@ const getAccountingAccounts = async (): Promise<AccountingAccount[]> => {
 const initialBudgetItem: BudgetItem = { accountId: '', name: '', detail: '', quantity: 1, unitPrice: 0, total: 0 };
 
 
-export function RequestForm({ request, currentUser, manager: managerProp }: { request?: BudgetRequest, currentUser: User | null; manager?: User | null }) {
-  const searchParams = useSearchParams();
-  const areaFromQuery = searchParams.get('area');
-
+export function RequestForm({ request, currentUser, areaFromQuery }: { request?: BudgetRequest, currentUser: User | null; areaFromQuery?: string; }) {
   const isEditing = !!request;
   const formAction = isEditing ? updateRequest : createRequest;
   const [state, dispatchFormAction] = useActionState(formAction, initialState);
   const { toast } = useToast();
 
   const [allProjects, setAllProjects] = useState<Project[]>([]);
-  const [allUsers, setAllUsers] = useState<User[]>([]);
   const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
   const [areas, setAreas] = useState<AreaDetails[]>([]);
   const [userArea, setUserArea] = useState<AreaDetails | null>(null);
   
   const [selectedAreaDetails, setSelectedAreaDetails] = useState<AreaDetails | null>(null);
-  const [manager, setManager] = useState<User | null>(managerProp || null);
+  const [manager, setManager] = useState<User | null>(null);
 
   const initialSelectedProject = isEditing && request?.proyecto
     ? allProjects.find(p => p.name === request.proyecto) || null
@@ -109,7 +104,6 @@ export function RequestForm({ request, currentUser, manager: managerProp }: { re
         setAccountingAccounts(accounts);
         setAreas(areaList);
         setAllProjects(projects);
-        setAllUsers(allUsersData);
         
         let initialArea: AreaDetails | undefined;
         if (request) {
@@ -134,12 +128,12 @@ export function RequestForm({ request, currentUser, manager: managerProp }: { re
 
   useEffect(() => {
     if (selectedAreaDetails) {
-        const foundManager = allUsers.find(u => u.email === selectedAreaDetails.managerEmail);
+        const foundManager = allUsersData.find(u => u.email === selectedAreaDetails.managerEmail);
         setManager(foundManager || null);
     } else {
         setManager(null);
     }
-  }, [selectedAreaDetails, allUsers]);
+  }, [selectedAreaDetails]);
 
   const projects = useMemo(() => {
     if (selectedAreaDetails) {
@@ -309,7 +303,6 @@ export function RequestForm({ request, currentUser, manager: managerProp }: { re
     <TooltipProvider>
     <form action={dispatchFormAction}>
       {isEditing && <input type="hidden" name="requestId" value={request.id} />}
-      {managerProp && <input type="hidden" name="actingAsUserEmail" value={managerProp.email} />}
       <Card>
         <CardHeader>
           <CardTitle className="font-headline">
@@ -319,8 +312,8 @@ export function RequestForm({ request, currentUser, manager: managerProp }: { re
           </CardTitle>
           <CardDescription>
             {isEditing 
-                ? `Ajuste los detalles de la solicitud y vuelva a enviarla. (Usuario: ${currentUser?.name})` 
-                : `Complete el siguiente formulario para enviar una nueva solicitud de presupuesto. (Usuario: ${currentUser?.name})`}
+                ? `Ajuste los detalles de la solicitud y vuelva a enviarla.` 
+                : `Complete el siguiente formulario para enviar una nueva solicitud de presupuesto.`}
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-6">
@@ -698,7 +691,3 @@ export function RequestForm({ request, currentUser, manager: managerProp }: { re
     </TooltipProvider>
   );
 }
-
-    
-
-    

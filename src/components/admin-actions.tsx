@@ -32,10 +32,11 @@ function ActionSubmitButton({ children, variant, pendingText, ...props }: { chil
     )
 }
 
-function DeleteForm({ requestId }: { requestId: string }) {
+function DeleteForm({ requestId, areaName }: { requestId: string, areaName?: string }) {
     const [state, formAction] = useFormState(deleteRequestAction.bind(null, requestId), null);
     return (
         <form action={formAction}>
+            <input type="hidden" name="areaName" value={areaName} />
             <AlertDialogHeader>
                 <AlertDialogTitle>¿Está absolutamente seguro?</AlertDialogTitle>
                 <AlertDialogDescription>
@@ -52,7 +53,9 @@ function DeleteForm({ requestId }: { requestId: string }) {
 }
 
 
-export function AdminActions({ requestId, currentStatus }: { requestId: string; currentStatus: BudgetRequest['status'] }) {
+export function AdminActions({ requestId, request }: { requestId: string; request: BudgetRequest }) {
+  const currentStatus = request.status;
+  const areaName = request.area;
   const isArchived = currentStatus === 'Archived';
   const showPrimaryActions = currentStatus === 'Pending' || currentStatus === 'En revisión';
   
@@ -80,6 +83,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                 <AlertDialogContent>
                     <form action={updateRequestStatusAction.bind(null, requestId)}>
                         <input type="hidden" name="status" value="Approved" />
+                        <input type="hidden" name="areaName" value={areaName} />
                         <AlertDialogHeader>
                             <AlertDialogTitle>Aprobar Solicitud</AlertDialogTitle>
                             <AlertDialogDescription>
@@ -128,6 +132,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                 <AlertDialogContent>
                     <form action={updateRequestStatusAction.bind(null, requestId)}>
                         <input type="hidden" name="status" value="Rejected" />
+                        <input type="hidden" name="areaName" value={areaName} />
                         <AlertDialogHeader>
                             <AlertDialogTitle>Rechazar Solicitud</AlertDialogTitle>
                             <AlertDialogDescription>
@@ -166,6 +171,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                 <AlertDialogContent>
                     <form action={updateRequestStatusAction.bind(null, requestId)}>
                          <input type="hidden" name="status" value="Modificación" />
+                         <input type="hidden" name="areaName" value={areaName} />
                         <AlertDialogHeader>
                             <AlertDialogTitle>Devolver para Modificación</AlertDialogTitle>
                             <AlertDialogDescription>
@@ -198,6 +204,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
             <form action={updateRequestStatusAction.bind(null, requestId)}>
                 <input type="hidden" name="status" value="En revisión" />
                 <input type="hidden" name="comment" value="La solicitud está siendo revisada por un administrador." />
+                <input type="hidden" name="areaName" value={areaName} />
                  <Tooltip>
                     <TooltipTrigger asChild>
                         <ActionSubmitButton variant="outline" size="icon" pendingText='...'>
@@ -214,6 +221,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
              <form action={updateRequestStatusAction.bind(null, requestId)} className="mt-0">
                 <input type="hidden" name="status" value="Archived" />
                 <input type="hidden" name="comment" value="Solicitud archivada por un administrador." />
+                <input type="hidden" name="areaName" value={areaName} />
                  <Tooltip>
                     <TooltipTrigger asChild>
                          <ActionSubmitButton variant="outline" size="icon" pendingText='...'>
@@ -238,7 +246,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                 <TooltipContent>Eliminar Permanentemente</TooltipContent>
             </Tooltip>
             <AlertDialogContent>
-                <DeleteForm requestId={requestId} />
+                <DeleteForm requestId={requestId} areaName={areaName} />
             </AlertDialogContent>
         </AlertDialog>
     </div>
