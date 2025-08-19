@@ -2,12 +2,11 @@
 'use client';
 
 import React from 'react';
-import { useFormStatus } from 'react-dom';
+import { useFormState, useFormStatus } from 'react-dom';
 import { deleteRequestAction, updateRequestStatusAction } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -24,41 +23,34 @@ import type { BudgetRequest } from '@/lib/types';
 import { Separator } from './ui/separator';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
-function SubmitButton({ children, variant }: { children: React.ReactNode, variant?: "default" | "destructive" | "outline" }) {
+function ActionSubmitButton({ children, variant, pendingText, ...props }: { children: React.ReactNode, variant?: "default" | "destructive" | "outline", pendingText: string } & React.ComponentProps<typeof Button>) {
     const { pending } = useFormStatus();
     return (
-        <Button type="submit" variant={variant} disabled={pending} aria-disabled={pending}>
-            {pending ? 'Confirmando...' : children}
+        <Button type="submit" variant={variant} disabled={pending} aria-disabled={pending} {...props}>
+            {pending ? pendingText : children}
         </Button>
     )
 }
 
-function ArchiveSubmitButton({ children }: { children: React.ReactNode }) {
-    const { pending } = useFormStatus();
+function DeleteForm({ requestId }: { requestId: string }) {
+    const [state, formAction] = useFormState(deleteRequestAction.bind(null, requestId), null);
     return (
-        <Button type="submit" variant="outline" size="icon" disabled={pending} aria-disabled={pending}>
-            {pending ? <Archive className="animate-spin" /> : children}
-        </Button>
-    )
+        <form action={formAction}>
+            <AlertDialogHeader>
+                <AlertDialogTitle>¿Está absolutamente seguro?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    Esta acción no se puede deshacer. Esto eliminará permanentemente la solicitud
+                    del sistema y no podrá ser recuperada.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="mt-4">
+                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                <ActionSubmitButton variant="destructive" pendingText='Eliminando...'>Sí, eliminar</ActionSubmitButton>
+            </AlertDialogFooter>
+        </form>
+    );
 }
 
-function ReviewSubmitButton({ children }: { children: React.ReactNode }) {
-    const { pending } = useFormStatus();
-    return (
-        <Button type="submit" variant="outline" size="icon" disabled={pending} aria-disabled={pending}>
-            {pending ? <FileSearch className="animate-spin" /> : children}
-        </Button>
-    )
-}
-
-function DeleteSubmitButton({ children }: { children: React.ReactNode }) {
-    const { pending } = useFormStatus();
-    return (
-        <Button type="submit" variant="destructive" disabled={pending} aria-disabled={pending}>
-           {pending ? 'Eliminando...' : children}
-        </Button>
-    )
-}
 
 export function AdminActions({ requestId, currentStatus }: { requestId: string; currentStatus: BudgetRequest['status'] }) {
   const isArchived = currentStatus === 'Archived';
@@ -115,7 +107,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                         </div>
                         <AlertDialogFooter>
                             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                            <SubmitButton>Confirmar Aprobación</SubmitButton>
+                            <ActionSubmitButton pendingText='Confirmando...'>Confirmar Aprobación</ActionSubmitButton>
                         </AlertDialogFooter>
                     </form>
                 </AlertDialogContent>
@@ -153,7 +145,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                         </div>
                         <AlertDialogFooter>
                             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                             <SubmitButton variant="destructive">Confirmar Rechazo</SubmitButton>
+                             <ActionSubmitButton variant="destructive" pendingText='Confirmando...'>Confirmar Rechazo</ActionSubmitButton>
                         </AlertDialogFooter>
                     </form>
                 </AlertDialogContent>
@@ -191,7 +183,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                         </div>
                         <AlertDialogFooter>
                             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                            <SubmitButton>Confirmar Devolución</SubmitButton>
+                            <ActionSubmitButton pendingText='Confirmando...'>Confirmar Devolución</ActionSubmitButton>
                         </AlertDialogFooter>
                     </form>
                 </AlertDialogContent>
@@ -208,9 +200,9 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                 <input type="hidden" name="comment" value="La solicitud está siendo revisada por un administrador." />
                  <Tooltip>
                     <TooltipTrigger asChild>
-                        <ReviewSubmitButton>
+                        <ActionSubmitButton variant="outline" size="icon" pendingText='...'>
                             <FileSearch />
-                        </ReviewSubmitButton>
+                        </ActionSubmitButton>
                     </TooltipTrigger>
                     <TooltipContent>Marcar como "En revisión"</TooltipContent>
                 </Tooltip>
@@ -224,9 +216,9 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                 <input type="hidden" name="comment" value="Solicitud archivada por un administrador." />
                  <Tooltip>
                     <TooltipTrigger asChild>
-                        <ArchiveSubmitButton>
+                         <ActionSubmitButton variant="outline" size="icon" pendingText='...'>
                             <Archive />
-                        </ArchiveSubmitButton>
+                        </ActionSubmitButton>
                      </TooltipTrigger>
                     <TooltipContent>Archivar</TooltipContent>
                 </Tooltip>
@@ -246,19 +238,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                 <TooltipContent>Eliminar Permanentemente</TooltipContent>
             </Tooltip>
             <AlertDialogContent>
-                <form action={deleteRequestAction.bind(null, requestId)}>
-                    <AlertDialogHeader>
-                    <AlertDialogTitle>¿Está absolutamente seguro?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                        Esta acción no se puede deshacer. Esto eliminará permanentemente la solicitud
-                        del sistema y no podrá ser recuperada.
-                    </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <DeleteSubmitButton>Sí, eliminar</DeleteSubmitButton>
-                    </AlertDialogFooter>
-                </form>
+                <DeleteForm requestId={requestId} />
             </AlertDialogContent>
         </AlertDialog>
     </div>

@@ -253,7 +253,12 @@ export async function updateRequestStatusAction(id: string, formData: FormData) 
   const approvedAmount = approvedAmountRaw ? parseFloat(approvedAmountRaw.replace(/[^0-9.-]+/g,"")) : undefined;
 
 
-  if (!status || ((status === 'Rejected' || status === 'Modificación') && !comment)) {
+  if (!status) {
+      console.error("Error de validación: No se proporcionó un estado.");
+      return;
+  }
+
+  if ((status === 'Rejected' || status === 'Modificación') && !comment) {
     console.error("Error de validación: El comentario es requerido para rechazar o devolver la solicitud.");
     return;
   }

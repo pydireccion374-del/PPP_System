@@ -37,8 +37,6 @@ import { Separator } from './ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from './ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Skeleton } from './ui/skeleton';
-import { ai } from '@/ai/genkit';
-import { NextRequest } from 'next/server';
 
 const initialState = {
   errors: {},
@@ -283,7 +281,7 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
 
   return (
     <TooltipProvider>
-    <form action={ai.withSession(NextRequest, dispatchFormAction)}>
+    <form action={dispatchFormAction}>
       {isEditing && <input type="hidden" name="requestId" value={request.id} />}
       <Card>
         <CardHeader>
@@ -659,5 +657,3 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     </TooltipProvider>
   );
 }
-
-    

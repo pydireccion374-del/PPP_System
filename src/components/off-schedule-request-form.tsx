@@ -35,8 +35,6 @@ import { Separator } from './ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from './ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Skeleton } from './ui/skeleton';
-import { ai } from '@/ai/genkit';
-import { NextRequest } from 'next/server';
 
 const initialState = {
   errors: {},
@@ -279,7 +277,7 @@ export function OffScheduleRequestForm() {
 
   return (
     <TooltipProvider>
-    <form action={ai.withSession(NextRequest, dispatchFormAction)}>
+    <form action={dispatchFormAction}>
       <Card>
         <CardHeader>
           <CardTitle className="font-headline">Proyecto Fuera de POA</CardTitle>
@@ -829,5 +827,3 @@ export function OffScheduleRequestForm() {
     </TooltipProvider>
   );
 }
-
-    
