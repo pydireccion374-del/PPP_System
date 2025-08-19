@@ -63,7 +63,8 @@ export default function LoginPage() {
     } catch (error: any) {
       console.error(error);
       setError(error.message);
-      setIsLoading(false);
+    } finally {
+        setIsLoading(false);
     }
   };
   
@@ -72,54 +73,39 @@ export default function LoginPage() {
     setError(null);
     setIsLoading(true);
     
-    if (authMode === 'login') {
-      try {
-        await signInWithEmailAndPassword(auth, email, password);
-        router.push('/requests');
-      } catch (error: any) {
+    try {
+        if (authMode === 'login') {
+            await signInWithEmailAndPassword(auth, email, password);
+            router.push('/requests');
+        } else { // Register mode
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            await checkAndCreateUser(userCredential.user);
+            setAuthMode('login');
+            setError('¡Cuenta creada! Ahora puede iniciar sesión.');
+        }
+    } catch (error: any) {
         console.error(error);
         switch (error.code) {
-          case 'auth/user-not-found':
-          case 'auth/wrong-password':
-          case 'auth/invalid-credential':
-            setError('Correo electrónico o contraseña incorrectos.');
-            break;
-          case 'auth/invalid-email':
-            setError('El formato del correo electrónico no es válido.');
-            break;
-          default:
-            setError('Ocurrió un error al iniciar sesión. Por favor, inténtelo de nuevo.');
-            break;
+            case 'auth/user-not-found':
+            case 'auth/wrong-password':
+            case 'auth/invalid-credential':
+              setError('Correo electrónico o contraseña incorrectos.');
+              break;
+            case 'auth/email-already-in-use':
+              setError('Este correo electrónico ya está registrado.');
+              break;
+            case 'auth/weak-password':
+              setError('La contraseña debe tener al menos 6 caracteres.');
+              break;
+            case 'auth/invalid-email':
+              setError('El formato del correo electrónico no es válido.');
+              break;
+            default:
+              setError('Ocurrió un error. Por favor, inténtelo de nuevo.');
+              break;
         }
-      } finally {
+    } finally {
         setIsLoading(false);
-      }
-    } else { // Register mode
-      try {
-        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        await checkAndCreateUser(userCredential.user);
-
-        setAuthMode('login');
-        setError('¡Cuenta creada! Ahora puede iniciar sesión.');
-      } catch (error: any) {
-        console.error(error);
-        switch (error.code) {
-          case 'auth/email-already-in-use':
-            setError('Este correo electrónico ya está registrado.');
-            break;
-          case 'auth/weak-password':
-            setError('La contraseña debe tener al menos 6 caracteres.');
-            break;
-          case 'auth/invalid-email':
-            setError('El formato del correo electrónico no es válido.');
-            break;
-          default:
-            setError('Ocurrió un error al registrar la cuenta.');
-            break;
-        }
-      } finally {
-        setIsLoading(false);
-      }
     }
   };
 
