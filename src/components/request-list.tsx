@@ -49,9 +49,8 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
   React.useEffect(() => {
     async function loadData() {
       setIsLoading(true);
-      // Fetch data that is relevant for the entire list, like areas for filtering
       const [user, areaList] = await Promise.all([
-          getCurrentUser(), // Still needed for role-based logic (canEdit)
+          getCurrentUser(),
           getAreas()
       ]);
       setCurrentUser(user);
@@ -423,3 +422,5 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
     </div>
   );
 }
+
+    
