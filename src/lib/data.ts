@@ -9,25 +9,31 @@ import { onAuthStateChanged } from 'firebase/auth';
 
 // This function now resolves with the current Firebase Auth user or null
 export const getCurrentUser = (): Promise<User | null> => {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
         const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
             unsubscribe();
             if (firebaseUser && firebaseUser.email) {
                 const userDocRef = doc(db, 'users', firebaseUser.email);
-                const userDocSnap = await getDoc(userDocRef);
-
-                if (userDocSnap.exists()) {
-                    resolve(userDocSnap.data() as User);
-                } else {
-                    // User is authenticated with Firebase but NOT in our users collection.
-                    // This is an invalid state for a logged-in user in our app.
+                try {
+                    const userDocSnap = await getDoc(userDocRef);
+                    if (userDocSnap.exists()) {
+                        resolve(userDocSnap.data() as User);
+                    } else {
+                        // User is authenticated but not in our DB.
+                        resolve(null);
+                    }
+                } catch (error) {
+                    console.error("Error fetching user from Firestore:", error);
                     resolve(null);
                 }
             } else {
-                // No user is signed in
+                // No Firebase user is signed in.
                 resolve(null);
             }
-        }, reject);
+        }, (error) => {
+             console.error("Auth state change error:", error);
+             resolve(null);
+        });
     });
 };
 

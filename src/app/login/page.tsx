@@ -13,7 +13,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { LogIn } from 'lucide-react';
 import { auth, microsoftProvider, googleProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, db } from '@/lib/firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -22,6 +22,7 @@ import { AlertTriangle } from 'lucide-react';
 import { MinistryLogo } from '@/components/ministry-logo';
 import { Separator } from '@/components/ui/separator';
 import type { User } from '@/lib/types';
+import type { User as FirebaseUser } from 'firebase/auth';
 
 type AuthMode = 'login' | 'register';
 
@@ -32,12 +33,30 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [authMode, setAuthMode] = useState<AuthMode>('login');
 
+  const checkAndCreateUser = async (firebaseUser: FirebaseUser) => {
+    if (!firebaseUser.email) return;
+
+    const userDocRef = doc(db, 'users', firebaseUser.email);
+    const userDocSnap = await getDoc(userDocRef);
+
+    if (!userDocSnap.exists()) {
+      // Create user profile in Firestore if it doesn't exist
+      const newUser: User = {
+        name: firebaseUser.displayName || firebaseUser.email.split('@')[0],
+        avatarUrl: firebaseUser.photoURL || `https://ui-avatars.com/api/?name=${firebaseUser.displayName || firebaseUser.email.charAt(0)}&background=random`,
+        email: firebaseUser.email,
+        role: 'user', // All new sign-ups are 'user' by default
+      };
+      await setDoc(userDocRef, newUser);
+    }
+  };
+
+
   const handleMicrosoftSignIn = async () => {
     setError(null);
     try {
       const result = await signInWithPopup(auth, microsoftProvider);
-      const user = result.user;
-      console.log(user);
+      await checkAndCreateUser(result.user);
       router.push('/requests');
     } catch (error: any) {
       console.error(error);
@@ -48,7 +67,8 @@ export default function LoginPage() {
    const handleGoogleSignIn = async () => {
     setError(null);
     try {
-      await signInWithPopup(auth, googleProvider);
+      const result = await signInWithPopup(auth, googleProvider);
+      await checkAndCreateUser(result.user);
       router.push('/requests');
     } catch (error: any) {
       console.error(error);
@@ -83,18 +103,7 @@ export default function LoginPage() {
     } else { // Register mode
       try {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        const firebaseUser = userCredential.user;
-        
-        // Create a user profile in Firestore
-        if (firebaseUser.email) {
-          const newUser: User = {
-            name: firebaseUser.displayName || email,
-            avatarUrl: firebaseUser.photoURL || `https://ui-avatars.com/api/?name=${email.charAt(0)}&background=random`,
-            email: firebaseUser.email,
-            role: 'user', // All new sign-ups are 'user' by default
-          };
-          await setDoc(doc(db, "users", firebaseUser.email), newUser);
-        }
+        await checkAndCreateUser(userCredential.user);
 
         setAuthMode('login');
         setError('¡Cuenta creada! Ahora puede iniciar sesión.');
