@@ -343,18 +343,21 @@ export function RequestForm({ request, currentUser, areaFromQuery }: { request?:
               </Select>
               {state.errors?.area && <p className="text-destructive text-sm mt-1">{state.errors.area as string}</p>}
                {manager && (
-                  <Card className="mt-2">
+                  <div className="mt-2">
+                    <Label className="text-xs font-medium text-muted-foreground">Gestor del Área</Label>
+                    <Card>
                       <CardContent className="p-3 flex items-center gap-3">
-                            <Avatar className="h-10 w-10">
-                                <AvatarImage src={manager.avatarUrl} alt={manager.name} />
-                                <AvatarFallback>{manager.name.slice(0,2)}</AvatarFallback>
-                            </Avatar>
-                            <div>
-                                <p className="text-sm font-semibold">{manager.name}</p>
-                                <p className="text-xs text-muted-foreground">{manager.email}</p>
-                            </div>
+                        <Avatar className="h-10 w-10">
+                          <AvatarImage src={manager.avatarUrl} alt={manager.name} />
+                          <AvatarFallback>{manager.name.slice(0, 2)}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="text-sm font-semibold">{manager.name}</p>
+                          <p className="text-xs text-muted-foreground">{manager.email}</p>
+                        </div>
                       </CardContent>
-                  </Card>
+                    </Card>
+                  </div>
                 )}
             </div>
 
