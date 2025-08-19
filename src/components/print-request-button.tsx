@@ -118,20 +118,17 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .page-break {
             page-break-before: always;
         }
-        header, footer {
-            flex-shrink: 0;
-            position: fixed;
-            width: calc(100% - 2cm);
-        }
         header {
           top: 0;
+          width: 100%;
+          margin-bottom: 1rem;
         }
         footer {
           bottom: 0;
+          width: 100%;
+          position: fixed;
         }
         main {
-            margin-top: 150px;
-            margin-bottom: 80px;
             flex-grow: 1;
         }
         table {
@@ -153,32 +150,23 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .grid { display: grid; }
         .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         .gap-x-2 { column-gap: 0.5rem; }
         .gap-y-1 { row-gap: 0.25rem; }
-        .gap-2 { gap: 0.5rem; }
         .gap-4 { gap: 1rem; }
         .gap-8 { gap: 2rem; }
-        .mb-0 { margin-bottom: 0; }
         .mb-1 { margin-bottom: 0.25rem; }
         .mb-2 { margin-bottom: 0.5rem; }
         .mb-4 { margin-bottom: 1rem; }
         .mt-2 { margin-top: 0.5rem; }
         .mt-4 { margin-top: 1rem; }
         .mt-12 { margin-top: 3rem; }
-        .ml-2 { margin-left: 0.5rem; }
         .font-bold { font-weight: 700; }
         .font-semibold { font-weight: 600; }
-        .font-normal { font-weight: 400; }
-        .font-light { font-weight: 300; }
         .font-extralight { font-weight: 200; }
         .font-medium { font-weight: 500; }
         .font-artifex { font-family: 'Artifex-CF', serif; }
         .tracking-wider { letter-spacing: 0.05em; }
-        .tracking-wide { letter-spacing: 0.025em; }
         .text-lg { font-size: 1.125rem; }
-        .text-xl { font-size: 1.25rem; }
-        .text-base { font-size: 1rem; }
         .text-sm { font-size: 0.875rem; }
         .text-xs { font-size: 0.75rem; }
         .text-right { text-align: right; }
@@ -186,29 +174,17 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .mx-auto { margin-left: auto; margin-right: auto; }
         .p-2 { padding: 0.5rem; }
         .pt-2 { padding-top: 0.5rem; }
-        .pt-4 { padding-top: 1rem; }
-        .border { border: 1px solid #ccc; }
-        .border-t { border-top-width: 1px; border-top-style: solid; border-top-color: #ccc; }
-        .rounded { border-radius: 0.25rem; }
+        .border-t { border-top: 1px solid #ccc; }
         .w-1\\/2 { width: 50%; }
-        .w-20 { width: 5rem; }
         .w-24 { width: 6rem; }
         .flex { display: flex; }
         .flex-col { flex-direction: column; }
         .items-start { align-items: flex-start; }
-        .justify-between { justify-content: space-between; }
-        .justify-center { justify-content: center; }
-        .items-center { align-items: center; }
-        .items-start { align-items: flex-start; }
-        .h-16 { height: 4rem; }
-        .w-16 { width: 4rem; }
+        .h-24 { height: 6rem; }
+        .w-24 { width: 6rem; }
         .my-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
-        .my-2 { margin-top: 0.5rem; margin-bottom: 0.5rem; }
         .text-red-600 { color: #DC2626; }
-        .text-primary { color: hsl(211, 100%, 23%); }
-        .text-gob-blue { color: #003876; }
-        .text-gob-grey { color: #555; }
-        .text-gob-orange { color: #F58220; }
+        .text-primary { color: #003876; }
         
         .field-group {
             margin-bottom: 0.25rem;
@@ -258,18 +234,18 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
   };
   
    const CommonHeader = () => (
-    <header className="mb-2">
+    <header className="mb-4">
         <div className="flex items-start gap-4">
             <MinistryLogo className="h-24 w-24 text-primary" />
-            <div className="flex flex-col items-start pt-2">
-                <p className="font-artifex text-sm font-extralight text-primary tracking-wider" style={{ opacity: 0.8 }}>GOBIERNO DE LA</p>
+             <div className="flex flex-col items-start pt-2">
+                <p className="font-artifex text-sm font-extralight text-primary tracking-wider">GOBIERNO DE LA</p>
                 <p className="font-artifex text-lg font-medium text-primary tracking-wider">REPÚBLICA DOMINICANA</p>
                 <hr className="w-24 my-1 border-red-600 border-t-2" />
                 <p className="font-artifex text-lg font-medium text-red-600 tracking-wider">MINISTERIO DE CULTURA</p>
             </div>
         </div>
         <div className="mt-4">
-            <h1 className="font-bold text-xl text-center">Formulario de Solicitud de Presupuesto</h1>
+            <h1 className="font-bold text-lg text-center">Formulario de Solicitud de Presupuesto</h1>
         </div>
     </header>
   );
@@ -277,15 +253,8 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
   const CommonFooter = () => (
      <footer className="text-center pt-2">
         <div className="text-center text-xs pt-2 border-t mt-4">
-            <div className="flex flex-col justify-center items-center">
-            <p className="text-gob-blue mb-0">
-                Av. George Washington esq. Presidente Vicini Burgos, Santo Domingo, República Dominicana.
-            </p>
-            <div className="flex justify-center items-center">
-                <p className="text-gob-grey">Teléfono: 809-221-4141</p>
-                <p className="font-bold text-gob-orange ml-2">CULTURA.GOB.DO</p>
-            </div>
-            </div>
+            <p>Av. George Washington esq. Presidente Vicini Burgos, Santo Domingo, República Dominicana.</p>
+            <p>Teléfono: 809-221-4141 | <span className="font-bold">CULTURA.GOB.DO</span></p>
         </div>
     </footer>
   );
