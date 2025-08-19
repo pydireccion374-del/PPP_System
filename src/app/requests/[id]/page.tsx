@@ -1,5 +1,5 @@
 
-import { getRequestById } from '@/lib/data';
+import { getRequestById, getCurrentUser } from '@/lib/data';
 import { notFound } from 'next/navigation';
 import { RequestDetailsSheet } from '@/components/request-details-sheet';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default async function RequestDetailPage({ params }: { params: { id: string } }) {
   const request = await getRequestById(params.id);
+  const currentUser = await getCurrentUser();
 
   if (!request) {
     notFound();
@@ -17,7 +18,7 @@ export default async function RequestDetailPage({ params }: { params: { id: stri
 
   return (
     <div className="max-w-4xl mx-auto">
-      <RequestDetailsSheet request={request} isPage />
+      <RequestDetailsSheet request={request} currentUser={currentUser} isPage />
     </div>
   );
 }

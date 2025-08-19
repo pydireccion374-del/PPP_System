@@ -41,7 +41,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import type { BudgetItem, BudgetRequest, Comment } from '@/lib/types';
+import type { BudgetItem, BudgetRequest, Comment, User } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { PrintRequestButton } from '@/components/print-request-button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -51,6 +51,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { getCurrentUser, projects } from '@/lib/data';
 import { SheetHeader, SheetTitle, SheetDescription } from './ui/sheet';
+import { Skeleton } from './ui/skeleton';
 
 type SortConfig = {
   key: keyof BudgetItem | null;
@@ -90,21 +91,36 @@ function CommentItem({ comment }: { comment: Comment }) {
   );
 }
 
-export function RequestDetailsSheet({ request, isPage = false }: { request: BudgetRequest, isPage?: boolean }) {
-  const currentUser = getCurrentUser();
+export function RequestDetailsSheet({ request, isPage = false, currentUser: initialUser }: { request: BudgetRequest, isPage?: boolean, currentUser: User | null }) {
+  const [currentUser, setCurrentUser] = useState<User | null>(initialUser);
+  const [isLoadingUser, setIsLoadingUser] = useState(!initialUser);
+
   const [sortConfig, setSortConfig] = useState<SortConfig>({ key: null, direction: 'ascending' });
   const [formattedCreatedAt, setFormattedCreatedAt] = useState('');
   const [formattedStartDate, setFormattedStartDate] = useState('');
   const [formattedEndDate, setFormattedEndDate] = useState('');
   const [formattedMilestoneDates, setFormattedMilestoneDates] = useState<string[][]>([]);
+  
+  useEffect(() => {
+    const fetchUser = async () => {
+      if (!currentUser) {
+        setIsLoadingUser(true);
+        const user = await getCurrentUser();
+        setCurrentUser(user);
+        setIsLoadingUser(false);
+      }
+    };
+    fetchUser();
+  }, [currentUser]);
+
 
   useEffect(() => {
     setFormattedCreatedAt(format(new Date(request.createdAt), 'dd/MM/yyyy'));
     if (request.startDate) {
-        setFormattedStartDate(format(new Date(request.startDate), 'dd/MM/yyyy'));
+        setFormattedStartDate(format(new Date(request.startDate), 'yyyy-MM-dd'));
     }
     if (request.endDate) {
-        setFormattedEndDate(format(new Date(request.endDate), 'dd/MM/yyyy'));
+        setFormattedEndDate(format(new Date(request.endDate), 'yyyy-MM-dd'));
     }
     if (request.milestones) {
         setFormattedMilestoneDates(
@@ -178,9 +194,9 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
     }
   }
   
-  const canEdit = (request.status === 'Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin';
+  const canEdit = currentUser && ((request.status === 'Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin');
 
-  const showAdminActions = currentUser.role === 'admin';
+  const showAdminActions = currentUser?.role === 'admin';
   
   const project = projects.find(p => p.name === request.proyecto);
 
@@ -195,6 +211,21 @@ export function RequestDetailsSheet({ request, isPage = false }: { request: Budg
   const TitleComponent = isPage ? CardTitle : SheetTitle;
   const DescriptionComponent = isPage ? CardDescription : SheetDescription;
 
+  if (isLoadingUser) {
+    return (
+        <div className="flex flex-col gap-6 p-1">
+             <Card>
+                <CardHeader>
+                    <Skeleton className="h-8 w-1/2" />
+                    <Skeleton className="h-4 w-3/4" />
+                </CardHeader>
+                <CardContent>
+                    <Skeleton className="h-96 w-full" />
+                </CardContent>
+            </Card>
+        </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-6 p-1">
