@@ -30,7 +30,7 @@ export const users: User[] = [
 ];
 
 // Data for areas collection
-export const areas: AreaDetails[] = [
+export const areas: Omit<AreaDetails, 'id'>[] = [
   { name: 'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)', managerEmail: 'alice@example.com' },
   { name: 'Comisión Nacional Dominicana para la UNESCO', managerEmail: 'bob@example.com' },
   { name: 'Dirección Administrativa', managerEmail: 'charlie@example.com' },
@@ -51,7 +51,7 @@ export const areas: AreaDetails[] = [
   { name: 'Viceministerio para la Descentralización y Coordinación Territorial', managerEmail: 'eurys.paredes@cultura.gob.do' },
 ];
 
-const slugify = (text: string) => {
+export const slugify = (text: string) => {
     return text.toString().toLowerCase()
         .replace(/\s+/g, '-')           // Replace spaces with -
         .replace(/[^\w\-]+/g, '')       // Remove all non-word chars

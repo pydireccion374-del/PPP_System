@@ -7,7 +7,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
 import type { BudgetItem, BudgetRequest, MilestoneItem, User } from '@/lib/types';
-import { users as allUsersData } from '@/scripts/seed-firestore';
+import { areas as allAreasData, users as allUsersData } from '@/scripts/seed-firestore';
 
 const BudgetItemSchema = z.object({
   accountId: z.string().optional(),
@@ -87,8 +87,7 @@ async function processFiles(formData: FormData) {
 async function getManagerForArea(areaName: string): Promise<User | null> {
     if (!areaName) return null;
 
-    const { areas } = await import('@/scripts/seed-firestore');
-    const selectedArea = areas.find(a => a.name === areaName);
+    const selectedArea = allAreasData.find(a => a.name === areaName);
 
     if (selectedArea) {
       const manager = allUsersData.find(u => u.email === selectedArea.managerEmail);
@@ -144,7 +143,6 @@ export async function createRequest(prevState: any, formData: FormData) {
   }, requester);
   
   revalidatePath('/requests');
-  revalidatePath(`/dashboard/${encodeURIComponent(area)}`);
   redirect('/requests');
 }
 
@@ -204,7 +202,6 @@ export async function createOffScheduleRequest(prevState: any, formData: FormDat
   }, requester);
   
   revalidatePath('/requests');
-  revalidatePath(`/dashboard/${encodeURIComponent(area)}`);
   redirect('/requests');
 }
 
@@ -254,7 +251,6 @@ export async function updateRequest(prevState: any, formData: FormData) {
     }
     
     revalidatePath('/requests');
-    revalidatePath(`/dashboard/${encodeURIComponent(updatedRequest.area)}`);
     revalidatePath(`/requests/${updatedRequest.id}`);
     redirect(`/requests/${updatedRequest.id}`);
 }
@@ -290,16 +286,8 @@ export async function updateRequestStatusAction(id: string, formData: FormData) 
 
   await updateStatus(id, status, comment, currentUser, approvedAmount);
   revalidatePath('/requests');
-  if (areaName) {
-    revalidatePath(`/dashboard/${encodeURIComponent(areaName)}`);
-  }
   revalidatePath(`/requests/${id}`);
-  
-  if (areaName) {
-    redirect(`/dashboard/${encodeURIComponent(areaName)}`);
-  } else {
-    redirect('/requests');
-  }
+  redirect('/requests');
 }
 
 export async function deleteRequestAction(id: string, formData: FormData) {
@@ -308,16 +296,10 @@ export async function deleteRequestAction(id: string, formData: FormData) {
         console.error("Acción no autorizada: Intento de eliminar solicitud sin privilegios de administrador.");
         return;
     }
-    const areaName = formData.get('areaName') as string;
 
     await deleteDataRequest(id);
     revalidatePath('/requests');
-    if (areaName) {
-        revalidatePath(`/dashboard/${encodeURIComponent(areaName)}`);
-        redirect(`/dashboard/${encodeURIComponent(areaName)}`);
-    } else {
-        redirect('/requests');
-    }
+    redirect('/requests');
 }
 
 
