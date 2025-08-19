@@ -17,7 +17,7 @@ import { getAreas } from '@/lib/data';
 import { users as allUsersData } from '@/scripts/seed-firestore';
 import type { AreaDetails, User } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Skeleton } from './ui/skeleton';
 
 interface AreaWithManager extends AreaDetails {
@@ -28,6 +28,8 @@ export function AreaManagerView() {
   const [areasWithManagers, setAreasWithManagers] = useState<AreaWithManager[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const currentAreaFilter = searchParams.get('area');
 
   useEffect(() => {
     async function loadData() {
@@ -46,15 +48,15 @@ export function AreaManagerView() {
   }, []);
   
   const handleSelectArea = (areaName: string) => {
-    const params = new URLSearchParams();
-    if (areaName) {
-      params.set('area', areaName);
-    }
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('area', areaName);
     router.push(`/requests?${params.toString()}`);
   };
   
   const handleShowAll = () => {
-    router.push('/requests');
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('area');
+    router.push(`/requests?${params.toString()}`);
   };
 
   return (
@@ -66,7 +68,7 @@ export function AreaManagerView() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-80" align="end">
-        <DropdownMenuLabel>Filtrar por Área</DropdownMenuLabel>
+        <DropdownMenuLabel>Filtrar por Área de Gestor</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {isLoading ? (
             <div className="p-2 space-y-2">
@@ -76,7 +78,7 @@ export function AreaManagerView() {
             </div>
         ) : (
         <DropdownMenuGroup>
-            <DropdownMenuItem onSelect={handleShowAll}>
+            <DropdownMenuItem onSelect={handleShowAll} disabled={!currentAreaFilter}>
               <Building className="mr-2 h-4 w-4" />
               <span>Mostrar Todas las Áreas</span>
             </DropdownMenuItem>
