@@ -19,14 +19,9 @@ export const getCurrentUser = (): Promise<User | null> => {
                 if (userDocSnap.exists()) {
                     resolve(userDocSnap.data() as User);
                 } else {
-                    // This user is authenticated with Firebase but doesn't have a profile in our 'users' collection.
-                    // We can still resolve with their basic info.
-                    resolve({
-                        name: firebaseUser.displayName || firebaseUser.email,
-                        avatarUrl: firebaseUser.photoURL || `https://ui-avatars.com/api/?name=${firebaseUser.email.charAt(0)}&background=random`,
-                        email: firebaseUser.email,
-                        role: 'user', // Default to 'user' role
-                    });
+                    // User is authenticated with Firebase but NOT in our users collection.
+                    // This is an invalid state for a logged-in user in our app.
+                    resolve(null);
                 }
             } else {
                 // No user is signed in

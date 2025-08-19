@@ -12,7 +12,8 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { LogIn } from 'lucide-react';
-import { auth, microsoftProvider, googleProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword } from '@/lib/firebase';
+import { auth, microsoftProvider, googleProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, db } from '@/lib/firebase';
+import { doc, setDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -20,6 +21,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertTriangle } from 'lucide-react';
 import { MinistryLogo } from '@/components/ministry-logo';
 import { Separator } from '@/components/ui/separator';
+import type { User } from '@/lib/types';
 
 type AuthMode = 'login' | 'register';
 
@@ -80,8 +82,20 @@ export default function LoginPage() {
       }
     } else { // Register mode
       try {
-        await createUserWithEmailAndPassword(auth, email, password);
-        // Optionally, redirect to login or directly into the app
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const firebaseUser = userCredential.user;
+        
+        // Create a user profile in Firestore
+        if (firebaseUser.email) {
+          const newUser: User = {
+            name: firebaseUser.displayName || email,
+            avatarUrl: firebaseUser.photoURL || `https://ui-avatars.com/api/?name=${email.charAt(0)}&background=random`,
+            email: firebaseUser.email,
+            role: 'user', // All new sign-ups are 'user' by default
+          };
+          await setDoc(doc(db, "users", firebaseUser.email), newUser);
+        }
+
         setAuthMode('login');
         setError('¡Cuenta creada! Ahora puede iniciar sesión.');
       } catch (error: any) {
