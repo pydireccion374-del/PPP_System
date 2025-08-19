@@ -67,7 +67,7 @@ export default async function RequestsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight font-headline">Solicitudes de Presupuesto</h1>
+          <h1 className="text-2xl font-artifex font-bold tracking-tight">Solicitudes de Presupuesto</h1>
           <p className="text-muted-foreground">
             Vea, gestione y dé seguimiento a todas las solicitudes de presupuesto.
           </p>

@@ -12,7 +12,7 @@ export default {
       fontFamily: {
         body: ['"PT Sans"', 'sans-serif'],
         headline: ['"PT Sans"', 'sans-serif'],
-        artifex: ['"Artifex-CF"', 'sans-serif'],
+        artifex: ['"Artifex-CF"', 'serif'],
         code: ['monospace'],
       },
       colors: {
