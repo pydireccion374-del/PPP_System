@@ -51,7 +51,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { SheetHeader, SheetTitle, SheetDescription } from './ui/sheet';
 import { Skeleton } from './ui/skeleton';
-import { getProjects } from '@/lib/data';
+import { getProjects, getRequests } from '@/lib/data';
 
 type SortConfig = {
   key: keyof BudgetItem | null;
@@ -103,7 +103,7 @@ export function RequestDetailsSheet({ request, isPage = false, currentUser }: { 
   
   useEffect(() => {
     async function fetchProjectDetails() {
-        if (!request.proyecto) return;
+        if (!request.proyecto && !request.offSchedule) return;
 
         const allProjects = await getProjects();
         const foundProject = allProjects.find(p => p.name === request.proyecto);
@@ -111,18 +111,16 @@ export function RequestDetailsSheet({ request, isPage = false, currentUser }: { 
             setProjectDetails(foundProject);
 
             if (foundProject.assignedAmount != null) {
-                // This logic to calculate committed budget should be ideally in a server component or action
-                // for accuracy, but for client-side display, it's an estimation.
-                // For a more accurate real-time value, a dedicated API endpoint would be better.
-                const allRequests = await getRequestById(request.id).then(r => [r]); // Simplified for example
-                // This calculation is simplified and may not be fully accurate without fetching ALL requests.
-                // Let's assume for now we can't calculate it here accurately.
-                setCommittedBudget(null); // Placeholder
+                const allRequests = await getRequests();
+                const committed = allRequests
+                    .filter(r => r.proyecto === foundProject.name && (r.status === 'Approved' || r.status === 'Pending' || r.status === 'En revisión') && r.id !== request.id)
+                    .reduce((sum, r) => sum + (r.approvedAmount ?? r.amount), 0);
+                setCommittedBudget(committed);
             }
         }
     }
     fetchProjectDetails();
-  }, [request.id, request.proyecto]);
+  }, [request.id, request.proyecto, request.offSchedule]);
 
   useEffect(() => {
     setFormattedCreatedAt(format(new Date(request.createdAt), 'dd/MM/yyyy'));
@@ -276,33 +274,51 @@ export function RequestDetailsSheet({ request, isPage = false, currentUser }: { 
                     {translateStatus(request.status)}
                 </Badge>
             </div>
-            <div className="grid sm:grid-cols-2 gap-y-4 gap-x-4 text-sm">
-                <div className="flex items-start gap-3">
-                    <Building className="size-4 text-muted-foreground mt-1 flex-shrink-0" />
-                    <div>
-                        <div className="font-semibold">Área Solicitante</div>
-                        <div className="text-muted-foreground">{request.area}</div>
-                    </div>
-                </div>
-                <div className="flex items-start gap-3">
-                    <UserIcon className="size-4 text-muted-foreground mt-1 flex-shrink-0" />
-                    <div>
-                        <div className="font-semibold">Gestor</div>
-                        <div className="text-muted-foreground">{request.requester.name}</div>
-                    </div>
-                </div>
-                <div className="flex items-start gap-3 sm:col-span-2">
-                    <Package className="size-4 text-muted-foreground mt-1 flex-shrink-0" />
-                    <div>
-                        <div className="font-semibold">Proyecto</div>
-                        <div className="text-muted-foreground">{request.offSchedule ? request.projectName : request.proyecto || 'N/A'}</div>
-                        {projectDetails?.assignedAmount != null && (
-                            <div className="text-xs text-muted-foreground mt-1">
-                                (Presupuesto Asignado: {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(projectDetails.assignedAmount)})
+
+            <div className="grid md:grid-cols-2 gap-4">
+                <Card>
+                    <CardHeader className="flex flex-row items-center gap-4 space-y-0 pb-2">
+                        <Avatar>
+                            <AvatarImage src={request.requester.avatarUrl} alt={request.requester.name} />
+                            <AvatarFallback>{request.requester.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                            <CardTitle className="text-base">{request.requester.name}</CardTitle>
+                            <CardDescription>Gestor del Área</CardDescription>
+                        </div>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-sm text-muted-foreground">
+                            <Building className="inline-block mr-2 h-4 w-4" />
+                            {request.area}
+                        </div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="pb-2">
+                        <CardTitle className="text-base">
+                            <Package className="inline-block mr-2 h-5 w-5" />
+                            {request.offSchedule ? request.projectName : request.proyecto || 'N/A'}
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        {projectDetails?.assignedAmount != null ? (
+                            <div>
+                                <div className="text-xs text-muted-foreground">Presupuesto Asignado</div>
+                                <div className="font-bold text-lg">
+                                    {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(projectDetails.assignedAmount)}
+                                </div>
                             </div>
+                        ) : (
+                            <p className="text-sm text-muted-foreground">{request.offSchedule ? 'Proyecto fuera de la programación anual.' : 'Proyecto sin presupuesto asignado.'}</p>
                         )}
-                    </div>
-                </div>
+                    </CardContent>
+                </Card>
+            </div>
+
+            <Separator />
+            
+            <div className="grid sm:grid-cols-2 gap-y-4 gap-x-4 text-sm">
                 <div className="flex items-start gap-3">
                     <DollarSign className="size-4 text-muted-foreground mt-1 flex-shrink-0" />
                     <div>
