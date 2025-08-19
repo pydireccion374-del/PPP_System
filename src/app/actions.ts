@@ -84,21 +84,18 @@ async function processFiles(formData: FormData) {
     return fileNames.map(name => `https://example.com/uploads/${name}`);
 }
 
-async function getRequester(formData: FormData): Promise<User | null> {
-    const areaName = formData.get('area') as string;
-    if (!areaName) return await getCurrentUser();
+async function getManagerForArea(areaName: string): Promise<User | null> {
+    if (!areaName) return null;
 
-    // In a real app, you would fetch this from the DB.
-    // For now, we use the static seed data.
     const { areas } = await import('@/scripts/seed-firestore');
     const selectedArea = areas.find(a => a.name === areaName);
 
     if (selectedArea) {
       const manager = allUsersData.find(u => u.email === selectedArea.managerEmail);
-      return manager || await getCurrentUser();
+      return manager || null;
     }
     
-    return await getCurrentUser();
+    return null;
 }
 
 export async function createRequest(prevState: any, formData: FormData) {
@@ -109,11 +106,11 @@ export async function createRequest(prevState: any, formData: FormData) {
     return { errors: validatedFields.error.flatten().fieldErrors };
   }
 
-  const { items: itemsJson, proyecto, ...rest } = validatedFields.data;
+  const { items: itemsJson, proyecto, area, ...rest } = validatedFields.data;
 
-  const requester = await getRequester(formData);
+  const requester = await getManagerForArea(area);
   if (!requester) {
-    return { errors: { form: ["No se ha podido identificar al usuario. Por favor, inicie sesión de nuevo."]}};
+    return { errors: { form: ["No se pudo encontrar un gestor para el área seleccionada."]}};
   }
 
   const projects = await getProjects();
@@ -138,6 +135,7 @@ export async function createRequest(prevState: any, formData: FormData) {
   
   await addRequest({
     ...rest,
+    area,
     proyecto,
     offSchedule: false,
     currency: 'DOP',
@@ -146,7 +144,7 @@ export async function createRequest(prevState: any, formData: FormData) {
   }, requester);
   
   revalidatePath('/requests');
-  revalidatePath(`/dashboard/${encodeURIComponent(rest.area)}`);
+  revalidatePath(`/dashboard/${encodeURIComponent(area)}`);
   redirect('/requests');
 }
 
@@ -158,11 +156,11 @@ export async function createOffScheduleRequest(prevState: any, formData: FormDat
     return { errors: validatedFields.error.flatten().fieldErrors };
   }
   
-  const { items: itemsJson, milestones: milestonesJson, ...rest } = validatedFields.data;
+  const { items: itemsJson, milestones: milestonesJson, area, ...rest } = validatedFields.data;
   
-  const requester = await getRequester(formData);
+  const requester = await getManagerForArea(area);
   if (!requester) {
-    return { errors: { form: ["No se ha podido identificar al usuario. Por favor, inicie sesión de nuevo."]}};
+    return { errors: { form: ["No se pudo encontrar un gestor para el área seleccionada."]}};
   }
   
   const fullJustification = `Antecedentes: ${rest.antecedentes || 'N/A'}\nVinculación a otros PPP: ${rest.vinculacionPPP || 'N/A'}`;
@@ -195,6 +193,7 @@ export async function createOffScheduleRequest(prevState: any, formData: FormDat
   
   await addRequest({
     ...rest,
+    area,
     justification: fullJustification,
     offSchedule: true,
     currency: 'DOP',
@@ -205,7 +204,7 @@ export async function createOffScheduleRequest(prevState: any, formData: FormDat
   }, requester);
   
   revalidatePath('/requests');
-  revalidatePath(`/dashboard/${encodeURIComponent(rest.area)}`);
+  revalidatePath(`/dashboard/${encodeURIComponent(area)}`);
   redirect('/requests');
 }
 
