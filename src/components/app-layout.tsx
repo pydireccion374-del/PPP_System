@@ -49,11 +49,8 @@ export function AppLayout({ children, currentUser }: { children: React.ReactNode
   const isTrashActive = pathname === '/requests/trash';
   
   useEffect(() => {
-    // Redirect if user is not logged in and tries to access a protected route
-    if (!currentUser && pathname !== '/login') {
-      router.push('/login');
-    }
-    // Redirect if user is logged in and tries to access /login
+    // This effect only handles the case where a logged-in user tries to access the login page.
+    // The protection for other routes is handled by ConditionalLayout on the server-side.
     if (currentUser && pathname === '/login') {
       router.push('/requests');
     }
@@ -98,14 +95,10 @@ export function AppLayout({ children, currentUser }: { children: React.ReactNode
       )
   }
   
-  // If we are on the login page, just render the children without the main layout
+  // ConditionalLayout now handles the redirection logic for unauthenticated users.
+  // AppLayout can assume it receives valid children.
   if (pathname === '/login') {
     return <>{children}</>;
-  }
-  
-  // While redirecting or if user status is not determined for protected routes, show a loader
-  if (!currentUser) {
-    return <div className="flex h-screen w-screen items-center justify-center"><p>Cargando...</p></div>;
   }
 
   return (

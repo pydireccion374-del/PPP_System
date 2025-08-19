@@ -2,12 +2,18 @@
 import { AppLayout } from './app-layout';
 import type { User } from '@/lib/types';
 import { getCurrentUser } from '@/lib/data';
+import LoginPage from '@/app/login/page';
 
-// Note: This component is intentionally a Server Component.
+// This component is now a Server Component responsible for protecting routes.
 export async function ConditionalLayout({ children }: { children: React.ReactNode }) {
   const currentUser = await getCurrentUser();
 
-  // The login page has its own layout, so we don't need to check for it here.
-  // We can directly render AppLayout and it will handle redirects internally.
+  // If there's no user, we render the LoginPage directly.
+  // This prevents the main layout from even attempting to render, avoiding flashes of content or redirect loops.
+  if (!currentUser) {
+    return <LoginPage />;
+  }
+
+  // If there is a user, we render the AppLayout and pass the user data down.
   return <AppLayout currentUser={currentUser}>{children}</AppLayout>;
 }
