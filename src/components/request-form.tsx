@@ -101,11 +101,7 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
           getAreas(),
           getProjects(),
           // This is a placeholder, in a real app you might need a dedicated function to get all users
-          import('@/lib/data').then(m => m.getRequests().then(reqs => {
-            const userMap = new Map<string, User>();
-            reqs.forEach(r => userMap.set(r.requester.email, r.requester));
-            return Array.from(userMap.values());
-          }))
+          import('@/scripts/seed-firestore').then(m => m.users)
         ]);
         setAccountingAccounts(accounts);
         setAreas(areaList);

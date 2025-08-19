@@ -7,7 +7,7 @@ import { collection, doc, writeBatch } from 'firebase/firestore';
 import type { User, AreaDetails } from '@/lib/types';
 
 // Data for users collection
-const users: User[] = [
+export const users: User[] = [
     { name: 'Alice Johnson', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=A', email: 'alice@example.com', role: 'user' },
     { name: 'Bob Williams', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=B', email: 'bob@example.com', role: 'user' },
     { name: 'Charlie Brown', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=C', email: 'charlie@example.com', role: 'user' },
