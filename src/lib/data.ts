@@ -75,20 +75,16 @@ const convertFirestoreTimestamps = (data: any) => {
     return data;
 }
 
-export const getRequests = async (areaName?: string): Promise<BudgetRequest[]> => {
+export const getRequests = async (): Promise<BudgetRequest[]> => {
     const q = query(requestsCollection, orderBy('createdAt', 'desc'));
     const snapshot = await getDocs(q);
     
-    let requests = snapshot.docs.map(doc => {
+    const requests = snapshot.docs.map(doc => {
         const data = doc.data();
         const convertedData = convertFirestoreTimestamps(data);
         return { id: doc.id, ...convertedData } as BudgetRequest;
     });
 
-    if (areaName) {
-        requests = requests.filter(req => req.area === areaName);
-    }
-    
     return requests;
 };
 
@@ -231,11 +227,14 @@ export const deleteRequest = async (id: string): Promise<boolean> => {
 }
 
 export const getMonthlyHistoricalData = async (areaName?: string): Promise<HistoricalData[]> => {
-    const requests = await getRequests(areaName);
+    const requests = await getRequests();
+    
+    const filteredRequests = areaName ? requests.filter(req => req.area === areaName) : requests;
+
     const monthlyData: { [key: string]: { requested: number; approved: number } } = {};
     const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 
-    requests.forEach(req => {
+    filteredRequests.forEach(req => {
         const date = new Date(req.createdAt);
         const monthYear = `${monthNames[date.getMonth()]} ${date.getFullYear()}`;
         

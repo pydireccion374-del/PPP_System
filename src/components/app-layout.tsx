@@ -29,7 +29,6 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/t
 import { useEffect, useState } from 'react';
 import type { User } from '@/lib/types';
 import { getCurrentUser } from '@/lib/data';
-import { AreaManagerView } from './area-manager-view';
 import { Skeleton } from './ui/skeleton';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -130,7 +129,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b bg-background/95 px-4 backdrop-blur-sm sm:h-16 sm:px-6">
             <SidebarTrigger />
             <div className="flex items-center gap-2">
-                <AreaManagerView />
                 <ThemeToggle />
                 {isLoading ? (
                     <Skeleton className="h-8 w-8 rounded-full" />
