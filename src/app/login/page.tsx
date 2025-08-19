@@ -113,22 +113,45 @@ export default function LoginPage() {
       setError(null);
       setIsLoading(true);
       try {
-          // IMPORTANT: This is for development/demo purposes only.
-          // In a real application, you should never hardcode credentials.
           await signInWithEmailAndPassword(auth, 'eurys.paredes@cultura.gob.do', 'password123');
           router.push('/requests');
       } catch (error: any) {
           if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
               try {
+                  // Attempt to create the Firebase Auth user first
                   const userCredential = await createUserWithEmailAndPassword(auth, 'eurys.paredes@cultura.gob.do', 'password123');
-                  await checkAndCreateUser(userCredential.user);
-                   // Find the user in firestore and update the role to admin
-                  const userDocRef = doc(db, 'users', 'eurys.paredes@cultura.gob.do');
-                  await setDoc(userDocRef, { role: 'admin' }, { merge: true });
                   
+                  // Now, ensure the Firestore document exists and has the admin role.
+                  // The seed script should have already created this user, but this makes it robust.
+                  const userDocRef = doc(db, 'users', 'eurys.paredes@cultura.gob.do');
+                  const userDoc = await getDoc(userDocRef);
+
+                  if (userDoc.exists()) {
+                      // If user exists (from seed), just ensure role is admin
+                      await setDoc(userDocRef, { role: 'admin' }, { merge: true });
+                  } else {
+                      // If user for some reason doesn't exist in Firestore, create it
+                      await checkAndCreateUser(userCredential.user);
+                      await setDoc(userDocRef, { role: 'admin' }, { merge: true });
+                  }
+                  
+                  // Now that the user is created and configured, sign in again and redirect.
+                  await signInWithEmailAndPassword(auth, 'eurys.paredes@cultura.gob.do', 'password123');
                   router.push('/requests');
-              } catch(e) {
-                setError('No se pudo crear el usuario administrador de demostración.');
+
+              } catch(e: any) {
+                  // This inner catch handles failures during the creation/setup process.
+                  if (e.code === 'auth/email-already-in-use') {
+                    // This is an expected race condition if another process created it. Just sign in.
+                     try {
+                        await signInWithEmailAndPassword(auth, 'eurys.paredes@cultura.gob.do', 'password123');
+                        router.push('/requests');
+                     } catch (signInError) {
+                        setError('No se pudo iniciar sesión como administrador.');
+                     }
+                  } else {
+                     setError('No se pudo crear el usuario administrador de demostración.');
+                  }
               }
           } else {
               setError('No se pudo iniciar sesión como administrador.');
