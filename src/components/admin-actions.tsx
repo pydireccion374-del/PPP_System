@@ -24,7 +24,7 @@ import type { BudgetRequest } from '@/lib/types';
 import { Separator } from './ui/separator';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
-function SubmitButton({ children, variant }: { children: React.ReactNode, variant?: "default" | "destructive" }) {
+function SubmitButton({ children, variant }: { children: React.ReactNode, variant?: "default" | "destructive" | "outline" }) {
     const { pending } = useFormStatus();
     return (
         <Button type="submit" variant={variant} disabled={pending} aria-disabled={pending}>
@@ -255,7 +255,7 @@ export function AdminActions({ requestId, currentStatus }: { requestId: string; 
                     </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                    <AlertDialogCancel type="button">Cancelar</AlertDialogCancel>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
                     <DeleteSubmitButton>Sí, eliminar</DeleteSubmitButton>
                     </AlertDialogFooter>
                 </form>
