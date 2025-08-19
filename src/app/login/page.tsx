@@ -119,18 +119,21 @@ export default function LoginPage() {
           await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
           router.push('/requests');
       } catch (error: any) {
-          if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+          // If the user does not exist in Firebase Auth, create it.
+          if (error.code === 'auth/user-not-found') {
               try {
-                  await createUserWithEmailAndPassword(auth, adminEmail, adminPassword);
-                  // After creation, try to sign in again. The seed script handles Firestore data.
+                  const userCredential = await createUserWithEmailAndPassword(auth, adminEmail, adminPassword);
+                  // The seed script handles creating the user in Firestore.
+                  // We just need to make sure the Auth user exists.
                   await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
                   router.push('/requests');
               } catch (creationError: any) {
-                   setError('No se pudo crear o iniciar sesión como administrador de demostración.');
-                   console.error("Admin user creation/login failed:", creationError);
+                  setError('No se pudo crear el usuario administrador de demostración.');
+                  console.error("Admin demo user creation failed:", creationError);
               }
           } else {
-              setError('No se pudo iniciar sesión como administrador.');
+              // Handle other errors like wrong password
+              setError('No se pudo iniciar sesión como administrador. Verifique las credenciales.');
               console.error("Admin login failed:", error);
           }
       } finally {
