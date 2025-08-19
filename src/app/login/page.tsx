@@ -109,6 +109,36 @@ export default function LoginPage() {
     }
   };
 
+  const handleAdminLogin = async () => {
+      setError(null);
+      setIsLoading(true);
+      try {
+          // IMPORTANT: This is for development/demo purposes only.
+          // In a real application, you should never hardcode credentials.
+          await signInWithEmailAndPassword(auth, 'eurys.paredes@cultura.gob.do', 'password123');
+          router.push('/requests');
+      } catch (error: any) {
+          if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+              try {
+                  const userCredential = await createUserWithEmailAndPassword(auth, 'eurys.paredes@cultura.gob.do', 'password123');
+                  await checkAndCreateUser(userCredential.user);
+                   // Find the user in firestore and update the role to admin
+                  const userDocRef = doc(db, 'users', 'eurys.paredes@cultura.gob.do');
+                  await setDoc(userDocRef, { role: 'admin' }, { merge: true });
+                  
+                  router.push('/requests');
+              } catch(e) {
+                setError('No se pudo crear el usuario administrador de demostración.');
+              }
+          } else {
+              setError('No se pudo iniciar sesión como administrador.');
+              console.error(error);
+          }
+      } finally {
+          setIsLoading(false);
+      }
+  }
+
   const toggleAuthMode = () => {
     setAuthMode(prev => prev === 'login' ? 'register' : 'login');
     setError(null);
@@ -187,15 +217,20 @@ export default function LoginPage() {
             )}
         </CardContent>
         <CardFooter className="flex-col gap-4 text-center">
-          <Separator />
           <p className="text-sm text-muted-foreground">
             {authMode === 'login' ? '¿No tiene una cuenta?' : '¿Ya tiene una cuenta?'}
             <Button variant="link" onClick={toggleAuthMode} className="pl-1">
               {authMode === 'login' ? 'Regístrese' : 'Inicie sesión'}
             </Button>
           </p>
+           <Separator />
+            <Button variant="secondary" className="w-full mt-2" onClick={handleAdminLogin} disabled={isLoading}>
+                Entrar como Administrador (Demo)
+            </Button>
         </CardFooter>
       </Card>
     </div>
   );
 }
+
+    
