@@ -637,7 +637,7 @@ export function OffScheduleRequestForm({ currentUser, areaFromQuery }: { current
                                                 <CommandGroup>
                                                     {accountingAccounts.map((account) => (
                                                         <CommandItem
-                                                        key={account.name}
+                                                        key={account.id}
                                                         value={account.name}
                                                         onSelect={(currentValue) => {
                                                             handleItemChange('name', currentValue === currentItem.name ? '' : currentValue);
