@@ -2,14 +2,14 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { RequestList } from '@/components/request-list';
-import { getRequests } from '@/lib/data';
+import { getRequests, getCurrentUser } from '@/lib/data';
 import type { BudgetRequest } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft } from 'lucide-react';
 
 export default async function TrashPage() {
-  const allRequests: BudgetRequest[] = await getRequests();
-  const archivedRequests = allRequests.filter(r => r.status === 'Archived');
+    const [allRequests, currentUser] = await Promise.all([getRequests(), getCurrentUser()]);
+    const archivedRequests = allRequests.filter(r => r.status === 'Archived');
 
   return (
     <div className="flex flex-col gap-6">
@@ -35,9 +35,9 @@ export default async function TrashPage() {
                   Estas solicitudes se han movido a la papelera y no están activas.
                   {/* Se puede añadir funcionalidad para restaurar en el futuro. */}
               </CardDescription>
-          </CardHeader>
+          </Header>
           <CardContent>
-              <RequestList requests={archivedRequests} disableStatusFilter={true} />
+              <RequestList requests={archivedRequests} currentUser={currentUser} disableStatusFilter={true} />
           </CardContent>
       </Card>
     </div>

@@ -21,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { getAreas, getCurrentUser } from '@/lib/data';
+import { getAreas } from '@/lib/data';
 import { Button } from './ui/button';
 import { Edit, ArrowUpDown, ChevronLeft, ChevronRight, Search, Printer } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -33,27 +33,23 @@ import { Skeleton } from './ui/skeleton';
 
 interface RequestListProps {
   requests: BudgetRequest[];
+  currentUser: User | null;
   disableStatusFilter?: boolean;
 }
 
 const ITEMS_PER_PAGE = 7;
 
-export function RequestList({ requests, disableStatusFilter = false }: RequestListProps) {
+export function RequestList({ requests, currentUser, disableStatusFilter = false }: RequestListProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [currentUser, setCurrentUser] = React.useState<User | null>(null);
   const [areas, setAreas] = React.useState<AreaDetails[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
 
   React.useEffect(() => {
     async function loadData() {
       setIsLoading(true);
-      const [user, areaList] = await Promise.all([
-          getCurrentUser(),
-          getAreas()
-      ]);
-      setCurrentUser(user);
+      const areaList = await getAreas();
       setAreas(areaList);
       setIsLoading(false);
     }
@@ -422,5 +418,3 @@ export function RequestList({ requests, disableStatusFilter = false }: RequestLi
     </div>
   );
 }
-
-    

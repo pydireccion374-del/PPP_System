@@ -1,7 +1,7 @@
 
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import {
   SidebarProvider,
   Sidebar,
@@ -23,84 +23,17 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from './theme-toggle';
-import type { User } from '@/lib/types';
-import { Skeleton } from './ui/skeleton';
-import React, { useEffect } from 'react';
-import { auth } from '@/lib/firebase';
 
-export function AppLayout({ children, currentUser }: { children: React.ReactNode, currentUser: User | null }) {
+export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
 
   const isDashboardActive = (pathname === '/requests' || (pathname.startsWith('/requests/') && !pathname.startsWith('/requests/new') && !pathname.startsWith('/requests/edit') && !pathname.startsWith('/requests/trash')));
   const isNewRequestActive = pathname === '/requests/new';
   const isNewOffScheduleActive = pathname === '/requests/new-off-schedule';
   const isTrashActive = pathname === '/requests/trash';
   
-  useEffect(() => {
-    // This effect only handles the case where a logged-in user tries to access the login page.
-    // The protection for other routes is handled by ConditionalLayout on the server-side.
-    if (currentUser && pathname === '/login') {
-      router.push('/requests');
-    }
-  }, [currentUser, pathname, router]);
-
-
-  const UserMenuSkeleton = () => (
-    <div className="flex items-center gap-2">
-      <Skeleton className="h-10 w-10 rounded-full" />
-    </div>
-  );
-
-  const handleLogout = async () => {
-    await auth.signOut();
-    router.push('/login');
-  };
-
-  const UserMenu = () => {
-      if (!currentUser) return <UserMenuSkeleton />;
-      return (
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="rounded-full">
-                <Avatar>
-                <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} data-ai-hint="person" />
-                <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
-                </Avatar>
-                <span className="sr-only">Menú de usuario</span>
-            </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-            <DropdownMenuLabel>{currentUser.name}</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>Configuración</DropdownMenuItem>
-            <DropdownMenuItem>Soporte</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleLogout}>
-                Cerrar Sesión
-            </DropdownMenuItem>
-            </DropdownMenuContent>
-        </DropdownMenu>
-      )
-  }
-  
-  // ConditionalLayout now handles the redirection logic for unauthenticated users.
-  // AppLayout can assume it receives valid children.
-  if (pathname === '/login') {
-    return <>{children}</>;
-  }
-
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon" defaultOpen={false}>
@@ -170,7 +103,6 @@ export function AppLayout({ children, currentUser }: { children: React.ReactNode
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <UserMenu />
           </div>
         </header>
         <main className="flex-1 p-4 sm:p-6">{children}</main>

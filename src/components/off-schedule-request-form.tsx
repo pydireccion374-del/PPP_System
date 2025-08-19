@@ -24,7 +24,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { File, Plus, Save, Trash2, Check, Edit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { getAreas, getCurrentUser, getProjects } from '@/lib/data';
+import { getAreas, getProjects } from '@/lib/data';
 import type { AreaDetails, BudgetItem, MilestoneItem, AccountingAccount, User, Project } from '@/lib/types';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
@@ -48,11 +48,10 @@ const getAccountingAccounts = async (): Promise<AccountingAccount[]> => {
 
 const initialBudgetItem: BudgetItem = { accountId: '', name: '', detail: '', quantity: 1, unitPrice: 0, total: 0 };
 
-export function OffScheduleRequestForm() {
+export function OffScheduleRequestForm({ currentUser }: { currentUser: User | null }) {
   const [state, dispatchFormAction] = useActionState(createOffScheduleRequest, initialState);
   const { toast } = useToast();
 
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [areas, setAreas] = useState<AreaDetails[]>([]);
   const [allProjects, setAllProjects] = useState<Project[]>([]);
   const [userArea, setUserArea] = useState<AreaDetails | null>(null);
@@ -92,19 +91,18 @@ export function OffScheduleRequestForm() {
   useEffect(() => {
     async function loadInitialData() {
         setIsLoading(true);
-        const [user, areaList, accounts, projects] = await Promise.all([
-            getCurrentUser(),
+        const [areaList, accounts, projects] = await Promise.all([
             getAreas(),
             getAccountingAccounts(),
             getProjects()
         ]);
-        setCurrentUser(user);
+        
         setAreas(areaList);
         setAccountingAccounts(accounts);
         setAllProjects(projects);
         
-        if (user && user.role !== 'admin') {
-            const areaForUser = areaList.find(a => a.managerEmail === user.email);
+        if (currentUser && currentUser.role !== 'admin') {
+            const areaForUser = areaList.find(a => a.managerEmail === currentUser.email);
             if (areaForUser) {
                 setUserArea(areaForUser);
                 setSelectedArea(areaForUser);
@@ -114,11 +112,11 @@ export function OffScheduleRequestForm() {
         // This is a placeholder for supervisor logic. 
         // In a real app, you'd fetch a list of users with a 'manager' or 'supervisor' role.
         // For now, we'll just use the current user as an example.
-        if(user) setSupervisors([user]); 
+        if(currentUser) setSupervisors([currentUser]); 
         setIsLoading(false);
     }
     loadInitialData();
-  }, []);
+  }, [currentUser]);
 
   useEffect(() => {
     if (state?.errors) {

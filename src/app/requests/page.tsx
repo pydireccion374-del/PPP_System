@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 import { RequestList } from '@/components/request-list';
-import { getRequests, getMonthlyHistoricalData } from '@/lib/data';
+import { getRequests, getMonthlyHistoricalData, getCurrentUser } from '@/lib/data';
 import type { BudgetRequest } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { HistoricalChart } from '@/components/historical-chart';
@@ -13,7 +13,11 @@ import { StatusDistributionChart } from '@/components/status-distribution-chart'
 import { Separator } from '@/components/ui/separator';
 
 export default async function RequestsPage() {
-  const allRequests: BudgetRequest[] = await getRequests();
+  const [allRequests, currentUser] = await Promise.all([
+    getRequests(),
+    getCurrentUser()
+  ]);
+
   const requests = allRequests.filter(r => r.status !== 'Archived');
 
   const standardRequests = requests.filter(r => !r.offSchedule);
@@ -169,7 +173,7 @@ export default async function RequestsPage() {
                 <CardDescription>Filtre y ordene todas las solicitudes enviadas dentro de la programación financiera.</CardDescription>
             </CardHeader>
             <CardContent>
-                <RequestList requests={standardRequests} />
+                <RequestList requests={standardRequests} currentUser={currentUser} />
             </CardContent>
         </Card>
         
@@ -180,7 +184,7 @@ export default async function RequestsPage() {
                   <CardDescription>Filtre y ordene todas las solicitudes para proyectos no incluidos en la programación financiera inicial.</CardDescription>
               </CardHeader>
               <CardContent>
-                  <RequestList requests={offScheduleRequests} />
+                  <RequestList requests={offScheduleRequests} currentUser={currentUser} />
               </CardContent>
           </Card>
         )}

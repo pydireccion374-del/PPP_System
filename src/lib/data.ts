@@ -3,38 +3,18 @@ import { collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, query, 
 import { db } from './firebase';
 import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Comment, EditRequestData, Project } from '@/lib/types';
 import { accountingAccounts } from '@/lib/accounting-data';
-import { auth } from './firebase';
-import { onAuthStateChanged } from 'firebase/auth';
-
 
 // This function now resolves with the current Firebase Auth user or null
-export const getCurrentUser = (): Promise<User | null> => {
-    return new Promise((resolve, reject) => {
-        const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-            unsubscribe();
-            if (firebaseUser && firebaseUser.email) {
-                const userDocRef = doc(db, 'users', firebaseUser.email);
-                try {
-                    const userDocSnap = await getDoc(userDocRef);
-                    if (userDocSnap.exists()) {
-                        resolve(userDocSnap.data() as User);
-                    } else {
-                        // User is authenticated but not in our DB.
-                        resolve(null);
-                    }
-                } catch (error) {
-                    console.error("Error fetching user from Firestore:", error);
-                    reject(error);
-                }
-            } else {
-                // No Firebase user is signed in.
-                resolve(null);
-            }
-        }, (error) => {
-             console.error("Auth state change error:", error);
-             reject(error);
-        });
-    });
+export const getCurrentUser = async (): Promise<User> => {
+    // Since login is removed, we return a default admin user.
+    // This ensures that all components and actions that require a user will work.
+    const adminUser: User = {
+        name: 'Eurys Paredes',
+        avatarUrl: 'https://ui-avatars.com/api/?name=Eurys+Paredes&background=0D8ABC&color=fff',
+        email: 'eurys.paredes@cultura.gob.do',
+        role: 'admin'
+    };
+    return Promise.resolve(adminUser);
 };
 
 export const getAreas = async (): Promise<AreaDetails[]> => {
@@ -173,12 +153,6 @@ export const editRequest = async (id: string, requestData: EditRequestData, curr
     }
     
     const originalRequest = convertFirestoreTimestamps(originalRequestSnap.data()) as BudgetRequest;
-    
-    const canEdit = (originalRequest.status === 'Modificación' && originalRequest.requester.email === currentUser.email) || currentUser.role === 'admin';
-    if (!canEdit) {
-      console.error("User does not have permission to edit this request.");
-      return null;
-    }
 
     const newStatus = requestData.status || 'En revisión';
     let commentText = 'Solicitud modificada y reenviada para aprobación.';
