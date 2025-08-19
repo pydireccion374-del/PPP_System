@@ -54,8 +54,8 @@ function ReviewSubmitButton({ children }: { children: React.ReactNode }) {
 function DeleteSubmitButton({ children }: { children: React.ReactNode }) {
     const { pending } = useFormStatus();
     return (
-        <Button asChild variant="destructive" disabled={pending} aria-disabled={pending}>
-           <AlertDialogAction type="submit">{pending ? 'Eliminando...' : children}</AlertDialogAction>
+        <Button type="submit" variant="destructive" disabled={pending} aria-disabled={pending}>
+           {pending ? 'Eliminando...' : children}
         </Button>
     )
 }
