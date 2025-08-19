@@ -1,3 +1,4 @@
+
 import { collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, where } from 'firebase/firestore';
 import { db } from './firebase';
 import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Comment, EditRequestData } from '@/lib/types';
@@ -119,7 +120,7 @@ export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt'
     const currentUser = await getCurrentUser();
 
     const acronym = areaAcronyms[request.area] || 'DPD';
-    const q = query(requestsCollection, where("area", "==", request.area), orderBy('createdAt', 'desc'));
+    const q = query(requestsCollection, where("area", "==", request.area));
     const areaRequestsSnapshot = await getDocs(q);
     
     let newNumericId = 1;
