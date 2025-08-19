@@ -278,6 +278,9 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="area">Área Solicitante</Label>
+              {isAreaSelectionDisabled && selectedArea && (
+                <input type="hidden" name="area" value={selectedArea} />
+              )}
               <Select 
                 name="area" 
                 required 
@@ -632,3 +635,5 @@ export function RequestForm({ request }: { request?: BudgetRequest }) {
     </TooltipProvider>
   );
 }
+
+    

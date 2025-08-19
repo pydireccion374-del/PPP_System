@@ -267,6 +267,9 @@ export function OffScheduleRequestForm() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="area">Área Solicitante</Label>
+              {isAreaSelectionDisabled && selectedArea && (
+                <input type="hidden" name="area" value={selectedArea.name} />
+              )}
               <Select 
                 name="area" 
                 required 
@@ -802,3 +805,5 @@ export function OffScheduleRequestForm() {
     </TooltipProvider>
   );
 }
+
+    
