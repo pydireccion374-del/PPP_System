@@ -38,6 +38,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Skeleton } from './ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { users as allUsersData } from '@/scripts/seed-firestore';
 
 const initialState = {
   errors: {},
@@ -96,17 +97,15 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
    useEffect(() => {
     async function loadInitialData() {
         setIsLoading(true);
-        const [accounts, areaList, projects, users] = await Promise.all([
+        const [accounts, areaList, projects] = await Promise.all([
           getAccountingAccounts(),
           getAreas(),
-          getProjects(),
-          // This is a placeholder, in a real app you might need a dedicated function to get all users
-          import('@/scripts/seed-firestore').then(m => m.users)
+          getProjects()
         ]);
         setAccountingAccounts(accounts);
         setAreas(areaList);
         setAllProjects(projects);
-        setAllUsers(users);
+        setAllUsers(allUsersData);
 
         if (request) {
             const area = areaList.find(a => a.name === request.area);
@@ -355,7 +354,7 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
                 )}
             </div>
 
-            <div>
+            <div className="space-y-2">
                 <Label htmlFor="proyecto">Proyecto (Requerido)</Label>
                 <Select name="proyecto" required onValueChange={handleProjectChange} value={selectedProject?.name || ''}>
                     <SelectTrigger id="proyecto" disabled={!selectedAreaDetails}>
@@ -366,6 +365,22 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
                     </SelectContent>
                 </Select>
                  {state.errors?.proyecto && <p className="text-destructive text-sm mt-1">{state.errors.proyecto as string}</p>}
+                 {selectedAreaDetails && selectedProject && (
+                    <div className="mt-2">
+                    {selectedProject.assignedAmount != null ? (
+                        <div className="p-4 bg-muted rounded-lg col-span-1">
+                            <h4 className="font-semibold text-sm">Información del Proyecto</h4>
+                            <p className="text-sm">Presupuesto Asignado: <span className="font-normal">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount!)}</span></p>
+                            {committedProjectBudget !== null && (
+                            <p className="text-sm">Presupuesto Comprometido: <span className="font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(committedProjectBudget)}</span></p>
+                            )}
+                            {availableProjectBudget !== null && (
+                            <p className="text-sm">Presupuesto Disponible: <span className="font-bold text-green-600">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(availableProjectBudget)}</span></p>
+                            )}
+                        </div>
+                    ) : null}
+                    </div>
+                )}
             </div>
 
 
@@ -383,23 +398,6 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
             </div>
 
           </div>
-          
-            {selectedAreaDetails && selectedProject && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                 {selectedProject.assignedAmount != null && (
-                    <div className="p-4 bg-muted rounded-lg col-span-1">
-                        <h4 className="font-semibold text-sm">Información del Proyecto</h4>
-                        <p className="text-sm">Presupuesto Asignado: <span className="font-normal">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount!)}</span></p>
-                        {committedProjectBudget !== null && (
-                           <p className="text-sm">Presupuesto Comprometido: <span className="font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(committedProjectBudget)}</span></p>
-                        )}
-                         {availableProjectBudget !== null && (
-                           <p className="text-sm">Presupuesto Disponible: <span className="font-bold text-green-600">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(availableProjectBudget)}</span></p>
-                        )}
-                    </div>
-                )}
-              </div>
-            )}
           
           <input type="hidden" name="amount" value={totalAmount} />
           <input type="hidden" name="items" value={JSON.stringify(items)} />
@@ -693,3 +691,4 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
     
 
     
+
