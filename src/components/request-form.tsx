@@ -537,7 +537,7 @@ export function RequestForm({ request, currentUser, areaFromQuery }: { request?:
                                             <CommandGroup>
                                                 {accountingAccounts.map((account) => (
                                                     <CommandItem
-                                                    key={account.name}
+                                                    key={account.id}
                                                     value={account.name}
                                                     onSelect={(currentValue) => {
                                                         handleItemChange('name', currentValue === currentItem.name ? '' : currentValue);
