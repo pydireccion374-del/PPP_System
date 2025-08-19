@@ -120,20 +120,31 @@ export default function LoginPage() {
           router.push('/requests');
       } catch (error: any) {
           // If the user does not exist in Firebase Auth, create it.
-          if (error.code === 'auth/user-not-found') {
+          if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
               try {
-                  const userCredential = await createUserWithEmailAndPassword(auth, adminEmail, adminPassword);
-                  // The seed script handles creating the user in Firestore.
-                  // We just need to make sure the Auth user exists.
+                  await createUserWithEmailAndPassword(auth, adminEmail, adminPassword);
+                  // After creation, try to sign in again. The seed script handles Firestore data.
                   await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
                   router.push('/requests');
               } catch (creationError: any) {
-                  setError('No se pudo crear el usuario administrador de demostración.');
-                  console.error("Admin demo user creation failed:", creationError);
+                  // This can happen if the user exists in Auth but not in the seed, or other issues.
+                  if ((creationError as any).code === 'auth/email-already-in-use') {
+                     // If it's already in use, just try to sign in again.
+                      try {
+                          await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
+                          router.push('/requests');
+                      } catch (finalLoginError) {
+                           setError('No se pudo iniciar sesión como administrador.');
+                           console.error("Admin login failed after attempting to handle creation:", finalLoginError);
+                      }
+                  } else {
+                    setError('No se pudo crear el usuario administrador de demostración.');
+                    console.error("Admin demo user creation failed:", creationError);
+                  }
               }
           } else {
               // Handle other errors like wrong password
-              setError('No se pudo iniciar sesión como administrador. Verifique las credenciales.');
+              setError('No se pudo iniciar sesión como administrador.');
               console.error("Admin login failed:", error);
           }
       } finally {
