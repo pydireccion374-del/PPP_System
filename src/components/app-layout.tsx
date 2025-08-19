@@ -36,7 +36,7 @@ import { Button } from '@/components/ui/button';
 import { ThemeToggle } from './theme-toggle';
 import type { User } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { auth } from '@/lib/firebase';
 
 export function AppLayout({ children, currentUser }: { children: React.ReactNode, currentUser: User | null }) {
@@ -48,6 +48,18 @@ export function AppLayout({ children, currentUser }: { children: React.ReactNode
   const isNewOffScheduleActive = pathname === '/requests/new-off-schedule';
   const isTrashActive = pathname === '/requests/trash';
   
+  useEffect(() => {
+    // Redirect if user is logged in and tries to access /login
+    if (currentUser && pathname.startsWith('/login')) {
+      router.push('/requests');
+    }
+    // Redirect if user is not logged in and tries to access a protected route
+    if (!currentUser && !pathname.startsWith('/login')) {
+      router.push('/login');
+    }
+  }, [currentUser, pathname, router]);
+
+
   const UserMenuSkeleton = () => (
     <div className="flex items-center gap-2">
       <Skeleton className="h-10 w-10 rounded-full" />
@@ -60,7 +72,7 @@ export function AppLayout({ children, currentUser }: { children: React.ReactNode
   };
 
   const UserMenu = () => {
-      if (!currentUser) return null;
+      if (!currentUser) return <UserMenuSkeleton />;
       return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -86,20 +98,14 @@ export function AppLayout({ children, currentUser }: { children: React.ReactNode
       )
   }
   
-  if (pathname.startsWith('/login') && currentUser) {
-      router.push('/requests');
-      return <div className="flex h-screen w-screen items-center justify-center"><p>Redirigiendo...</p></div>;
-  }
-
-  if (!pathname.startsWith('/login') && !currentUser) {
-      if (typeof window !== 'undefined') {
-        router.push('/login');
-      }
-      return <div className="flex h-screen w-screen items-center justify-center"><p>Redirigiendo...</p></div>;
-  }
-  
+  // If we are on the login page, just render the children without the main layout
   if (pathname.startsWith('/login')) {
     return <>{children}</>;
+  }
+  
+  // While redirecting or if user status is not determined for protected routes, show a loader
+  if (!currentUser && !pathname.startsWith('/login')) {
+    return <div className="flex h-screen w-screen items-center justify-center"><p>Cargando...</p></div>;
   }
 
   return (
@@ -171,7 +177,7 @@ export function AppLayout({ children, currentUser }: { children: React.ReactNode
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            {currentUser ? <UserMenu /> : <UserMenuSkeleton />}
+            <UserMenu />
           </div>
         </header>
         <main className="flex-1 p-4 sm:p-6">{children}</main>
