@@ -21,11 +21,14 @@ export default async function AreaDashboardPage({ params }: { params: { areaName
   }
 
   const [allRequests, currentUser] = await Promise.all([
-    getRequests(decodedAreaName),
+    getRequests(), // Get all requests
     getCurrentUser()
   ]);
 
-  const requests = allRequests.filter(r => r.status !== 'Archived');
+  // Filter requests for the specific area in the component
+  const requestsForArea = allRequests.filter(r => r.area === decodedAreaName);
+  const requests = requestsForArea.filter(r => r.status !== 'Archived');
+
 
   const standardRequests = requests.filter(r => !r.offSchedule);
   const offScheduleRequests = requests.filter(r => r.offSchedule);

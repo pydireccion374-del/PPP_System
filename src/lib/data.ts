@@ -76,18 +76,20 @@ const convertFirestoreTimestamps = (data: any) => {
 }
 
 export const getRequests = async (areaName?: string): Promise<BudgetRequest[]> => {
-    let q;
-    if (areaName) {
-        q = query(requestsCollection, where('area', '==', areaName), orderBy('createdAt', 'desc'));
-    } else {
-        q = query(requestsCollection, orderBy('createdAt', 'desc'));
-    }
+    const q = query(requestsCollection, orderBy('createdAt', 'desc'));
     const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => {
+    
+    let requests = snapshot.docs.map(doc => {
         const data = doc.data();
         const convertedData = convertFirestoreTimestamps(data);
         return { id: doc.id, ...convertedData } as BudgetRequest;
     });
+
+    if (areaName) {
+        requests = requests.filter(req => req.area === areaName);
+    }
+    
+    return requests;
 };
 
 
