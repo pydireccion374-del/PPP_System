@@ -7,16 +7,16 @@ export default async function EditRequestPage({ params }: { params: { id: string
   const request = await getRequestById(params.id);
   const currentUser = await getCurrentUser();
 
-  if (!request || !currentUser) {
+  if (!request) {
     notFound();
   }
 
-  // Allow editing if:
-  // 1. The status is 'Modificación' and the current user is the requester.
-  // 2. The current user is an admin.
-  const canEdit =
-    (request.status === 'Modificación' && request.requester.email === currentUser.email) ||
-    currentUser.role === 'admin';
+  // An admin can always edit.
+  // A user can edit only if the request status is 'Modificación'.
+  const canEdit = currentUser && (
+    currentUser.role === 'admin' ||
+    (request.status === 'Modificación' && request.requester.email === currentUser.email)
+  );
 
   if (!canEdit) {
       // Instead of 404, maybe redirect to request page with an error message?
