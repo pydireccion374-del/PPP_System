@@ -39,6 +39,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { Skeleton } from './ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { users as allUsersData } from '@/scripts/seed-firestore';
+import { useSearchParams } from 'next/navigation';
 
 const initialState = {
   errors: {},
@@ -54,6 +55,9 @@ const initialBudgetItem: BudgetItem = { accountId: '', name: '', detail: '', qua
 
 
 export function RequestForm({ request, currentUser }: { request?: BudgetRequest, currentUser: User | null }) {
+  const searchParams = useSearchParams();
+  const areaFromQuery = searchParams.get('area');
+
   const isEditing = !!request;
   const formAction = isEditing ? updateRequest : createRequest;
   const [state, dispatchFormAction] = useActionState(formAction, initialState);
@@ -110,6 +114,9 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
         if (request) {
             const area = areaList.find(a => a.name === request.area);
             setSelectedAreaDetails(area || null);
+        } else if (areaFromQuery) {
+            const area = areaList.find(a => a.name === areaFromQuery);
+            setSelectedAreaDetails(area || null);
         } else if (currentUser && currentUser.role !== 'admin') {
             const areaForUser = areaList.find(a => a.managerEmail === currentUser.email);
             if (areaForUser) {
@@ -120,7 +127,7 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
         setIsLoading(false);
     }
     loadInitialData();
-  }, [currentUser, request]);
+  }, [currentUser, request, areaFromQuery]);
 
   useEffect(() => {
     if (selectedAreaDetails) {
@@ -274,7 +281,7 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
     </div>
   ) : 'Añadir Rubro';
 
-  const isAreaSelectionDisabled = currentUser?.role !== 'admin' && !!userArea;
+  const isAreaSelectionDisabled = (currentUser?.role !== 'admin' && !!userArea) || !!areaFromQuery;
 
   if (isLoading) {
     return (
@@ -327,7 +334,7 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
                     setSelectedAreaDetails(area || null);
                     setSelectedProject(null);
                 }} 
-                value={selectedAreaDetails?.name}
+                value={selectedAreaDetails?.name || ''}
                 disabled={isAreaSelectionDisabled}
               >
                 <SelectTrigger id="area">
@@ -372,10 +379,10 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
                             <h4 className="font-semibold text-sm">Información del Proyecto</h4>
                             <p className="text-sm">Presupuesto Asignado: <span className="font-normal">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(selectedProject.assignedAmount!)}</span></p>
                             {committedProjectBudget !== null && (
-                            <p className="text-sm">Presupuesto Comprometido: <span className={cn('font-bold', committedProjectBudget > 0 && 'text-yellow-600')}>{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(committedProjectBudget)}</span></p>
+                             <p className="text-sm">Presupuesto Comprometido: <span className={cn('font-bold', committedProjectBudget > 0 && 'text-yellow-600')}>{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(committedProjectBudget)}</span></p>
                             )}
                             {availableProjectBudget !== null && (
-                            <p className="text-sm">Presupuesto Disponible: <span className={cn('font-bold', availableProjectBudget > 0 ? 'text-green-600' : 'text-destructive')}>{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(availableProjectBudget)}</span></p>
+                             <p className="text-sm">Presupuesto Disponible: <span className={cn('font-bold', availableProjectBudget > 0 ? 'text-green-600' : 'text-destructive')}>{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(availableProjectBudget)}</span></p>
                             )}
                         </div>
                     ) : null}
@@ -691,3 +698,4 @@ export function RequestForm({ request, currentUser }: { request?: BudgetRequest,
     
 
     
+

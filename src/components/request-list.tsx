@@ -30,6 +30,7 @@ import { format } from 'date-fns';
 import { Input } from './ui/input';
 import { PrintRequestButton } from './print-request-button';
 import { Skeleton } from './ui/skeleton';
+import { useDebouncedCallback } from 'use-debounce';
 
 interface RequestListProps {
   requests: BudgetRequest[];
@@ -63,55 +64,42 @@ export function RequestList({ requests, currentUser, disableStatusFilter = false
   const order = searchParams.get('order') || 'desc';
   const currentPage = Number(searchParams.get('page')) || 1;
 
+  const createQueryString = React.useCallback(
+    (paramsToUpdate: Record<string, string>) => {
+      const current = new URLSearchParams(Array.from(searchParams.entries()));
+      Object.entries(paramsToUpdate).forEach(([name, value]) => {
+        if (value === 'all' || !value) {
+          current.delete(name);
+        } else {
+          current.set(name, value);
+        }
+      });
+      return current.toString();
+    },
+    [searchParams]
+  );
+  
   const handleFilterChange = (type: 'status' | 'area', value: string) => {
-    const current = new URLSearchParams(Array.from(searchParams.entries()));
-    if (value === 'all') {
-      current.delete(type);
-    } else {
-      current.set(type, value);
-    }
-    current.set('page', '1'); // Reset to first page on filter change
-    const search = current.toString();
-    const query = search ? `?${search}` : '';
-    router.push(`${pathname}${query}`, { scroll: false });
+    const queryString = createQueryString({ [type]: value, page: '1' });
+    router.push(`${pathname}?${queryString}`, { scroll: false });
   };
   
-  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const current = new URLSearchParams(Array.from(searchParams.entries()));
-    const value = event.target.value;
-    if (value) {
-        current.set('q', value);
-    } else {
-        current.delete('q');
-    }
-    current.set('page', '1');
-    const search = current.toString();
-    const query = search ? `?${search}` : '';
-    router.push(`${pathname}${query}`, { scroll: false });
-  };
+  const handleDebouncedSearch = useDebouncedCallback((value: string) => {
+    const queryString = createQueryString({ q: value, page: '1' });
+    router.push(`${pathname}?${queryString}`, { scroll: false });
+  }, 300);
 
   const handleSort = (column: string) => {
-    const current = new URLSearchParams(Array.from(searchParams.entries()));
-    const currentSort = current.get('sort');
-    const currentOrder = current.get('order');
-
-    if (currentSort === column && currentOrder === 'asc') {
-      current.set('order', 'desc');
-    } else {
-      current.set('sort', column);
-      current.set('order', 'asc');
-    }
-     const search = current.toString();
-    const query = search ? `?${search}` : '';
-    router.push(`${pathname}${query}`, { scroll: false });
+    const currentSort = searchParams.get('sort');
+    const currentOrder = searchParams.get('order');
+    const newOrder = (currentSort === column && currentOrder === 'asc') ? 'desc' : 'asc';
+    const queryString = createQueryString({ sort: column, order: newOrder });
+    router.push(`${pathname}?${queryString}`, { scroll: false });
   }
 
   const handlePageChange = (page: number) => {
-    const current = new URLSearchParams(Array.from(searchParams.entries()));
-    current.set('page', String(page));
-    const search = current.toString();
-    const query = search ? `?${search}` : '';
-    router.push(`${pathname}${query}`, { scroll: false });
+    const queryString = createQueryString({ page: String(page) });
+    router.push(`${pathname}?${queryString}`, { scroll: false });
   };
 
 
@@ -296,8 +284,8 @@ export function RequestList({ requests, currentUser, disableStatusFilter = false
                         id="search-filter"
                         type="search"
                         placeholder="Buscar por ID, proyecto, área, gestor..."
-                        value={searchQuery}
-                        onChange={handleSearchChange}
+                        defaultValue={searchQuery}
+                        onChange={(e) => handleDebouncedSearch(e.target.value)}
                         className="pl-9 h-9"
                     />
                 </div>

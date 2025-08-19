@@ -20,6 +20,7 @@ import {
   PlusCircle,
   Trash2,
   CalendarOff,
+  Users,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
@@ -30,6 +31,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/t
 import { useEffect, useState } from 'react';
 import type { User } from '@/lib/types';
 import { getCurrentUser } from '@/lib/data';
+import { AreaManagerView } from './area-manager-view';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -123,6 +125,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b bg-background/95 px-4 backdrop-blur-sm sm:h-16 sm:px-6">
             <SidebarTrigger />
             <div className="flex items-center gap-2">
+                <AreaManagerView />
                 <ThemeToggle />
                 {currentUser && (
                     <TooltipProvider>
