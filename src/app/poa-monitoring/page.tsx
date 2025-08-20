@@ -19,10 +19,10 @@ import Link from 'next/link';
 type MonitoringDataState = Record<string, PoaMonitoringData['quarters']>;
 
 const q1Data: Record<string, Partial<QuarterlyData>> = {
-    'Programa de fortalecimiento a la Transparencia y Acceso a la Información/Actualización del Portal de Transparencia': { programmed: 0.25, executed: 0.25, status: 'Completado' },
-    'Programa de fortalecimiento a la Transparencia y Acceso a la Información/Generación de reporte de gestión de información': { programmed: 1, executed: 1, status: 'Completado' },
-    'Programa de fortalecimiento a la Transparencia y Acceso a la Información/Gestión de solicitudes SAIP': { programmed: 0.25, executed: 0.25, status: 'Completado' },
-    'Programa de fortalecimiento a la Transparencia y Acceso a la Información/Transparencia en Procedimientos de compras': { programmed: 0.25, executed: 0, status: 'Planificado' },
+    'Programa de fortalecimiento a la Transparencia y Acceso a la Información/Generación de reporte de gestión de información': { programmed: 0.15, executed: 0.15, status: 'Completado' },
+    'Programa de fortalecimiento a la Transparencia y Acceso a la Información/Transparencia en Procedimientos de compras': { programmed: 0.2375, executed: 0.25, status: 'Completado' },
+    'Programa de fortalecimiento a la Transparencia y Acceso a la Información/Gestión de solicitudes SAIP': { programmed: 0.2425, executed: 0.24, status: 'Completado' },
+    'Programa de fortalecimiento a la Transparencia y Acceso a la Información/Actualización del Portal de Transparencia': { programmed: 0.245, executed: 0.25, status: 'Completado' },
 };
 
 export default function PoaMonitoringPage() {
@@ -418,6 +418,12 @@ export default function PoaMonitoringPage() {
                         onChange={(e) => handleDebouncedSearch(e.target.value)}
                     />
                 </div>
+                 {filtersAreActive && (
+                    <Button variant="ghost" onClick={() => { setAreaFilter('all'); setSearchQuery(''); (document.querySelector('input[type="search"]') as HTMLInputElement).value = ''; }}>
+                        <FilterX className="mr-2 h-4 w-4" />
+                        Borrar Filtros
+                    </Button>
+                )}
             </div>
 
 
@@ -428,14 +434,7 @@ export default function PoaMonitoringPage() {
                             <CardTitle>Detalles del Monitoreo</CardTitle>
                             <CardDescription>Más detalles y gráficos sobre el progreso del POA.</CardDescription>
                         </div>
-                        {filtersAreActive && (
-                            <Button asChild variant="outline" size="sm" onClick={() => { setAreaFilter('all'); setSearchQuery(''); (document.querySelector('input[type="search"]') as HTMLInputElement).value = ''; }}>
-                                <Link href="/poa-monitoring" scroll={false}>
-                                    <FilterX className="mr-2 h-4 w-4" />
-                                    Borrar Filtros
-                                </Link>
-                            </Button>
-                        )}
+                       
                     </div>
                 </CardHeader>
                 <CardContent>
