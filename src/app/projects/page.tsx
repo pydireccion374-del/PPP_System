@@ -141,7 +141,7 @@ export default function ProjectsPage() {
                                     <Fragment key={project.id}>
                                         <TableRow>
                                             <TableCell>
-                                                {project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A') && (
+                                                {project.subProducts && project.subProducts.length > 0 && (
                                                     <Button variant="ghost" size="icon" onClick={() => toggleProjectExpansion(project.id)}>
                                                         {expandedProjects[project.id] ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                                                     </Button>
@@ -159,7 +159,7 @@ export default function ProjectsPage() {
                                                 <EditProjectForm project={project} areas={allAreas} />
                                             </TableCell>
                                         </TableRow>
-                                        {expandedProjects[project.id] && project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A') && (
+                                        {expandedProjects[project.id] && project.subProducts && project.subProducts.length > 0 && (
                                             <TableRow>
                                                 <TableCell colSpan={5} className="p-0">
                                                     <div className="p-4 bg-muted/50">
