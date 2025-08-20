@@ -78,7 +78,7 @@ async function seedDatabase() {
   const areasCollection = collection(db, 'areas');
   areas.forEach(area => {
     const areaId = slugify(area.name);
-    const areaRef = doc(areasCollection, areaId);
+    const areaRef = doc(areasCollection, areaId); // Use slug as document ID
     batch.set(areaRef, area);
   });
   console.log(`${areas.length} areas prepared for batch.`);
