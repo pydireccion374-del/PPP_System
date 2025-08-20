@@ -1,0 +1,194 @@
+Producto	Subproducto	Unidad de Medida	Meta Anual
+Accesibilidad Física de la Sede Central	1ra Fase para Accesibilidad Física de la Sede Central	Porcentaje de las mejoras de accesibilidad física realizadas en la Sede Central	0.5
+Actividades artística, culturales,  musicales y educativas, para los dominicanas y dominicanos residente en el exterior	Programacion de Acitividades Oficina Boston	Registros de estudiantes inscritos	20
+Actividades artística, culturales,  musicales y educativas, para los dominicanas y dominicanos residente en el exterior	Programacion de Acitividades Oficina N.Y.	Cantidad de cursos impartidos	5
+Actividades artística, culturales,  musicales y educativas, para los dominicanas y dominicanos residente en el exterior	Programacion de Acitividades Oficina NJ	Cantidad de profesores contratados	5
+Actividades Culturales Plaza de la Cultura	Cursos talleres y actividades recreativas	Cantidad de público participante	3100
+Actualización del portal virtual del patrimonio cultural dominicano, declarado y declarable	N/A	Cantidad de textos revisados y actualizados	16
+Análisis de la recaudación de ITBIS e IRS por parte del Estado dominicano en el rubro de las industrias culturales	N/A	Cantidad de informes	1
+Apertura de extensiones en Puerto Rico, Miami y Madrid	Calendarios de programas académicos,  programa culturales y programas comunitarios para los dominicanos y dominicanas radicados en esos condados	Número de aperturadas realizadas	3
+Apertura de un nuevo Taller de Dibujo Artesanal	N/A	Cantidad de talleres realizados	1
+Armonía y valores (Taller La Décima en mi Barrio)	Talleres de escritura creativa	Cantidad de público participante	300
+Aulas de Cultura y Ciudadanía	El Folklore en las escuelas	Cantidad de público participante	250
+Aulas de Cultura y Ciudadanía	Recreacion de juegos infantiles tradicionales en escuelas	Cantidad de público participante	
+Aulas de Cultura y Ciudadanía	Taller de escritura: guión de Cine	Cantidad de público participante	
+Autodiágnostico CAF y Plan de Mejora Modelo CAF 2025	N/A	Cantidad de informes de autodiagnostico CAF realizado	1
+Autodiágnostico CAF y Plan de Mejora Modelo CAF 2025	N/A	Porcentaje de plan de mejora institucional 2025 elaborado	1
+Bazares Temáticos Artesanales	N/A	Cantidad de mercados artesanales temáticfos realizados	3
+Calle Cultura	Activaciones artísticas y culturales itinerantes en espacios públicos	Número de jornadas realizadas	3
+Capacitación de Guías Locales para la difusión y promoción de la Guía de los Primeros Ingenios de América	Guías locales	Numeros de participantes	15
+Celebración de actividades conmemorativas en el Panteón de la Patria	N/A	Cantidad de actividades realizadas	12
+Celebración de la Semana de Calidad	N/A	Número de talleres realizados	3
+Celebración del congreso internacional por una cultura de integridad	Celebración del congreso internacional por una cultura de integridad: Gestión de conflicto de conflicto de interés	Número de personas participantes	1
+Celebración del congreso internacional por una cultura de integridad	Celebración del Pre-Congreso internacional por una cultura de integridad: Gestión de conflicto de conflicto de interés	Número de personas participantes	1
+Celebración del Día Mundial del Libro (23 de abril)	N/A	Cantidad de participantes	50
+Celebración del Día Nacional del Larimar	Actividad Celebración del Día Nacional del Larimar	Número de eventos realizados	1
+Celebración del Día Nacional del Larimar	Curso taller sobre diseño y técnicas del larimar	Cantidad de participantes	40
+Celebraciones para la valorización transmisión y promoción del Patrimonio Cultural Inmaterial Dominicano	N/A	Números de proyectos ejecutados	2
+Censo Nacional de Animadores Socioculturales	Base de datos sobre animadores socioculturales	Porcentaje de levantamiento del censo	1
+Ciclo de cine dominicano	Exhibicion de producciones de cine dominicano	Número de personas participantes	100
+Ciclo folklorico dominicano en el exterior	Actividades sobre el patrimonio cultural dominicano	Número de personas participantes	100
+Circuito Artesanal	N/A	Cantidad de participantes	300
+Compras Verdes	Creación de procedimientos	Cantidad de procesos lanzados	5
+Congreso Nacional de Animación Sociocultural "Rafael Ernesto Rosario"	Conferencias exposiciones talleres visitas a comunidades y actividades artisticas	Cantidad de público participante	80
+Congreso Nacional de Talleres y Grupos Literarios	Conferencias y talleres literarios	Cantidad de participantes e invitados	150
+Conservación del inmueble y muebles del Panteón de la Patria	N/A	Cantidad de bienes conservados	1
+Conservación y rescate de la Alcantarilla de Ovando, Ciudad Colonial. ETAPA 1 y ETAPA 2	Ejecutar el desescombrado y apuntalamiento de madera provisional de la Alcantarilla de Ovando. Etapa 1 & Etapa 2 incluye la restauración y reforzamiento)	Número de tramos a intervenir	2
+Contrapartida campaña por la Integridad de DIGEIG	N/A	Cantidad de socializaciones realizadas	12
+Conversatorio y Exposición Artistica “Nuestro Patrimonio Material e Inmaterial”	N/A	Cantidad de participantes	100
+Conversatorio: "Raíces Vivas: La Importancia del Patrimonio Cultural en la Educación" patrimonio cultural inmaterial	N/A	Cantidad de participantes	150
+Creación de acciones enfocada al fortalecimiento de la División de Igualdad de Género	Creación de política y procedimiento        Identificación de la Brecha de Género	Políticas y procedimientos realizados	2
+Creación de acciones enfocada al fortalecimiento de la División de Igualdad de Género	Formación y capacitaciones	Cantidad de personas capacitadas	50
+Creación de acciones enfocada al fortalecimiento de la División de Igualdad de Género	Sensibilización y concientización	Cantidad de personas sensibilizadas y concientizadas	50
+Creación de acuerdos y ejecución de los monitoreos y evaluaciones MINC 2025	N/A	Porcentaje de implementación y entrega de acuerdos	0.9
+Creación del Centro de Documentación MINC	1era fase para la creación del Centro de Documentación de la Sede Central	Porcentaje de construcción	0.7
+Creación del sistema de monitoreo y seguimiento de planes programas y proyectos	Desarrollo e implementación de un Dashboard de seguimiento	Porcentaje de elaboración del dashboard	1
+Creación del sistema de monitoreo y seguimiento de planes programas y proyectos	Elaboración de informes de seguimiento y monitoreo de planes	Cantidad de informes elaborados	8
+Creación del sistema de monitoreo y seguimiento de planes programas y proyectos	Formación y asesorías sobre planificación	Cantidad de formaciones y asesorías realizadas	2
+Crear campaña institucional de sensibilización y promoción transversal de los valores  institucionales por una cultura de integridad	N/A	Cantidad de socializaciones realizadas	12
+Crear página web para la iniciativa "El poder de las buenas palabras"	N/A	Porcentaje de implementación página web	0.5
+Crear programa interno de formación para la integridad	Evaluacion a la Implementación del modelo de gestión de riesgos conductual	Informe realizado.	2
+Crear programa interno de formación para la integridad	Lanzamiento de la politica de conflicto de interes	Número de politicas realizadas	1
+Crear programa interno de formación para la integridad	Lanzamiento del buzon fisico de denuncia ciudadana	Número de lanzamiento realizado	1
+Crear programa interno de formación para la integridad	Socializacion permanente de la politica de conflicto de interes	Cantidad de socializaciones realizadas	3
+Crear programa interno de formación para la integridad	Socializacion sobre evaluación, valoración y priorización del riesgo	Cantidad de socializaciones realizadas	3
+Crear programa interno de formación para la integridad	Socializacion sobre Identificación de riesgos de corrupción	Cantidad de socializaciones realizadas	3
+Crear programa interno de formación para la integridad	Socializacion sobre Planeación de gestión de riesgos de corrupción	Cantidad de socializaciones realizadas	3
+Crear programa interno de formación para la integridad	Socializacion sobre seguimiento y monitoreo de riesgos de corrupción	Cantidad de socializaciones realizadas	3
+Crear programa interno de formación para la integridad	Socializacion sobre tratamiento de riesgos de corrupción	Cantidad de socializaciones realizadas	3
+Crear programa interno de formación para la integridad	Taller de induccion para la implementacion de la politica de conflicto de interes	Cantidad de socializaciones realizadas	2
+Crear programa interno de formación para la integridad	Taller de induccion para la implementacion de la resolucion que regula el buzon fisico de denuncias ciudadana gestionado por la CIGCN y OIG	Cantidad de socializaciones realizadas	1
+Crear programa interno de formación para la integridad	Taller de induccion para la implementacion del Código de Integridad y Conducta	Cantidad de socializaciones realizadas	1
+Cultura y Patrimonio Cultural fortalecidos en el Calendario Escolar del MINERD 2025-2026	N/A	Cantidad de efemérides, conmemoraciones, actividades y eventos culturales propuestos	1
+Desarrollar acto de lectura y firma del compromiso por la integridad de la máxima autoridad ante todos los servidores públicos de la institución	N/A	Acto de lectura y firma del compromiso realizado.	1
+Desfile Nacional de Carnaval	N/A	Cantidad de perticipantes (Carnavaleros asociaciones de carnaval agrupacioes publico en general)	10000
+Detección, planificación y ejecución del Plan Anual de Capacitacion (PAC) MINC 2025	N/A	Porcentaje de ejecución del plan	0.8
+Día Mundial del Folklore	Conferencias sobre el día mundial del Folklore	Cantidad de público participante	70
+Día Mundial del Folklore	Exaltación a la Galería In Memoriam de Folkloristas	Cantidad de público participante	30
+Dia Nacional del Merengue	Exaltación a la Galería del Merengue	Cantidad de público participante	140
+Diagnóstico legal sobre la factibilidad de crear un registro de permiso o licencia previo a dar apertura a escuelas culturales de capital privado o sector privado	Analizar la factibilidad de regular las instalaciones de escuelas culturales privadas para garantizar que las distintas disciplinas sean impartidas de manera correcta y bajo estándares de calidad en beneficio de la enseñanza cultural	Número de documentos elaborados	1
+Diseño y presupuesto de la remodelación Auditorio Enriquillo (Auditorio SEDE Central)	1era fase de la habilitación del Auditorio	Porcentaje de diseño y presupuesto completado	1
+Edición del libro 50 aniversario Panteón de la Patria	N/A	Cantidad de libros publicados	1
+Ejecutar el Campamento de Verano para los hijos (as) de los servidores públicos	N/A	Cantidad de campamentos organizados	1
+Encuentro Nacional de Folkloristas	Conferencias y talleres	Cantidad de público participante	100
+Encuesta de Satisfacción Ciudadana 2025	N/A	Número de informe de Encuesta de Satisfacción Ciudadana 2025	1
+Escuela de formación en recreación animación y gestión sociocultural	Cursos cortos de formación permanente	Creación de la escuela de formación	1
+Exhibición de bienes culturales arqueológicos en sitios no tradicionales (plazas aeropuertos e instituciones públicas)	N/A	Número de exhibiciones realizadas	2
+Exposiciones de arte	N/A	Número de personas asistentes	100
+Feria de Emprendimiento Cultural	Conversatorios, Talleres, Conferencias	Número de asistentes	50
+Feria de Emprendimiento Cultural	Exposición de proyectos culturales	Artistas participantes	30
+Feria de Emprendimiento Cultural	Ronda de negocios	Participantes	10
+Feria Nacional de Artesanía FENART	N/A	Cantidad de artesanos beneficiados	60
+Feria Nacional de Artesanía FENART	N/A	Cantidad de visitantes	2000
+Festival / Feria del Libro Dominicano en el Exterior	Desarrollar actividades de promocion del libro y la lectura en centros educativos, universidades, centros y organizaciones culturales a nivel internacional	Listado de los libros editados y publicados	5
+Festival de Música Urbana; Letras Limpias	Casting talleres y presentación	Cantidad de público participante	300
+Festival Internacional de Teatro 2025, para los domincanos y dominicana residente en el exterior	Las presentaciones teatrales	Cantidad de personas que asisten a las diferentes funciones  a presentarse	100
+Fomento y desarrollo de campaña digital para promover y posicionar la inicitaiva "El poder de las buenas palabras"	Contratación de personal para la conformación de un equipo para proyectos estratégicos	Número de campañas realizadas	1
+Fondo para la formación y difusión artistica	Aumento de matricula N/N/A en el sistema de educación artística no formal	Cantidad de estudiantes capacitados	1800
+Fondo para la formación y difusión artistica	Formalización de escuelas educacion artistica no formal	Cantidad de docentes y coordinadores  contratados	74
+Fondo para la formación y difusión artistica	Provincias donde se ejecuta el programa de educacion artistica no formal	Cantidad de escuelas educacion artistica instaladas	6
+Fondo para la formación y difusión artistica	Provincias donde se ejecuta el programa de educacion artistica no formal	Cantidad de provincias impactadas con el programa	1
+Fortalecer las herramientas de planificación procesos políticas y procedimientos de la Dirección de Revisión y Fiscalización	Marco metodológico para el control interno	Porcentaje del marco metodológico elaborado	1
+Fortalecimiento de capacidades salvaguardia conservación y difusión del patrimonio cultural dominicano	N/A	Cantidad de actividades realizadas	8
+Fortalecimiento del Sistema Curricular de CENADARTE	Adecuación de los certificados de los talleres	Cantidad de certificados adecuados	1
+Fortalecimiento del Sistema Curricular de CENADARTE	Creación de folletos de apoyo pedagógico	Cantidad de folletos pedagógicos elaborados	9
+Galería de Directores	N/A	Cantidad de cuadros	9
+Habilitación de espacios para el centro nacional de conservación de obras de arte y documentos (cenacod) - segunda etapa. (trabajos de climatización, eléctricos y data)	N/A	Porcentaje de terminación de la segunda etapa	1
+Identificación de varias Dependencias	1ra Fase para Identificación de varias Dependencias	Cantidad de Dependencias con logos instalados	20
+Identificación georeferenciada del primer grupo de Patrimonio material e inmaterial declarado y por declarar Visita a provincias fotografía estado actual y evaluación técnica	Mapa georeferenciado con la identificación área y fotografía actualizadas del Patrimonio Cultural Nacional	Cantidad de bienes a intervenir -fase 1-	60
+Implementación de Sistema de Gestión Documental (DMS) para Optimización de Flujos de Trabajo	N/A	Porcentaje de implementación	1
+Incorporar pruebas psicometricas en el proceso de reclutamiento del personal en el MINC 2025	N/A	Número de pruebas aplicadas	50
+Instalación y eventos conexos de 3 exposiciones de artistas visuales nacionales y extranjero	N/A	Cantidad de exposiciones y eventos conexos realizados	3
+Intercambio cultural y técnico	Programa de movilidad cultural	Porcentaje de programas Implementados	1
+Intervenciones Comunitarias / Arte Público	Asalto Cultural al Barrio	Cantidad de público participante	300
+Intervenciones Comunitarias / Arte Público	Enseñanza de artes escenicas con sectores vulnerables	Cantidad de público participante	
+Intervenciones Comunitarias / Arte Público	Juntos Hacemos Cultura	Cantidad de público participante	
+Inventarios, registros y católogos de bienes culturales inmuebles Centro Histórico de Montecristi	N/A	Número de bienes culturales inmuebles registrados y protegidos	190
+Investigación sobre el desarrollo de la cultura dominicana en la diáspora	N/A	Número de investigaciones realizadas	1
+Investigaciones sobre bienes de procedencia subacuática mediante préstamos para su conservación investigación y puesta en valor	N/A	Número de investigaciones realizadas	1
+Jornada de salud	N/A	Número de jornadas realizadas	1
+Mercadillos Artesanales Fronterizos	N/A	Cantidad de mercadillos artesanales realizados	2
+Mesa de las Tradiciones	Festival Región Sur: Mesa de Las Tradiciones	Cantidad de participantes, comunidades integradas, expertos involucrados	250
+Mesa de las Tradiciones	Levantamiento y actualizacion del inventario de tradiciones	Número de actualizaciones realizadas	4
+Modernización y Optimización de la división de transportación	Creación de procedimientos	Porcentaje de implementación	1
+Mural del Panteón de la Patria restaurado y puesto en valor	N/A	Porcentaje de restauración	0.5
+Museos subacuáticos	N/A	Cantidad de museos subacuáticos creados	1
+Ofertas culturales internacionales	Ofertas país presentadas; Catálogo de ofertas culturales	Porcentaje de ofertas realizadas	1
+Ofrecer transporte ida y vuelta a todo el personal de la institución hacia la linea de Transfer del Metro Santo Domingo	N/A	Cantidad de servidores beneficiados	60
+Organizar Concursos Públicos	N/A	Cantidad de concursos realizados	2
+Panel "Historia y Valor del Folklore"	N/A	Cantidad de participantes	80
+Patrimonio cultural inmaterial afrodescendiente inventariado	N/A	Cantidad de manifestaciones registradas	30
+Plan de acceso a seguro complementario a todos los empleados de la institución	N/A	Porcentaje de empleados con acceso a seguro complementario	0.6
+Plan de acceso a seguro de vida para los servidores públicos	N/A	Porcentaje de cobertura	0.8
+Plan de revisión y modificación de la Escala Salarial del Ministerio de Cultura	Escala Salarial revisada y modificada	Resolución que modifica la escala salarial aprobada	1
+Plan de revisión y modificación de la Estructura Organizativa de las áreas sustantivas del Ministerio de Cultura	Estructura Organizativa revisada y modificada	Resolución que modifica la estructura organizativa aprobada	1
+Plan Frontera – Patrimonio, Identidad, Arte y Cultura	Solución de problemas culturales a corto plazo (Fase 1)	Número de acciones pilotos	7
+Plan Frontera – Patrimonio, Identidad, Arte y Cultura	Talleres y elaboración del plan participativo	Cantidad de planes formulados	1
+Plan Frontera – Patrimonio, Identidad, Arte y Cultura	Talleres y elaboración del plan participativo	Número de visitas territoriales	21
+Premio Anual de Artesanía	Premio Anual de Artesanía 2024	Cantidad de artistas premiados	8
+Premio Anual de Artesanía	Premio Anual de Artesanía 2025	Cantidad de artistas premiados	8
+Premio Anual de Historia José Gabriel García	N/A	Cantidad de personas premiadas	5
+Premio Anual de Música	N/A	Cantidad de personas premiadas	5
+Premio Anual en Investigación Cultural	N/A	Cantidad de premios entregados	3
+Premio Internacional Pedro Henríquez Ureña	N/A	Cantidad de personas premiadas	1
+Premio Joven de Literatura	N/A	Cantidad de jóvenes premiados	4
+Premio Nacional de las Artes Escénicas	N/A	Cantidad de personas premiadas	1
+Premio Nacional de las Artes Visuales	N/A	Cantidad de personas premiadas	1
+Premios Anuales de Literatura	N/A	Cantidad de prersonas premiadas	20
+Premios Anuales del Carnaval Dominicano	Premio Anual del Desfile Nacional del Carnaval	Cantidad de participantes - cantidad de prersonas premiadas	38
+Premios Anuales del Carnaval Dominicano	Premio Anual Luis Dias de Música	Cantidad de participantes - cantidad de prersonas premiadas	3
+Premios Anuales del Carnaval Dominicano	Premio Felipe Abreu al mérito del Carnaval Dominicano	Cantidad de prersonas premiadas	1
+Premios Bienales Artes Visuales	N/A	Cantidad de personas premiadas	5
+Presentación del Museo Vivo del Mar (MVM) del Capitán Kidd y del Área Marina Protegida MAR como Sitios de Buenas Prácticas	Presentacion como sitio de buenas practicas MVM Capitan Kid y MAR	Número de documentos a elaborar varios	1
+Presentación del Museo Vivo del Mar (MVM) del Capitán Kidd y del Área Marina Protegida MAR como Sitios de Buenas Prácticas	Presentación del MVM del Capitán Kidd como ejemplo de buenas prácticas	Número de documentos elaborados	1
+Procedimiento interno ante negación de acceso a instalaciones actividades y eventos culturales	Lineamientos generales en cumplimiento de la Ley núm 34-23 y Decreto núm 403-24	Número de documentos elaborados	1
+Procesos institucionales documentados y formalizados	N/A	Porcentaje de solicitudes atendidas  de las Ministerio de Cultura	1
+Programa "Sembrando Artesanía"	N/A	Número de personas beneficiadas/capacitadas	150
+Programa de Fomento al Emprendimiento Cultural	N/A	Emprendedores impactados	200
+Programa de Formación en Técnicas Literarias	Entrenamiento pregrabado en Formación de Técnicas Literarias en distintos géneros	Cantidad de grabaciones realizadas	6
+Programa de Formación en Técnicas Literarias	Taller “Entrenamiento en técnicas de Lectura Eficiente”	Cantidad de participantes	60
+Programa de Formación en Técnicas Literarias	Taller de Escritura Creativa	Número de videos grabados	1
+Programa de Fortalecimiento  de las Asociaciones Sin fines de Lucro (ASFL) Culturales 2025	Acompañamiento y seguimiento de las asociaciones sin fines de lucro	Cantidad de reportes	25
+Programa de Fortalecimiento  de las Asociaciones Sin fines de Lucro (ASFL) Culturales 2025	Acompañamiento y seguimiento de las asociaciones sin fines de lucro	Cantidad de solicitudes atendidas	16
+Programa de Fortalecimiento  de las Asociaciones Sin fines de Lucro (ASFL) Culturales 2025	Capacitación de las asociaciones sin fines de lucro	Cantidad de capacitaciones realizadas	4
+Programa de Fortalecimiento  de las Asociaciones Sin fines de Lucro (ASFL) Culturales 2025	Capacitación de las asociaciones sin fines de lucro	Cantidad de solicitudes recibidas	30
+Programa de Fortalecimiento  de las Asociaciones Sin fines de Lucro (ASFL) Culturales 2025	Fortalecimiento Institucional	Cantidad de capacitaciones realizadas al personal sectorial	2
+Programa de Fortalecimiento  de las Asociaciones Sin fines de Lucro (ASFL) Culturales 2025	Fortalecimiento Institucional	Cantidad de publicaciones	4
+Programa de Fortalecimiento a Carnavales Locales	Acompañamiento técnico a carnavales locales	Número de acompañamientos realizados	5
+Programa de Fortalecimiento a Carnavales Locales	Promoción y difusión nacional	Número de acciones realizadas	1
+Programa de Fortalecimiento a Carnavales Locales	Talleres de Formación sobre Actividades Anuales de Carnaval	Cantidad de participantes	60
+Programa de fortalecimiento a la Transparencia y Acceso a la Información	Actualización del Portal de Transparencia	Porcentaje de documentación gestionada	0.98
+Programa de fortalecimiento a la Transparencia y Acceso a la Información	Generación de reporte de gestión de información	Porcentaje de solicitudes gestionadas	1
+Programa de fortalecimiento a la Transparencia y Acceso a la Información	Gestión de solicitudes SAIP	Porcentaje de solicitudes respondidas	0.97
+Programa de fortalecimiento a la Transparencia y Acceso a la Información	Transparencia en Procedimientos de compras	Porcentaje de procedimientos auditados	0.95
+Programa Nacional de Formación para Gestores Culturales	Diplomado en Habilitación Docente para Gestores Culturales	Cantidad de gestores culturales capacitados	75
+Programa Nacional de Formación para Gestores Culturales	Encuentro Nacional de Gestores Culturales	Cantidad de público participante	90
+Programa Nacional de Formación para Gestores Culturales	Programa de capacitación en gestión comunitaria	Cantidad de gestores formados	150
+Proyecto de arte público (Murales)	N/A	Número de murales creados	5
+Proyecto de formación junto a PROMIPYME	N/A	Cantidad de personas capacitadas	300
+Proyecto de Fortalecimiento de las Estadisticas Culturales	Desarrollo e implementación de un dashboard	Porcentaje de elaboración del dashboard	0.5
+Proyecto de Modernización y Optimización de la Flotilla Vehicular	N/A	Cantidad de unidades adquiridas	5
+Proyecto Juntos Escribimos la Historia	Talleres de creación literaria como medio de inserción social	Cantidad de público participante	100
+Publicación de concurso literario (LETRAS DE ULTRAMAR), publicación obras ganadoras	N/A	Número de obras ganadoras publicadas	1
+Publicación de libros ganadores de Premios	Premios Anuales de Literatura	Cantidad de títulos publicados	11
+Puesta en Valor Ingenio Boca de Nigua	Restauración Cubierta Casa de Calderas (techo), Ingenio Boca de Nigua	Numero de Cubiertas restauradas	1
+Realizar actividades para conmemorar fechas especiales como: *Día de las Madres *Día del Padre *Año de la Institución entre otros	N/A	Cantidad de eventos realizados	5
+Remozamiento de espacios en el Centro Nacional de Artesanía (CENADARTE)	1ra Fase de remozamiento de espacios en el Centro Nacional de Artesanía (CENADARTE)	Porcentaje de los trabajos de remozamiento de CENADARTE	1
+Remozamiento de espacios en el edificio La Casona	1ra Fase de remozamiento de espacios en el edificio La Casona	Porcentaje de los trabajos de remozamiento de La Casona	1
+Renovación y nuevos acuerdos de cooperación	Firma de acuerdos con organismos internacionales	Porcentaje de acuerdos renovados	1
+Renovación y nuevos acuerdos de cooperación	Firma de acuerdos con organismos internacionales	Porcentaje de nuevos acuerdos de cooperación realizados	1
+Restructuración y Mejora del Data Center - SEDE	N/A	Porcentaje del Data Center actualizado	1
+Robustecer la capacidad de gestión de la Dirección de Revisión y Fiscalización	Propuesta de estructura de cargos de la Dirección de Revisión y Fiscalización	Porcentaje de estructura elaborada	1
+Ruta del Encuentro y la Estrategía Nacional de Ecoturismo	Mapeo de la ruta turístico´cultural Soporte a las comunidades locales de capacitación y adiestramiento en servicios turísticos Capacitación a profesores y estudiantes de escuelas Interconexión con otras ofertas de la región norte Ampliación de la oferta turistíca nacional	Cantidad de kilómetros	110
+Seguimiento a la participación del MINC en reuniones nacionales y Encuentro binacional del Comité El Hombre y la Biosfera (Comité MaB Dominicano)	N/A	Cantidad de reuniones realizadas	2
+Seminario Nacional: Inteligencia artificial y gestión cultural	N/A	Número de participantes capacitados en el uso de IA aplicada a la gestión cultural	100
+Señalización de la Sede Central	N/A	Porcentaje de las señalizaciones instaladas en la Sede Central	1
+Talleres de Emprendimiento Cultural en la Zona Fronteriza	N/A	Cantidad de talleres realizados	2
+Talleres Especializados: Bachata y Merengue en un contexto cultural	N/A	Cantidad de participantes	100
+Talleres la implementación de mecanismos de inducción sobre integridad a los nuevos servidores	N/A	Cantidad de socializaciones realizadas	1
+Talleres literarios y creación de capacidades literarias	N/A	Número de personas capacitadas	50
+XII Festival Internacional de Teatro FITE RD 2025	N/A	Cantidad de visitantes al festival                                                                                                                                         2 Personalidades reconocidas 1 nacional 1 internacional	7000
+XXVII Feria Internacional del Libro de Santo Domingo 2025	Feria del libro	Cantidad de visitantes	400000
+XXVII Feria Internacional del Libro de Santo Domingo 2025	Publicación de libros FIL 2025	Cantidad de títulos publicados	20
+XXXI Bienal Nacional Artes Visuales RD 2025	N/A	Cantidad de artistas de las artes visuales participantes de la XXXI BNAV 2025	500
+XXXI Bienal Nacional Artes Visuales RD 2025	N/A	Cantidad de visitantes	20000

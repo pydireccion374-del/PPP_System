@@ -2,11 +2,14 @@
 import { config } from 'dotenv';
 config();
 
+import * as fs from 'fs';
+import * as path from 'path';
 import { db } from '@/lib/firebase';
 import { collection, doc, writeBatch } from 'firebase/firestore';
-import type { Project } from '@/lib/types';
+import type { Project, SubProduct } from '@/lib/types';
 
-const projects: Omit<Project, 'id' | 'subProducts'>[] = [
+// This data provides the Area and Assigned Amount for each project.
+const projectMetadata: Omit<Project, 'id' | 'subProducts' | 'name'> & { name: string }[] = [
     { name: 'Accesibilidad Física de la Sede Central', area: 'Dirección Administrativa', assignedAmount: 2000000.00 },
     { name: 'Actividades artística, culturales,  musicales y educativas, para los dominicanas y dominicanos residente en el exterior', area: 'Dirección de Cultura Dominicana en el Exterior', assignedAmount: 2205000.00 },
     { name: 'Actividades Culturales Plaza de la Cultura', area: 'Gobernación Plaza de la Cultura', assignedAmount: 500000.00 },
@@ -146,48 +149,66 @@ const projects: Omit<Project, 'id' | 'subProducts'>[] = [
     { name: 'XXXI Bienal Nacional Artes Visuales RD 2025', area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 15136553.70 }
 ];
 
-const subProductsData = [
-  { projectName: 'Actividades artística, culturales,  musicales y educativas, para los dominicanas y dominicanos residente en el exterior', name: 'Programacion de Acitividades Oficina Boston', igpProduct: 'Acciones que no generan producción', budgetProgram: '13.00.00.0003-Fomento de la cultura en el exterior', annualGoal: 20, unitOfMeasure: 'Registros de estudiantes inscritos' },
-  { projectName: 'Actividades artística, culturales,  musicales y educativas, para los dominicanas y dominicanos residente en el exterior', name: 'Programacion de Acitividades Oficina N.Y.', igpProduct: 'Acciones que no generan producción', budgetProgram: '13.00.00.0003-Fomento de la cultura en el exterior', annualGoal: 5, unitOfMeasure: 'Cantidad de cursos impartidos' },
-  { projectName: 'Actividades artística, culturales,  musicales y educativas, para los dominicanas y dominicanos residente en el exterior', name: 'Programacion de Acitividades Oficina NJ', igpProduct: 'Acciones que no generan producción', budgetProgram: '13.00.00.0003-Fomento de la cultura en el exterior', annualGoal: 5, unitOfMeasure: 'Cantidad de profesores contratados' },
-  { projectName: 'Publicación de libros ganadores de Premios', name: 'Premio Anual de Historia', igpProduct: '5849-Publicaciones y ediciones de obras literarias artísticas y culturales', budgetProgram: '13.05.00.0001-Publicaciones y ediciones de obras literarias, artísticas y culturales' },
-  { projectName: 'Publicación de libros ganadores de Premios', name: 'Premios Anuales de Literatura', igpProduct: '5849-Publicaciones y ediciones de obras literarias artísticas y culturales', budgetProgram: '13.05.00.0001-Publicaciones y ediciones de obras literarias, artísticas y culturales' },
-  { projectName: 'Actividades Culturales Plaza de la Cultura', name: 'Cursos talleres y actividades recreativas', igpProduct: '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento', budgetProgram: '13.06.00.0003-Ferias de bienes y servicios culturales' },
-  { projectName: 'Calle Cultura', name: 'Activaciones artísticas y culturales itinerantes en espacios públicos', igpProduct: '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento', budgetProgram: '13.06.00.0001-Festivales de las expresiones artísticas y culturales' },
-  { projectName: 'Celebración del Día Nacional del Larimar', name: 'Actividad Celebración del Día Nacional del Larimar', igpProduct: '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento', budgetProgram: '13.06.00.0003-Ferias de bienes y servicios culturales' },
-  { projectName: 'Celebración del Día Nacional del Larimar', name: 'Curso taller sobre diseño y técnicas del larimar', igpProduct: '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento', budgetProgram: '13.06.00.0003-Ferias de bienes y servicios culturales' },
-  { projectName: 'Celebraciones para la valorización transmisión y promoción del Patrimonio Cultural Inmaterial Dominicano', name: 'N/A', igpProduct: '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento', budgetProgram: '13.06.00.0002-Bienales de artes' },
-];
-
 async function seedDatabase() {
-  console.log('Starting to seed projects...');
+  console.log('Starting to seed projects from pro.txt...');
   const batch = writeBatch(db);
   const projectsCollection = collection(db, 'projects');
 
-  const projectsWithSubProducts: Omit<Project, 'id'>[] = projects.map(p => {
-    const associatedSubProducts = subProductsData
-        .filter(sp => sp.projectName === p.name)
-        .map(({ name, igpProduct, budgetProgram, annualGoal, unitOfMeasure }) => ({ name, igpProduct, budgetProgram, annualGoal, unitOfMeasure }));
-    return {
-        ...p,
-        subProducts: associatedSubProducts.length > 0 ? associatedSubProducts : [{ name: 'N/A', igpProduct: 'N/A', budgetProgram: 'N/A'}]
+  // Read and parse pro.txt
+  const proTxtPath = path.join(process.cwd(), 'pro.txt');
+  const proTxtContent = fs.readFileSync(proTxtPath, 'utf-8');
+  const lines = proTxtContent.split('\n').slice(1); // Skip header
+
+  const projectsData: Record<string, Omit<Project, 'id'>> = {};
+
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const [producto, subproducto, unidadMedida, metaAnual] = line.split('\t').map(s => s.trim());
+
+    if (!projectsData[producto]) {
+        const meta = projectMetadata.find(p => p.name === producto);
+        projectsData[producto] = {
+            name: producto,
+            area: meta?.area || 'Dirección de Planificación y Desarrollo', // Default area
+            assignedAmount: meta?.assignedAmount,
+            subProducts: [],
+        };
+    }
+    
+    const subProduct: SubProduct = {
+        name: subproducto || 'N/A',
+        unitOfMeasure: unidadMedida || 'N/A',
+        annualGoal: metaAnual ? parseFloat(metaAnual) : undefined,
+        igpProduct: 'N/A', // Not in pro.txt
+        budgetProgram: 'N/A', // Not in pro.txt
     };
-  });
+
+    // Avoid adding empty subproducts if all fields are N/A
+    if (subProduct.name !== 'N/A' || subProduct.unitOfMeasure !== 'N/A' || subProduct.annualGoal !== undefined) {
+       projectsData[producto].subProducts.push(subProduct);
+    }
+  }
 
   let projectCounter = 1;
-  projectsWithSubProducts.forEach(project => {
-    const projectId = `PROJ-${String(projectCounter).padStart(3, '0')}`;
-    const projectRef = doc(projectsCollection, projectId);
-    batch.set(projectRef, project);
-    projectCounter++;
-  });
+  for (const projectName in projectsData) {
+      const project = projectsData[projectName];
+      if (project.subProducts.length === 0) {
+          project.subProducts.push({ name: 'N/A', igpProduct: 'N/A', budgetProgram: 'N/A' });
+      }
 
-  console.log(`${projects.length} projects prepared for batch.`);
+      const projectId = `PROJ-${String(projectCounter).padStart(3, '0')}`;
+      const projectRef = doc(projectsCollection, projectId);
+      batch.set(projectRef, project);
+      projectCounter++;
+  }
+  
+  const totalProjects = Object.keys(projectsData).length;
+  console.log(`${totalProjects} projects prepared for batch from pro.txt.`);
 
   try {
     await batch.commit();
     console.log('-------------------------------------------');
-    console.log('✅ Projects seeded successfully!');
+    console.log('✅ Projects seeded successfully from pro.txt!');
     console.log('-------------------------------------------');
   } catch (error) {
     console.error('Error seeding projects:', error);
@@ -195,3 +216,5 @@ async function seedDatabase() {
 }
 
 seedDatabase();
+
+    
