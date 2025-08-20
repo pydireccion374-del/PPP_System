@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 type SortConfig = {
-  key: keyof Project | keyof SubProduct;
+  key: keyof Project | 'subProductName' | 'subProductIgp' | 'subProductBudget';
   direction: 'ascending' | 'descending';
 };
 
@@ -68,7 +68,7 @@ export default function ProjectsPage() {
         return sortableProjects;
     }, [allProjects, sortConfig]);
 
-    const requestSort = (key: keyof Project) => {
+    const requestSort = (key: SortConfig['key']) => {
         let direction: 'ascending' | 'descending' = 'ascending';
         if (sortConfig && sortConfig.key === key && sortConfig.direction === 'ascending') {
             direction = 'descending';
@@ -80,7 +80,7 @@ export default function ProjectsPage() {
         setExpandedProjects(prev => ({ ...prev, [projectId]: !prev[projectId] }));
     };
 
-    const SortableHeader = ({ column, label }: { column: keyof Project; label: string }) => (
+    const SortableHeader = ({ column, label }: { column: SortConfig['key']; label: string }) => (
         <Button variant="ghost" onClick={() => requestSort(column)} className="px-1">
           {label}
           <ArrowUpDown className={cn("ml-2 h-4 w-4", sortConfig?.key === column ? 'text-foreground' : 'text-muted-foreground/50')} />
@@ -141,7 +141,7 @@ export default function ProjectsPage() {
                                     <Fragment key={project.id}>
                                         <TableRow>
                                             <TableCell>
-                                                {project.subProducts && project.subProducts.length > 1 && (
+                                                {project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A') && (
                                                     <Button variant="ghost" size="icon" onClick={() => toggleProjectExpansion(project.id)}>
                                                         {expandedProjects[project.id] ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                                                     </Button>
@@ -159,7 +159,7 @@ export default function ProjectsPage() {
                                                 <EditProjectForm project={project} areas={allAreas} />
                                             </TableCell>
                                         </TableRow>
-                                        {expandedProjects[project.id] && project.subProducts && project.subProducts.length > 1 && (
+                                        {expandedProjects[project.id] && project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A') && (
                                             <TableRow>
                                                 <TableCell colSpan={5} className="p-0">
                                                     <div className="p-4 bg-muted/50">

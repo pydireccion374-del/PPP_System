@@ -1,4 +1,5 @@
 
+
 export type Area =
   | 'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)'
   | 'Comisión Nacional Dominicana para la UNESCO'
