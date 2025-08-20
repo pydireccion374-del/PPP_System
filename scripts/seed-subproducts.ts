@@ -34,11 +34,6 @@ async function seedSubProducts() {
   for (const line of lines) {
     if (!line.trim()) continue;
     const [producto, subproducto, unidadMedida, metaAnualStr] = line.split('\t').map(s => s.trim());
-    
-    // If subproducto is 'N/A', it means there is no subproduct, so we skip it.
-    if (subproducto === 'N/A') {
-        continue;
-    }
 
     const projectId = projectMap.get(producto);
 
@@ -52,6 +47,7 @@ async function seedSubProducts() {
         console.warn(`Warning: Invalid annual goal "${metaAnualStr}" for sub-product "${subproducto}". Skipping annual goal.`);
     }
 
+    // Treat every line as a potential subproduct, even if name is "N/A"
     const subProductData: Partial<SubProduct> = {
         projectId: projectId,
         name: subproducto || 'N/A',
