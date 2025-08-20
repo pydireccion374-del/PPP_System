@@ -1,18 +1,19 @@
 
 'use client';
 
-import { useEffect, useState, Fragment } from 'react';
+import { useEffect, useState, Fragment, useMemo } from 'react';
 import { getProjects } from '@/lib/data';
 import type { Project, SubProduct } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, CalendarPlus } from 'lucide-react';
+import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, CalendarPlus, Search } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useDebouncedCallback } from 'use-debounce';
 
 interface QuarterlyData {
     programmed: number;
@@ -28,6 +29,11 @@ export default function PoaMonitoringPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
     const [monitoringData, setMonitoringData] = useState<MonitoringData>({});
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const handleDebouncedSearch = useDebouncedCallback((value: string) => {
+        setSearchQuery(value);
+    }, 300);
 
     useEffect(() => {
         async function fetchData() {
@@ -59,6 +65,20 @@ export default function PoaMonitoringPage() {
         fetchData();
     }, []);
 
+    const filteredProjects = useMemo(() => {
+        if (!searchQuery) {
+            return projects;
+        }
+        const lowercasedQuery = searchQuery.toLowerCase();
+        return projects.filter(project => {
+            const nameMatch = project.name.toLowerCase().includes(lowercasedQuery);
+            const subProductMatch = project.subProducts?.some(sp => 
+                sp.name.toLowerCase().includes(lowercasedQuery)
+            );
+            return nameMatch || subProductMatch;
+        });
+    }, [projects, searchQuery]);
+
     const handleMonitoringDataChange = (
         projectId: string, 
         subProductId: string, 
@@ -83,11 +103,11 @@ export default function PoaMonitoringPage() {
         setExpandedProjects(prev => ({ ...prev, [projectId]: !prev[projectId] }));
     };
 
-    const totalProjects = projects.length;
+    const totalProjects = filteredProjects.length;
     const overallProgress = 0; // Placeholder
     const completedProjects = 0; // Placeholder
     const inProgressProjects = 0; // Placeholder
-    const plannedProjects = projects.length; // Placeholder
+    const plannedProjects = filteredProjects.length; // Placeholder
     const delayedProjects = 0; // Placeholder
     const noProgressProjects = 0; // Placeholder
 
@@ -121,7 +141,7 @@ export default function PoaMonitoringPage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {projects.map(project => {
+                        {filteredProjects.map(project => {
                             const subProducts = (project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A'))
                                 ? project.subProducts.filter(sp => sp.name !== 'N/A')
                                 : [{ id: 'default', name: 'N/A' } as SubProduct];
@@ -159,7 +179,7 @@ export default function PoaMonitoringPage() {
                                             value={data.status}
                                             onValueChange={(value) => handleMonitoringDataChange(project.id, sp.id, quarter, 'status', value)}
                                         >
-                                            <SelectTrigger className="w-[120px]">
+                                            <SelectTrigger className="w-[140px]">
                                                 <SelectValue />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -174,7 +194,7 @@ export default function PoaMonitoringPage() {
                                 </TableRow>
                             )})
                         })}
-                         {projects.length === 0 && (
+                         {filteredProjects.length === 0 && (
                             <TableRow>
                                 <TableCell colSpan={8} className="text-center h-24">No hay proyectos para mostrar.</TableCell>
                             </TableRow>
@@ -272,8 +292,21 @@ export default function PoaMonitoringPage() {
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Detalles del Monitoreo</CardTitle>
-                    <CardDescription>Más detalles y gráficos sobre el progreso del POA.</CardDescription>
+                    <div className="flex justify-between items-start">
+                        <div>
+                            <CardTitle>Detalles del Monitoreo</CardTitle>
+                            <CardDescription>Más detalles y gráficos sobre el progreso del POA.</CardDescription>
+                        </div>
+                         <div className="relative w-full max-w-sm">
+                            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Input
+                                type="search"
+                                placeholder="Buscar por proyecto o subproducto..."
+                                className="pl-8"
+                                onChange={(e) => handleDebouncedSearch(e.target.value)}
+                            />
+                        </div>
+                    </div>
                 </CardHeader>
                 <CardContent>
                      <Tabs defaultValue="progress">
@@ -291,7 +324,7 @@ export default function PoaMonitoringPage() {
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {projects.map(project => (
+                                    {filteredProjects.map(project => (
                                         <Fragment key={project.id}>
                                             <TableRow>
                                                 <TableCell>
@@ -335,9 +368,9 @@ export default function PoaMonitoringPage() {
                                             )}
                                         </Fragment>
                                     ))}
-                                    {projects.length === 0 && (
+                                    {filteredProjects.length === 0 && (
                                         <TableRow>
-                                            <TableCell colSpan={3} className="text-center h-24">No hay proyectos para mostrar.</TableCell>
+                                            <TableCell colSpan={3} className="text-center h-24">No se encontraron proyectos.</TableCell>
                                         </TableRow>
                                     )}
                                 </TableBody>
@@ -371,5 +404,3 @@ export default function PoaMonitoringPage() {
         </div>
     );
 }
-
-    
