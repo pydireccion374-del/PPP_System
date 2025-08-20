@@ -3,7 +3,7 @@ import { collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, query, 
 import { db } from './firebase';
 import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Comment, EditRequestData, Project, SubProduct } from '@/lib/types';
 import { accountingAccounts } from '@/lib/accounting-data';
-import { users as allUsersData } from '@/scripts/seed-firestore';
+import { users as allUsersData } from '../../scripts/seed-firestore';
 
 // This function now resolves with the current Firebase Auth user or null
 export const getCurrentUser = async (): Promise<User> => {

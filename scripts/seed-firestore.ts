@@ -7,7 +7,7 @@ import { collection, doc, writeBatch } from 'firebase/firestore';
 import type { User, AreaDetails } from '@/lib/types';
 
 // Data for users collection
-const users: User[] = [
+export const users: User[] = [
     { name: 'Alice Johnson', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=A', email: 'alice@example.com', role: 'user' },
     { name: 'Bob Williams', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=B', email: 'bob@example.com', role: 'user' },
     { name: 'Charlie Brown', avatarUrl: 'https://placehold.co/100x100/667799/FFFFFF/png?text=C', email: 'charlie@example.com', role: 'user' },
@@ -30,7 +30,7 @@ const users: User[] = [
 ];
 
 // Data for areas collection
-const areas: AreaDetails[] = [
+export const areas: Omit<AreaDetails, 'id'>[] = [
   { name: 'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)', managerEmail: 'alice@example.com' },
   { name: 'Comisión Nacional Dominicana para la UNESCO', managerEmail: 'bob@example.com' },
   { name: 'Dirección Administrativa', managerEmail: 'charlie@example.com' },
@@ -51,6 +51,15 @@ const areas: AreaDetails[] = [
   { name: 'Viceministerio para la Descentralización y Coordinación Territorial', managerEmail: 'eurys.paredes@cultura.gob.do' },
 ];
 
+export const slugify = (text: string) => {
+    return text.toString().toLowerCase()
+        .replace(/\s+/g, '-')           // Replace spaces with -
+        .replace(/[^\w\-]+/g, '')       // Remove all non-word chars
+        .replace(/\-\-+/g, '-')         // Replace multiple - with single -
+        .replace(/^-+/, '')             // Trim - from start of text
+        .replace(/-+$/, '');            // Trim - from end of text
+}
+
 
 async function seedDatabase() {
   console.log('Starting to seed database...');
@@ -68,7 +77,8 @@ async function seedDatabase() {
   // Seed areas
   const areasCollection = collection(db, 'areas');
   areas.forEach(area => {
-    const areaRef = doc(areasCollection); // Auto-generate ID for areas
+    const areaId = slugify(area.name);
+    const areaRef = doc(areasCollection, areaId); // Use slug as document ID
     batch.set(areaRef, area);
   });
   console.log(`${areas.length} areas prepared for batch.`);

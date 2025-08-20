@@ -7,7 +7,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
 import type { BudgetItem, BudgetRequest, MilestoneItem, User, Project } from '@/lib/types';
-import { areas as allAreasData, users as allUsersData } from '@/scripts/seed-firestore';
+import { areas as allAreasData, users as allUsersData } from '../../scripts/seed-firestore';
 
 const BudgetItemSchema = z.object({
   accountId: z.string().optional(),

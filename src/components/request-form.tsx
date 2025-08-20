@@ -37,7 +37,7 @@ import { Separator } from './ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from './ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
-import { users as allUsersData } from '@/scripts/seed-firestore';
+import { users as allUsersData } from '../../../scripts/seed-firestore';
 
 const initialState = {
   errors: {},
