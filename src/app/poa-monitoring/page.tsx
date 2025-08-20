@@ -121,7 +121,7 @@ export default async function PoaMonitoringPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {projects.slice(0, 5).map(project => (
+                            {projects.map(project => (
                                 (project.subProducts && project.subProducts.length > 0) ? project.subProducts.map((sp, index) => (
                                     <TableRow key={`${project.id}-${index}`}>
                                         {index === 0 && <TableCell rowSpan={project.subProducts.length} className="align-top font-medium">{project.name}</TableCell>}
