@@ -1,6 +1,6 @@
 
 
-import { PlusCircle, CheckCircle, Hourglass, XCircle, Files, FileSearch, BadgeCheck, AlertCircle, DollarSign, CalendarOff, Wrench, PiggyBank } from 'lucide-react';
+import { PlusCircle, CheckCircle, Hourglass, XCircle, Files, FileSearch, BadgeCheck, AlertCircle, DollarSign, CalendarOff, Wrench, PiggyBank, FilterX } from 'lucide-react';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
@@ -74,6 +74,8 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
       : allProjects.filter(p => p.area === areaFilter);
       
     const totalAssignedBudget = projectsForArea.reduce((sum, p) => sum + (p.assignedAmount ?? 0), 0);
+    
+    const filtersAreActive = Object.keys(searchParams || {}).length > 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -198,9 +200,19 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
       
       <div className="grid grid-cols-1 gap-6">
         <Card>
-            <CardHeader>
+            <CardHeader className="flex flex-row items-start justify-between">
+              <div>
                 <CardTitle>Solicitudes Dentro de Programación</CardTitle>
                 <CardDescription>Filtre y ordene todas las solicitudes enviadas dentro de la programación financiera.</CardDescription>
+              </div>
+              {filtersAreActive && (
+                 <Button asChild variant="outline" size="sm">
+                    <Link href="/requests">
+                        <FilterX className="mr-2 h-4 w-4" />
+                        Borrar Filtros
+                    </Link>
+                </Button>
+              )}
             </CardHeader>
             <CardContent>
                 <RequestList requests={standardRequests} currentUser={currentUser} />
@@ -209,9 +221,19 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
         
         {offScheduleRequests.length > 0 && (
           <Card>
-              <CardHeader>
-                  <CardTitle>Solicitudes de Proyectos Fuera de POA</CardTitle>
-                  <CardDescription>Filtre y ordene todas las solicitudes para proyectos no incluidos en la programación financiera inicial.</CardDescription>
+              <CardHeader className="flex flex-row items-start justify-between">
+                  <div>
+                    <CardTitle>Solicitudes de Proyectos Fuera de POA</CardTitle>
+                    <CardDescription>Filtre y ordene todas las solicitudes para proyectos no incluidos en la programación financiera inicial.</CardDescription>
+                  </div>
+                  {filtersAreActive && (
+                    <Button asChild variant="outline" size="sm">
+                        <Link href="/requests">
+                            <FilterX className="mr-2 h-4 w-4" />
+                            Borrar Filtros
+                        </Link>
+                    </Button>
+                 )}
               </CardHeader>
               <CardContent>
                   <RequestList requests={offScheduleRequests} currentUser={currentUser} />
