@@ -62,7 +62,7 @@ export function OffScheduleRequestForm({ currentUser, areaFromQuery, areas, allP
   const [manager, setManager] = useState<User | null>(null);
   
   const [items, setItems] = useState<BudgetItem[]>([]);
-  const [milestones, setMilestones] = useState<MilestoneItem[]>([{ activity: '', startDate: '', endDate: '' }]);
+  const [milestones, setMilestones] = useState<MilestoneItem[]>([]);
   const [totalAmount, setTotalAmount] = useState(0);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   
