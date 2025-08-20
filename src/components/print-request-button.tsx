@@ -57,26 +57,8 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         
         @font-face {
           font-family: 'Artifex-CF';
-          src: url('/fonts/Artifex-CF-Extra-Light.otf') format('opentype');
-          font-weight: 200;
-          font-style: normal;
-        }
-        @font-face {
-          font-family: 'Artifex-CF';
-          src: url('/fonts/Artifex-CF-Light.otf') format('opentype');
-          font-weight: 300;
-          font-style: normal;
-        }
-        @font-face {
-          font-family: 'Artifex-CF';
-          src: url('/fonts/fonnts.com-Artifex-CF-Book-.otf') format('opentype');
+          src: url('/fonts/Artifex-CF-Book-.otf') format('opentype');
           font-weight: 400;
-          font-style: normal;
-        }
-        @font-face {
-          font-family: 'Artifex-CF';
-          src: url('/fonts/fonnts.com-Artifex-CF-.otf') format('opentype');
-          font-weight: 500;
           font-style: normal;
         }
         @font-face {
@@ -85,33 +67,20 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
           font-weight: 600;
           font-style: normal;
         }
-        @font-face {
-          font-family: 'Artifex-CF';
-          src: url('/fonts/fonnts.com-Artifex-CF-Extra-Bold.otf') format('opentype');
-          font-weight: 800;
-          font-style: normal;
-        }
-        @font-face {
-          font-family: 'Artifex-CF';
-          src: url('/fonts/fonnts.com-Artifex-CF-Heavy.otf') format('opentype');
-          font-weight: 900;
-          font-style: normal;
-        }
         
         @page {
             size: letter;
             margin: 1cm;
         }
 
-        :root {
-            --foreground: #000000;
-        }
-
         body { 
           font-family: 'PT Sans', sans-serif;
           font-size: 10pt; 
           line-height: 1.2;
-          color: black;
+          background-color: white !important;
+          color: black !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
         }
         .print-container {
             width: 100%;
@@ -151,7 +120,10 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             vertical-align: top;
         }
         th {
-            background-color: #f2f2f2;
+            background-color: #f2f2f2 !important;
+        }
+        h1, h2, p, div, span, th, td, strong, label {
+            color: black !important;
         }
         .grid { display: grid; }
         .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -180,7 +152,6 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .text-xs { font-size: 0.75rem; }
         .text-right { text-align: right; }
         .text-center { text-align: center; }
-        .text-muted-foreground { color: var(--foreground); }
         .mx-auto { margin-left: auto; margin-right: auto; }
         .p-2 { padding: 0.5rem; }
         .pt-2 { padding-top: 0.5rem; }
@@ -195,8 +166,18 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .h-24 { height: 6rem; }
         .w-24 { width: 6rem; }
         .my-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
-        .text-primary-print { color: #0D2D50; }
-        .text-red-print { color: #8D1C3D; }
+        .text-primary-print, .text-red-print, .ministry-logo-print {
+            color: #0D2D50 !important;
+        }
+        .ministry-logo-print path {
+            fill: currentColor;
+        }
+        .ministry-logo-print hr {
+            border-color: #8D1C3D !important;
+        }
+        .ministry-logo-print p:last-child {
+            color: #8D1C3D !important;
+        }
         
         .field-group {
             margin-bottom: 0.25rem;
@@ -205,14 +186,14 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             font-size: 8pt;
             font-weight: 600;
             margin-bottom: 2px;
-            color: #333;
+            color: #333 !important;
         }
         .field-box {
             border: 1px solid #ccc;
             padding: 4px 6px;
             border-radius: 4px;
             min-height: 20px;
-            background-color: #f9f9f9;
+            background-color: #f9f9f9 !important;
         }
         .full-width {
             grid-column: 1 / -1;
@@ -247,13 +228,13 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
   
    const CommonHeader = () => (
     <header className="mb-4">
-       <div className="flex flex-col items-center justify-center p-2 text-center">
-        <MinistryLogo className="h-24 w-24 text-primary-print" />
+       <div className="flex flex-col items-center justify-center p-2 text-center ministry-logo-print">
+        <MinistryLogo className="h-24 w-24" />
         <div className="flex flex-col items-center mt-2">
-            <p className="font-artifex font-extralight" style={{ fontSize: '10px', color: '#000', letterSpacing: '0.15em' }}>GOBIERNO DE LA</p>
-            <p className="font-artifex font-medium" style={{ fontSize: '12px', color: '#000', letterSpacing: '0.15em' }}>REPÚBLICA DOMINICANA</p>
-            <hr className="w-16 my-1" style={{ borderColor: '#8D1C3D', borderTopWidth: '2px' }} />
-            <p className="font-artifex font-medium" style={{ fontSize: '12px', color: '#8D1C3D', letterSpacing: '0.1em' }}>MINISTERIO DE CULTURA</p>
+            <p className="font-artifex font-extralight" style={{ fontSize: '10px', letterSpacing: '0.15em' }}>GOBIERNO DE LA</p>
+            <p className="font-artifex font-medium" style={{ fontSize: '12px', letterSpacing: '0.15em' }}>REPÚBLICA DOMINICANA</p>
+            <hr className="w-16 my-1" style={{ borderTopWidth: '2px' }} />
+            <p className="font-artifex font-medium" style={{ fontSize: '12px', letterSpacing: '0.1em' }}>MINISTERIO DE CULTURA</p>
         </div>
        </div>
         <div className="mt-4">
@@ -289,8 +270,8 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         if (request.milestones) {
             setFormattedMilestoneDates(
                 request.milestones.map(m => [
-                    format(new Date(m.startDate), 'dd/MM/yyyy'),
-                    format(new Date(m.endDate), 'dd/MM/yyyy'),
+                    m.startDate ? format(new Date(m.startDate), 'dd/MM/yyyy') : 'N/A',
+                    m.endDate ? format(new Date(m.endDate), 'dd/MM/yyyy') : 'N/A',
                 ])
             );
         }
