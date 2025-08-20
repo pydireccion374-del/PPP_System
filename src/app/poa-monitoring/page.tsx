@@ -23,7 +23,6 @@ interface QuarterlyData {
 
 type MonitoringData = Record<string, Record<number, QuarterlyData>>;
 
-
 export default function PoaMonitoringPage() {
     const [projects, setProjects] = useState<Project[]>([]);
     const [areas, setAreas] = useState<AreaDetails[]>([]);
@@ -47,7 +46,6 @@ export default function PoaMonitoringPage() {
             setProjects(fetchedProjects);
             setAreas(fetchedAreas);
 
-            // Initialize monitoring data
             const initialData: MonitoringData = {};
             fetchedProjects.forEach(project => {
                 const products = (project.subProducts && project.subProducts.length > 0)
@@ -106,13 +104,90 @@ export default function PoaMonitoringPage() {
         setExpandedProjects(prev => ({ ...prev, [projectId]: !prev[projectId] }));
     };
 
-    const totalProjects = filteredProjects.length;
-    const overallProgress = 0; // Placeholder
-    const completedProjects = 0; // Placeholder
-    const inProgressProjects = 0; // Placeholder
-    const plannedProjects = filteredProjects.length; // Placeholder
-    const delayedProjects = 0; // Placeholder
-    const noProgressProjects = 0; // Placeholder
+    const projectProgressData = useMemo(() => {
+        return filteredProjects.map(project => {
+            const subProducts = (project.subProducts && project.subProducts.length > 0)
+                ? project.subProducts
+                : [{ id: 'default', name: 'N/A' } as SubProduct];
+
+            const subProductProgress = subProducts.map(sp => {
+                const key = `${project.id}-${sp.id}`;
+                const data = monitoringData[key];
+                if (!data) return { id: sp.id, name: sp.name, progress: 0, status: 'Sin Avance' as QuarterlyData['status'] };
+
+                const totalExecuted = Object.values(data).reduce((sum, q) => sum + q.executed, 0);
+                const annualGoal = sp.annualGoal || 0;
+                
+                const progress = annualGoal > 0 ? ((totalExecuted / annualGoal) * 100) : 0;
+                
+                // Get the status from the latest quarter with a status other than "Sin Avance" or "Planificado"
+                let latestStatus: QuarterlyData['status'] = 'Sin Avance';
+                for (let q = 4; q >= 1; q--) {
+                    const quarterStatus = data[q]?.status;
+                    if (quarterStatus && quarterStatus !== 'Sin Avance') {
+                        latestStatus = quarterStatus;
+                        break;
+                    }
+                }
+
+                return { id: sp.id, name: sp.name, progress, status: latestStatus };
+            });
+
+            const totalProgress = subProductProgress.reduce((sum, sp) => sum + sp.progress, 0);
+            const averageProgress = subProductProgress.length > 0 ? totalProgress / subProductProgress.length : 0;
+            
+            let projectStatus: QuarterlyData['status'] = 'Sin Avance';
+            if (subProductProgress.some(p => p.status === 'Retrasado')) projectStatus = 'Retrasado';
+            else if (subProductProgress.some(p => p.status === 'En Ejecución')) projectStatus = 'En Ejecución';
+            else if (subProductProgress.every(p => p.status === 'Completado')) projectStatus = 'Completado';
+            else if (subProductProgress.some(p => p.status === 'Planificado')) projectStatus = 'Planificado';
+
+
+            return {
+                ...project,
+                progress: averageProgress,
+                status: projectStatus,
+                subProductProgress,
+            };
+        });
+    }, [filteredProjects, monitoringData]);
+
+    const summaryStats = useMemo(() => {
+        const stats = {
+            totalProjects: projectProgressData.length,
+            completedProjects: 0,
+            inProgressProjects: 0,
+            plannedProjects: 0,
+            delayedProjects: 0,
+            noProgressProjects: 0,
+            overallProgress: 0,
+        };
+
+        if (projectProgressData.length === 0) return stats;
+
+        projectProgressData.forEach(p => {
+            switch (p.status) {
+                case 'Completado': stats.completedProjects++; break;
+                case 'En Ejecución': stats.inProgressProjects++; break;
+                case 'Planificado': stats.plannedProjects++; break;
+                case 'Retrasado': stats.delayedProjects++; break;
+                case 'Sin Avance': stats.noProgressProjects++; break;
+            }
+        });
+        
+        const totalProgressSum = projectProgressData.reduce((sum, p) => sum + p.progress, 0);
+        stats.overallProgress = totalProgressSum / projectProgressData.length;
+
+        // If no project is "En Ejecución", but some are planned, the rest are considered "planned" not "no progress"
+        if (stats.inProgressProjects === 0 && stats.plannedProjects > 0) {
+            stats.plannedProjects += stats.noProgressProjects;
+            stats.noProgressProjects = 0;
+        }
+
+
+        return stats;
+    }, [projectProgressData]);
+
 
     if (isLoading) {
         return (
@@ -224,7 +299,7 @@ export default function PoaMonitoringPage() {
                         <Briefcase className="h-6 w-6 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{totalProjects}</div>
+                        <div className="text-2xl font-bold">{summaryStats.totalProjects}</div>
                         <p className="text-xs text-muted-foreground">
                             Número total de proyectos en el POA.
                         </p>
@@ -236,11 +311,11 @@ export default function PoaMonitoringPage() {
                         <Percent className="h-6 w-6 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{overallProgress}%</div>
+                        <div className="text-2xl font-bold">{summaryStats.overallProgress.toFixed(0)}%</div>
                         <p className="text-xs text-muted-foreground mb-2">
                             Porcentaje de completitud de los proyectos.
                         </p>
-                        <Progress value={overallProgress} />
+                        <Progress value={summaryStats.overallProgress} />
                     </CardContent>
                 </Card>
             </div>
@@ -252,7 +327,7 @@ export default function PoaMonitoringPage() {
                         <CheckCircle className="h-6 w-6 text-green-500" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-green-500">{completedProjects}</div>
+                        <div className="text-2xl font-bold text-green-500">{summaryStats.completedProjects}</div>
                     </CardContent>
                 </Card>
                 <Card>
@@ -261,7 +336,7 @@ export default function PoaMonitoringPage() {
                         <Play className="h-6 w-6 text-blue-500" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-blue-500">{inProgressProjects}</div>
+                        <div className="text-2xl font-bold text-blue-500">{summaryStats.inProgressProjects}</div>
                     </CardContent>
                 </Card>
                 <Card>
@@ -270,7 +345,7 @@ export default function PoaMonitoringPage() {
                         <Calendar className="h-6 w-6 text-gray-500" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-gray-500">{plannedProjects}</div>
+                        <div className="text-2xl font-bold text-gray-500">{summaryStats.plannedProjects}</div>
                     </CardContent>
                 </Card>
                 <Card>
@@ -279,7 +354,7 @@ export default function PoaMonitoringPage() {
                         <AlertTriangle className="h-6 w-6 text-orange-500" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-orange-500">{delayedProjects}</div>
+                        <div className="text-2xl font-bold text-orange-500">{summaryStats.delayedProjects}</div>
                     </CardContent>
                 </Card>
                  <Card>
@@ -288,7 +363,7 @@ export default function PoaMonitoringPage() {
                         <PauseCircle className="h-6 w-6 text-red-500" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-red-500">{noProgressProjects}</div>
+                        <div className="text-2xl font-bold text-red-500">{summaryStats.noProgressProjects}</div>
                     </CardContent>
                 </Card>
             </div>
@@ -340,7 +415,7 @@ export default function PoaMonitoringPage() {
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {filteredProjects.map(project => (
+                                    {projectProgressData.map(project => (
                                         <Fragment key={project.id}>
                                             <TableRow>
                                                 <TableCell>
@@ -351,9 +426,9 @@ export default function PoaMonitoringPage() {
                                                     )}
                                                 </TableCell>
                                                 <TableCell className="font-medium">{project.name}</TableCell>
-                                                <TableCell className="text-right">0%</TableCell>
+                                                <TableCell className="text-right">{project.progress.toFixed(0)}%</TableCell>
                                             </TableRow>
-                                            {expandedProjects[project.id] && project.subProducts && project.subProducts.length > 0 && (
+                                            {expandedProjects[project.id] && project.subProductProgress && project.subProductProgress.length > 0 && (
                                                 <TableRow>
                                                     <TableCell colSpan={3} className="p-0">
                                                         <div className="p-4 bg-muted/50">
@@ -367,14 +442,17 @@ export default function PoaMonitoringPage() {
                                                                     </TableRow>
                                                                 </TableHeader>
                                                                 <TableBody>
-                                                                    {project.subProducts.map((sp, index) => (
-                                                                        <TableRow key={index}>
-                                                                            <TableCell>{sp.name || 'N/A'}</TableCell>
-                                                                            <TableCell>{sp.annualGoal || 'N/A'}</TableCell>
-                                                                            <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
-                                                                            <TableCell className="text-right">0%</TableCell>
-                                                                        </TableRow>
-                                                                    ))}
+                                                                    {project.subProducts.map((sp, index) => {
+                                                                        const progressInfo = project.subProductProgress.find(p => p.id === sp.id);
+                                                                        return (
+                                                                            <TableRow key={index}>
+                                                                                <TableCell>{sp.name || 'N/A'}</TableCell>
+                                                                                <TableCell>{sp.annualGoal || 'N/A'}</TableCell>
+                                                                                <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
+                                                                                <TableCell className="text-right">{progressInfo ? progressInfo.progress.toFixed(0) : 0}%</TableCell>
+                                                                            </TableRow>
+                                                                        );
+                                                                    })}
                                                                 </TableBody>
                                                             </Table>
                                                         </div>
@@ -383,7 +461,7 @@ export default function PoaMonitoringPage() {
                                             )}
                                         </Fragment>
                                     ))}
-                                    {filteredProjects.length === 0 && (
+                                    {projectProgressData.length === 0 && (
                                         <TableRow>
                                             <TableCell colSpan={3} className="text-center h-24">No se encontraron proyectos.</TableCell>
                                         </TableRow>
@@ -420,3 +498,4 @@ export default function PoaMonitoringPage() {
     );
 }
 
+    
