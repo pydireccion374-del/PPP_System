@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 interface QuarterlyData {
     programmed: number;
     executed: number;
-    status: 'No iniciado' | 'En progreso' | 'Completado' | 'Retrasado';
+    status: 'Completado' | 'En Ejecución' | 'Planificado' | 'Retrasado' | 'Sin Avance';
 }
 
 type MonitoringData = Record<string, Record<number, QuarterlyData>>;
@@ -45,10 +45,10 @@ export default function PoaMonitoringPage() {
                 products.forEach(sp => {
                     const key = `${project.id}-${sp.id}`;
                     initialData[key] = {
-                        1: { programmed: 0, executed: 0, status: 'No iniciado' },
-                        2: { programmed: 0, executed: 0, status: 'No iniciado' },
-                        3: { programmed: 0, executed: 0, status: 'No iniciado' },
-                        4: { programmed: 0, executed: 0, status: 'No iniciado' },
+                        1: { programmed: 0, executed: 0, status: 'Sin Avance' },
+                        2: { programmed: 0, executed: 0, status: 'Sin Avance' },
+                        3: { programmed: 0, executed: 0, status: 'Sin Avance' },
+                        4: { programmed: 0, executed: 0, status: 'Sin Avance' },
                     };
                 });
             });
@@ -128,7 +128,7 @@ export default function PoaMonitoringPage() {
                             
                             return subProducts.map((sp, index) => {
                                 const key = `${project.id}-${sp.id}`;
-                                const data = monitoringData[key]?.[quarter] || { programmed: 0, executed: 0, status: 'No iniciado' };
+                                const data = monitoringData[key]?.[quarter] || { programmed: 0, executed: 0, status: 'Sin Avance' };
                                 const executionPercentage = data.programmed > 0 ? ((data.executed / data.programmed) * 100).toFixed(0) : 0;
                                 
                                 return (
@@ -163,8 +163,9 @@ export default function PoaMonitoringPage() {
                                                 <SelectValue />
                                             </SelectTrigger>
                                             <SelectContent>
-                                                <SelectItem value="No iniciado">No iniciado</SelectItem>
-                                                <SelectItem value="En progreso">En progreso</SelectItem>
+                                                <SelectItem value="Sin Avance">Sin Avance</SelectItem>
+                                                <SelectItem value="Planificado">Planificado</SelectItem>
+                                                <SelectItem value="En Ejecución">En Ejecución</SelectItem>
                                                 <SelectItem value="Completado">Completado</SelectItem>
                                                 <SelectItem value="Retrasado">Retrasado</SelectItem>
                                             </SelectContent>
