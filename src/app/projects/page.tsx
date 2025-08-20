@@ -10,7 +10,7 @@ import { EditProjectForm } from '@/components/edit-project-form';
 import { getProjects, getAreas } from '@/lib/data';
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown, ChevronDown, ChevronRight } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, ChevronRight, PiggyBank, Briefcase } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
@@ -67,6 +67,10 @@ export default function ProjectsPage() {
         }
         return sortableProjects;
     }, [allProjects, sortConfig]);
+    
+    const totalAssignedBudget = useMemo(() => {
+        return allProjects.reduce((sum, p) => sum + (p.assignedAmount ?? 0), 0);
+    }, [allProjects]);
 
     const requestSort = (key: SortConfig['key']) => {
         let direction: 'ascending' | 'descending' = 'ascending';
@@ -108,6 +112,28 @@ export default function ProjectsPage() {
 
     return (
         <div className="flex flex-col gap-6">
+            <div className="grid gap-4 md:grid-cols-2">
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Presupuesto Total Asignado</CardTitle>
+                        <PiggyBank className="h-6 w-6 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAssignedBudget)}</div>
+                        <p className="text-xs text-muted-foreground">Suma de todos los proyectos</p>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Total de Proyectos</CardTitle>
+                        <Briefcase className="h-6 w-6 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{allProjects.length}</div>
+                        <p className="text-xs text-muted-foreground">Número total de proyectos existentes</p>
+                    </CardContent>
+                </Card>
+            </div>
             <Card>
                 <CardHeader className="flex flex-row items-start justify-between">
                     <div>
@@ -141,7 +167,7 @@ export default function ProjectsPage() {
                                     <Fragment key={project.id}>
                                         <TableRow>
                                             <TableCell>
-                                                {project.subProducts && project.subProducts.length > 0 && (
+                                                {project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A') && (
                                                     <Button variant="ghost" size="icon" onClick={() => toggleProjectExpansion(project.id)}>
                                                         {expandedProjects[project.id] ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                                                     </Button>
@@ -200,3 +226,4 @@ export default function ProjectsPage() {
         </div>
     );
 }
+
