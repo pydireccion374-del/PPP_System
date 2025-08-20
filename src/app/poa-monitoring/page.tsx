@@ -19,10 +19,17 @@ import Link from 'next/link';
 type MonitoringDataState = Record<string, PoaMonitoringData['quarters']>;
 
 const q1Data: Record<string, Partial<QuarterlyData>> = {
-    'Programa de fortalecimiento a la Transparencia y Acceso a la Información/Generación de reporte de gestión de información': { programmed: 0.15, executed: 0.15, status: 'Completado' },
-    'Programa de fortalecimiento a la Transparencia y Acceso a la Información/Transparencia en Procedimientos de compras': { programmed: 0.2375, executed: 0.25, status: 'Completado' },
+    'Programa de fortalecimiento a la Transparencia y Acceso a la Información/Generación de reporte de gestión de información': { programmed: 0.25, executed: 0.25, status: 'Completado' },
+    'Programa de fortalecimiento a la Transparencia y Acceso a la Información/Transparencia en Procedimientos de compras': { programmed: 0.2375, executed: 0.24, status: 'Completado' },
     'Programa de fortalecimiento a la Transparencia y Acceso a la Información/Gestión de solicitudes SAIP': { programmed: 0.2425, executed: 0.24, status: 'Completado' },
     'Programa de fortalecimiento a la Transparencia y Acceso a la Información/Actualización del Portal de Transparencia': { programmed: 0.245, executed: 0.25, status: 'Completado' },
+};
+
+const q2Data: Record<string, Partial<QuarterlyData>> = {
+    'Programa de fortalecimiento a la Transparencia y Acceso a la Información/Generación de reporte de gestión de información': { programmed: 0.25, executed: 0.25, status: 'En Ejecución' },
+    'Programa de fortalecimiento a la Transparencia y Acceso a la Información/Transparencia en Procedimientos de compras': { programmed: 0.2375, executed: 0.24, status: 'En Ejecución' },
+    'Programa de fortalecimiento a la Transparencia y Acceso a la Información/Gestión de solicitudes SAIP': { programmed: 0.2425, executed: 0.24, status: 'En Ejecución' },
+    'Programa de fortalecimiento a la Transparencia y Acceso a la Información/Actualización del Portal de Transparencia': { programmed: 0.245, executed: 0.25, status: 'En Ejecución' },
 };
 
 export default function PoaMonitoringPage() {
@@ -65,9 +72,12 @@ export default function PoaMonitoringPage() {
                     } else {
                         const q1Key = `${project.name}/${sp.name}`;
                         const q1Entry = q1Data[q1Key] || {};
+                        const q2Key = `${project.name}/${sp.name}`;
+                        const q2Entry = q2Data[q2Key] || {};
+
                         initialData[key] = {
                             '1': { programmed: 0, executed: 0, status: 'Sin Avance', ...q1Entry },
-                            '2': { programmed: 0, executed: 0, status: 'Sin Avance' },
+                            '2': { programmed: 0, executed: 0, status: 'Sin Avance', ...q2Entry },
                             '3': { programmed: 0, executed: 0, status: 'Sin Avance' },
                             '4': { programmed: 0, executed: 0, status: 'Sin Avance' },
                         };
