@@ -93,8 +93,8 @@ export default function ProjectsPage() {
     }, [filteredProjects, sortConfig]);
     
     const totalAssignedBudget = useMemo(() => {
-        return allProjects.reduce((sum, p) => sum + (p.assignedAmount ?? 0), 0);
-    }, [allProjects]);
+        return filteredProjects.reduce((sum, p) => sum + (p.assignedAmount ?? 0), 0);
+    }, [filteredProjects]);
 
     const requestSort = (key: SortConfig['key']) => {
         let direction: 'ascending' | 'descending' = 'ascending';
@@ -144,7 +144,9 @@ export default function ProjectsPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAssignedBudget)}</div>
-                        <p className="text-xs text-muted-foreground">Suma de todos los proyectos</p>
+                        <p className="text-xs text-muted-foreground">
+                            {areaFilter === 'all' ? 'Suma de todos los proyectos' : `Suma para ${areaFilter}`}
+                        </p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -153,8 +155,10 @@ export default function ProjectsPage() {
                         <Briefcase className="h-6 w-6 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{allProjects.length}</div>
-                        <p className="text-xs text-muted-foreground">Número total de proyectos existentes</p>
+                        <div className="text-2xl font-bold">{filteredProjects.length}</div>
+                        <p className="text-xs text-muted-foreground">
+                            {areaFilter === 'all' ? 'Número total de proyectos existentes' : `Proyectos en ${areaFilter}`}
+                        </p>
                     </CardContent>
                 </Card>
             </div>
