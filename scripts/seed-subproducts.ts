@@ -59,7 +59,7 @@ async function seedSubProducts() {
         subProductData.annualGoal = metaAnual;
     }
     
-    // Avoid adding empty subproducts if all fields are N/A or empty
+    // Avoid adding empty subproducts if all fields are N/A or empty, UNLESS there is an annual goal.
     if (subProductData.name !== 'N/A' || subProductData.unitOfMeasure !== 'N/A' || subProductData.annualGoal !== undefined) {
         subProductsToSeed.push(subProductData as Omit<SubProduct, 'id'>);
     }
