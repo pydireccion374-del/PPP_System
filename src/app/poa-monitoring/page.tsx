@@ -126,16 +126,16 @@ export default async function PoaMonitoringPage() {
                                     <TableRow key={`${project.id}-${index}`}>
                                         {index === 0 && <TableCell rowSpan={project.subProducts.length} className="align-top font-medium">{project.name}</TableCell>}
                                         <TableCell>{sp.name}</TableCell>
-                                        <TableCell>1</TableCell>
-                                        <TableCell>Informe</TableCell>
+                                        <TableCell>{sp.annualGoal || 'N/A'}</TableCell>
+                                        <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
                                         <TableCell className="text-right">0%</TableCell>
                                     </TableRow>
                                 )) : (
                                     <TableRow key={project.id}>
                                         <TableCell className="align-top font-medium">{project.name}</TableCell>
                                         <TableCell>N/A</TableCell>
-                                        <TableCell>1</TableCell>
-                                        <TableCell>Informe</TableCell>
+                                        <TableCell>N/A</TableCell>
+                                        <TableCell>N/A</TableCell>
                                         <TableCell className="text-right">0%</TableCell>
                                     </TableRow>
                                 )

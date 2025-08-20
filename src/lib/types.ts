@@ -102,6 +102,8 @@ export type SubProduct = {
   name: string;
   igpProduct: string;
   budgetProgram: string;
+  annualGoal?: number;
+  unitOfMeasure?: string;
 };
 
 export type Project = {
