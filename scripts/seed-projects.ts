@@ -2,9 +2,11 @@
 import { config } from 'dotenv';
 config();
 
+import * as fs from 'fs';
+import * as path from 'path';
 import { db } from '@/lib/firebase';
 import { collection, doc, writeBatch } from 'firebase/firestore';
-import type { Project } from '@/lib/types';
+import type { Project, SubProduct } from '@/lib/types';
 
 // This data provides the Area and Assigned Amount for each project.
 const projectMetadata: Omit<Project, 'id' | 'subProducts' | 'name'> & { name: string }[] = [
@@ -61,8 +63,8 @@ const projectMetadata: Omit<Project, 'id' | 'subProducts' | 'name'> & { name: st
     { name: 'Escuela de formación en recreación animación y gestión sociocultural', area: 'Viceministerio de Identidad Cultural y Ciudadanía' },
     { name: 'Exhibición de bienes culturales arqueológicos en sitios no tradicionales (plazas aeropuertos e instituciones públicas)', area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 100000.00 },
     { name: 'Exposiciones de arte', area: 'Dirección de Cultura Dominicana en el Exterior', assignedAmount: 1575000.00 },
-    { name: 'Feria de Emprendimiento Cultural', area: 'Viceministerio de Industrias Culturales', assignedAmount: 1500000.00 },
-    { name: 'Feria Nacional de Artesanía FENART', area: 'Viceministerio de Industrias Culturales', assignedAmount: 1350000.00 },
+    { name: 'Feria de Emprendimiento Cultural', area: 'Viceministerio de Industrias Culturais', assignedAmount: 1500000.00 },
+    { name: 'Feria Nacional de Artesanía FENART', area: 'Viceministerio de Industrias Culturais', assignedAmount: 1350000.00 },
     { name: 'Festival / Feria del Libro Dominicano en el Exterior', area: 'Dirección de Cultura Dominicana en el Exterior', assignedAmount: 8860000.00 },
     { name: 'Festival de Música Urbana; Letras Limpias', area: 'Viceministerio de Identidad Cultural y Ciudadanía' },
     { name: 'Festival Internacional de Teatro 2025, para los domincanos y dominicana residente en el exterior', area: 'Dirección de Cultura Dominicana en el Exterior', assignedAmount: 2165000.00 },
@@ -70,7 +72,7 @@ const projectMetadata: Omit<Project, 'id' | 'subProducts' | 'name'> & { name: st
     { name: 'Fondo para la formación y difusión artistica', area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 14000000.00 },
     { name: 'Fortalecer las herramientas de planificación procesos políticas y procedimientos de la Dirección de Revisión y Fiscalización', area: 'Dirección de Revisión y Fiscalización' },
     { name: 'Fortalecimiento de capacidades salvaguardia conservación y difusión del patrimonio cultural dominicano', area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 430000.00 },
-    { name: 'Fortalecimiento del Sistema Curricular de CENADARTE', area: 'Viceministerio de Industrias Culturales', assignedAmount: 200000.00 },
+    { name: 'Fortalecimiento del Sistema Curricular de CENADARTE', area: 'Viceministerio de Industrias Culturais', assignedAmount: 200000.00 },
     { name: 'Galería de Directores', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 80500.00 },
     { name: 'Habilitación de espacios para el centro nacional de conservación de obras de arte y documentos (cenacod) - segunda etapa. (trabajos de climatización, eléctricos y data)', area: 'Viceministerio de Patrimonio Cultural' },
     { name: 'Identificación de varias Dependencias', area: 'Dirección Administrativa', assignedAmount: 1000000.00 },
@@ -80,16 +82,16 @@ const projectMetadata: Omit<Project, 'id' | 'subProducts' | 'name'> & { name: st
     { name: 'Instalación y eventos conexos de 3 exposiciones de artistas visuales nacionales y extranjero', area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 300000.00 },
     { name: 'Intercambio cultural y técnico', area: 'Dirección de Planificación y Desarrollo' },
     { name: 'Intervenciones Comunitarias / Arte Público', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 315000.00 },
-    { name: 'Inventarios, registros y católogos de bienes culturales inmuebles Centro Histórico de Montecristi', area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 500000.00 },
+    { name: 'Inventarios, registros y católogos de bienes culturais inmuebles Centro Histórico de Montecristi', area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 500000.00 },
     { name: 'Investigación sobre el desarrollo de la cultura dominicana en la diáspora', area: 'Viceministerio de Desarrollo e Investigación Cultural', assignedAmount: 800000.00 },
     { name: 'Investigaciones sobre bienes de procedencia subacuática mediante préstamos para su conservación investigación y puesta en valor', area: 'Viceministerio de Patrimonio Cultural' },
     { name: 'Jornada de salud', area: 'Dirección de Recursos Humanos', assignedAmount: 100000.00 },
-    { name: 'Mercadillos Artesanales Fronterizos', area: 'Viceministerio de Industrias Culturales', assignedAmount: 500000.00 },
+    { name: 'Mercadillos Artesanales Fronterizos', area: 'Viceministerio de Industrias Culturais', assignedAmount: 500000.00 },
     { name: 'Mesa de las Tradiciones', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 645000.00 },
     { name: 'Modernización y Optimización de la división de transportación', area: 'Dirección Administrativa' },
     { name: 'Mural del Panteón de la Patria restaurado y puesto en valor', area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 1500000.00 },
     { name: 'Museos subacuáticos', area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 50000.00 },
-    { name: 'Ofertas culturales internacionales', area: 'Dirección de Planificación y Desarrollo' },
+    { name: 'Ofertas culturais internacionais', area: 'Dirección de Planificación y Desarrollo' },
     { name: 'Ofrecer transporte ida y vuelta a todo el personal de la institución hacia la linea de Transfer del Metro Santo Domingo', area: 'Dirección de Recursos Humanos', assignedAmount: 452400.00 },
     { name: 'Organizar Concursos Públicos', area: 'Dirección de Recursos Humanos' },
     { name: 'Panel "Historia y Valor del Folklore"', area: 'Comisión Nacional Dominicana para la UNESCO', assignedAmount: 250000.00 },
@@ -99,30 +101,30 @@ const projectMetadata: Omit<Project, 'id' | 'subProducts' | 'name'> & { name: st
     { name: 'Plan de revisión y modificación de la Escala Salarial del Ministerio de Cultura', area: 'Dirección de Planificación y Desarrollo' },
     { name: 'Plan de revisión y modificación de la Estructura Organizativa de las áreas sustantivas del Ministerio de Cultura', area: 'Dirección de Planificación y Desarrollo' },
     { name: 'Plan Frontera – Patrimonio, Identidad, Arte y Cultura', area: 'Viceministerio para la Descentralización y Coordinación Territorial', assignedAmount: 10000000.00 },
-    { name: 'Premio Anual de Artesanía', area: 'Viceministerio de Industrias Culturales', assignedAmount: 575000.00 },
+    { name: 'Premio Anual de Artesanía', area: 'Viceministerio de Industrias Culturais', assignedAmount: 575000.00 },
     { name: 'Premio Anual de Historia José Gabriel García', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 650000.00 },
     { name: 'Premio Anual de Música', area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 1155000.00 },
     { name: 'Premio Anual en Investigación Cultural', area: 'Viceministerio de Desarrollo e Investigación Cultural', assignedAmount: 900000.00 },
     { name: 'Premio Internacional Pedro Henríquez Ureña', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 1500000.00 },
     { name: 'Premio Joven de Literatura', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 1000000.00 },
     { name: 'Premio Nacional de las Artes Escénicas', area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 1050000.00 },
-    { name: 'Premio Nacional de las Artes Visuales', area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 1050000.00 },
-    { name: 'Premios Anuales de Literatura', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 2700000.00 },
-    { name: 'Premios Anuales del Carnaval Dominicano', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 5401200.00 },
-    { name: 'Premios Bienales Artes Visuales', area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 3700000.00 },
+    { name: 'Premio Nacional de las Artes Visuais', area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 1050000.00 },
+    { name: 'Premios Anuais de Literatura', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 2700000.00 },
+    { name: 'Premios Anuais del Carnaval Dominicano', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 5401200.00 },
+    { name: 'Premios Bienales Artes Visuais', area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 3700000.00 },
     { name: 'Presentación del Museo Vivo del Mar (MVM) del Capitán Kidd y del Área Marina Protegida MAR como Sitios de Buenas Prácticas', area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 250000.00 },
-    { name: 'Procedimiento interno ante negación de acceso a instalaciones actividades y eventos culturales', area: 'Dirección Jurídica' },
-    { name: 'Procesos institucionales documentados y formalizados', area: 'Dirección de Planificación y Desarrollo' },
-    { name: 'Programa "Sembrando Artesanía"', area: 'Viceministerio de Industrias Culturales', assignedAmount: 150000.00 },
-    { name: 'Programa de Fomento al Emprendimiento Cultural', area: 'Viceministerio de Industrias Culturales', assignedAmount: 100000.00 },
+    { name: 'Procedimiento interno ante negación de acceso a instalaciones actividades y eventos culturais', area: 'Dirección Jurídica' },
+    { name: 'Procesos institucionais documentados y formalizados', area: 'Dirección de Planificación y Desarrollo' },
+    { name: 'Programa "Sembrando Artesanía"', area: 'Viceministerio de Industrias Culturais', assignedAmount: 150000.00 },
+    { name: 'Programa de Fomento al Emprendimiento Cultural', area: 'Viceministerio de Industrias Culturais', assignedAmount: 100000.00 },
     { name: 'Programa de Formación en Técnicas Literarias', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 222000.00 },
-    { name: 'Programa de Fortalecimiento  de las Asociaciones Sin fines de Lucro (ASFL) Culturales 2025', area: 'Dirección de Planificación y Desarrollo', assignedAmount: 169450.00 },
-    { name: 'Programa de Fortalecimiento a Carnavales Locales', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 180000.00 },
+    { name: 'Programa de Fortalecimiento  de las Asociaciones Sin fines de Lucro (ASFL) Culturais 2025', area: 'Dirección de Planificación y Desarrollo', assignedAmount: 169450.00 },
+    { name: 'Programa de Fortalecimiento a Carnavales Locais', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 180000.00 },
     { name: 'Programa de fortalecimiento a la Transparencia y Acceso a la Información', area: 'Oficina de Acceso a la Información' },
-    { name: 'Programa Nacional de Formación para Gestores Culturales', area: 'Viceministerio para la Descentralización y Coordinación Territorial', assignedAmount: 2550000.00 },
+    { name: 'Programa Nacional de Formación para Gestores Culturais', area: 'Viceministerio para la Descentralización y Coordinación Territorial', assignedAmount: 2550000.00 },
     { name: 'Proyecto de arte público (Murales)', area: 'Dirección de Cultura Dominicana en el Exterior', assignedAmount: 378000.00 },
     { name: 'Proyecto de formación junto a PROMIPYME', area: 'Viceministerio de Desarrollo e Investigación Cultural', assignedAmount: 400000.00 },
-    { name: 'Proyecto de Fortalecimiento de las Estadisticas Culturales', area: 'Dirección de Planificación y Desarrollo' },
+    { name: 'Proyecto de Fortalecimiento de las Estadisticas Culturais', area: 'Dirección de Planificación y Desarrollo' },
     { name: 'Proyecto de Modernización y Optimización de la Flotilla Vehicular', area: 'Dirección Administrativa', assignedAmount: 10000000.00 },
     { name: 'Proyecto Juntos Escribimos la Historia', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 60000.00 },
     { name: 'Publicación de concurso literario (LETRAS DE ULTRAMAR), publicación obras ganadoras', area: 'Dirección de Cultura Dominicana en el Exterior', assignedAmount: 1890000.00 },
@@ -135,48 +137,64 @@ const projectMetadata: Omit<Project, 'id' | 'subProducts' | 'name'> & { name: st
     { name: 'Restructuración y Mejora del Data Center - SEDE', area: 'Dirección de Tecnología de la Información y Comunicaciones', assignedAmount: 6500000.00 },
     { name: 'Robustecer la capacidad de gestión de la Dirección de Revisión y Fiscalización', area: 'Dirección de Revisión y Fiscalización' },
     { name: 'Ruta del Encuentro y la Estrategía Nacional de Ecoturismo', area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 120000.00 },
-    { name: 'Seguimiento a la participación del MINC en reuniones nacionales y Encuentro binacional del Comité El Hombre y la Biosfera (Comité MaB Dominicano)', area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 10000.00 },
+    { name: 'Seguimiento a la participación del MINC en reuniones nacionais y Encuentro binacional del Comité El Hombre y la Biosfera (Comité MaB Dominicano)', area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 10000.00 },
     { name: 'Seminario Nacional: Inteligencia artificial y gestión cultural', area: 'Viceministerio de Desarrollo e Investigación Cultural', assignedAmount: 1000000.00 },
     { name: 'Señalización de la Sede Central', area: 'Dirección Administrativa', assignedAmount: 1000000.00 },
-    { name: 'Talleres de Emprendimiento Cultural en la Zona Fronteriza', area: 'Viceministerio de Industrias Culturales', assignedAmount: 100000.00 },
+    { name: 'Talleres de Emprendimiento Cultural en la Zona Fronteriza', area: 'Viceministerio de Industrias Culturais', assignedAmount: 100000.00 },
     { name: 'Talleres Especializados: Bachata y Merengue en un contexto cultural', area: 'Comisión Nacional Dominicana para la UNESCO', assignedAmount: 250000.00 },
     { name: 'Talleres la implementación de mecanismos de inducción sobre integridad a los nuevos servidores', area: 'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)', assignedAmount: 30000.00 },
     { name: 'Talleres literarios y creación de capacidades literarias', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 500000.00 },
     { name: 'XII Festival Internacional de Teatro FITE RD 2025', area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 24729500.00 },
     { name: 'XXVII Feria Internacional del Libro de Santo Domingo 2025', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 80000000.00 },
-    { name: 'XXXI Bienal Nacional Artes Visuales RD 2025', area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 15136553.70 }
+    { name: 'XXXI Bienal Nacional Artes Visuais RD 2025', area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 15136553.70 }
 ];
 
-
 async function seedDatabase() {
-  console.log('Starting to seed projects...');
+  console.log('Starting to seed projects from pro.txt...');
   const batch = writeBatch(db);
   const projectsCollection = collection(db, 'projects');
 
+  // Read and parse pro.txt
+  const proTxtPath = path.join(process.cwd(), 'pro.txt');
+  const proTxtContent = fs.readFileSync(proTxtPath, 'utf-8');
+  const lines = proTxtContent.split('\n').slice(1); // Skip header
+
+  const projectsData: Record<string, Omit<Project, 'id' | 'subProducts'>> = {};
+
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const [producto] = line.split('\t').map(s => s.trim());
+    if (!producto) continue;
+
+    if (!projectsData[producto]) {
+        const meta = projectMetadata.find(p => p.name === producto);
+        projectsData[producto] = {
+            name: producto,
+            area: meta?.area || 'Dirección de Planificación y Desarrollo', // Default area
+            assignedAmount: meta?.assignedAmount ?? 0,
+        };
+    }
+  }
+
   let projectCounter = 1;
-  for (const project of projectMetadata) {
+  for (const projectName in projectsData) {
+      const project = projectsData[projectName];
       const projectId = `PROJ-${String(projectCounter).padStart(3, '0')}`;
       const projectRef = doc(projectsCollection, projectId);
-
-      const projectData: Partial<Omit<Project, 'id' | 'subProducts'>> = {
-          name: project.name,
-          area: project.area,
-      };
-
-      if (project.assignedAmount !== undefined) {
-          projectData.assignedAmount = project.assignedAmount;
-      }
+      
+      const { ...projectData } = project;
 
       batch.set(projectRef, projectData);
       projectCounter++;
   }
   
-  console.log(`${projectMetadata.length} projects prepared for batch.`);
+  const totalProjects = Object.keys(projectsData).length;
+  console.log(`${totalProjects} projects prepared for batch from pro.txt.`);
 
   try {
     await batch.commit();
     console.log('-------------------------------------------');
-    console.log('✅ Projects seeded successfully!');
+    console.log('✅ Projects seeded successfully from pro.txt!');
     console.log('-------------------------------------------');
   } catch (error) {
     console.error('Error seeding projects:', error);
@@ -184,5 +202,3 @@ async function seedDatabase() {
 }
 
 seedDatabase();
-
-    
