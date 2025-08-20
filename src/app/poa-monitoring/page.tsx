@@ -2,8 +2,8 @@
 'use client';
 
 import { useEffect, useState, Fragment, useMemo } from 'react';
-import { getProjects } from '@/lib/data';
-import type { Project, SubProduct } from '@/lib/types';
+import { getProjects, getAreas } from '@/lib/data';
+import type { Project, SubProduct, AreaDetails } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, CalendarPlus, Search } from 'lucide-react';
@@ -26,10 +26,12 @@ type MonitoringData = Record<string, Record<number, QuarterlyData>>;
 
 export default function PoaMonitoringPage() {
     const [projects, setProjects] = useState<Project[]>([]);
+    const [areas, setAreas] = useState<AreaDetails[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
     const [monitoringData, setMonitoringData] = useState<MonitoringData>({});
     const [searchQuery, setSearchQuery] = useState('');
+    const [areaFilter, setAreaFilter] = useState('all');
 
     const handleDebouncedSearch = useDebouncedCallback((value: string) => {
         setSearchQuery(value);
@@ -38,8 +40,12 @@ export default function PoaMonitoringPage() {
     useEffect(() => {
         async function fetchData() {
             setIsLoading(true);
-            const fetchedProjects = await getProjects();
+            const [fetchedProjects, fetchedAreas] = await Promise.all([
+                getProjects(),
+                getAreas()
+            ]);
             setProjects(fetchedProjects);
+            setAreas(fetchedAreas);
 
             // Initialize monitoring data
             const initialData: MonitoringData = {};
@@ -66,18 +72,15 @@ export default function PoaMonitoringPage() {
     }, []);
 
     const filteredProjects = useMemo(() => {
-        if (!searchQuery) {
-            return projects;
-        }
-        const lowercasedQuery = searchQuery.toLowerCase();
         return projects.filter(project => {
-            const nameMatch = project.name.toLowerCase().includes(lowercasedQuery);
-            const subProductMatch = project.subProducts?.some(sp => 
-                sp.name.toLowerCase().includes(lowercasedQuery)
-            );
-            return nameMatch || subProductMatch;
+            const areaMatch = areaFilter === 'all' || project.area === areaFilter;
+            const searchMatch = !searchQuery ||
+                project.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                project.subProducts?.some(sp => sp.name.toLowerCase().includes(searchQuery.toLowerCase()));
+            return areaMatch && searchMatch;
         });
-    }, [projects, searchQuery]);
+    }, [projects, areaFilter, searchQuery]);
+
 
     const handleMonitoringDataChange = (
         projectId: string, 
@@ -289,6 +292,28 @@ export default function PoaMonitoringPage() {
                     </CardContent>
                 </Card>
             </div>
+            
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full">
+                <Select value={areaFilter} onValueChange={setAreaFilter}>
+                    <SelectTrigger className="w-full sm:w-[240px]">
+                        <SelectValue placeholder="Filtrar por área" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Todas las Áreas</SelectItem>
+                        {areas.map(area => <SelectItem key={area.id} value={area.name}>{area.name}</SelectItem>)}
+                    </SelectContent>
+                </Select>
+                <div className="relative flex-grow w-full">
+                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Input
+                        type="search"
+                        placeholder="Buscar por proyecto o subproducto..."
+                        className="pl-8 w-full"
+                        onChange={(e) => handleDebouncedSearch(e.target.value)}
+                    />
+                </div>
+            </div>
+
 
             <Card>
                 <CardHeader>
@@ -296,15 +321,6 @@ export default function PoaMonitoringPage() {
                         <div>
                             <CardTitle>Detalles del Monitoreo</CardTitle>
                             <CardDescription>Más detalles y gráficos sobre el progreso del POA.</CardDescription>
-                        </div>
-                         <div className="relative w-full max-w-sm">
-                            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                            <Input
-                                type="search"
-                                placeholder="Buscar por proyecto o subproducto..."
-                                className="pl-8"
-                                onChange={(e) => handleDebouncedSearch(e.target.value)}
-                            />
                         </div>
                     </div>
                 </CardHeader>
@@ -404,3 +420,4 @@ export default function PoaMonitoringPage() {
         </div>
     );
 }
+
