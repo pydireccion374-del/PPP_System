@@ -11,18 +11,24 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { HistoricalChart } from '@/components/historical-chart';
 import { StatusDistributionChart } from '@/components/status-distribution-chart';
 
-export default async function RequestsPage() {
+export default async function RequestsPage({ searchParams }: { searchParams?: { [key: string]: string | string[] | undefined } }) {
   const [allRequests, currentUser] = await Promise.all([
     getRequests(),
     getCurrentUser()
   ]);
 
-  const requests = allRequests.filter(r => r.status !== 'Archived');
+  const areaFilter = typeof searchParams?.area === 'string' ? searchParams.area : 'all';
+
+  const requestsFilteredByArea = areaFilter === 'all'
+    ? allRequests
+    : allRequests.filter(r => r.area === areaFilter);
+    
+  const requests = requestsFilteredByArea.filter(r => r.status !== 'Archived');
 
   const standardRequests = requests.filter(r => !r.offSchedule);
   const offScheduleRequests = requests.filter(r => r.offSchedule);
 
-  const historicalData = await getMonthlyHistoricalData();
+  const historicalData = await getMonthlyHistoricalData(areaFilter === 'all' ? undefined : areaFilter);
 
   const totalRequests = requests.length;
   const approvedRequestsCount = requests.filter(r => r.status === 'Approved').length;
