@@ -20,6 +20,7 @@ import {
   PlusCircle,
   Trash2,
   CalendarOff,
+  Briefcase,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
@@ -63,6 +64,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   const isDashboardActive = pathname === '/requests';
+  const isProjectsActive = pathname === '/projects';
   const isNewRequestActive = pathname === '/requests/new';
   const isNewOffScheduleActive = pathname === '/requests/new-off-schedule';
   const isTrashActive = pathname === '/requests/trash';
@@ -87,6 +89,18 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <Link href="/requests">
                   <Home />
                   <span>Inicio</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem className="mx-2">
+              <SidebarMenuButton
+                asChild
+                isActive={isProjectsActive}
+                tooltip="Proyectos"
+              >
+                <Link href="/projects">
+                  <Briefcase />
+                  <span>Proyectos</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
