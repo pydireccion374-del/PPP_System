@@ -1,20 +1,21 @@
 
 
-import { PlusCircle, CheckCircle, Hourglass, XCircle, Files, FileSearch, BadgeCheck, AlertCircle, DollarSign, CalendarOff, Wrench } from 'lucide-react';
+import { PlusCircle, CheckCircle, Hourglass, XCircle, Files, FileSearch, BadgeCheck, AlertCircle, DollarSign, CalendarOff, Wrench, PiggyBank } from 'lucide-react';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 import { RequestList } from '@/components/request-list';
-import { getRequests, getMonthlyHistoricalData, getCurrentUser } from '@/lib/data';
+import { getRequests, getMonthlyHistoricalData, getCurrentUser, getProjects } from '@/lib/data';
 import type { BudgetRequest } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { HistoricalChart } from '@/components/historical-chart';
 import { StatusDistributionChart } from '@/components/status-distribution-chart';
 
 export default async function RequestsPage({ searchParams }: { searchParams?: { [key: string]: string | string[] | undefined } }) {
-  const [allRequests, currentUser] = await Promise.all([
+  const [allRequests, currentUser, allProjects] = await Promise.all([
     getRequests(),
-    getCurrentUser()
+    getCurrentUser(),
+    getProjects()
   ]);
 
   const areaFilter = typeof searchParams?.area === 'string' ? searchParams.area : 'all';
@@ -67,6 +68,12 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
         { name: 'Rechazadas', value: totalAmountRejected, fill: 'hsl(var(--color-rejected))' },
         { name: 'Modificación', value: totalAmountModification, fill: 'hsl(var(--color-modification))' },
     ].filter(item => item.value > 0);
+    
+    const projectsForArea = areaFilter === 'all' 
+      ? allProjects 
+      : allProjects.filter(p => p.area === areaFilter);
+      
+    const totalAssignedBudget = projectsForArea.reduce((sum, p) => sum + (p.assignedAmount ?? 0), 0);
 
   return (
     <div className="flex flex-col gap-6">
@@ -93,14 +100,29 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
         </div>
       </div>
 
-       <div className="grid gap-4 md:grid-cols-2">
+       <div className="grid gap-4 md:grid-cols-3">
          <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Presupuesto Total Asignado</CardTitle>
+                <PiggyBank className="h-6 w-6 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAssignedBudget)}</div>
+                <p className="text-xs text-muted-foreground">
+                    Suma de todos los proyectos para el área seleccionada.
+                </p>
+            </CardContent>
+        </Card>
+        <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Monto Total Solicitado</CardTitle>
                 <DollarSign className="h-6 w-6 text-muted-foreground" />
             </CardHeader>
             <CardContent>
                 <div className="text-2xl font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAmountRequested)}</div>
+                 <p className="text-xs text-muted-foreground">
+                    Total de todas las solicitudes activas.
+                </p>
             </CardContent>
         </Card>
         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
@@ -110,6 +132,9 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
             </CardHeader>
             <CardContent>
                 <div className="text-2xl font-bold text-green-500">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAmountApproved)}</div>
+                 <p className="text-xs text-muted-foreground">
+                    Suma de todas las solicitudes aprobadas.
+                </p>
             </CardContent>
         </Card>
        </div>
