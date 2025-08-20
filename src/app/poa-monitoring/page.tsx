@@ -4,6 +4,7 @@ import type { Project } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle } from 'lucide-react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 export default async function PoaMonitoringPage() {
     const projects: Project[] = await getProjects();
@@ -109,7 +110,35 @@ export default async function PoaMonitoringPage() {
                     <CardDescription>Más detalles y gráficos sobre el progreso del POA.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <p>Página en construcción.</p>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Proyecto</TableHead>
+                                <TableHead>Sub-Producto</TableHead>
+                                <TableHead>Meta Anual</TableHead>
+                                <TableHead>Unidad de Medida</TableHead>
+                                <TableHead className="text-right">% Avance</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {projects.slice(0, 5).map(project => (
+                                project.subProducts.map((sp, index) => (
+                                    <TableRow key={`${project.id}-${index}`}>
+                                        {index === 0 && <TableCell rowSpan={project.subProducts.length} className="align-top font-medium">{project.name}</TableCell>}
+                                        <TableCell>{sp.name}</TableCell>
+                                        <TableCell>1</TableCell>
+                                        <TableCell>Informe</TableCell>
+                                        <TableCell className="text-right">0%</TableCell>
+                                    </TableRow>
+                                ))
+                            ))}
+                             {projects.length === 0 && (
+                                <TableRow>
+                                    <TableCell colSpan={5} className="text-center h-24">No hay proyectos para mostrar.</TableCell>
+                                </TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
                 </CardContent>
             </Card>
         </div>
