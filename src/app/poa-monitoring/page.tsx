@@ -174,6 +174,7 @@ export default function PoaMonitoringPage() {
                                                                 <TableHead>Sub-Producto</TableHead>
                                                                 <TableHead>Meta Anual</TableHead>
                                                                 <TableHead>Unidad de Medida</TableHead>
+                                                                <TableHead className="text-right">% Avance</TableHead>
                                                             </TableRow>
                                                         </TableHeader>
                                                         <TableBody>
@@ -183,6 +184,7 @@ export default function PoaMonitoringPage() {
                                                                     <TableCell>{sp.name || 'N/A'}</TableCell>
                                                                     <TableCell>{sp.annualGoal || 'N/A'}</TableCell>
                                                                     <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
+                                                                    <TableCell className="text-right">0%</TableCell>
                                                                 </TableRow>
                                                             ))}
                                                         </TableBody>
