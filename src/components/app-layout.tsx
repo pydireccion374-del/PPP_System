@@ -14,16 +14,12 @@ import {
   SidebarTrigger,
   SidebarRail,
   SidebarSeparator,
-  SidebarMenuSub,
-  SidebarMenuSubItem,
-  SidebarMenuSubButton,
 } from '@/components/ui/sidebar';
 import {
   Home,
   PlusCircle,
   Trash2,
   CalendarOff,
-  LayoutDashboard,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
@@ -34,8 +30,6 @@ import { useEffect, useState } from 'react';
 import type { User, AreaDetails } from '@/lib/types';
 import { getCurrentUser, getAreas } from '@/lib/data';
 import { Skeleton } from './ui/skeleton';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
-import { slugify } from '@/scripts/seed-firestore';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -72,8 +66,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const isNewRequestActive = pathname === '/requests/new';
   const isNewOffScheduleActive = pathname === '/requests/new-off-schedule';
   const isTrashActive = pathname === '/requests/trash';
-  const isAreaDashboardActive = pathname.startsWith('/dashboard');
-
   
   return (
     <SidebarProvider>
@@ -99,36 +91,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </SidebarMenuButton>
             </SidebarMenuItem>
             
-            <SidebarMenuItem className="mx-2">
-                <Collapsible>
-                    <CollapsibleTrigger asChild>
-                         <SidebarMenuButton
-                            isActive={isAreaDashboardActive}
-                            tooltip="Dashboards por Área"
-                            className="w-full justify-between"
-                        >
-                            <div className='flex items-center gap-2'>
-                                <LayoutDashboard />
-                                <span>Dashboards por Área</span>
-                            </div>
-                        </SidebarMenuButton>
-                    </CollapsibleTrigger>
-                    <CollapsibleContent>
-                        <SidebarMenuSub>
-                           {areas.map((area) => (
-                               <SidebarMenuSubItem key={area.id}>
-                                   <SidebarMenuSubButton asChild isActive={pathname.includes(encodeURIComponent(area.name))}>
-                                        <Link href={`/dashboard/${encodeURIComponent(area.name)}`}>
-                                            <span>{area.name}</span>
-                                        </Link>
-                                   </SidebarMenuSubButton>
-                               </SidebarMenuSubItem>
-                           ))}
-                        </SidebarMenuSub>
-                    </CollapsibleContent>
-                </Collapsible>
-            </SidebarMenuItem>
-
             <SidebarSeparator className="my-2" />
 
             <SidebarMenuItem className="mx-2">
