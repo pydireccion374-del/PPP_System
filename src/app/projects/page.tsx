@@ -7,20 +7,22 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { CopyButton } from './copy-button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { EditProjectForm } from '@/components/edit-project-form';
-import { Input } from '@/components/ui/input';
 import { getProjects, getAreas } from '@/lib/data';
 import React from 'react';
+import { Button } from '@/components/ui/button';
+import { ArrowUpDown } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+type SortConfig = {
+  key: keyof Project;
+  direction: 'ascending' | 'descending';
+};
 
 export default function ProjectsPage() {
     const [allProjects, setAllProjects] = React.useState<Project[]>([]);
     const [allAreas, setAllAreas] = React.useState<AreaDetails[]>([]);
     const [isLoading, setIsLoading] = React.useState(true);
-    
-    const [nameFilter, setNameFilter] = useState('');
-    const [subProductFilter, setSubProductFilter] = useState('');
-    const [igpProductFilter, setIgpProductFilter] = useState('');
-    const [budgetProgramFilter, setBudgetProgramFilter] = useState('');
-    const [areaFilter, setAreaFilter] = useState('');
+    const [sortConfig, setSortConfig] = useState<SortConfig | null>({ key: 'name', direction: 'ascending' });
 
     React.useEffect(() => {
         async function fetchData() {
@@ -36,17 +38,48 @@ export default function ProjectsPage() {
         fetchData();
     }, []);
 
-    const filteredProjects = useMemo(() => {
-        return allProjects.filter(project => {
-            return (
-                (project.name?.toLowerCase() || '').includes(nameFilter.toLowerCase()) &&
-                (project.subProduct?.toLowerCase() || '').includes(subProductFilter.toLowerCase()) &&
-                (project.igpProduct?.toLowerCase() || '').includes(igpProductFilter.toLowerCase()) &&
-                (project.budgetProgram?.toLowerCase() || '').includes(budgetProgramFilter.toLowerCase()) &&
-                (project.area?.toLowerCase() || '').includes(areaFilter.toLowerCase())
-            );
-        });
-    }, [allProjects, nameFilter, subProductFilter, igpProductFilter, budgetProgramFilter, areaFilter]);
+    const sortedProjects = useMemo(() => {
+        let sortableProjects = [...allProjects];
+        if (sortConfig !== null) {
+            sortableProjects.sort((a, b) => {
+                const aValue = a[sortConfig.key];
+                const bValue = b[sortConfig.key];
+
+                if (aValue === undefined || aValue === null) return 1;
+                if (bValue === undefined || bValue === null) return -1;
+
+                if (typeof aValue === 'number' && typeof bValue === 'number') {
+                     if (aValue < bValue) return sortConfig.direction === 'ascending' ? -1 : 1;
+                     if (aValue > bValue) return sortConfig.direction === 'ascending' ? 1 : -1;
+                     return 0;
+                }
+                
+                if (String(aValue).toLowerCase() < String(bValue).toLowerCase()) {
+                    return sortConfig.direction === 'ascending' ? -1 : 1;
+                }
+                if (String(aValue).toLowerCase() > String(bValue).toLowerCase()) {
+                    return sortConfig.direction === 'ascending' ? 1 : -1;
+                }
+                return 0;
+            });
+        }
+        return sortableProjects;
+    }, [allProjects, sortConfig]);
+
+    const requestSort = (key: keyof Project) => {
+        let direction: 'ascending' | 'descending' = 'ascending';
+        if (sortConfig && sortConfig.key === key && sortConfig.direction === 'ascending') {
+            direction = 'descending';
+        }
+        setSortConfig({ key, direction });
+    };
+
+    const SortableHeader = ({ column, label }: { column: keyof Project; label: string }) => (
+        <Button variant="ghost" onClick={() => requestSort(column)} className="px-1">
+          {label}
+          <ArrowUpDown className={cn("ml-2 h-4 w-4", sortConfig?.key === column ? 'text-foreground' : 'text-muted-foreground/50')} />
+        </Button>
+      );
 
     const formatForCopy = (projects: Project[]) => {
         let text = 'Proyecto\tSub-Producto\tProducto IGP\tPrograma Presupuestario\tÁrea\tMonto Asignado\n';
@@ -59,7 +92,7 @@ export default function ProjectsPage() {
         return text;
     };
 
-    const textToCopy = formatForCopy(filteredProjects);
+    const textToCopy = formatForCopy(sortedProjects);
 
     return (
         <div className="flex flex-col gap-6">
@@ -67,7 +100,7 @@ export default function ProjectsPage() {
                 <CardHeader className="flex flex-row items-start justify-between">
                     <div>
                         <CardTitle>Todos los Proyectos</CardTitle>
-                        <CardDescription>Lista de todos los proyectos con su área y presupuesto asignado.</CardDescription>
+                        <CardDescription>Lista de todos los proyectos. Haga clic en los encabezados para ordenar.</CardDescription>
                     </div>
                     <CopyButton textToCopy={textToCopy} />
                 </CardHeader>
@@ -76,22 +109,13 @@ export default function ProjectsPage() {
                          <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Proyecto</TableHead>
-                                    <TableHead>Sub-Producto</TableHead>
-                                    <TableHead>Producto IGP</TableHead>
-                                    <TableHead>Programa Presupuestario</TableHead>
-                                    <TableHead>Área</TableHead>
-                                    <TableHead className="text-right">Monto Asignado</TableHead>
+                                    <TableHead><SortableHeader column="name" label="Proyecto" /></TableHead>
+                                    <TableHead><SortableHeader column="subProduct" label="Sub-Producto" /></TableHead>
+                                    <TableHead><SortableHeader column="igpProduct" label="Producto IGP" /></TableHead>
+                                    <TableHead><SortableHeader column="budgetProgram" label="Programa Presupuestario" /></TableHead>
+                                    <TableHead><SortableHeader column="area" label="Área" /></TableHead>
+                                    <TableHead className="text-right"><SortableHeader column="assignedAmount" label="Monto Asignado" /></TableHead>
                                     <TableHead className="text-right">Acciones</TableHead>
-                                </TableRow>
-                                <TableRow>
-                                    <TableHead><Input placeholder="Filtrar..." value={nameFilter} onChange={e => setNameFilter(e.target.value)} /></TableHead>
-                                    <TableHead><Input placeholder="Filtrar..." value={subProductFilter} onChange={e => setSubProductFilter(e.target.value)} /></TableHead>
-                                    <TableHead><Input placeholder="Filtrar..." value={igpProductFilter} onChange={e => setIgpProductFilter(e.target.value)} /></TableHead>
-                                    <TableHead><Input placeholder="Filtrar..." value={budgetProgramFilter} onChange={e => setBudgetProgramFilter(e.target.value)} /></TableHead>
-                                    <TableHead><Input placeholder="Filtrar..." value={areaFilter} onChange={e => setAreaFilter(e.target.value)} /></TableHead>
-                                    <TableHead></TableHead>
-                                    <TableHead></TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -103,7 +127,7 @@ export default function ProjectsPage() {
                                             </TableCell>
                                         </TableRow>
                                     ))
-                                ) : filteredProjects.map(project => (
+                                ) : sortedProjects.map(project => (
                                     <TableRow key={project.id}>
                                         <TableCell className="font-medium">{project.name}</TableCell>
                                         <TableCell>{project.subProduct || 'N/A'}</TableCell>
@@ -121,7 +145,7 @@ export default function ProjectsPage() {
                                         </TableCell>
                                     </TableRow>
                                 ))}
-                                {!isLoading && filteredProjects.length === 0 && (
+                                {!isLoading && sortedProjects.length === 0 && (
                                     <TableRow>
                                         <TableCell colSpan={7} className="text-center h-24">No se encontraron proyectos.</TableCell>
                                     </TableRow>
