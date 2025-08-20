@@ -82,9 +82,6 @@ const updateProjectSchema = z.object({
     name: z.string().min(1, "El nombre del proyecto es requerido."),
     area: z.string().min(1, "El área es requerida."),
     assignedAmount: z.coerce.number().optional(),
-    subProduct: z.string().optional(),
-    igpProduct: z.string().optional(),
-    budgetProgram: z.string().optional(),
 });
 
 async function processFiles(formData: FormData) {

@@ -1,8 +1,8 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
-import type { Project, AreaDetails } from '@/lib/types';
+import { useState, useMemo, Fragment } from 'react';
+import type { Project, AreaDetails, SubProduct } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CopyButton } from './copy-button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -10,11 +10,12 @@ import { EditProjectForm } from '@/components/edit-project-form';
 import { getProjects, getAreas } from '@/lib/data';
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 type SortConfig = {
-  key: keyof Project;
+  key: keyof Project | keyof SubProduct;
   direction: 'ascending' | 'descending';
 };
 
@@ -23,6 +24,7 @@ export default function ProjectsPage() {
     const [allAreas, setAllAreas] = React.useState<AreaDetails[]>([]);
     const [isLoading, setIsLoading] = React.useState(true);
     const [sortConfig, setSortConfig] = useState<SortConfig | null>({ key: 'name', direction: 'ascending' });
+    const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
 
     React.useEffect(() => {
         async function fetchData() {
@@ -42,8 +44,8 @@ export default function ProjectsPage() {
         let sortableProjects = [...allProjects];
         if (sortConfig !== null) {
             sortableProjects.sort((a, b) => {
-                const aValue = a[sortConfig.key];
-                const bValue = b[sortConfig.key];
+                const aValue = a[sortConfig.key as keyof Project];
+                const bValue = b[sortConfig.key as keyof Project];
 
                 if (aValue === undefined || aValue === null) return 1;
                 if (bValue === undefined || bValue === null) return -1;
@@ -73,6 +75,10 @@ export default function ProjectsPage() {
         }
         setSortConfig({ key, direction });
     };
+    
+    const toggleProjectExpansion = (projectId: string) => {
+        setExpandedProjects(prev => ({ ...prev, [projectId]: !prev[projectId] }));
+    };
 
     const SortableHeader = ({ column, label }: { column: keyof Project; label: string }) => (
         <Button variant="ghost" onClick={() => requestSort(column)} className="px-1">
@@ -87,7 +93,13 @@ export default function ProjectsPage() {
             const budget = project.assignedAmount != null
                 ? new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(project.assignedAmount)
                 : 'N/A';
-            text += `${project.name}\t${project.subProduct || 'N/A'}\t${project.igpProduct || 'N/A'}\t${project.budgetProgram || 'N/A'}\t${project.area}\t${budget}\n`;
+            if (project.subProducts && project.subProducts.length > 0) {
+              project.subProducts.forEach(sp => {
+                text += `${project.name}\t${sp.name || 'N/A'}\t${sp.igpProduct || 'N/A'}\t${sp.budgetProgram || 'N/A'}\t${project.area}\t${budget}\n`;
+              })
+            } else {
+              text += `${project.name}\tN/A\tN/A\tN/A\t${project.area}\t${budget}\n`;
+            }
         });
         return text;
     };
@@ -109,45 +121,75 @@ export default function ProjectsPage() {
                          <Table>
                             <TableHeader>
                                 <TableRow>
+                                    <TableHead className="w-[50px]"></TableHead>
                                     <TableHead><SortableHeader column="name" label="Proyecto" /></TableHead>
-                                    <TableHead><SortableHeader column="subProduct" label="Sub-Producto" /></TableHead>
-                                    <TableHead><SortableHeader column="igpProduct" label="Producto IGP" /></TableHead>
-                                    <TableHead><SortableHeader column="budgetProgram" label="Programa Presupuestario" /></TableHead>
                                     <TableHead><SortableHeader column="area" label="Área" /></TableHead>
                                     <TableHead className="text-right"><SortableHeader column="assignedAmount" label="Monto Asignado" /></TableHead>
-                                    <TableHead className="text-right">Acciones</TableHead>
+                                    <TableHead className="text-right w-[100px]">Acciones</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {isLoading ? (
                                     [...Array(5)].map((_, i) => (
                                         <TableRow key={i}>
-                                            <TableCell colSpan={7} className="p-0">
+                                            <TableCell colSpan={5} className="p-0">
                                                 <div className="h-12 w-full bg-muted animate-pulse rounded-md" />
                                             </TableCell>
                                         </TableRow>
                                     ))
                                 ) : sortedProjects.map(project => (
-                                    <TableRow key={project.id}>
-                                        <TableCell className="font-medium">{project.name}</TableCell>
-                                        <TableCell>{project.subProduct || 'N/A'}</TableCell>
-                                        <TableCell>{project.igpProduct || 'N/A'}</TableCell>
-                                        <TableCell>{project.budgetProgram || 'N/A'}</TableCell>
-                                        <TableCell>{project.area}</TableCell>
-                                        <TableCell className="text-right font-medium">
-                                            {project.assignedAmount != null
-                                                ? new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(project.assignedAmount)
-                                                : <span className="text-xs text-muted-foreground">N/A</span>
-                                            }
-                                        </TableCell>
-                                        <TableCell className="text-right">
-                                            <EditProjectForm project={project} areas={allAreas} />
-                                        </TableCell>
-                                    </TableRow>
+                                    <Fragment key={project.id}>
+                                        <TableRow>
+                                            <TableCell>
+                                                {project.subProducts && project.subProducts.length > 1 && (
+                                                    <Button variant="ghost" size="icon" onClick={() => toggleProjectExpansion(project.id)}>
+                                                        {expandedProjects[project.id] ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                                                    </Button>
+                                                )}
+                                            </TableCell>
+                                            <TableCell className="font-medium">{project.name}</TableCell>
+                                            <TableCell>{project.area}</TableCell>
+                                            <TableCell className="text-right font-medium">
+                                                {project.assignedAmount != null
+                                                    ? new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(project.assignedAmount)
+                                                    : <span className="text-xs text-muted-foreground">N/A</span>
+                                                }
+                                            </TableCell>
+                                            <TableCell className="text-right">
+                                                <EditProjectForm project={project} areas={allAreas} />
+                                            </TableCell>
+                                        </TableRow>
+                                        {expandedProjects[project.id] && project.subProducts && project.subProducts.length > 1 && (
+                                            <TableRow>
+                                                <TableCell colSpan={5} className="p-0">
+                                                    <div className="p-4 bg-muted/50">
+                                                        <Table>
+                                                            <TableHeader>
+                                                                <TableRow>
+                                                                    <TableHead>Sub-Producto</TableHead>
+                                                                    <TableHead>Producto IGP</TableHead>
+                                                                    <TableHead>Programa Presupuestario</TableHead>
+                                                                </TableRow>
+                                                            </TableHeader>
+                                                            <TableBody>
+                                                                {project.subProducts.map((sp, index) => (
+                                                                    <TableRow key={index}>
+                                                                        <TableCell>{sp.name || 'N/A'}</TableCell>
+                                                                        <TableCell>{sp.igpProduct || 'N/A'}</TableCell>
+                                                                        <TableCell>{sp.budgetProgram || 'N/A'}</TableCell>
+                                                                    </TableRow>
+                                                                ))}
+                                                            </TableBody>
+                                                        </Table>
+                                                    </div>
+                                                </TableCell>
+                                            </TableRow>
+                                        )}
+                                    </Fragment>
                                 ))}
                                 {!isLoading && sortedProjects.length === 0 && (
                                     <TableRow>
-                                        <TableCell colSpan={7} className="text-center h-24">No se encontraron proyectos.</TableCell>
+                                        <TableCell colSpan={5} className="text-center h-24">No se encontraron proyectos.</TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>

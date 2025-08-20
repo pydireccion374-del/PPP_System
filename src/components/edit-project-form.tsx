@@ -95,18 +95,6 @@ export function EditProjectForm({ project, areas }: EditProjectFormProps) {
                     {state.errors?.area && <p className="text-destructive text-sm mt-1">{state.errors.area as string}</p>}
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="subProduct">Sub-Producto</Label>
-                    <Input id="subProduct" name="subProduct" defaultValue={project.subProduct} />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="igpProduct">Producto IGP</Label>
-                    <Input id="igpProduct" name="igpProduct" defaultValue={project.igpProduct} />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="budgetProgram">Programa Presupuestario</Label>
-                    <Input id="budgetProgram" name="budgetProgram" defaultValue={project.budgetProgram} />
-                </div>
-                <div className="space-y-2">
                     <Label htmlFor="assignedAmount">Monto Asignado</Label>
                     <Input id="assignedAmount" name="assignedAmount" type="number" defaultValue={project.assignedAmount} />
                     {state.errors?.assignedAmount && <p className="text-destructive text-sm mt-1">{state.errors.assignedAmount as string}</p>}
