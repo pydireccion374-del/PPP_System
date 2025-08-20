@@ -119,12 +119,12 @@ const projectMetadata: Omit<Project, 'id' | 'subProducts' | 'name'> & { name: st
     { name: 'Programa de Fomento al Emprendimiento Cultural', area: 'Viceministerio de Industrias Culturales', assignedAmount: 100000.00 },
     { name: 'Programa de Formación en Técnicas Literarias', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 222000.00 },
     { name: 'Programa de Fortalecimiento  de las Asociaciones Sin fines de Lucro (ASFL) Culturales 2025', area: 'Dirección de Planificación y Desarrollo', assignedAmount: 169450.00 },
-    { name: 'Programa de Fortalecimiento a Carnavales Locales', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 180000.00 },
+    { name: 'Programa de Fortalecimiento a Carnavales Locais', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 180000.00 },
     { name: 'Programa de fortalecimiento a la Transparencia y Acceso a la Información', area: 'Oficina de Acceso a la Información' },
-    { name: 'Programa Nacional de Formación para Gestores Culturales', area: 'Viceministerio para la Descentralización y Coordinación Territorial', assignedAmount: 2550000.00 },
+    { name: 'Programa Nacional de Formación para Gestores Culturais', area: 'Viceministerio para la Descentralización y Coordinación Territorial', assignedAmount: 2550000.00 },
     { name: 'Proyecto de arte público (Murales)', area: 'Dirección de Cultura Dominicana en el Exterior', assignedAmount: 378000.00 },
     { name: 'Proyecto de formación junto a PROMIPYME', area: 'Viceministerio de Desarrollo e Investigación Cultural', assignedAmount: 400000.00 },
-    { name: 'Proyecto de Fortalecimiento de las Estadisticas Culturales', area: 'Dirección de Planificación y Desarrollo' },
+    { name: 'Proyecto de Fortalecimiento de las Estadisticas Culturais', area: 'Dirección de Planificación y Desarrollo' },
     { name: 'Proyecto de Modernización y Optimización de la Flotilla Vehicular', area: 'Dirección Administrativa', assignedAmount: 10000000.00 },
     { name: 'Proyecto Juntos Escribimos la Historia', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 60000.00 },
     { name: 'Publicación de concurso literario (LETRAS DE ULTRAMAR), publicación obras ganadoras', area: 'Dirección de Cultura Dominicana en el Exterior', assignedAmount: 1890000.00 },
@@ -137,16 +137,16 @@ const projectMetadata: Omit<Project, 'id' | 'subProducts' | 'name'> & { name: st
     { name: 'Restructuración y Mejora del Data Center - SEDE', area: 'Dirección de Tecnología de la Información y Comunicaciones', assignedAmount: 6500000.00 },
     { name: 'Robustecer la capacidad de gestión de la Dirección de Revisión y Fiscalización', area: 'Dirección de Revisión y Fiscalización' },
     { name: 'Ruta del Encuentro y la Estrategía Nacional de Ecoturismo', area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 120000.00 },
-    { name: 'Seguimiento a la participación del MINC en reuniones nacionales y Encuentro binacional del Comité El Hombre y la Biosfera (Comité MaB Dominicano)', area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 10000.00 },
+    { name: 'Seguimiento a la participación del MINC en reuniones nacionais y Encuentro binacional del Comité El Hombre y la Biosfera (Comité MaB Dominicano)', area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 10000.00 },
     { name: 'Seminario Nacional: Inteligencia artificial y gestión cultural', area: 'Viceministerio de Desarrollo e Investigación Cultural', assignedAmount: 1000000.00 },
     { name: 'Señalización de la Sede Central', area: 'Dirección Administrativa', assignedAmount: 1000000.00 },
-    { name: 'Talleres de Emprendimiento Cultural en la Zona Fronteriza', area: 'Viceministerio de Industrias Culturales', assignedAmount: 100000.00 },
+    { name: 'Talleres de Emprendimiento Cultural en la Zona Fronteriza', area: 'Viceministerio de Industrias Culturais', assignedAmount: 100000.00 },
     { name: 'Talleres Especializados: Bachata y Merengue en un contexto cultural', area: 'Comisión Nacional Dominicana para la UNESCO', assignedAmount: 250000.00 },
     { name: 'Talleres la implementación de mecanismos de inducción sobre integridad a los nuevos servidores', area: 'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)', assignedAmount: 30000.00 },
     { name: 'Talleres literarios y creación de capacidades literarias', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 500000.00 },
     { name: 'XII Festival Internacional de Teatro FITE RD 2025', area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 24729500.00 },
     { name: 'XXVII Feria Internacional del Libro de Santo Domingo 2025', area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 80000000.00 },
-    { name: 'XXXI Bienal Nacional Artes Visuales RD 2025', area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 15136553.70 }
+    { name: 'XXXI Bienal Nacional Artes Visuais RD 2025', area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 15136553.70 }
 ];
 
 async function seedDatabase() {
@@ -163,42 +163,29 @@ async function seedDatabase() {
 
   for (const line of lines) {
     if (!line.trim()) continue;
-    const [producto, subproducto, unidadMedida, metaAnual] = line.split('\t').map(s => s.trim());
+    const [producto] = line.split('\t').map(s => s.trim());
+    if (!producto) continue;
 
     if (!projectsData[producto]) {
         const meta = projectMetadata.find(p => p.name === producto);
         projectsData[producto] = {
             name: producto,
             area: meta?.area || 'Dirección de Planificación y Desarrollo', // Default area
-            assignedAmount: meta?.assignedAmount,
-            subProducts: [],
+            ...(meta?.assignedAmount !== undefined && { assignedAmount: meta.assignedAmount }),
+            subProducts: [], // This will be handled by seed-subproducts.ts
         };
-    }
-    
-    const subProduct: SubProduct = {
-        name: subproducto || 'N/A',
-        unitOfMeasure: unidadMedida || 'N/A',
-        annualGoal: metaAnual ? parseFloat(metaAnual) : undefined,
-        igpProduct: 'N/A', // Not in pro.txt
-        budgetProgram: 'N/A', // Not in pro.txt
-    };
-
-    // Avoid adding empty subproducts if all fields are N/A
-    if (subProduct.name !== 'N/A' || subProduct.unitOfMeasure !== 'N/A' || subProduct.annualGoal !== undefined) {
-       projectsData[producto].subProducts.push(subProduct);
     }
   }
 
   let projectCounter = 1;
   for (const projectName in projectsData) {
       const project = projectsData[projectName];
-      if (project.subProducts.length === 0) {
-          project.subProducts.push({ name: 'N/A', igpProduct: 'N/A', budgetProgram: 'N/A' });
-      }
-
       const projectId = `PROJ-${String(projectCounter).padStart(3, '0')}`;
       const projectRef = doc(projectsCollection, projectId);
-      batch.set(projectRef, project);
+      
+      const { subProducts, ...projectData } = project;
+
+      batch.set(projectRef, projectData);
       projectCounter++;
   }
   
@@ -216,3 +203,5 @@ async function seedDatabase() {
 }
 
 seedDatabase();
+
+    
