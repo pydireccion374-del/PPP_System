@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useActionState, useEffect } from 'react';
+import React, { useActionState, useEffect, useRef } from 'react';
 import { updateProject } from '@/app/actions';
 import {
   Dialog,
@@ -31,6 +31,7 @@ import { useToast } from '@/hooks/use-toast';
 const initialState = {
   errors: {},
   success: false,
+  message: '',
 };
 
 interface EditProjectFormProps {
@@ -40,17 +41,23 @@ interface EditProjectFormProps {
 }
 
 export function EditProjectForm({ project, areas, onProjectUpdate }: EditProjectFormProps) {
-  const [state, dispatch, isPending] = useActionState(updateProject, initialState);
+  const [state, dispatch] = useActionState(updateProject, initialState);
   const { toast } = useToast();
   const [isOpen, setIsOpen] = React.useState(false);
   const formRef = React.useRef<HTMLFormElement>(null);
+  const isMounted = useRef(false);
 
   useEffect(() => {
+    // Evitar que se ejecute en el montaje inicial
+    if (!isMounted.current) {
+        isMounted.current = true;
+        return;
+    }
+
     if (state.success) {
       toast({ title: 'Proyecto Actualizado', description: 'El proyecto ha sido actualizado exitosamente.' });
       onProjectUpdate();
       setIsOpen(false);
-      formRef.current?.reset();
     } else if (state.errors && Object.keys(state.errors).length > 0) {
       const errorMessages = Object.values(state.errors).flat().join('\n');
       if (errorMessages) {
@@ -61,10 +68,19 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
         });
       }
     }
-  }, [state, toast, onProjectUpdate]);
+  }, [state]);
+
+  const onOpenChange = (open: boolean) => {
+    if (!open) {
+        // Resetear el estado cuando se cierra el diálogo
+        isMounted.current = false;
+        formRef.current?.reset();
+    }
+    setIsOpen(open);
+  }
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon">
           <Edit className="h-4 w-4" />
@@ -108,9 +124,9 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
                 <DialogClose asChild>
                     <Button variant="outline">Cancelar</Button>
                 </DialogClose>
-                <Button type="submit" disabled={isPending}>
+                <Button type="submit">
                     <Save className="mr-2" />
-                    {isPending ? 'Guardando...' : 'Guardar Cambios'}
+                    Guardar Cambios
                 </Button>
             </DialogFooter>
         </form>
