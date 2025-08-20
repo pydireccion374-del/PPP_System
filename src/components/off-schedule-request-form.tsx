@@ -24,7 +24,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { File, Plus, Save, Trash2, Check, Edit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { getAreas, getProjects } from '@/lib/data';
 import type { AreaDetails, BudgetItem, MilestoneItem, AccountingAccount, User, Project } from '@/lib/types';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
@@ -42,24 +41,23 @@ const initialState = {
   errors: {},
 };
 
-// Lazy load the accounting accounts
-const getAccountingAccounts = async (): Promise<AccountingAccount[]> => {
-    const dataModule = await import('@/lib/data');
-    return dataModule.accountingAccounts;
-};
-
 const initialBudgetItem: BudgetItem = { accountId: '', name: '', detail: '', quantity: 1, unitPrice: 0, total: 0 };
 
-export function OffScheduleRequestForm({ currentUser, areaFromQuery }: { currentUser: User | null; areaFromQuery?: string; }) {
+interface OffScheduleRequestFormProps {
+    currentUser: User | null;
+    areaFromQuery?: string;
+    areas: AreaDetails[];
+    allProjects: Project[];
+    accountingAccounts: AccountingAccount[];
+}
+
+export function OffScheduleRequestForm({ currentUser, areaFromQuery, areas, allProjects, accountingAccounts }: OffScheduleRequestFormProps) {
   const [state, dispatchFormAction] = useActionState(createOffScheduleRequest, initialState);
   const { toast } = useToast();
 
-  const [areas, setAreas] = useState<AreaDetails[]>([]);
-  const [allProjects, setAllProjects] = useState<Project[]>([]);
   const [userArea, setUserArea] = useState<AreaDetails | null>(null);
   const [supervisors, setSupervisors] = useState<User[]>([]);
 
-  const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
   const [selectedAreaDetails, setSelectedAreaDetails] = useState<AreaDetails | undefined>();
   const [manager, setManager] = useState<User | null>(null);
   
@@ -90,38 +88,19 @@ export function OffScheduleRequestForm({ currentUser, areaFromQuery }: { current
   const [selectedPoaProduct, setSelectedPoaProduct] = useState('');
   const [poaProductPopoverOpen, setPoaProductPopoverOpen] = useState(false);
   const [searchPoaQuery, setSearchPoaQuery] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
-
+  
   useEffect(() => {
-    async function loadInitialData() {
-        setIsLoading(true);
-        const [areaList, accounts, projects] = await Promise.all([
-            getAreas(),
-            getAccountingAccounts(),
-            getProjects(),
-        ]);
-        
-        setAreas(areaList);
-        setAccountingAccounts(accounts);
-        setAllProjects(projects);
-        
-        let initialArea: AreaDetails | undefined;
-        if (areaFromQuery) {
-            initialArea = areaList.find(a => a.name === areaFromQuery);
-        } else if (currentUser && currentUser.role !== 'admin') {
-            initialArea = areaList.find(a => a.managerEmail === currentUser.email);
-            if (initialArea) setUserArea(initialArea);
-        }
-        setSelectedAreaDetails(initialArea);
-
-        // This is a placeholder for supervisor logic. 
-        // In a real app, you'd fetch a list of users with a 'manager' or 'supervisor' role.
-        // For now, we'll just use the current user as an example.
-        if(currentUser) setSupervisors([currentUser]); 
-        setIsLoading(false);
+    let initialArea: AreaDetails | undefined;
+    if (areaFromQuery) {
+        initialArea = areas.find(a => a.name === areaFromQuery);
+    } else if (currentUser && currentUser.role !== 'admin') {
+        initialArea = areas.find(a => a.managerEmail === currentUser.email);
+        if (initialArea) setUserArea(initialArea);
     }
-    loadInitialData();
-  }, [currentUser, areaFromQuery]);
+    setSelectedAreaDetails(initialArea);
+
+    if(currentUser) setSupervisors([currentUser]); 
+  }, [currentUser, areaFromQuery, areas]);
 
   useEffect(() => {
     if (selectedAreaDetails) {
@@ -267,25 +246,6 @@ export function OffScheduleRequestForm({ currentUser, areaFromQuery }: { current
   ) : 'Añadir Rubro';
   
   const isAreaSelectionDisabled = (currentUser?.role !== 'admin' && !!userArea) || !!areaFromQuery;
-
-  if (isLoading) {
-    return (
-        <Card>
-            <CardHeader>
-                <Skeleton className="h-8 w-1/2" />
-                <Skeleton className="h-4 w-3/4" />
-            </CardHeader>
-            <CardContent className="space-y-6">
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-20 w-full" />
-                <Skeleton className="h-10 w-full" />
-            </CardContent>
-            <CardFooter>
-                 <Skeleton className="h-10 w-32" />
-            </CardFooter>
-        </Card>
-    )
-  }
 
   return (
     <TooltipProvider>

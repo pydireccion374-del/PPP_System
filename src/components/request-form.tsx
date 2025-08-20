@@ -22,9 +22,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send, Check, Edit, User as UserIcon } from 'lucide-react';
+import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send, Check, Edit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { getAreas, getRequests, getProjects } from '@/lib/data';
+import { getRequests } from '@/lib/data';
 import type { AreaDetails, BudgetItem, Project, BudgetRequest, AccountingAccount, User } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
@@ -36,7 +36,6 @@ import { cn } from '@/lib/utils';
 import { Separator } from './ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from './ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
-import { Skeleton } from './ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { users as allUsersData } from '@/scripts/seed-firestore';
 
@@ -44,32 +43,31 @@ const initialState = {
   errors: {},
 };
 
-// Lazy load the accounting accounts
-const getAccountingAccounts = async (): Promise<AccountingAccount[]> => {
-    const dataModule = await import('@/lib/data');
-    return dataModule.accountingAccounts;
-};
-
 const initialBudgetItem: BudgetItem = { accountId: '', name: '', detail: '', quantity: 1, unitPrice: 0, total: 0 };
 
+interface RequestFormProps {
+    request?: BudgetRequest;
+    currentUser: User | null;
+    areaFromQuery?: string;
+    areas: AreaDetails[];
+    allProjects: Project[];
+    accountingAccounts: AccountingAccount[];
+}
 
-export function RequestForm({ request, currentUser, areaFromQuery }: { request?: BudgetRequest, currentUser: User | null; areaFromQuery?: string; }) {
+export function RequestForm({ request, currentUser, areaFromQuery, areas, allProjects, accountingAccounts }: RequestFormProps) {
   const isEditing = !!request;
   const formAction = isEditing ? updateRequest : createRequest;
   const [state, dispatchFormAction] = useActionState(formAction, initialState);
   const { toast } = useToast();
-
-  const [allProjects, setAllProjects] = useState<Project[]>([]);
-  const [accountingAccounts, setAccountingAccounts] = useState<AccountingAccount[]>([]);
-  const [areas, setAreas] = useState<AreaDetails[]>([]);
-  const [userArea, setUserArea] = useState<AreaDetails | null>(null);
   
+  const [userArea, setUserArea] = useState<AreaDetails | null>(null);
   const [selectedAreaDetails, setSelectedAreaDetails] = useState<AreaDetails | null>(null);
   const [manager, setManager] = useState<User | null>(null);
 
-  const initialSelectedProject = isEditing && request?.proyecto
+  const initialSelectedProject = useMemo(() => isEditing && request?.proyecto
     ? allProjects.find(p => p.name === request.proyecto) || null
-    : null;
+    : null, [isEditing, request, allProjects]);
+
   const [selectedProject, setSelectedProject] = useState<Project | null>(initialSelectedProject);
 
   const [items, setItems] = useState<BudgetItem[]>(request?.items || []);
@@ -91,40 +89,24 @@ export function RequestForm({ request, currentUser, areaFromQuery }: { request?:
   const [justification, setJustification] = useState(request?.justification || '');
   const [startDate, setStartDate] = useState(request?.startDate ? format(new Date(request.startDate), 'yyyy-MM-dd') : '');
   const [endDate, setEndDate] = useState(request?.endDate ? format(new Date(request.endDate), 'yyyy-MM-dd') : '');
-  const [isLoading, setIsLoading] = useState(true);
-
-   useEffect(() => {
-    async function loadInitialData() {
-        setIsLoading(true);
-        const [accounts, areaList, projects] = await Promise.all([
-          getAccountingAccounts(),
-          getAreas(),
-          getProjects()
-        ]);
-        setAccountingAccounts(accounts);
-        setAreas(areaList);
-        setAllProjects(projects);
-        
-        let initialArea: AreaDetails | undefined;
-        if (request) {
-            initialArea = areaList.find(a => a.name === request.area);
-        } else if (areaFromQuery) {
-            initialArea = areaList.find(a => a.name === areaFromQuery);
-        } else if (currentUser && currentUser.role !== 'admin') {
-            initialArea = areaList.find(a => a.managerEmail === currentUser.email);
-            if (initialArea) setUserArea(initialArea);
-        }
-        setSelectedAreaDetails(initialArea || null);
-
-        if (isEditing && request?.proyecto) {
-          const project = projects.find(p => p.name === request.proyecto) || null;
-          setSelectedProject(project);
-        }
-
-        setIsLoading(false);
+  
+  useEffect(() => {
+    let initialArea: AreaDetails | undefined;
+    if (request) {
+        initialArea = areas.find(a => a.name === request.area);
+    } else if (areaFromQuery) {
+        initialArea = areas.find(a => a.name === areaFromQuery);
+    } else if (currentUser && currentUser.role !== 'admin') {
+        initialArea = areas.find(a => a.managerEmail === currentUser.email);
+        if (initialArea) setUserArea(initialArea);
     }
-    loadInitialData();
-  }, [currentUser, request, areaFromQuery, isEditing]);
+    setSelectedAreaDetails(initialArea || null);
+
+    if (isEditing && request?.proyecto) {
+      const project = allProjects.find(p => p.name === request.proyecto) || null;
+      setSelectedProject(project);
+    }
+  }, [currentUser, request, areaFromQuery, isEditing, areas, allProjects]);
 
   useEffect(() => {
     if (selectedAreaDetails) {
@@ -158,7 +140,9 @@ export function RequestForm({ request, currentUser, areaFromQuery }: { request?:
             setCommittedProjectBudget(null);
         }
     };
-    calculateBudget();
+    if (selectedProject) {
+        calculateBudget();
+    }
   }, [selectedProject, request?.id, items]);
 
   useEffect(() => {
@@ -279,25 +263,6 @@ export function RequestForm({ request, currentUser, areaFromQuery }: { request?:
   ) : 'Añadir Rubro';
 
   const isAreaSelectionDisabled = (currentUser?.role !== 'admin' && !!userArea) || !!areaFromQuery;
-
-  if (isLoading) {
-    return (
-        <Card>
-            <CardHeader>
-                <Skeleton className="h-8 w-1/2" />
-                <Skeleton className="h-4 w-3/4" />
-            </CardHeader>
-            <CardContent className="space-y-6">
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-20 w-full" />
-                <Skeleton className="h-10 w-full" />
-            </CardContent>
-            <CardFooter>
-                 <Skeleton className="h-10 w-32" />
-            </CardFooter>
-        </Card>
-    );
-  }
 
   return (
     <TooltipProvider>
