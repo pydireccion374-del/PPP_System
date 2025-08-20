@@ -122,7 +122,7 @@ export default async function PoaMonitoringPage() {
                         </TableHeader>
                         <TableBody>
                             {projects.slice(0, 5).map(project => (
-                                project.subProducts.map((sp, index) => (
+                                (project.subProducts && project.subProducts.length > 0) ? project.subProducts.map((sp, index) => (
                                     <TableRow key={`${project.id}-${index}`}>
                                         {index === 0 && <TableCell rowSpan={project.subProducts.length} className="align-top font-medium">{project.name}</TableCell>}
                                         <TableCell>{sp.name}</TableCell>
@@ -130,7 +130,15 @@ export default async function PoaMonitoringPage() {
                                         <TableCell>Informe</TableCell>
                                         <TableCell className="text-right">0%</TableCell>
                                     </TableRow>
-                                ))
+                                )) : (
+                                    <TableRow key={project.id}>
+                                        <TableCell className="align-top font-medium">{project.name}</TableCell>
+                                        <TableCell>N/A</TableCell>
+                                        <TableCell>1</TableCell>
+                                        <TableCell>Informe</TableCell>
+                                        <TableCell className="text-right">0%</TableCell>
+                                    </TableRow>
+                                )
                             ))}
                              {projects.length === 0 && (
                                 <TableRow>
