@@ -2,14 +2,12 @@
 import { config } from 'dotenv';
 config();
 
-import * as fs from 'fs';
-import * as path from 'path';
 import { db } from '@/lib/firebase';
 import { collection, doc, writeBatch } from 'firebase/firestore';
-import type { Project, SubProduct } from '@/lib/types';
+import type { Project } from '@/lib/types';
 
 // This data provides the Area and Assigned Amount for each project.
-const projectMetadata: Omit<Project, 'id' | 'subProducts' | 'name'> & { name: string }[] = [
+const projectMetadata: Omit<Project, 'id' | 'subProducts'>[] = [
     { name: 'Accesibilidad Física de la Sede Central', area: 'Dirección Administrativa', assignedAmount: 2000000.00 },
     { name: 'Actividades artística, culturales,  musicales y educativas, para los dominicanas y dominicanos residente en el exterior', area: 'Dirección de Cultura Dominicana en el Exterior', assignedAmount: 2205000.00 },
     { name: 'Actividades Culturales Plaza de la Cultura', area: 'Gobernación Plaza de la Cultura', assignedAmount: 500000.00 },
@@ -150,57 +148,26 @@ const projectMetadata: Omit<Project, 'id' | 'subProducts' | 'name'> & { name: st
 ];
 
 async function seedDatabase() {
-  console.log('Starting to seed projects from pro.txt and metadata...');
+  console.log('Starting to seed projects from metadata...');
   const batch = writeBatch(db);
   const projectsCollection = collection(db, 'projects');
 
-  // Read and parse pro.txt
-  const proTxtPath = path.join(process.cwd(), 'pro.txt');
-  const proTxtContent = fs.readFileSync(proTxtPath, 'utf-8');
-  const lines = proTxtContent.split('\n').slice(1); // Skip header
-
-  const projectsData: Record<string, Omit<Project, 'id'>> = {};
-
-  for (const line of lines) {
-    if (!line.trim()) continue;
-    const [producto] = line.split('\t').map(s => s.trim());
-    if (!producto) continue;
-
-    if (!projectsData[producto]) {
-        const meta = projectMetadata.find(p => p.name === producto);
-        projectsData[producto] = {
-            name: producto,
-            area: meta?.area || 'Dirección de Planificación y Desarrollo', // Default area
-            assignedAmount: meta?.assignedAmount ?? 0,
-        };
-    }
-  }
-
-  // Add projects from metadata that are not in pro.txt but have an assigned amount
-  for (const meta of projectMetadata) {
-      if (!projectsData[meta.name] && meta.assignedAmount != null) {
-          projectsData[meta.name] = {
-              name: meta.name,
-              area: meta.area,
-              assignedAmount: meta.assignedAmount,
-          };
-      }
-  }
-
   let projectCounter = 1;
-  for (const projectName in projectsData) {
-      const project = projectsData[projectName];
+  for (const meta of projectMetadata) {
       const projectId = `PROJ-${String(projectCounter).padStart(3, '0')}`;
       const projectRef = doc(projectsCollection, projectId);
       
-      const projectData = { ...project };
+      const projectData: Omit<Project, 'id' | 'subProducts'> = {
+          name: meta.name,
+          area: meta.area,
+          assignedAmount: meta.assignedAmount ?? 0,
+      };
       
       batch.set(projectRef, projectData);
       projectCounter++;
   }
   
-  const totalProjects = Object.keys(projectsData).length;
-  console.log(`${totalProjects} projects prepared for batch.`);
+  console.log(`${projectMetadata.length} projects prepared for batch.`);
 
   try {
     await batch.commit();
