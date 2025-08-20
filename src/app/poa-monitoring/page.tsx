@@ -1,23 +1,55 @@
 
+'use client';
+
+import { useEffect, useState, Fragment } from 'react';
 import { getProjects } from '@/lib/data';
 import type { Project } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle } from 'lucide-react';
+import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export default async function PoaMonitoringPage() {
-    const projects: Project[] = await getProjects();
+export default function PoaMonitoringPage() {
+    const [projects, setProjects] = useState<Project[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
+
+    useEffect(() => {
+        async function fetchData() {
+            setIsLoading(true);
+            const fetchedProjects = await getProjects();
+            setProjects(fetchedProjects);
+            setIsLoading(false);
+        }
+        fetchData();
+    }, []);
+
+    const toggleProjectExpansion = (projectId: string) => {
+        setExpandedProjects(prev => ({ ...prev, [projectId]: !prev[projectId] }));
+    };
+
     const totalProjects = projects.length;
-    
-    // Placeholder for progress calculation
-    const overallProgress = 100;
-    const completedProjects = 0;
-    const inProgressProjects = 0;
-    const plannedProjects = projects.length;
-    const delayedProjects = 0;
-    const noProgressProjects = 0;
+    const overallProgress = 0; // Placeholder
+    const completedProjects = 0; // Placeholder
+    const inProgressProjects = 0; // Placeholder
+    const plannedProjects = projects.length; // Placeholder
+    const delayedProjects = 0; // Placeholder
+    const noProgressProjects = 0; // Placeholder
 
+    if (isLoading) {
+        return (
+            <div className="space-y-6">
+                <Skeleton className="h-10 w-1/3" />
+                <Skeleton className="h-4 w-2/3" />
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+                    {[...Array(7)].map((_, i) => <Skeleton key={i} className="h-28 w-full" />)}
+                </div>
+                <Skeleton className="h-96 w-full" />
+            </div>
+        );
+    }
 
     return (
         <div className="flex flex-col gap-6">
@@ -113,36 +145,57 @@ export default async function PoaMonitoringPage() {
                     <Table>
                         <TableHeader>
                             <TableRow>
+                                <TableHead className="w-[50px]"></TableHead>
                                 <TableHead>Proyecto</TableHead>
-                                <TableHead>Sub-Producto</TableHead>
-                                <TableHead>Meta Anual</TableHead>
-                                <TableHead>Unidad de Medida</TableHead>
                                 <TableHead className="text-right">% Avance</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {projects.map(project => (
-                                (project.subProducts && project.subProducts.length > 0) ? project.subProducts.map((sp, index) => (
-                                    <TableRow key={`${project.id}-${index}`}>
-                                        {index === 0 && <TableCell rowSpan={project.subProducts.length} className="align-top font-medium">{project.name}</TableCell>}
-                                        <TableCell>{sp.name}</TableCell>
-                                        <TableCell>{sp.annualGoal || 'N/A'}</TableCell>
-                                        <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
+                                <Fragment key={project.id}>
+                                    <TableRow>
+                                        <TableCell>
+                                            {project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A') && (
+                                                <Button variant="ghost" size="icon" onClick={() => toggleProjectExpansion(project.id)}>
+                                                    {expandedProjects[project.id] ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                                                </Button>
+                                            )}
+                                        </TableCell>
+                                        <TableCell className="font-medium">{project.name}</TableCell>
                                         <TableCell className="text-right">0%</TableCell>
                                     </TableRow>
-                                )) : (
-                                    <TableRow key={project.id}>
-                                        <TableCell className="align-top font-medium">{project.name}</TableCell>
-                                        <TableCell>N/A</TableCell>
-                                        <TableCell>N/A</TableCell>
-                                        <TableCell>N/A</TableCell>
-                                        <TableCell className="text-right">0%</TableCell>
-                                    </TableRow>
-                                )
+                                    {expandedProjects[project.id] && project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A') && (
+                                        <TableRow>
+                                            <TableCell colSpan={3} className="p-0">
+                                                <div className="p-4 bg-muted/50">
+                                                    <Table>
+                                                        <TableHeader>
+                                                            <TableRow>
+                                                                <TableHead>Sub-Producto</TableHead>
+                                                                <TableHead>Meta Anual</TableHead>
+                                                                <TableHead>Unidad de Medida</TableHead>
+                                                            </TableRow>
+                                                        </TableHeader>
+                                                        <TableBody>
+                                                            {project.subProducts.map((sp, index) => (
+                                                                sp.name !== 'N/A' &&
+                                                                <TableRow key={index}>
+                                                                    <TableCell>{sp.name || 'N/A'}</TableCell>
+                                                                    <TableCell>{sp.annualGoal || 'N/A'}</TableCell>
+                                                                    <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
+                                                                </TableRow>
+                                                            ))}
+                                                        </TableBody>
+                                                    </Table>
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                                </Fragment>
                             ))}
                              {projects.length === 0 && (
                                 <TableRow>
-                                    <TableCell colSpan={5} className="text-center h-24">No hay proyectos para mostrar.</TableCell>
+                                    <TableCell colSpan={3} className="text-center h-24">No hay proyectos para mostrar.</TableCell>
                                 </TableRow>
                             )}
                         </TableBody>
