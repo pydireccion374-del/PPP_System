@@ -21,6 +21,7 @@ import {
   Trash2,
   CalendarOff,
   Briefcase,
+  BarChart,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
@@ -65,6 +66,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   const isDashboardActive = pathname === '/requests';
   const isProjectsActive = pathname === '/projects';
+  const isPoaMonitoringActive = pathname === '/poa-monitoring';
   const isNewRequestActive = pathname === '/requests/new';
   const isNewOffScheduleActive = pathname === '/requests/new-off-schedule';
   const isTrashActive = pathname === '/requests/trash';
@@ -101,6 +103,18 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <Link href="/projects">
                   <Briefcase />
                   <span>Proyectos</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem className="mx-2">
+              <SidebarMenuButton
+                asChild
+                isActive={isPoaMonitoringActive}
+                tooltip="Monitoreo de POA"
+              >
+                <Link href="/poa-monitoring">
+                  <BarChart />
+                  <span>Monitoreo de POA</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
