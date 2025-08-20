@@ -321,7 +321,7 @@ export function OffScheduleRequestForm({ currentUser, areaFromQuery, areas, allP
                 </div>
                  <div>
                     <Label htmlFor="endDate">Fecha de Finalización</Label>
-                    <Input type="date" id="endDate" name="endDate" value={endDate} onChange={(e) => setEndDate(e.target.value)} required />
+                    <Input type="date" id="endDate" name="endDate" value={endDate} onChange={(e) => setEndDate(e.target.value)} min={startDate} required />
                     {state.errors?.endDate && <p className="text-destructive text-sm mt-1">{state.errors.endDate as string}</p>}
                 </div>
             </div>
@@ -707,6 +707,7 @@ export function OffScheduleRequestForm({ currentUser, areaFromQuery, areas, allP
                                   value={milestone.endDate}
                                   onChange={(e) => handleMilestoneChange(index, 'endDate', e.target.value)}
                                   className="text-center"
+                                  min={milestone.startDate}
                               />
                               <Button variant="ghost" size="icon" onClick={() => removeMilestone(index)} type="button">
                                   <Trash2 className="h-4 w-4 text-destructive" />

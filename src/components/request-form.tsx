@@ -364,7 +364,7 @@ export function RequestForm({ request, currentUser, areaFromQuery, areas, allPro
                 </div>
                  <div>
                     <Label htmlFor="endDate">Fecha de Finalización</Label>
-                    <Input type="date" id="endDate" name="endDate" value={endDate} onChange={(e) => setEndDate(e.target.value)} required />
+                    <Input type="date" id="endDate" name="endDate" value={endDate} onChange={(e) => setEndDate(e.target.value)} min={startDate} required />
                     {state.errors?.endDate && <p className="text-destructive text-sm mt-1">{state.errors.endDate as string}</p>}
                 </div>
             </div>
