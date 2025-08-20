@@ -36,9 +36,10 @@ const initialState = {
 interface EditProjectFormProps {
   project: Project;
   areas: AreaDetails[];
+  onProjectUpdate: () => void;
 }
 
-export function EditProjectForm({ project, areas }: EditProjectFormProps) {
+export function EditProjectForm({ project, areas, onProjectUpdate }: EditProjectFormProps) {
   const [state, dispatch] = useActionState(updateProject, initialState);
   const { toast } = useToast();
   const [isOpen, setIsOpen] = React.useState(false);
@@ -46,6 +47,7 @@ export function EditProjectForm({ project, areas }: EditProjectFormProps) {
   useEffect(() => {
     if (state.success) {
       toast({ title: 'Proyecto Actualizado', description: 'El proyecto ha sido actualizado exitosamente.' });
+      onProjectUpdate();
       setIsOpen(false);
     } else if (state.errors && Object.keys(state.errors).length > 0) {
       const errorMessages = Object.values(state.errors).flat().join('\n');
@@ -57,7 +59,7 @@ export function EditProjectForm({ project, areas }: EditProjectFormProps) {
         });
       }
     }
-  }, [state, toast]);
+  }, [state, toast, onProjectUpdate]);
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>

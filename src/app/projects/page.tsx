@@ -35,6 +35,11 @@ export default function ProjectsPage() {
         setSearchQuery(value);
     }, 300);
 
+    const fetchProjects = async () => {
+        const projects = await getProjects();
+        setAllProjects(projects);
+    };
+
     React.useEffect(() => {
         async function fetchData() {
             setIsLoading(true);
@@ -221,7 +226,7 @@ export default function ProjectsPage() {
                                                 }
                                             </TableCell>
                                             <TableCell className="text-right">
-                                                <EditProjectForm project={project} areas={allAreas} />
+                                                <EditProjectForm project={project} areas={allAreas} onProjectUpdate={fetchProjects} />
                                             </TableCell>
                                         </TableRow>
                                         {expandedProjects[project.id] && project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A') && (
