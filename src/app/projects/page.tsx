@@ -154,14 +154,14 @@ export default function ProjectsPage() {
                 </Card>
             </div>
             <Card>
-                <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                    <div className="flex-grow">
+                <CardHeader>
+                    <div>
                         <CardTitle>Todos los Proyectos</CardTitle>
                         <CardDescription>Busque, filtre y ordene la lista de todos los proyectos.</CardDescription>
                     </div>
-                     <div className="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto">
+                     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full pt-4">
                         <Select value={areaFilter} onValueChange={setAreaFilter}>
-                            <SelectTrigger className="w-full md:w-[200px]">
+                            <SelectTrigger className="w-full sm:w-[240px]">
                                 <SelectValue placeholder="Filtrar por área" />
                             </SelectTrigger>
                             <SelectContent>
@@ -169,12 +169,12 @@ export default function ProjectsPage() {
                                 {allAreas.map(area => <SelectItem key={area.id} value={area.name}>{area.name}</SelectItem>)}
                             </SelectContent>
                         </Select>
-                        <div className="relative w-full md:w-auto">
+                        <div className="relative flex-grow">
                             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                             <Input
                                 type="search"
                                 placeholder="Buscar por proyecto o área..."
-                                className="pl-8 w-full md:w-[250px]"
+                                className="pl-8 w-full"
                                 onChange={(e) => handleDebouncedSearch(e.target.value)}
                             />
                         </div>
