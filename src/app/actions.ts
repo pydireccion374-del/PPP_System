@@ -2,11 +2,11 @@
 'use server';
 
 import { z } from 'zod';
-import { addRequest, getRequests, updateRequestStatus as updateStatus, getProjects, editRequest, deleteRequest as deleteDataRequest, getCurrentUser } from '@/lib/data';
+import { addRequest, getRequests, updateRequestStatus as updateStatus, getProjects, editRequest, deleteRequest as deleteDataRequest, getCurrentUser, updateProject as updateProjectData } from '@/lib/data';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
-import type { BudgetItem, BudgetRequest, MilestoneItem, User } from '@/lib/types';
+import type { BudgetItem, BudgetRequest, MilestoneItem, User, Project } from '@/lib/types';
 import { areas as allAreasData, users as allUsersData } from '@/scripts/seed-firestore';
 
 const BudgetItemSchema = z.object({
@@ -76,6 +76,16 @@ const updateRequestSchema = standardRequestSchema.merge(z.object({
   requestId: z.string(),
   status: z.enum(['En revisión', 'Archived']).optional(),
 }));
+
+const updateProjectSchema = z.object({
+    id: z.string(),
+    name: z.string().min(1, "El nombre del proyecto es requerido."),
+    area: z.string().min(1, "El área es requerida."),
+    assignedAmount: z.coerce.number().optional(),
+    subProduct: z.string().optional(),
+    igpProduct: z.string().optional(),
+    budgetProgram: z.string().optional(),
+});
 
 async function processFiles(formData: FormData) {
     const files = formData.getAll('supportingDocumentation');
@@ -310,5 +320,28 @@ export async function getAiSuggestion(justification: string, supportingDocumenta
     } catch (error) {
         console.error("Error en la sugerencia de IA:", error);
         return { error: "No se pudo obtener la sugerencia de IA." };
+    }
+}
+
+export async function updateProject(prevState: any, formData: FormData) {
+    const currentUser = await getCurrentUser();
+    if (!currentUser || currentUser.role !== 'admin') {
+        return { errors: { form: ["No tiene permisos para editar proyectos."] } };
+    }
+    
+    const rawData = Object.fromEntries(formData.entries());
+    const validatedFields = updateProjectSchema.safeParse(rawData);
+    
+    if (!validatedFields.success) {
+        return { errors: validatedFields.error.flatten().fieldErrors };
+    }
+
+    try {
+        await updateProjectData(validatedFields.data.id, validatedFields.data);
+        revalidatePath('/projects');
+        return { success: true, errors: {} };
+    } catch (error) {
+        console.error("Error updating project:", error);
+        return { errors: { form: ["No se pudo actualizar el proyecto."] } };
     }
 }

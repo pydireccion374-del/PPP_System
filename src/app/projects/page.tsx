@@ -1,12 +1,16 @@
 
-import { getProjects } from '@/lib/data';
-import type { Project } from '@/lib/types';
+import { getProjects, getAreas } from '@/lib/data';
+import type { Project, AreaDetails } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CopyButton } from './copy-button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { EditProjectForm } from '@/components/edit-project-form';
 
 export default async function ProjectsPage() {
-    const allProjects = await getProjects();
+    const [allProjects, allAreas] = await Promise.all([
+        getProjects(),
+        getAreas()
+    ]);
 
     const formatForCopy = (projects: Project[]) => {
         let text = 'Proyecto\tSub-Producto\tProducto IGP\tPrograma Presupuestario\tÁrea\tMonto Asignado\n';
@@ -42,6 +46,7 @@ export default async function ProjectsPage() {
                                     <TableHead>Programa Presupuestario</TableHead>
                                     <TableHead>Área</TableHead>
                                     <TableHead className="text-right">Monto Asignado</TableHead>
+                                    <TableHead className="text-right">Acciones</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -57,6 +62,9 @@ export default async function ProjectsPage() {
                                                 ? new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(project.assignedAmount)
                                                 : <span className="text-xs text-muted-foreground">N/A</span>
                                             }
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            <EditProjectForm project={project} areas={allAreas} />
                                         </TableCell>
                                     </TableRow>
                                 ))}

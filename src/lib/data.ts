@@ -259,3 +259,8 @@ export const getMonthlyHistoricalData = async (areaName?: string): Promise<Histo
         approved: monthlyData[monthYear].approved,
     }));
 };
+
+export const updateProject = async (id: string, data: Partial<Project>) => {
+    const projectRef = doc(db, 'projects', id);
+    await updateDoc(projectRef, data);
+};
