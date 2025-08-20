@@ -40,15 +40,17 @@ interface EditProjectFormProps {
 }
 
 export function EditProjectForm({ project, areas, onProjectUpdate }: EditProjectFormProps) {
-  const [state, dispatch] = useActionState(updateProject, initialState);
+  const [state, dispatch, isPending] = useActionState(updateProject, initialState);
   const { toast } = useToast();
   const [isOpen, setIsOpen] = React.useState(false);
+  const formRef = React.useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (state.success) {
       toast({ title: 'Proyecto Actualizado', description: 'El proyecto ha sido actualizado exitosamente.' });
       onProjectUpdate();
       setIsOpen(false);
+      formRef.current?.reset();
     } else if (state.errors && Object.keys(state.errors).length > 0) {
       const errorMessages = Object.values(state.errors).flat().join('\n');
       if (errorMessages) {
@@ -76,7 +78,7 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
             Realice cambios en el proyecto. Haga clic en guardar cuando haya terminado.
           </DialogDescription>
         </DialogHeader>
-        <form action={dispatch}>
+        <form ref={formRef} action={dispatch}>
             <input type="hidden" name="id" value={project.id} />
             <div className="grid gap-4 py-4">
                 <div className="space-y-2">
@@ -106,9 +108,9 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
                 <DialogClose asChild>
                     <Button variant="outline">Cancelar</Button>
                 </DialogClose>
-                <Button type="submit">
+                <Button type="submit" disabled={isPending}>
                     <Save className="mr-2" />
-                    Guardar Cambios
+                    {isPending ? 'Guardando...' : 'Guardar Cambios'}
                 </Button>
             </DialogFooter>
         </form>
