@@ -1,7 +1,7 @@
 
 import { collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, where } from 'firebase/firestore';
 import { db } from './firebase';
-import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Comment, EditRequestData, Project, SubProduct } from '@/lib/types';
+import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Comment, EditRequestData, Project, SubProduct, PoaMonitoringData } from '@/lib/types';
 import { accountingAccounts } from '@/lib/accounting-data';
 import { users as allUsersData } from '../../scripts/seed-firestore';
 
@@ -274,3 +274,17 @@ export const updateProject = async (id: string, data: Partial<Project>) => {
     const projectRef = doc(db, 'projects', id);
     await updateDoc(projectRef, data);
 };
+
+const poaMonitoringCollection = collection(db, 'poa-monitoring');
+
+export async function getPoaMonitoringData(year: number): Promise<PoaMonitoringData[]> {
+    const q = query(poaMonitoringCollection, where("year", "==", year));
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as PoaMonitoringData));
+}
+
+export async function updatePoaMonitoringData(data: Omit<PoaMonitoringData, 'id'>) {
+    const docId = `${data.projectId}-${data.subProductId}-${data.year}`;
+    const docRef = doc(poaMonitoringCollection, docId);
+    await setDoc(docRef, data, { merge: true });
+}

@@ -119,3 +119,22 @@ export type Project = {
 export type EditRequestData = Omit<BudgetRequest, 'id' | 'createdAt' | 'comments' | 'requester' | 'currency'> & {
   status?: 'En revisión' | 'Archived';
 };
+
+export type QuarterlyData = {
+    programmed: number;
+    executed: number;
+    status: 'Completado' | 'En Ejecución' | 'Planificado' | 'Retrasado' | 'Sin Avance';
+};
+
+export type PoaMonitoringData = {
+    id: string;
+    projectId: string;
+    subProductId: string;
+    year: number;
+    quarters: {
+        '1': QuarterlyData;
+        '2': QuarterlyData;
+        '3': QuarterlyData;
+        '4': QuarterlyData;
+    };
+};

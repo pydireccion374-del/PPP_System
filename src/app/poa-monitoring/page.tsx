@@ -1,9 +1,9 @@
 
 'use client';
 
-import { useEffect, useState, Fragment, useMemo } from 'react';
-import { getProjects, getAreas } from '@/lib/data';
-import type { Project, SubProduct, AreaDetails } from '@/lib/types';
+import { useEffect, useState, Fragment, useMemo, useCallback } from 'react';
+import { getProjects, getAreas, getPoaMonitoringData, updatePoaMonitoringData } from '@/lib/data';
+import type { Project, SubProduct, AreaDetails, PoaMonitoringData, QuarterlyData } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, CalendarPlus, Search, FilterX } from 'lucide-react';
@@ -16,13 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useDebouncedCallback } from 'use-debounce';
 import Link from 'next/link';
 
-interface QuarterlyData {
-    programmed: number;
-    executed: number;
-    status: 'Completado' | 'En Ejecución' | 'Planificado' | 'Retrasado' | 'Sin Avance';
-}
-
-type MonitoringData = Record<string, Record<number, QuarterlyData>>;
+type MonitoringDataState = Record<string, PoaMonitoringData['quarters']>;
 
 const q1Data: Record<string, Partial<QuarterlyData>> = {
     'Programa de fortalecimiento a la Transparencia y Acceso a la Información/Actualización del Portal de Transparencia': { programmed: 0.25, executed: 0.25, status: 'Completado' },
@@ -36,9 +30,10 @@ export default function PoaMonitoringPage() {
     const [areas, setAreas] = useState<AreaDetails[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
-    const [monitoringData, setMonitoringData] = useState<MonitoringData>({});
+    const [monitoringData, setMonitoringData] = useState<MonitoringDataState>({});
     const [searchQuery, setSearchQuery] = useState('');
     const [areaFilter, setAreaFilter] = useState('all');
+    const currentYear = new Date().getFullYear();
 
     const handleDebouncedSearch = useDebouncedCallback((value: string) => {
         setSearchQuery(value);
@@ -47,14 +42,17 @@ export default function PoaMonitoringPage() {
     useEffect(() => {
         async function fetchData() {
             setIsLoading(true);
-            const [fetchedProjects, fetchedAreas] = await Promise.all([
+            const [fetchedProjects, fetchedAreas, fetchedMonitoringData] = await Promise.all([
                 getProjects(),
-                getAreas()
+                getAreas(),
+                getPoaMonitoringData(currentYear)
             ]);
             setProjects(fetchedProjects);
             setAreas(fetchedAreas);
 
-            const initialData: MonitoringData = {};
+            const initialData: MonitoringDataState = {};
+            const monitoringMap = new Map(fetchedMonitoringData.map(d => [`${d.projectId}-${d.subProductId}`, d.quarters]));
+            
             fetchedProjects.forEach(project => {
                 const products = (project.subProducts && project.subProducts.length > 0)
                     ? project.subProducts
@@ -62,23 +60,26 @@ export default function PoaMonitoringPage() {
                 
                 products.forEach(sp => {
                     const key = `${project.id}-${sp.id}`;
-                    const q1Key = `${project.name}/${sp.name}`;
-                    const q1Entry = q1Data[q1Key] || {};
-
-                    initialData[key] = {
-                        1: { programmed: 0, executed: 0, status: 'Sin Avance', ...q1Entry },
-                        2: { programmed: 0, executed: 0, status: 'Sin Avance' },
-                        3: { programmed: 0, executed: 0, status: 'Sin Avance' },
-                        4: { programmed: 0, executed: 0, status: 'Sin Avance' },
-                    };
+                    if (monitoringMap.has(key)) {
+                        initialData[key] = monitoringMap.get(key)!;
+                    } else {
+                        const q1Key = `${project.name}/${sp.name}`;
+                        const q1Entry = q1Data[q1Key] || {};
+                        initialData[key] = {
+                            '1': { programmed: 0, executed: 0, status: 'Sin Avance', ...q1Entry },
+                            '2': { programmed: 0, executed: 0, status: 'Sin Avance' },
+                            '3': { programmed: 0, executed: 0, status: 'Sin Avance' },
+                            '4': { programmed: 0, executed: 0, status: 'Sin Avance' },
+                        };
+                    }
                 });
             });
-            setMonitoringData(initialData);
 
+            setMonitoringData(initialData);
             setIsLoading(false);
         }
         fetchData();
-    }, []);
+    }, [currentYear]);
 
     const filteredProjects = useMemo(() => {
         return projects.filter(project => {
@@ -91,7 +92,20 @@ export default function PoaMonitoringPage() {
     }, [projects, areaFilter, searchQuery]);
 
 
-    const handleMonitoringDataChange = (
+    const handleDebouncedMonitoringUpdate = useDebouncedCallback(async (
+        projectId: string,
+        subProductId: string,
+        updatedQuarters: PoaMonitoringData['quarters']
+    ) => {
+        await updatePoaMonitoringData({
+            projectId,
+            subProductId,
+            year: currentYear,
+            quarters: updatedQuarters,
+        });
+    }, 500);
+
+    const handleMonitoringDataChange = useCallback((
         projectId: string, 
         subProductId: string, 
         quarter: number, 
@@ -99,17 +113,23 @@ export default function PoaMonitoringPage() {
         value: string | number
     ) => {
         const key = `${projectId}-${subProductId}`;
-        setMonitoringData(prev => ({
-            ...prev,
-            [key]: {
+        setMonitoringData(prev => {
+            const newQuarters = {
                 ...prev[key],
                 [quarter]: {
                     ...prev[key]?.[quarter],
                     [field]: value
                 }
-            }
-        }));
-    }
+            };
+            
+            const newState = { ...prev, [key]: newQuarters };
+            
+            handleDebouncedMonitoringUpdate(projectId, subProductId, newQuarters);
+
+            return newState;
+        });
+    }, [handleDebouncedMonitoringUpdate]);
+
 
     const toggleProjectExpansion = (projectId: string) => {
         setExpandedProjects(prev => ({ ...prev, [projectId]: !prev[projectId] }));
@@ -129,11 +149,11 @@ export default function PoaMonitoringPage() {
                 const totalExecuted = Object.values(data).reduce((sum, q) => sum + Number(q.executed), 0);
                 const annualGoal = sp.annualGoal || 0;
                 
-                const progress = annualGoal > 0 ? ((totalExecuted / annualGoal) * 100) : 0;
+                const progress = annualGoal > 0 ? Math.min(((totalExecuted / annualGoal) * 100), 100) : 0;
                 
                 let latestStatus: QuarterlyData['status'] = 'Sin Avance';
                 for (let q = 4; q >= 1; q--) {
-                    const quarterStatus = data[q]?.status;
+                    const quarterStatus = data[q as keyof typeof data]?.status;
                     if (quarterStatus && quarterStatus !== 'Sin Avance') {
                         latestStatus = quarterStatus;
                         break;
@@ -237,7 +257,7 @@ export default function PoaMonitoringPage() {
                             
                             return subProducts.map((sp, index) => {
                                 const key = `${project.id}-${sp.id}`;
-                                const data = monitoringData[key]?.[quarter] || { programmed: 0, executed: 0, status: 'Sin Avance' };
+                                const data = monitoringData[key]?.[quarter as keyof typeof monitoringData[typeof key]] || { programmed: 0, executed: 0, status: 'Sin Avance' };
                                 const executionPercentage = data.programmed > 0 ? ((data.executed / data.programmed) * 100).toFixed(0) : 0;
                                 
                                 return (
@@ -249,7 +269,7 @@ export default function PoaMonitoringPage() {
                                     <TableCell>
                                         <Input
                                           type="number"
-                                          value={data.programmed}
+                                          defaultValue={data.programmed}
                                           onChange={(e) => handleMonitoringDataChange(project.id, sp.id, quarter, 'programmed', Number(e.target.value))}
                                           className="w-20 text-center mx-auto"
                                         />
@@ -257,7 +277,7 @@ export default function PoaMonitoringPage() {
                                     <TableCell>
                                         <Input
                                             type="number"
-                                            value={data.executed}
+                                            defaultValue={data.executed}
                                             onChange={(e) => handleMonitoringDataChange(project.id, sp.id, quarter, 'executed', Number(e.target.value))}
                                             className="w-20 text-center mx-auto"
                                         />
@@ -265,7 +285,7 @@ export default function PoaMonitoringPage() {
                                     <TableCell className="text-center">{executionPercentage}%</TableCell>
                                     <TableCell>
                                         <Select
-                                            value={data.status}
+                                            defaultValue={data.status}
                                             onValueChange={(value) => handleMonitoringDataChange(project.id, sp.id, quarter, 'status', value)}
                                         >
                                             <SelectTrigger className="w-[140px]">
@@ -297,7 +317,7 @@ export default function PoaMonitoringPage() {
     return (
         <div className="flex flex-col gap-6">
             <div>
-                <h1 className="text-2xl font-bold tracking-tight">Monitoreo de POA</h1>
+                <h1 className="text-2xl font-bold tracking-tight">Monitoreo de POA ({currentYear})</h1>
                 <p className="text-muted-foreground">
                     Esta página mostrará el monitoreo del Plan Operativo Anual.
                 </p>
