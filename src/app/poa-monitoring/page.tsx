@@ -6,7 +6,7 @@ import { getProjects, getAreas } from '@/lib/data';
 import type { Project, SubProduct, AreaDetails } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, CalendarPlus, Search } from 'lucide-react';
+import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, CalendarPlus, Search, FilterX } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useDebouncedCallback } from 'use-debounce';
+import Link from 'next/link';
 
 interface QuarterlyData {
     programmed: number;
@@ -115,7 +116,7 @@ export default function PoaMonitoringPage() {
                 const data = monitoringData[key];
                 if (!data) return { id: sp.id, name: sp.name, progress: 0, status: 'Sin Avance' as QuarterlyData['status'] };
 
-                const totalExecuted = Object.values(data).reduce((sum, q) => sum + q.executed, 0);
+                const totalExecuted = Object.values(data).reduce((sum, q) => sum + Number(q.executed), 0);
                 const annualGoal = sp.annualGoal || 0;
                 
                 const progress = annualGoal > 0 ? ((totalExecuted / annualGoal) * 100) : 0;
@@ -176,7 +177,7 @@ export default function PoaMonitoringPage() {
         });
         
         const totalProgressSum = projectProgressData.reduce((sum, p) => sum + p.progress, 0);
-        stats.overallProgress = totalProgressSum / projectProgressData.length;
+        stats.overallProgress = projectProgressData.length > 0 ? totalProgressSum / projectProgressData.length : 0;
 
         // If no project is "En Ejecución", but some are planned, the rest are considered "planned" not "no progress"
         if (stats.inProgressProjects === 0 && stats.plannedProjects > 0) {
@@ -187,6 +188,8 @@ export default function PoaMonitoringPage() {
 
         return stats;
     }, [projectProgressData]);
+    
+    const filtersAreActive = areaFilter !== 'all' || searchQuery !== '';
 
 
     if (isLoading) {
@@ -397,6 +400,14 @@ export default function PoaMonitoringPage() {
                             <CardTitle>Detalles del Monitoreo</CardTitle>
                             <CardDescription>Más detalles y gráficos sobre el progreso del POA.</CardDescription>
                         </div>
+                        {filtersAreActive && (
+                            <Button asChild variant="outline" size="sm" onClick={() => { setAreaFilter('all'); setSearchQuery(''); (document.querySelector('input[type="search"]') as HTMLInputElement).value = ''; }}>
+                                <Link href="/poa-monitoring" scroll={false}>
+                                    <FilterX className="mr-2 h-4 w-4" />
+                                    Borrar Filtros
+                                </Link>
+                            </Button>
+                        )}
                     </div>
                 </CardHeader>
                 <CardContent>
@@ -497,5 +508,3 @@ export default function PoaMonitoringPage() {
         </div>
     );
 }
-
-    
