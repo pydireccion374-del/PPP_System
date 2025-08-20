@@ -103,6 +103,10 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             margin: 1cm;
         }
 
+        :root {
+            --foreground: #000000;
+        }
+
         body { 
           font-family: 'PT Sans', sans-serif;
           font-size: 10pt; 
@@ -160,6 +164,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .mb-1 { margin-bottom: 0.25rem; }
         .mb-2 { margin-bottom: 0.5rem; }
         .mb-4 { margin-bottom: 1rem; }
+        .mt-1 { margin-top: 0.25rem; }
         .mt-2 { margin-top: 0.5rem; }
         .mt-4 { margin-top: 1rem; }
         .mt-12 { margin-top: 3rem; }
@@ -175,6 +180,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .text-xs { font-size: 0.75rem; }
         .text-right { text-align: right; }
         .text-center { text-align: center; }
+        .text-muted-foreground { color: var(--foreground); }
         .mx-auto { margin-left: auto; margin-right: auto; }
         .p-2 { padding: 0.5rem; }
         .pt-2 { padding-top: 0.5rem; }
@@ -491,3 +497,5 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
     </>
   );
 }
+
+    
