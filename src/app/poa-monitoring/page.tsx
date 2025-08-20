@@ -6,7 +6,7 @@ import { getProjects } from '@/lib/data';
 import type { Project } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight } from 'lucide-react';
+import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, CalendarPlus } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -137,9 +137,15 @@ export default function PoaMonitoringPage() {
             </div>
 
             <Card>
-                <CardHeader>
-                    <CardTitle>Detalles del Monitoreo</CardTitle>
-                    <CardDescription>Más detalles y gráficos sobre el progreso del POA.</CardDescription>
+                <CardHeader className="flex flex-row items-start justify-between">
+                    <div>
+                        <CardTitle>Detalles del Monitoreo</CardTitle>
+                        <CardDescription>Más detalles y gráficos sobre el progreso del POA.</CardDescription>
+                    </div>
+                     <Button>
+                        <CalendarPlus className="mr-2 h-4 w-4" />
+                        Programación de Metas
+                    </Button>
                 </CardHeader>
                 <CardContent>
                     <Table>
