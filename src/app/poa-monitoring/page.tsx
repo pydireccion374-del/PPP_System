@@ -50,8 +50,8 @@ export default function PoaMonitoringPage() {
             // Initialize monitoring data
             const initialData: MonitoringData = {};
             fetchedProjects.forEach(project => {
-                const products = (project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A'))
-                    ? project.subProducts.filter(sp => sp.name !== 'N/A')
+                const products = (project.subProducts && project.subProducts.length > 0)
+                    ? project.subProducts
                     : [{ id: 'default', name: 'N/A' } as SubProduct];
                 
                 products.forEach(sp => {
@@ -145,8 +145,8 @@ export default function PoaMonitoringPage() {
                     </TableHeader>
                     <TableBody>
                         {filteredProjects.map(project => {
-                            const subProducts = (project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A'))
-                                ? project.subProducts.filter(sp => sp.name !== 'N/A')
+                             const subProducts = (project.subProducts && project.subProducts.length > 0)
+                                ? project.subProducts
                                 : [{ id: 'default', name: 'N/A' } as SubProduct];
                             
                             return subProducts.map((sp, index) => {
@@ -344,7 +344,7 @@ export default function PoaMonitoringPage() {
                                         <Fragment key={project.id}>
                                             <TableRow>
                                                 <TableCell>
-                                                    {project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A') && (
+                                                    {project.subProducts && project.subProducts.length > 0 && !(project.subProducts.length === 1 && project.subProducts[0].name === 'N/A') && (
                                                         <Button variant="ghost" size="icon" onClick={() => toggleProjectExpansion(project.id)}>
                                                             {expandedProjects[project.id] ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                                                         </Button>
@@ -353,7 +353,7 @@ export default function PoaMonitoringPage() {
                                                 <TableCell className="font-medium">{project.name}</TableCell>
                                                 <TableCell className="text-right">0%</TableCell>
                                             </TableRow>
-                                            {expandedProjects[project.id] && project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A') && (
+                                            {expandedProjects[project.id] && project.subProducts && project.subProducts.length > 0 && (
                                                 <TableRow>
                                                     <TableCell colSpan={3} className="p-0">
                                                         <div className="p-4 bg-muted/50">
@@ -368,7 +368,6 @@ export default function PoaMonitoringPage() {
                                                                 </TableHeader>
                                                                 <TableBody>
                                                                     {project.subProducts.map((sp, index) => (
-                                                                        sp.name !== 'N/A' &&
                                                                         <TableRow key={index}>
                                                                             <TableCell>{sp.name || 'N/A'}</TableCell>
                                                                             <TableCell>{sp.annualGoal || 'N/A'}</TableCell>

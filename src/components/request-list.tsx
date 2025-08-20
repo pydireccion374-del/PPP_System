@@ -21,7 +21,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { getAreas } from '@/lib/data';
 import { Button } from './ui/button';
 import { Edit, ArrowUpDown, ChevronLeft, ChevronRight, Search, Printer } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -35,41 +34,30 @@ import { useDebouncedCallback } from 'use-debounce';
 interface RequestListProps {
   requests: BudgetRequest[];
   currentUser: User | null;
+  areas: AreaDetails[];
+  searchParams?: { [key: string]: string | string[] | undefined };
   disableStatusFilter?: boolean;
   disableAreaFilter?: boolean;
 }
 
 const ITEMS_PER_PAGE = 7;
 
-export function RequestList({ requests, currentUser, disableStatusFilter = false, disableAreaFilter = false }: RequestListProps) {
+export function RequestList({ requests, currentUser, areas, searchParams, disableStatusFilter = false, disableAreaFilter = false }: RequestListProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const [areas, setAreas] = React.useState<AreaDetails[]>([]);
-  const [isLoading, setIsLoading] = React.useState(true);
+  const pageSearchParams = useSearchParams(); // Keep this for building the query string
 
-  React.useEffect(() => {
-    async function loadData() {
-      setIsLoading(true);
-      if (!disableAreaFilter) {
-          const areaList = await getAreas();
-          setAreas(areaList);
-      }
-      setIsLoading(false);
-    }
-    loadData();
-  }, [disableAreaFilter]);
-
-  const statusFilter = searchParams.get('status') || 'all';
-  const areaFilter = disableAreaFilter ? 'all' : (searchParams.get('area') || 'all');
-  const searchQuery = searchParams.get('q') || '';
-  const sort = searchParams.get('sort') || 'createdAt';
-  const order = searchParams.get('order') || 'desc';
-  const currentPage = Number(searchParams.get('page')) || 1;
+  // Use props for filtering, not the hook
+  const statusFilter = typeof searchParams?.status === 'string' ? searchParams.status : 'all';
+  const areaFilter = disableAreaFilter ? 'all' : (typeof searchParams?.area === 'string' ? searchParams.area : 'all');
+  const searchQuery = typeof searchParams?.q === 'string' ? searchParams.q : '';
+  const sort = typeof searchParams?.sort === 'string' ? searchParams.sort : 'createdAt';
+  const order = typeof searchParams?.order === 'string' ? searchParams.order : 'desc';
+  const currentPage = typeof searchParams?.page === 'string' ? Number(searchParams.page) : 1;
 
   const createQueryString = React.useCallback(
     (paramsToUpdate: Record<string, string>) => {
-      const current = new URLSearchParams(Array.from(searchParams.entries()));
+      const current = new URLSearchParams(Array.from(pageSearchParams.entries()));
       Object.entries(paramsToUpdate).forEach(([name, value]) => {
         if (value === 'all' || !value) {
           current.delete(name);
@@ -79,7 +67,7 @@ export function RequestList({ requests, currentUser, disableStatusFilter = false
       });
       return current.toString();
     },
-    [searchParams]
+    [pageSearchParams]
   );
   
   const handleFilterChange = (type: 'status' | 'area', value: string) => {
@@ -93,9 +81,7 @@ export function RequestList({ requests, currentUser, disableStatusFilter = false
   }, 300);
 
   const handleSort = (column: string) => {
-    const currentSort = searchParams.get('sort');
-    const currentOrder = searchParams.get('order');
-    const newOrder = (currentSort === column && currentOrder === 'asc') ? 'desc' : 'asc';
+    const newOrder = (sort === column && order === 'asc') ? 'desc' : 'asc';
     const queryString = createQueryString({ sort: column, order: newOrder });
     router.push(`${pathname}?${queryString}`, { scroll: false });
   }
@@ -234,34 +220,6 @@ export function RequestList({ requests, currentUser, disableStatusFilter = false
         return '';
     }
   };
-
-  if (isLoading) {
-    return (
-        <div className="space-y-4">
-            <Skeleton className="h-10 w-full" />
-            <div className="rounded-lg border">
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead><Skeleton className="h-5 w-24" /></TableHead>
-                            <TableHead><Skeleton className="h-5 w-32" /></TableHead>
-                            <TableHead><Skeleton className="h-5 w-24" /></TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {[...Array(ITEMS_PER_PAGE)].map((_, i) => (
-                            <TableRow key={i}>
-                                <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                                <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                                <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </div>
-        </div>
-    );
-  }
 
   return (
     <div>

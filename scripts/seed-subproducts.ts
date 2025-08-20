@@ -5,13 +5,12 @@ config();
 import * as fs from 'fs';
 import * as path from 'path';
 import { db } from '@/lib/firebase';
-import { collection, doc, writeBatch, getDocs, query, where } from 'firebase/firestore';
+import { collection, doc, writeBatch, getDocs } from 'firebase/firestore';
 import type { SubProduct, Project } from '@/lib/types';
 
 async function seedSubProducts() {
   console.log('Starting to seed sub-products from pro.txt...');
   
-  // 1. Fetch all existing projects to map names to IDs
   const projectsCollection = collection(db, 'projects');
   const projectsSnapshot = await getDocs(projectsCollection);
   const projectMap = new Map<string, string>();
@@ -20,14 +19,13 @@ async function seedSubProducts() {
       projectMap.set(project.name, doc.id);
   });
 
-  // 2. Read and parse pro.txt
   const proTxtPath = path.join(process.cwd(), 'pro.txt');
   if (!fs.existsSync(proTxtPath)) {
       console.error('pro.txt not found. Please make sure the file exists in the root directory.');
       return;
   }
   const proTxtContent = fs.readFileSync(proTxtPath, 'utf-8');
-  const lines = proTxtContent.split('\n').slice(1); // Skip header
+  const lines = proTxtContent.split('\n').slice(1);
 
   const subProductsToSeed: Omit<SubProduct, 'id'>[] = [];
 
@@ -42,18 +40,15 @@ async function seedSubProducts() {
         continue;
     }
     
-    const metaAnual = metaAnualStr ? parseFloat(metaAnualStr) : NaN;
-    if (metaAnualStr && isNaN(metaAnual)) {
-        console.warn(`Warning: Invalid annual goal "${metaAnualStr}" for sub-product "${subproducto}". Skipping annual goal.`);
-    }
+    // Always treat the line as a valid subproduct to be created.
+    const metaAnual = metaAnualStr ? parseFloat(metaAnualStr.replace(/,/g, '')) : NaN;
 
-    // Treat every line as a potential subproduct, even if name is "N/A"
     const subProductData: Partial<SubProduct> = {
         projectId: projectId,
         name: subproducto || 'N/A',
         unitOfMeasure: unidadMedida || 'N/A',
-        igpProduct: 'N/A', // Not in pro.txt
-        budgetProgram: 'N/A', // Not in pro.txt
+        igpProduct: 'N/A',
+        budgetProgram: 'N/A',
     };
 
     if (!isNaN(metaAnual)) {
@@ -68,12 +63,11 @@ async function seedSubProducts() {
       return;
   }
 
-  // 3. Batch write sub-products to a new collection
   const batch = writeBatch(db);
   const subProductsCollection = collection(db, 'subproducts');
   
   subProductsToSeed.forEach(sp => {
-      const subProductRef = doc(subProductsCollection); // Auto-generate ID
+      const subProductRef = doc(subProductsCollection);
       batch.set(subProductRef, sp);
   });
 

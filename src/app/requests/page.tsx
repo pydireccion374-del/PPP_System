@@ -5,26 +5,23 @@ import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 import { RequestList } from '@/components/request-list';
-import { getRequests, getMonthlyHistoricalData, getCurrentUser, getProjects } from '@/lib/data';
+import { getRequests, getMonthlyHistoricalData, getCurrentUser, getProjects, getAreas } from '@/lib/data';
 import type { BudgetRequest } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { HistoricalChart } from '@/components/historical-chart';
 import { StatusDistributionChart } from '@/components/status-distribution-chart';
 
 export default async function RequestsPage({ searchParams }: { searchParams?: { [key: string]: string | string[] | undefined } }) {
-  const [allRequests, currentUser, allProjects] = await Promise.all([
+  const [allRequests, currentUser, allProjects, allAreas] = await Promise.all([
     getRequests(),
     getCurrentUser(),
-    getProjects()
+    getProjects(),
+    getAreas()
   ]);
 
   const areaFilter = typeof searchParams?.area === 'string' ? searchParams.area : 'all';
-
-  const requestsFilteredByArea = areaFilter === 'all'
-    ? allRequests
-    : allRequests.filter(r => r.area === areaFilter);
     
-  const requests = requestsFilteredByArea.filter(r => r.status !== 'Archived');
+  const requests = allRequests.filter(r => r.status !== 'Archived');
 
   const standardRequests = requests.filter(r => !r.offSchedule);
   const offScheduleRequests = requests.filter(r => r.offSchedule);
@@ -75,7 +72,7 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
       
     const totalAssignedBudget = projectsForArea.reduce((sum, p) => sum + (p.assignedAmount ?? 0), 0);
     
-    const filtersAreActive = Object.keys(searchParams || {}).length > 0;
+    const filtersAreActive = searchParams ? Object.keys(searchParams).length > 0 : false;
 
   return (
     <div className="flex flex-col gap-6">
@@ -215,7 +212,7 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
               )}
             </CardHeader>
             <CardContent>
-                <RequestList requests={standardRequests} currentUser={currentUser} />
+                <RequestList requests={standardRequests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} />
             </CardContent>
         </Card>
         
@@ -236,7 +233,7 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
                  )}
               </CardHeader>
               <CardContent>
-                  <RequestList requests={offScheduleRequests} currentUser={currentUser} />
+                  <RequestList requests={offScheduleRequests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} />
               </CardContent>
           </Card>
         )}
