@@ -72,13 +72,6 @@ export default function ProjectsPage() {
                     <CopyButton textToCopy={textToCopy} />
                 </CardHeader>
                 <CardContent>
-                    <div className="mb-4 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                        <Input placeholder="Filtrar por Proyecto..." value={nameFilter} onChange={e => setNameFilter(e.target.value)} />
-                        <Input placeholder="Filtrar por Sub-Producto..." value={subProductFilter} onChange={e => setSubProductFilter(e.target.value)} />
-                        <Input placeholder="Filtrar por Producto IGP..." value={igpProductFilter} onChange={e => setIgpProductFilter(e.target.value)} />
-                        <Input placeholder="Filtrar por Programa..." value={budgetProgramFilter} onChange={e => setBudgetProgramFilter(e.target.value)} />
-                        <Input placeholder="Filtrar por Área..." value={areaFilter} onChange={e => setAreaFilter(e.target.value)} />
-                    </div>
                     <div className="rounded-lg border">
                          <Table>
                             <TableHeader>
@@ -90,6 +83,15 @@ export default function ProjectsPage() {
                                     <TableHead>Área</TableHead>
                                     <TableHead className="text-right">Monto Asignado</TableHead>
                                     <TableHead className="text-right">Acciones</TableHead>
+                                </TableRow>
+                                <TableRow>
+                                    <TableHead><Input placeholder="Filtrar..." value={nameFilter} onChange={e => setNameFilter(e.target.value)} /></TableHead>
+                                    <TableHead><Input placeholder="Filtrar..." value={subProductFilter} onChange={e => setSubProductFilter(e.target.value)} /></TableHead>
+                                    <TableHead><Input placeholder="Filtrar..." value={igpProductFilter} onChange={e => setIgpProductFilter(e.target.value)} /></TableHead>
+                                    <TableHead><Input placeholder="Filtrar..." value={budgetProgramFilter} onChange={e => setBudgetProgramFilter(e.target.value)} /></TableHead>
+                                    <TableHead><Input placeholder="Filtrar..." value={areaFilter} onChange={e => setAreaFilter(e.target.value)} /></TableHead>
+                                    <TableHead></TableHead>
+                                    <TableHead></TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
