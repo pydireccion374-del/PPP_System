@@ -3,7 +3,7 @@
 
 import { useEffect, useState, Fragment } from 'react';
 import { getProjects } from '@/lib/data';
-import type { Project } from '@/lib/types';
+import type { Project, SubProduct } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, CalendarPlus } from 'lucide-react';
@@ -11,21 +11,73 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+interface QuarterlyData {
+    programmed: number;
+    executed: number;
+    status: 'No iniciado' | 'En progreso' | 'Completado' | 'Retrasado';
+}
+
+type MonitoringData = Record<string, Record<number, QuarterlyData>>;
+
 
 export default function PoaMonitoringPage() {
     const [projects, setProjects] = useState<Project[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
+    const [monitoringData, setMonitoringData] = useState<MonitoringData>({});
 
     useEffect(() => {
         async function fetchData() {
             setIsLoading(true);
             const fetchedProjects = await getProjects();
             setProjects(fetchedProjects);
+
+            // Initialize monitoring data
+            const initialData: MonitoringData = {};
+            fetchedProjects.forEach(project => {
+                const products = (project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A'))
+                    ? project.subProducts.filter(sp => sp.name !== 'N/A')
+                    : [{ id: 'default', name: 'N/A' } as SubProduct];
+                
+                products.forEach(sp => {
+                    const key = `${project.id}-${sp.id}`;
+                    initialData[key] = {
+                        1: { programmed: 0, executed: 0, status: 'No iniciado' },
+                        2: { programmed: 0, executed: 0, status: 'No iniciado' },
+                        3: { programmed: 0, executed: 0, status: 'No iniciado' },
+                        4: { programmed: 0, executed: 0, status: 'No iniciado' },
+                    };
+                });
+            });
+            setMonitoringData(initialData);
+
             setIsLoading(false);
         }
         fetchData();
     }, []);
+
+    const handleMonitoringDataChange = (
+        projectId: string, 
+        subProductId: string, 
+        quarter: number, 
+        field: keyof QuarterlyData, 
+        value: string | number
+    ) => {
+        const key = `${projectId}-${subProductId}`;
+        setMonitoringData(prev => ({
+            ...prev,
+            [key]: {
+                ...prev[key],
+                [quarter]: {
+                    ...prev[key]?.[quarter],
+                    [field]: value
+                }
+            }
+        }));
+    }
 
     const toggleProjectExpansion = (projectId: string) => {
         setExpandedProjects(prev => ({ ...prev, [projectId]: !prev[projectId] }));
@@ -58,46 +110,69 @@ export default function PoaMonitoringPage() {
                  <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Proyecto</TableHead>
-                            <TableHead>Sub-Producto</TableHead>
+                            <TableHead className="w-[20%]">Proyecto</TableHead>
+                            <TableHead className="w-[20%]">Sub-Producto</TableHead>
                             <TableHead>Unidad de Medida</TableHead>
-                            <TableHead>Meta Anual</TableHead>
-                            <TableHead>Metas Programadas</TableHead>
-                            <TableHead>Metas Ejecutadas</TableHead>
-                            <TableHead>% Ejecución</TableHead>
+                            <TableHead className="text-center">Meta Anual</TableHead>
+                            <TableHead className="text-center">Metas Programadas</TableHead>
+                            <TableHead className="text-center">Metas Ejecutadas</TableHead>
+                            <TableHead className="text-center">% Ejecución</TableHead>
                             <TableHead>Estado</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {projects.map(project => (
-                            <Fragment key={project.id}>
-                                {project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A') ? (
-                                    project.subProducts.map((sp, index) => sp.name !== 'N/A' && (
-                                        <TableRow key={`${project.id}-${index}`}>
-                                            {index === 0 && <TableCell rowSpan={project.subProducts.filter(s => s.name !== 'N/A').length} className="align-top font-medium">{project.name}</TableCell>}
-                                            <TableCell>{sp.name || 'N/A'}</TableCell>
-                                            <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
-                                            <TableCell>{sp.annualGoal || 'N/A'}</TableCell>
-                                            <TableCell>0</TableCell>
-                                            <TableCell>0</TableCell>
-                                            <TableCell>0%</TableCell>
-                                            <TableCell>N/A</TableCell>
-                                        </TableRow>
-                                    ))
-                                ) : (
-                                    <TableRow key={project.id}>
-                                        <TableCell className="font-medium">{project.name}</TableCell>
-                                        <TableCell>N/A</TableCell>
-                                        <TableCell>N/A</TableCell>
-                                        <TableCell>N/A</TableCell>
-                                        <TableCell>0</TableCell>
-                                        <TableCell>0</TableCell>
-                                        <TableCell>0%</TableCell>
-                                        <TableCell>N/A</TableCell>
-                                    </TableRow>
-                                )}
-                           </Fragment>
-                        ))}
+                        {projects.map(project => {
+                            const subProducts = (project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A'))
+                                ? project.subProducts.filter(sp => sp.name !== 'N/A')
+                                : [{ id: 'default', name: 'N/A' } as SubProduct];
+                            
+                            return subProducts.map((sp, index) => {
+                                const key = `${project.id}-${sp.id}`;
+                                const data = monitoringData[key]?.[quarter] || { programmed: 0, executed: 0, status: 'No iniciado' };
+                                const executionPercentage = data.programmed > 0 ? ((data.executed / data.programmed) * 100).toFixed(0) : 0;
+                                
+                                return (
+                                <TableRow key={`${project.id}-${sp.id}`}>
+                                    {index === 0 && <TableCell rowSpan={subProducts.length} className="align-top font-medium">{project.name}</TableCell>}
+                                    <TableCell>{sp.name || 'N/A'}</TableCell>
+                                    <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
+                                    <TableCell className="text-center">{sp.annualGoal || 'N/A'}</TableCell>
+                                    <TableCell>
+                                        <Input
+                                          type="number"
+                                          value={data.programmed}
+                                          onChange={(e) => handleMonitoringDataChange(project.id, sp.id, quarter, 'programmed', Number(e.target.value))}
+                                          className="w-20 text-center mx-auto"
+                                        />
+                                    </TableCell>
+                                    <TableCell>
+                                        <Input
+                                            type="number"
+                                            value={data.executed}
+                                            onChange={(e) => handleMonitoringDataChange(project.id, sp.id, quarter, 'executed', Number(e.target.value))}
+                                            className="w-20 text-center mx-auto"
+                                        />
+                                    </TableCell>
+                                    <TableCell className="text-center">{executionPercentage}%</TableCell>
+                                    <TableCell>
+                                        <Select
+                                            value={data.status}
+                                            onValueChange={(value) => handleMonitoringDataChange(project.id, sp.id, quarter, 'status', value)}
+                                        >
+                                            <SelectTrigger className="w-[120px]">
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="No iniciado">No iniciado</SelectItem>
+                                                <SelectItem value="En progreso">En progreso</SelectItem>
+                                                <SelectItem value="Completado">Completado</SelectItem>
+                                                <SelectItem value="Retrasado">Retrasado</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </TableCell>
+                                </TableRow>
+                            )})
+                        })}
                          {projects.length === 0 && (
                             <TableRow>
                                 <TableCell colSpan={8} className="text-center h-24">No hay proyectos para mostrar.</TableCell>
@@ -295,3 +370,5 @@ export default function PoaMonitoringPage() {
         </div>
     );
 }
+
+    
