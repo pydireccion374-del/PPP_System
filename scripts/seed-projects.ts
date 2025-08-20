@@ -158,11 +158,14 @@ async function seedDatabase() {
       const projectId = `PROJ-${String(projectCounter).padStart(3, '0')}`;
       const projectRef = doc(projectsCollection, projectId);
 
-      const projectData: Omit<Project, 'id' | 'subProducts'> = {
+      const projectData: Partial<Omit<Project, 'id' | 'subProducts'>> = {
           name: project.name,
           area: project.area,
-          assignedAmount: project.assignedAmount,
       };
+
+      if (project.assignedAmount !== undefined) {
+          projectData.assignedAmount = project.assignedAmount;
+      }
 
       batch.set(projectRef, projectData);
       projectCounter++;
@@ -181,3 +184,5 @@ async function seedDatabase() {
 }
 
 seedDatabase();
+
+    
