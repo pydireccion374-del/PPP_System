@@ -35,6 +35,11 @@ async function seedSubProducts() {
     if (!line.trim()) continue;
     const [producto, subproducto, unidadMedida, metaAnualStr] = line.split('\t').map(s => s.trim());
     
+    // If subproducto is 'N/A', it means there is no subproduct, so we skip it.
+    if (subproducto === 'N/A') {
+        continue;
+    }
+
     const projectId = projectMap.get(producto);
 
     if (!projectId) {
@@ -59,15 +64,7 @@ async function seedSubProducts() {
         subProductData.annualGoal = metaAnual;
     }
     
-    // Condition to add:
-    // - Subproduct has a name (not 'N/A')
-    // OR
-    // - Subproduct has a unit of measure (not 'N/A')
-    // OR
-    // - Subproduct has a valid annual goal
-    if (subProductData.name !== 'N/A' || subProductData.unitOfMeasure !== 'N/A' || subProductData.annualGoal !== undefined) {
-        subProductsToSeed.push(subProductData as Omit<SubProduct, 'id'>);
-    }
+    subProductsToSeed.push(subProductData as Omit<SubProduct, 'id'>);
   }
 
   if (subProductsToSeed.length === 0) {
