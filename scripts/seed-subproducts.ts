@@ -42,23 +42,26 @@ async function seedSubProducts() {
         continue;
     }
     
-    const metaAnual = metaAnualStr ? parseFloat(metaAnualStr) : undefined;
+    const metaAnual = metaAnualStr ? parseFloat(metaAnualStr) : NaN;
     if (metaAnualStr && isNaN(metaAnual)) {
         console.warn(`Warning: Invalid annual goal "${metaAnualStr}" for sub-product "${subproducto}". Skipping annual goal.`);
     }
 
-    const subProduct: Omit<SubProduct, 'id'> = {
+    const subProductData: Partial<SubProduct> = {
         projectId: projectId,
         name: subproducto || 'N/A',
         unitOfMeasure: unidadMedida || 'N/A',
-        annualGoal: !isNaN(metaAnual!) ? metaAnual : undefined,
         igpProduct: 'N/A', // Not in pro.txt
         budgetProgram: 'N/A', // Not in pro.txt
     };
+
+    if (!isNaN(metaAnual)) {
+        subProductData.annualGoal = metaAnual;
+    }
     
     // Avoid adding empty subproducts if all fields are N/A or empty
-    if (subProduct.name !== 'N/A' || subProduct.unitOfMeasure !== 'N/A' || subProduct.annualGoal !== undefined) {
-        subProductsToSeed.push(subProduct);
+    if (subProductData.name !== 'N/A' || subProductData.unitOfMeasure !== 'N/A' || subProductData.annualGoal !== undefined) {
+        subProductsToSeed.push(subProductData as Omit<SubProduct, 'id'>);
     }
   }
 
