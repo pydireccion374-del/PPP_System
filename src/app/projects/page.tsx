@@ -9,12 +9,12 @@ export default async function ProjectsPage() {
     const allProjects = await getProjects();
 
     const formatForCopy = (projects: Project[]) => {
-        let text = 'Proyecto\tÁrea\tMonto Asignado\n';
+        let text = 'Proyecto\tSub-Producto\tProducto IGP\tPrograma Presupuestario\tÁrea\tMonto Asignado\n';
         projects.forEach(project => {
             const budget = project.assignedAmount != null
                 ? new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(project.assignedAmount)
-                : 'Sin presupuesto asignado';
-            text += `${project.name}\t${project.area}\t${budget}\n`;
+                : 'N/A';
+            text += `${project.name}\t${project.subProduct || 'N/A'}\t${project.igpProduct || 'N/A'}\t${project.budgetProgram || 'N/A'}\t${project.area}\t${budget}\n`;
         });
         return text;
     };
@@ -37,6 +37,9 @@ export default async function ProjectsPage() {
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Proyecto</TableHead>
+                                    <TableHead>Sub-Producto</TableHead>
+                                    <TableHead>Producto IGP</TableHead>
+                                    <TableHead>Programa Presupuestario</TableHead>
                                     <TableHead>Área</TableHead>
                                     <TableHead className="text-right">Monto Asignado</TableHead>
                                 </TableRow>
@@ -45,6 +48,9 @@ export default async function ProjectsPage() {
                                 {allProjects.map(project => (
                                     <TableRow key={project.id}>
                                         <TableCell className="font-medium">{project.name}</TableCell>
+                                        <TableCell>{project.subProduct || 'N/A'}</TableCell>
+                                        <TableCell>{project.igpProduct || 'N/A'}</TableCell>
+                                        <TableCell>{project.budgetProgram || 'N/A'}</TableCell>
                                         <TableCell>{project.area}</TableCell>
                                         <TableCell className="text-right font-medium">
                                             {project.assignedAmount != null

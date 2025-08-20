@@ -102,6 +102,9 @@ export type Project = {
   name: string;
   area: Area;
   assignedAmount?: number;
+  subProduct?: string;
+  igpProduct?: string;
+  budgetProgram?: string;
 };
 
 export type EditRequestData = Omit<BudgetRequest, 'id' | 'createdAt' | 'comments' | 'requester' | 'currency'> & {
