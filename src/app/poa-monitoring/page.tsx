@@ -1,13 +1,58 @@
 
+import { getProjects } from '@/lib/data';
+import type { Project } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Briefcase, Percent } from 'lucide-react';
 
-export default function PoaMonitoringPage() {
+export default async function PoaMonitoringPage() {
+    const projects: Project[] = await getProjects();
+    const totalProjects = projects.length;
+    
+    // Placeholder for progress calculation
+    const overallProgress = 100;
+
     return (
         <div className="flex flex-col gap-6">
+            <div>
+                <h1 className="text-2xl font-bold tracking-tight">Monitoreo de POA</h1>
+                <p className="text-muted-foreground">
+                    Esta página mostrará el monitoreo del Plan Operativo Anual.
+                </p>
+            </div>
+            
+            <div className="grid gap-4 md:grid-cols-2">
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Total de Proyectos</CardTitle>
+                        <Briefcase className="h-6 w-6 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{totalProjects}</div>
+                        <p className="text-xs text-muted-foreground">
+                            Número total de proyectos en el POA.
+                        </p>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Progreso General</CardTitle>
+                        <Percent className="h-6 w-6 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{overallProgress}%</div>
+                        <p className="text-xs text-muted-foreground mb-2">
+                            Porcentaje de completitud de los proyectos.
+                        </p>
+                        <Progress value={overallProgress} />
+                    </CardContent>
+                </Card>
+            </div>
+
             <Card>
                 <CardHeader>
-                    <CardTitle>Monitoreo de POA</CardTitle>
-                    <CardDescription>Esta página mostrará el monitoreo del Plan Operativo Anual.</CardDescription>
+                    <CardTitle>Detalles del Monitoreo</CardTitle>
+                    <CardDescription>Más detalles y gráficos sobre el progreso del POA.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <p>Página en construcción.</p>
