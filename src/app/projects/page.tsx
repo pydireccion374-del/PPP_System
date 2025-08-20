@@ -10,9 +10,12 @@ import { EditProjectForm } from '@/components/edit-project-form';
 import { getProjects, getAreas } from '@/lib/data';
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown, ChevronDown, ChevronRight, PiggyBank, Briefcase } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, ChevronRight, PiggyBank, Briefcase, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useDebouncedCallback } from 'use-debounce';
 
 type SortConfig = {
   key: keyof Project | 'subProductName' | 'subProductIgp' | 'subProductBudget';
@@ -25,6 +28,12 @@ export default function ProjectsPage() {
     const [isLoading, setIsLoading] = React.useState(true);
     const [sortConfig, setSortConfig] = useState<SortConfig | null>({ key: 'name', direction: 'ascending' });
     const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
+    const [areaFilter, setAreaFilter] = useState('all');
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const handleDebouncedSearch = useDebouncedCallback((value: string) => {
+        setSearchQuery(value);
+    }, 300);
 
     React.useEffect(() => {
         async function fetchData() {
@@ -40,8 +49,18 @@ export default function ProjectsPage() {
         fetchData();
     }, []);
 
+    const filteredProjects = useMemo(() => {
+        return allProjects.filter(project => {
+            const areaMatch = areaFilter === 'all' || project.area === areaFilter;
+            const searchMatch = !searchQuery ||
+                project.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                project.area.toLowerCase().includes(searchQuery.toLowerCase());
+            return areaMatch && searchMatch;
+        });
+    }, [allProjects, areaFilter, searchQuery]);
+
     const sortedProjects = useMemo(() => {
-        let sortableProjects = [...allProjects];
+        let sortableProjects = [...filteredProjects];
         if (sortConfig !== null) {
             sortableProjects.sort((a, b) => {
                 const aValue = a[sortConfig.key as keyof Project];
@@ -66,7 +85,7 @@ export default function ProjectsPage() {
             });
         }
         return sortableProjects;
-    }, [allProjects, sortConfig]);
+    }, [filteredProjects, sortConfig]);
     
     const totalAssignedBudget = useMemo(() => {
         return allProjects.reduce((sum, p) => sum + (p.assignedAmount ?? 0), 0);
@@ -135,12 +154,32 @@ export default function ProjectsPage() {
                 </Card>
             </div>
             <Card>
-                <CardHeader className="flex flex-row items-start justify-between">
-                    <div>
+                <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div className="flex-grow">
                         <CardTitle>Todos los Proyectos</CardTitle>
-                        <CardDescription>Lista de todos los proyectos. Haga clic en los encabezados para ordenar.</CardDescription>
+                        <CardDescription>Busque, filtre y ordene la lista de todos los proyectos.</CardDescription>
                     </div>
-                    <CopyButton textToCopy={textToCopy} />
+                     <div className="flex flex-col sm:flex-row items-center gap-2 w-full md:w-auto">
+                        <Select value={areaFilter} onValueChange={setAreaFilter}>
+                            <SelectTrigger className="w-full md:w-[200px]">
+                                <SelectValue placeholder="Filtrar por área" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">Todas las Áreas</SelectItem>
+                                {allAreas.map(area => <SelectItem key={area.id} value={area.name}>{area.name}</SelectItem>)}
+                            </SelectContent>
+                        </Select>
+                        <div className="relative w-full md:w-auto">
+                            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Input
+                                type="search"
+                                placeholder="Buscar por proyecto o área..."
+                                className="pl-8 w-full md:w-[250px]"
+                                onChange={(e) => handleDebouncedSearch(e.target.value)}
+                            />
+                        </div>
+                        <CopyButton textToCopy={textToCopy} />
+                    </div>
                 </CardHeader>
                 <CardContent>
                     <div className="rounded-lg border">
@@ -185,7 +224,7 @@ export default function ProjectsPage() {
                                                 <EditProjectForm project={project} areas={allAreas} />
                                             </TableCell>
                                         </TableRow>
-                                        {expandedProjects[project.id] && project.subProducts && project.subProducts.length > 0 && (
+                                        {expandedProjects[project.id] && project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A') && (
                                             <TableRow>
                                                 <TableCell colSpan={5} className="p-0">
                                                     <div className="p-4 bg-muted/50">
@@ -199,6 +238,7 @@ export default function ProjectsPage() {
                                                             </TableHeader>
                                                             <TableBody>
                                                                 {project.subProducts.map((sp, index) => (
+                                                                    sp.name !== 'N/A' &&
                                                                     <TableRow key={index}>
                                                                         <TableCell>{sp.name || 'N/A'}</TableCell>
                                                                         <TableCell>{sp.igpProduct || 'N/A'}</TableCell>
@@ -226,4 +266,3 @@ export default function ProjectsPage() {
         </div>
     );
 }
-
