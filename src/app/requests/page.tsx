@@ -207,7 +207,7 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
               </div>
               {filtersAreActive && (
                  <Button asChild variant="outline" size="sm">
-                    <Link href="/requests">
+                    <Link href="/requests" scroll={false}>
                         <FilterX className="mr-2 h-4 w-4" />
                         Borrar Filtros
                     </Link>
@@ -228,7 +228,7 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
                   </div>
                   {filtersAreActive && (
                     <Button asChild variant="outline" size="sm">
-                        <Link href="/requests">
+                        <Link href="/requests" scroll={false}>
                             <FilterX className="mr-2 h-4 w-4" />
                             Borrar Filtros
                         </Link>
