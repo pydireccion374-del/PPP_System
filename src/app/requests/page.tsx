@@ -109,7 +109,7 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
             <CardContent>
                 <div className="text-2xl font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAssignedBudget)}</div>
                 <p className="text-xs text-muted-foreground">
-                    Suma de todos los proyectos para el área seleccionada.
+                    Suma de todos los proyectos
                 </p>
             </CardContent>
         </Card>
