@@ -54,10 +54,7 @@ export default function PoaMonitoringPage() {
 
     const renderQuarterTable = (quarter: number) => (
         <Card>
-            <CardHeader>
-                <CardTitle>Trimestre {quarter}</CardTitle>
-            </CardHeader>
-            <CardContent>
+            <CardContent className="pt-6">
                  <Table>
                     <TableHeader>
                         <TableRow>
@@ -271,12 +268,26 @@ export default function PoaMonitoringPage() {
                             </Table>
                         </TabsContent>
                         <TabsContent value="programming" className="mt-4">
-                            <div className="space-y-4">
-                               {renderQuarterTable(1)}
-                               {renderQuarterTable(2)}
-                               {renderQuarterTable(3)}
-                               {renderQuarterTable(4)}
-                            </div>
+                             <Tabs defaultValue="q1" className="w-full">
+                                <TabsList className="grid w-full grid-cols-4">
+                                    <TabsTrigger value="q1">Trimestre 1</TabsTrigger>
+                                    <TabsTrigger value="q2">Trimestre 2</TabsTrigger>
+                                    <TabsTrigger value="q3">Trimestre 3</TabsTrigger>
+                                    <TabsTrigger value="q4">Trimestre 4</TabsTrigger>
+                                </TabsList>
+                                <TabsContent value="q1" className="mt-4">
+                                    {renderQuarterTable(1)}
+                                </TabsContent>
+                                <TabsContent value="q2" className="mt-4">
+                                    {renderQuarterTable(2)}
+                                </TabsContent>
+                                <TabsContent value="q3" className="mt-4">
+                                    {renderQuarterTable(3)}
+                                </TabsContent>
+                                <TabsContent value="q4" className="mt-4">
+                                    {renderQuarterTable(4)}
+                                </TabsContent>
+                            </Tabs>
                         </TabsContent>
                     </Tabs>
                 </CardContent>
