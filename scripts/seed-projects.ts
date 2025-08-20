@@ -6,7 +6,8 @@ import { db } from '@/lib/firebase';
 import { collection, doc, writeBatch } from 'firebase/firestore';
 import type { Project } from '@/lib/types';
 
-const projects: Omit<Project, 'id' | 'subProducts'>[] = [
+// This data provides the Area and Assigned Amount for each project.
+const projectMetadata: Omit<Project, 'id' | 'subProducts' | 'name'> & { name: string }[] = [
     { name: 'Accesibilidad Física de la Sede Central', area: 'Dirección Administrativa', assignedAmount: 2000000.00 },
     { name: 'Actividades artística, culturales,  musicales y educativas, para los dominicanas y dominicanos residente en el exterior', area: 'Dirección de Cultura Dominicana en el Exterior', assignedAmount: 2205000.00 },
     { name: 'Actividades Culturales Plaza de la Cultura', area: 'Gobernación Plaza de la Cultura', assignedAmount: 500000.00 },
@@ -146,40 +147,28 @@ const projects: Omit<Project, 'id' | 'subProducts'>[] = [
     { name: 'XXXI Bienal Nacional Artes Visuales RD 2025', area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 15136553.70 }
 ];
 
-const subProductsData = [
-  { projectName: 'Publicación de libros ganadores de Premios', name: 'Premio Anual de Historia', igpProduct: '5849-Publicaciones y ediciones de obras literarias artísticas y culturales', budgetProgram: '13.05.00.0001-Publicaciones y ediciones de obras literarias, artísticas y culturales' },
-  { projectName: 'Publicación de libros ganadores de Premios', name: 'Premios Anuales de Literatura', igpProduct: '5849-Publicaciones y ediciones de obras literarias artísticas y culturales', budgetProgram: '13.05.00.0001-Publicaciones y ediciones de obras literarias, artísticas y culturales' },
-  { projectName: 'Actividades Culturales Plaza de la Cultura', name: 'Cursos talleres y actividades recreativas', igpProduct: '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento', budgetProgram: '13.06.00.0003-Ferias de bienes y servicios culturales' },
-  { projectName: 'Calle Cultura', name: 'Activaciones artísticas y culturales itinerantes en espacios públicos', igpProduct: '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento', budgetProgram: '13.06.00.0001-Festivales de las expresiones artísticas y culturales' },
-  { projectName: 'Celebración del Día Nacional del Larimar', name: 'Actividad Celebración del Día Nacional del Larimar', igpProduct: '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento', budgetProgram: '13.06.00.0003-Ferias de bienes y servicios culturales' },
-  { projectName: 'Celebración del Día Nacional del Larimar', name: 'Curso taller sobre diseño y técnicas del larimar', igpProduct: '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento', budgetProgram: '13.06.00.0003-Ferias de bienes y servicios culturales' },
-  { projectName: 'Celebraciones para la valorización transmisión y promoción del Patrimonio Cultural Inmaterial Dominicano', name: 'N/A', igpProduct: '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento', budgetProgram: '13.06.00.0002-Bienales de artes' },
-];
 
 async function seedDatabase() {
   console.log('Starting to seed projects...');
   const batch = writeBatch(db);
   const projectsCollection = collection(db, 'projects');
 
-  const projectsWithSubProducts: Omit<Project, 'id'>[] = projects.map(p => {
-    const associatedSubProducts = subProductsData
-        .filter(sp => sp.projectName === p.name)
-        .map(({ name, igpProduct, budgetProgram }) => ({ name, igpProduct, budgetProgram }));
-    return {
-        ...p,
-        subProducts: associatedSubProducts.length > 0 ? associatedSubProducts : [{ name: 'N/A', igpProduct: 'N/A', budgetProgram: 'N/A'}]
-    };
-  });
-
   let projectCounter = 1;
-  projectsWithSubProducts.forEach(project => {
-    const projectId = `PROJ-${String(projectCounter).padStart(3, '0')}`;
-    const projectRef = doc(projectsCollection, projectId);
-    batch.set(projectRef, project);
-    projectCounter++;
-  });
+  for (const project of projectMetadata) {
+      const projectId = `PROJ-${String(projectCounter).padStart(3, '0')}`;
+      const projectRef = doc(projectsCollection, projectId);
 
-  console.log(`${projects.length} projects prepared for batch.`);
+      const projectData: Omit<Project, 'id' | 'subProducts'> = {
+          name: project.name,
+          area: project.area,
+          assignedAmount: project.assignedAmount,
+      };
+
+      batch.set(projectRef, projectData);
+      projectCounter++;
+  }
+  
+  console.log(`${projectMetadata.length} projects prepared for batch.`);
 
   try {
     await batch.commit();

@@ -99,6 +99,8 @@ export type AccountingAccount = {
 }
 
 export type SubProduct = {
+  id: string;
+  projectId: string;
   name: string;
   igpProduct: string;
   budgetProgram: string;
@@ -111,7 +113,7 @@ export type Project = {
   name: string;
   area: Area;
   assignedAmount?: number;
-  subProducts: SubProduct[];
+  subProducts?: SubProduct[];
 };
 
 export type EditRequestData = Omit<BudgetRequest, 'id' | 'createdAt' | 'comments' | 'requester' | 'currency'> & {

@@ -11,7 +11,8 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "seed:firestore": "tsx scripts/seed-firestore.ts",
-    "seed:projects": "tsx scripts/seed-projects.ts"
+    "seed:projects": "tsx scripts/seed-projects.ts",
+    "seed:subproducts": "tsx scripts/seed-subproducts.ts"
   },
   "dependencies": {
     "@genkit-ai/googleai": "^1.14.1",

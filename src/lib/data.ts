@@ -1,7 +1,7 @@
 
 import { collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, where } from 'firebase/firestore';
 import { db } from './firebase';
-import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Comment, EditRequestData, Project } from '@/lib/types';
+import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Comment, EditRequestData, Project, SubProduct } from '@/lib/types';
 import { accountingAccounts } from '@/lib/accounting-data';
 import { users as allUsersData } from '@/scripts/seed-firestore';
 
@@ -53,9 +53,19 @@ export { accountingAccounts };
 
 export const getProjects = async (): Promise<Project[]> => {
     const projectsCollection = collection(db, 'projects');
-    const q = query(projectsCollection, orderBy('name'));
-    const snapshot = await getDocs(q);
-    return snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as Project));
+    const subProductsCollection = collection(db, 'subproducts');
+    
+    const projectsQuery = query(projectsCollection, orderBy('name'));
+    const projectsSnapshot = await getDocs(projectsQuery);
+    const projects = projectsSnapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as Project));
+
+    const subProductsSnapshot = await getDocs(subProductsCollection);
+    const allSubProducts = subProductsSnapshot.docs.map(doc => ({...doc.data(), id: doc.id } as SubProduct));
+
+    return projects.map(project => ({
+        ...project,
+        subProducts: allSubProducts.filter(sp => sp.projectId === project.id)
+    }));
 };
 
 const requestsCollection = collection(db, 'requests');
