@@ -15,8 +15,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useDebouncedCallback } from 'use-debounce';
 import { q1Data, q2Data } from '@/lib/poa-data';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 
 type MonitoringDataState = Record<string, PoaMonitoringData['quarters']>;
+type ActiveTab = 'overview' | '1' | '2' | '3' | '4';
 
 export default function PoaMonitoringPage() {
     const [projects, setProjects] = useState<Project[]>([]);
@@ -26,6 +28,7 @@ export default function PoaMonitoringPage() {
     const [monitoringData, setMonitoringData] = useState<MonitoringDataState>({});
     const [searchQuery, setSearchQuery] = useState('');
     const [areaFilter, setAreaFilter] = useState('all');
+    const [activeTab, setActiveTab] = useState<ActiveTab>('overview');
     const currentYear = new Date().getFullYear();
 
     const handleDebouncedSearch = useDebouncedCallback((value: string) => {
@@ -113,7 +116,7 @@ export default function PoaMonitoringPage() {
             const newQuarters = {
                 ...prev[key],
                 [quarter]: {
-                    ...prev[key]?.[quarter],
+                    ...prev[key]?.[quarter as keyof typeof prev[typeof key]],
                     [field]: value
                 }
             };
@@ -142,13 +145,17 @@ export default function PoaMonitoringPage() {
                 const data = monitoringData[key];
                 if (!data) return { id: sp.id, name: sp.name, progress: 0, status: 'Sin Avance' as QuarterlyData['status'] };
 
-                const totalExecuted = Object.values(data).reduce((sum, q) => sum + Number(q.executed), 0);
+                const quartersToConsider = activeTab === 'overview' 
+                    ? [1, 2, 3, 4] 
+                    : [parseInt(activeTab)];
+
+                const totalExecuted = quartersToConsider.reduce((sum, q) => sum + Number(data[q as keyof typeof data]?.executed || 0), 0);
                 const annualGoal = sp.annualGoal || 0;
                 
                 const progress = annualGoal > 0 ? Math.min(((totalExecuted / annualGoal) * 100), 100) : 0;
                 
                 let latestStatus: QuarterlyData['status'] = 'Sin Avance';
-                for (let q = 4; q >= 1; q--) {
+                 for (const q of quartersToConsider.slice().reverse()) {
                     const quarterStatus = data[q as keyof typeof data]?.status;
                     if (quarterStatus && quarterStatus !== 'Sin Avance') {
                         latestStatus = quarterStatus;
@@ -176,7 +183,7 @@ export default function PoaMonitoringPage() {
                 subProductProgress,
             };
         });
-    }, [filteredProjects, monitoringData]);
+    }, [filteredProjects, monitoringData, activeTab]);
 
     const summaryStats = useMemo(() => {
         const stats = {
@@ -338,7 +345,7 @@ export default function PoaMonitoringPage() {
                     <CardContent>
                         <div className="text-2xl font-bold">{summaryStats.overallProgress.toFixed(0)}%</div>
                         <p className="text-xs text-muted-foreground mb-2">
-                            Porcentaje de completitud de los proyectos.
+                            {activeTab === 'overview' ? 'Porcentaje de completitud de los proyectos.' : `Completitud del Trimestre ${activeTab}.`}
                         </p>
                         <Progress value={summaryStats.overallProgress} />
                     </CardContent>
@@ -425,13 +432,13 @@ export default function PoaMonitoringPage() {
                     </div>
                 </CardHeader>
                 <CardContent>
-                    <Tabs defaultValue="overview">
-                        <TabsList>
+                    <Tabs defaultValue="overview" value={activeTab} onValueChange={(value) => setActiveTab(value as ActiveTab)}>
+                        <TabsList className={cn("w-full grid", "grid-cols-5")}>
                             <TabsTrigger value="overview">General</TabsTrigger>
-                            <TabsTrigger value="q1">Trimestre 1</TabsTrigger>
-                            <TabsTrigger value="q2">Trimestre 2</TabsTrigger>
-                            <TabsTrigger value="q3">Trimestre 3</TabsTrigger>
-                            <TabsTrigger value="q4">Trimestre 4</TabsTrigger>
+                            <TabsTrigger value="1">Trimestre 1</TabsTrigger>
+                            <TabsTrigger value="2">Trimestre 2</TabsTrigger>
+                            <TabsTrigger value="3">Trimestre 3</TabsTrigger>
+                            <TabsTrigger value="4">Trimestre 4</TabsTrigger>
                         </TabsList>
                         <TabsContent value="overview" className="mt-4">
                              <Table>
@@ -497,10 +504,10 @@ export default function PoaMonitoringPage() {
                                 </TableBody>
                             </Table>
                         </TabsContent>
-                        <TabsContent value="q1" className="mt-4">{renderQuarterTable(1)}</TabsContent>
-                        <TabsContent value="q2" className="mt-4">{renderQuarterTable(2)}</TabsContent>
-                        <TabsContent value="q3" className="mt-4">{renderQuarterTable(3)}</TabsContent>
-                        <TabsContent value="q4" className="mt-4">{renderQuarterTable(4)}</TabsContent>
+                        <TabsContent value="1" className="mt-4">{renderQuarterTable(1)}</TabsContent>
+                        <TabsContent value="2" className="mt-4">{renderQuarterTable(2)}</TabsContent>
+                        <TabsContent value="3" className="mt-4">{renderQuarterTable(3)}</TabsContent>
+                        <TabsContent value="4" className="mt-4">{renderQuarterTable(4)}</TabsContent>
                     </Tabs>
                 </CardContent>
             </Card>
