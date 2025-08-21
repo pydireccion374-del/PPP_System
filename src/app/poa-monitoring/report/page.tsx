@@ -223,9 +223,9 @@ export default function PoaReportPage() {
         .analysis-table { width: 80%; margin-left: auto; margin-right: auto; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1rem; }
         .analysis-table th, .analysis-table td { border: 1px solid black; text-align: center; padding: 0.25rem; }
         .analysis-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
-        .analysis-table .bg-green-cell { background-color: #2ca02c !important; }
-        .analysis-table .bg-yellow-cell { background-color: #ffdd57 !important; }
-        .analysis-table .bg-red-cell { background-color: #d62728 !important; }
+        .analysis-table .bg-green-cell { background-color: #2ca02c !important; color: white !important; }
+        .analysis-table .bg-yellow-cell { background-color: #ffdd57 !important; color: black !important; }
+        .analysis-table .bg-red-cell { background-color: #d62728 !important; color: white !important; }
       </style>
     `);
     printWindow.document.write('</head><body>');
@@ -368,7 +368,7 @@ export default function PoaReportPage() {
             <p>
                 Un valor de cero (0) en 'Metas Programadas' indica que no hubo planificación para ese producto en el trimestre correspondiente.
             </p>
-             <table className="w-3/5 mx-auto border-collapse border border-gray-400">
+             <table className="w-3/5 mx-auto border-collapse border border-gray-400 my-4">
                 <caption className="font-bold mb-2">Tabla 1: Rango de semaforización</caption>
                 <thead>
                     <tr>
@@ -441,19 +441,19 @@ export default function PoaReportPage() {
                             <td>85% a 100%</td>
                             <td>{quarterData.highComplianceProgrammed}</td>
                             <td>{quarterData.highComplianceNonProgrammed}</td>
-                            <td className="bg-green-cell text-white font-bold">{quarterData.highCompliancePercentage.toFixed(2)}</td>
+                            <td className="bg-green-cell">{quarterData.highCompliancePercentage.toFixed(2)}%</td>
                         </tr>
                          <tr>
                             <td>60% a 84%</td>
                             <td>{quarterData.mediumComplianceProgrammed}</td>
                             <td>0</td>
-                            <td className="bg-yellow-cell text-white font-bold">{quarterData.mediumCompliancePercentage.toFixed(2)}</td>
+                            <td className="bg-yellow-cell">{quarterData.mediumCompliancePercentage.toFixed(2)}%</td>
                         </tr>
                          <tr>
                             <td>0% a 59%</td>
                             <td>{quarterData.lowComplianceProgrammed}</td>
                             <td>0</td>
-                            <td className="bg-red-cell text-white font-bold">{quarterData.lowCompliancePercentage.toFixed(2)}</td>
+                            <td className="bg-red-cell">{quarterData.lowCompliancePercentage.toFixed(2)}%</td>
                         </tr>
                     </tbody>
                     <tfoot>
@@ -461,7 +461,7 @@ export default function PoaReportPage() {
                             <td>Totales</td>
                             <td>{quarterData.totalProgrammedGoals}</td>
                             <td>{quarterData.extraExecutedGoals}</td>
-                            <td>{(quarterData.highCompliancePercentage + quarterData.mediumCompliancePercentage + quarterData.lowCompliancePercentage).toFixed(2)}</td>
+                            <td>{(quarterData.highCompliancePercentage + quarterData.mediumCompliancePercentage + quarterData.lowCompliancePercentage).toFixed(2)}%</td>
                         </tr>
                     </tfoot>
                 </table>
@@ -471,7 +471,7 @@ export default function PoaReportPage() {
                     <ResponsiveContainer width="100%" height="100%">
                          <BarChart data={barChartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                             <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-                            <YAxis tickFormatter={(value) => `${value.toFixed(2)}%`} tick={{ fontSize: 10 }} />
+                            <YAxis tickFormatter={(value) => `${value.toFixed(0)}%`} tick={{ fontSize: 10 }} />
                             <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
                             <Bar dataKey="value" fill="#8884d8">
                                 {barChartData.map((entry, index) => (
@@ -614,5 +614,7 @@ export default function PoaReportPage() {
     </div>
   );
 }
+
+    
 
     
