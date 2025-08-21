@@ -176,7 +176,7 @@ const MethodologySection = () => (
     </div>
 );
 
-const AreaTypeAnalysis = ({ title, data, allProjects, year, type }: { title: string, data: AreaComplianceData, allProjects: Project[], year: number, type: 'misional' | 'transversal' }) => {
+const AreaTypeAnalysis = ({ title, data, projects, year, type }: { title: string, data: AreaComplianceData, projects: Project[], year: number, type: 'misional' | 'transversal' }) => {
     
     const chartData = [
         { name: '85% a 100%', value: data.highCompliancePercentage },
@@ -186,7 +186,7 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type }: { title: str
 
     const colors = ['#2ca02c', '#ffdd57', '#d62728'];
 
-    const areaProjectsCount = allProjects.filter(p => data.areaNames.includes(p.area)).length;
+    const areaProjectsCount = projects.filter(p => data.areaNames.includes(p.area)).length;
 
     return (
         <div className="mt-4">
@@ -364,9 +364,9 @@ const PoaComplianceAnalysis = ({ quarterData, projects }: { quarterData: Quarter
                 </div>
             </div>
 
-            <AreaTypeAnalysis title="ÁREAS MISIONALES" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" />
+            <AreaTypeAnalysis title="ÁREAS MISIONALES" data={quarterData.mission} projects={projects} year={quarterData.year} type="misional" />
             <div className="page-break"></div>
-            <AreaTypeAnalysis title="ÁREAS TRANSVERSALES" data={quarterData.transversal} allProjects={projects} year={quarterData.year} type="transversal" />
+            <AreaTypeAnalysis title="ÁREAS TRANSVERSALES" data={quarterData.transversal} projects={projects} year={quarterData.year} type="transversal" />
         </div>
     );
 };
@@ -384,7 +384,6 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
         const areaProjects = projects.filter(p => p.area === area.name);
         if (areaProjects.length === 0) return null;
 
-        const totalProducts = areaProjects.length;
         const quarterSubProducts = areaProjects.flatMap(p => 
             (p.subProducts?.length ? p.subProducts : [{ id: 'default', name: 'N/A' }])
             .map(sp => ({
@@ -392,21 +391,19 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
                 subProduct: sp,
                 data: quarterData.monitoringData[`${p.id}-${sp.id}`]?.[quarterData.quarter]
             }))
-        ).filter(item => item.data && (item.data.programmed > 0 || item.data.executed > 0));
+        );
 
-        const programmedGoalsCount = quarterSubProducts.filter(item => item.data.programmed >= 1).length;
-        const executedGoalsCount = quarterSubProducts.filter(item => item.data.executed >= 1).length;
+        const programmedGoalsCount = quarterSubProducts.filter(item => item.data && item.data.programmed >= 1).length;
+        const executedGoalsCount = quarterSubProducts.filter(item => item.data && item.data.executed >= 1).length;
         const completionPercentage = programmedGoalsCount > 0 ? (executedGoalsCount / programmedGoalsCount) * 100 : (executedGoalsCount > 0 ? 100 : 0);
         
-        const hasContent = quarterSubProducts.length > 0;
-
-        if (!hasContent) return null;
+        const hasContent = quarterSubProducts.some(item => item.data && (item.data.programmed > 0 || item.data.executed > 0));
 
         return (
             <div className="mb-4">
                 <h4 className="font-bold text-sm mb-2 uppercase">{area.name}</h4>
                  <p className="text-sm mb-2">
-                    El/La {area.name} posee un total de {totalProducts} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage.toFixed(0)}%.
+                    El/La {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage.toFixed(0)}%.
                 </p>
                 <Table>
                     <TableHeader>
@@ -422,7 +419,13 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                         {renderContentByArea(area, quarterData.quarter)}
+                        {hasContent ? renderContentByArea(area, quarterData.quarter)
+                          : (
+                            <TableRow>
+                                <TableCell colSpan={8} className="text-center h-24">No hay metas programadas o ejecutadas para este trimestre.</TableCell>
+                            </TableRow>
+                          )
+                        }
                     </TableBody>
                 </Table>
             </div>
@@ -470,5 +473,3 @@ PoaReportLayout.InstitutionalFrameworkSection = InstitutionalFrameworkSection;
 PoaReportLayout.StrategicAxesSection = StrategicAxesSection;
 PoaReportLayout.MethodologySection = MethodologySection;
 PoaReportLayout.PoaComplianceAnalysis = PoaComplianceAnalysis;
-
-    
