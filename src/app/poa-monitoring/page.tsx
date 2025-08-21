@@ -27,6 +27,7 @@ export default function PoaMonitoringPage() {
     const [monitoringData, setMonitoringData] = useState<MonitoringDataState>({});
     const [searchQuery, setSearchQuery] = useState('');
     const [areaFilter, setAreaFilter] = useState('all');
+    const [activeTab, setActiveTab] = useState('general');
     const currentYear = new Date().getFullYear();
 
     const handleDebouncedSearch = useDebouncedCallback((value: string) => {
@@ -423,24 +424,21 @@ export default function PoaMonitoringPage() {
                 )}
             </div>
 
-
-            <Card>
-                <CardHeader>
-                    <div className="flex justify-between items-start">
-                        <div>
-                            <CardTitle>Detalles del Monitoreo</CardTitle>
-                            <CardDescription>Más detalles y gráficos sobre el progreso del POA.</CardDescription>
-                        </div>
-                       
-                    </div>
-                </CardHeader>
-                <CardContent>
-                     <Tabs defaultValue="progress">
-                        <TabsList className="grid w-full grid-cols-2">
-                            <TabsTrigger value="progress">Progreso General</TabsTrigger>
-                            <TabsTrigger value="programming">Programación Trimestral</TabsTrigger>
-                        </TabsList>
-                        <TabsContent value="progress" className="mt-4">
+            <Tabs defaultValue={activeTab} onValueChange={setActiveTab} className="w-full">
+                <TabsList className="grid w-full grid-cols-5">
+                    <TabsTrigger value="general">General</TabsTrigger>
+                    <TabsTrigger value="q1">Trimestre 1</TabsTrigger>
+                    <TabsTrigger value="q2">Trimestre 2</TabsTrigger>
+                    <TabsTrigger value="q3">Trimestre 3</TabsTrigger>
+                    <TabsTrigger value="q4">Trimestre 4</TabsTrigger>
+                </TabsList>
+                <TabsContent value="general" className="mt-4">
+                     <Card>
+                        <CardHeader>
+                           <CardTitle>Progreso General de Proyectos</CardTitle>
+                           <CardDescription>Resumen del avance anual de cada proyecto y sus sub-productos.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
                             <Table>
                                 <TableHeader>
                                     <TableRow>
@@ -503,32 +501,15 @@ export default function PoaMonitoringPage() {
                                     )}
                                 </TableBody>
                             </Table>
-                        </TabsContent>
-                        <TabsContent value="programming" className="mt-4">
-                             <Tabs defaultValue="q1" className="w-full">
-                                <TabsList className="grid w-full grid-cols-4">
-                                    <TabsTrigger value="q1">Trimestre 1</TabsTrigger>
-                                    <TabsTrigger value="q2">Trimestre 2</TabsTrigger>
-                                    <TabsTrigger value="q3">Trimestre 3</TabsTrigger>
-                                    <TabsTrigger value="q4">Trimestre 4</TabsTrigger>
-                                </TabsList>
-                                <TabsContent value="q1" className="mt-4">
-                                    {renderQuarterTable(1)}
-                                </TabsContent>
-                                <TabsContent value="q2" className="mt-4">
-                                    {renderQuarterTable(2)}
-                                </TabsContent>
-                                <TabsContent value="q3" className="mt-4">
-                                    {renderQuarterTable(3)}
-                                </TabsContent>
-                                <TabsContent value="q4" className="mt-4">
-                                    {renderQuarterTable(4)}
-                                </TabsContent>
-                            </Tabs>
-                        </TabsContent>
-                    </Tabs>
-                </CardContent>
-            </Card>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+                <TabsContent value="q1" className="mt-4">{renderQuarterTable(1)}</TabsContent>
+                <TabsContent value="q2" className="mt-4">{renderQuarterTable(2)}</TabsContent>
+                <TabsContent value="q3" className="mt-4">{renderQuarterTable(3)}</TabsContent>
+                <TabsContent value="q4" className="mt-4">{renderQuarterTable(4)}</TabsContent>
+            </Tabs>
+
         </div>
     );
 }
