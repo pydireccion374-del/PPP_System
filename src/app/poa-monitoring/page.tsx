@@ -140,40 +140,53 @@ export default function PoaMonitoringPage() {
                 ? project.subProducts
                 : [{ id: 'default', name: 'N/A' } as SubProduct];
 
-            const subProductProgress = subProducts.map(sp => {
+            let subProductProgress = subProducts.map(sp => {
                 const key = `${project.id}-${sp.id}`;
                 const data = monitoringData[key];
-                if (!data) return { id: sp.id, name: sp.name, progress: 0, status: 'Sin Avance' as QuarterlyData['status'] };
+                if (!data) return { id: sp.id, name: sp.name, progress: 0, status: 'Sin Avance' as QuarterlyData['status'], isCountable: false };
 
-                const quartersToConsider = activeTab === 'overview' 
-                    ? [1, 2, 3, 4] 
-                    : [parseInt(activeTab)];
-
-                const totalExecuted = quartersToConsider.reduce((sum, q) => sum + Number(data[q as keyof typeof data]?.executed || 0), 0);
-                const annualGoal = sp.annualGoal || 0;
-                
-                const progress = annualGoal > 0 ? Math.min(((totalExecuted / annualGoal) * 100), 100) : 0;
-                
-                let latestStatus: QuarterlyData['status'] = 'Sin Avance';
-                 for (const q of quartersToConsider.slice().reverse()) {
-                    const quarterStatus = data[q as keyof typeof data]?.status;
-                    if (quarterStatus && quarterStatus !== 'Sin Avance') {
-                        latestStatus = quarterStatus;
-                        break;
+                if (activeTab === 'overview') {
+                    const totalExecuted = [1, 2, 3, 4].reduce((sum, q) => sum + Number(data[q as keyof typeof data]?.executed || 0), 0);
+                    const annualGoal = sp.annualGoal || 0;
+                    const progress = annualGoal > 0 ? Math.min(((totalExecuted / annualGoal) * 100), 100) : 0;
+                    
+                    let latestStatus: QuarterlyData['status'] = 'Sin Avance';
+                    for (const q of [1, 2, 3, 4].slice().reverse()) {
+                        const quarterStatus = data[q as keyof typeof data]?.status;
+                        if (quarterStatus && quarterStatus !== 'Sin Avance') {
+                            latestStatus = quarterStatus;
+                            break;
+                        }
                     }
-                }
+                    return { id: sp.id, name: sp.name, progress, status: latestStatus, isCountable: true };
+                } else {
+                    const quarter = parseInt(activeTab);
+                    const quarterData = data[quarter as keyof typeof data];
+                    
+                    const programmed = quarterData?.programmed || 0;
+                    const executed = quarterData?.executed || 0;
+                    
+                    const isCountable = programmed > 0;
+                    const progress = isCountable ? Math.min(((executed / programmed) * 100), 100) : 0;
 
-                return { id: sp.id, name: sp.name, progress, status: latestStatus };
+                    return { id: sp.id, name: sp.name, progress, status: quarterData?.status || 'Sin Avance', isCountable };
+                }
             });
+
+            if (activeTab !== 'overview') {
+                subProductProgress = subProductProgress.filter(sp => sp.isCountable);
+            }
 
             const totalProgress = subProductProgress.reduce((sum, sp) => sum + sp.progress, 0);
             const averageProgress = subProductProgress.length > 0 ? totalProgress / subProductProgress.length : 0;
             
             let projectStatus: QuarterlyData['status'] = 'Sin Avance';
-            if (subProductProgress.some(p => p.status === 'Retrasado')) projectStatus = 'Retrasado';
-            else if (subProductProgress.some(p => p.status === 'En Ejecución')) projectStatus = 'En Ejecución';
-            else if (subProductProgress.every(p => p.status === 'Completado')) projectStatus = 'Completado';
-            else if (subProductProgress.some(p => p.status === 'Planificado')) projectStatus = 'Planificado';
+            if (subProductProgress.length > 0) {
+              if (subProductProgress.some(p => p.status === 'Retrasado')) projectStatus = 'Retrasado';
+              else if (subProductProgress.some(p => p.status === 'En Ejecución')) projectStatus = 'En Ejecución';
+              else if (subProductProgress.every(p => p.status === 'Completado')) projectStatus = 'Completado';
+              else if (subProductProgress.some(p => p.status === 'Planificado')) projectStatus = 'Planificado';
+            }
 
 
             return {
@@ -515,4 +528,5 @@ export default function PoaMonitoringPage() {
     );
 }
 
+    
     
