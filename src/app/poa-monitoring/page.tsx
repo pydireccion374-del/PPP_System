@@ -582,12 +582,3 @@ export default function PoaMonitoringPage() {
         </div>
     );
 }
-
-    
-    
-
-    
-
-    
-
-    
