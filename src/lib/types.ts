@@ -106,6 +106,7 @@ export type SubProduct = {
   budgetProgram: string;
   annualGoal?: number;
   unitOfMeasure?: string;
+  projectName?: string;
 };
 
 export type Project = {
@@ -153,6 +154,7 @@ export type AreaComplianceData = {
     highCompliancePercentage: number;
     mediumCompliancePercentage: number;
     lowCompliancePercentage: number;
+    areaNames: string[];
 };
 
 export type QuarterData = {
@@ -167,4 +169,5 @@ export type QuarterData = {
     year: number;
     mission: AreaComplianceData;
     transversal: AreaComplianceData;
+    monitoringData: Record<string, PoaMonitoringData['quarters']>;
 };

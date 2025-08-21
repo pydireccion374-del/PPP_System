@@ -14,6 +14,7 @@ import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { q1Data, q2Data } from '@/lib/poa-data';
 import { PoaReportLayout } from '@/components/poa-report-layout';
+import { cn } from '@/lib/utils';
 
 type Quarter = '1' | '2' | '3' | '4';
 
@@ -83,8 +84,11 @@ export default function PoaReportPage() {
         'Comisión Nacional Dominicana para la UNESCO',
         'Dirección de Cultura Dominicana en el Exterior'
     ];
+     const transversalAreaNames = areas.filter(a => !missionAreaNames.includes(a.name)).map(a => a.name);
 
-    const calculateCompliance = (filteredProjects: Project[]): AreaComplianceData => {
+
+    const calculateCompliance = (areaNames: string[]): AreaComplianceData => {
+        const filteredProjects = projects.filter(p => areaNames.includes(p.area));
         const quarterSubProducts = filteredProjects.flatMap(p => 
             (p.subProducts?.length ? p.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct])
             .map(sp => ({
@@ -133,14 +137,12 @@ export default function PoaReportPage() {
             highCompliancePercentage: totalGoals > 0 ? (highComplianceCount / totalGoals) * 100 : 0,
             mediumCompliancePercentage: totalGoals > 0 ? (mediumComplianceCount / totalGoals) * 100 : 0,
             lowCompliancePercentage: totalGoals > 0 ? (lowComplianceCount / totalGoals) * 100 : 0,
+            areaNames: areaNames,
         };
     };
 
-    const missionProjects = projects.filter(p => missionAreaNames.includes(p.area));
-    const transversalProjects = projects.filter(p => !missionAreaNames.includes(p.area));
-    
-    const missionData = calculateCompliance(missionProjects);
-    const transversalData = calculateCompliance(transversalProjects);
+    const missionData = calculateCompliance(missionAreaNames);
+    const transversalData = calculateCompliance(transversalAreaNames);
 
     const projectStatusMap = new Map<string, QuarterlyGoalData['status']>();
     projects.forEach(project => {
@@ -178,8 +180,9 @@ export default function PoaReportPage() {
         year: currentYear,
         mission: missionData,
         transversal: transversalData,
+        monitoringData: monitoringData
     };
-  }, [activeTab, projects, monitoringData, isLoading, currentYear]);
+  }, [activeTab, projects, monitoringData, isLoading, currentYear, areas]);
 
 
   const handlePrint = () => {
@@ -251,14 +254,18 @@ export default function PoaReportPage() {
         .semaforo-table th, .semaforo-table td { border: 1px solid black; text-align: center; padding: 0.25rem; }
         .semaforo-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
         .semaforo-legend { width: 2rem; height: 1rem; display: inline-block; border: 1px solid #ccc; margin: auto; }
-        .analysis-table { width: 80%; margin-left: auto; margin-right: auto; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1rem; }
+        .analysis-table { width: 100%; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1rem; }
         .analysis-table th, .analysis-table td { border: 1px solid black; text-align: center; padding: 0.25rem; vertical-align: middle; }
         .analysis-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
         .analysis-table .bg-green-cell { background-color: #2ca02c !important; color: white !important; }
         .analysis-table .bg-yellow-cell { background-color: #ffdd57 !important; color: black !important; }
         .analysis-table .bg-red-cell { background-color: #d62728 !important; color: white !important; }
+        .grid { display: grid; }
+        .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+        .gap-4 { gap: 1rem; }
         .recharts-responsive-container { width: 100% !important; height: 100% !important; }
         .recharts-surface { overflow: visible; }
+        .recharts-wrapper { width: 100% !important; height: 100% !important; }
       </style>
     `);
     printWindow.document.write('</head><body>');
@@ -283,66 +290,51 @@ export default function PoaReportPage() {
     }
   };
 
-  const renderReportContent = (quarter: Quarter) => {
-    if (isLoading) {
-        return <Skeleton className="h-96 w-full" />;
-    }
-    
+  const renderContentByArea = (area: AreaDetails, quarter: Quarter) => {
+    const areaProjects = projects.filter(p => p.area === area.name);
+     const subProductsForArea = areaProjects.flatMap(project => 
+        (project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => {
+            const data = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
+            return data && (data.programmed > 0 || data.executed > 0) ? { ...sp, projectName: project.name } : null;
+        })
+    ).filter(Boolean);
+
+    if (subProductsForArea.length === 0) return null;
+
     return (
-        <Table>
-            <TableHeader>
-                <TableRow>
-                    <TableHead>Proyecto</TableHead>
-                    <TableHead>Sub-Producto</TableHead>
-                    <TableHead>Unidad de Medida</TableHead>
-                    <TableHead className="text-center">Meta Programada</TableHead>
-                    <TableHead className="text-center">Meta Ejecutada</TableHead>
-                    <TableHead className="text-center">% Ejecución</TableHead>
-                    <TableHead>Estado</TableHead>
-                </TableRow>
-            </TableHeader>
-            <TableBody>
-                {projects.map(project => {
-                    const subProducts = project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct];
-                    const filteredSubProducts = subProducts.filter(sp => {
-                      const data = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
-                      return data && (data.programmed > 0 || data.executed > 0);
-                    });
+        <React.Fragment key={area.id}>
+             {subProductsForArea.map((sp) => {
+                if (!sp) return null;
+                const project = areaProjects.find(p => p.name === sp.projectName)!;
+                const data = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
+                if (!data) return null;
 
-                    if (filteredSubProducts.length === 0) return null;
-
-                    return filteredSubProducts.map((sp, index) => {
-                        const key = `${project.id}-${sp.id}`;
-                        const data = monitoringData[key]?.[quarter];
-                        if (!data) return null;
-
-                        let executionPercentage = 0;
-                        if (data.programmed > 0) {
-                            executionPercentage = Math.round((data.executed / data.programmed) * 100);
-                        } else if (data.executed > 0) {
-                            executionPercentage = 100;
-                        }
-
-                        return (
-                            <TableRow key={key}>
-                                {index === 0 && <TableCell rowSpan={filteredSubProducts.length} className="align-top font-medium">{project.name}</TableCell>}
-                                <TableCell>{sp.name || 'N/A'}</TableCell>
-                                <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
-                                <TableCell className="text-center">{data.programmed}</TableCell>
-                                <TableCell className="text-center">{data.executed}</TableCell>
-                                <TableCell className="text-center">
-                                    <div className="flex items-center justify-center gap-2">
-                                      <span>{executionPercentage}%</span>
-                                      <Progress value={executionPercentage} className="w-20" />
-                                    </div>
-                                </TableCell>
-                                <TableCell className={getStatusColor(data.status)}>{data.status}</TableCell>
-                            </TableRow>
-                        )
-                    });
-                })}
-            </TableBody>
-        </Table>
+                let executionPercentage = 0;
+                if (data.programmed > 0) {
+                    executionPercentage = Math.round((data.executed / data.programmed) * 100);
+                } else if (data.executed > 0) {
+                    executionPercentage = 100;
+                }
+                
+                return (
+                     <TableRow key={`${project.id}-${sp.id}`}>
+                        <TableCell className="font-medium">{project.name}</TableCell>
+                        <TableCell>{sp.name || 'N/A'}</TableCell>
+                        <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
+                        <TableCell className="text-center">{sp.annualGoal || 'N/A'}</TableCell>
+                        <TableCell className="text-center">{data.programmed}</TableCell>
+                        <TableCell className="text-center">{data.executed}</TableCell>
+                        <TableCell className="text-center">
+                            <div className="flex items-center justify-center gap-2">
+                                <span>{executionPercentage}%</span>
+                                <Progress value={executionPercentage} className="w-20" />
+                            </div>
+                        </TableCell>
+                        <TableCell className={cn("text-center", getStatusColor(data.status))}>{data.status}</TableCell>
+                    </TableRow>
+                )
+             })}
+        </React.Fragment>
     )
   }
 
@@ -376,10 +368,13 @@ export default function PoaReportPage() {
             </div>
           </CardContent>
         </Card>
-        <Card className="mt-4">
-          <CardHeader><CardTitle>Detalle de Metas - Trimestre {quarter}</CardTitle></CardHeader>
-          <CardContent className="p-4">{renderReportContent(quarter)}</CardContent>
-        </Card>
+        <div id="print-content-wrapper" className="hidden">
+           {quarterData && (
+              <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects}>
+                {renderContentByArea}
+              </PoaReportLayout>
+           )}
+        </div>
       </>
     );
   };
@@ -419,15 +414,6 @@ export default function PoaReportPage() {
             <TabsContent value="3"><PageContent quarter="3" /></TabsContent>
             <TabsContent value="4"><PageContent quarter="4" /></TabsContent>
         </Tabs>
-
-        {/* Hidden content for printing */}
-        <div id="print-content-wrapper" className="hidden">
-           {quarterData && (
-              <PoaReportLayout quarterData={quarterData}>
-                {renderReportContent(activeTab)}
-              </PoaReportLayout>
-           )}
-        </div>
     </div>
   );
 }

@@ -4,7 +4,9 @@
 import React from 'react';
 import { MinistryLogo } from '@/components/ministry-logo';
 import { Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
-import type { QuarterData, AreaComplianceData } from '@/lib/types';
+import type { QuarterData, AreaComplianceData, Project, AreaDetails } from '@/lib/types';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
+import { Progress } from './ui/progress';
 
 const CommonHeader = ({ quarter, year }: { quarter: string, year: number }) => (
     <header className="mb-4">
@@ -73,7 +75,7 @@ const MethodologySection = () => (
             <span className="formula text-sm italic">x 100</span>
         </div>
         <p>
-            Un valor de cero (0) en 'Metas Programadas' indica que no hubo planificación para ese producto en el trimestre correspondiente.
+           Un valor de cero (0) en 'Metas Programadas' indica que no hubo planificación para ese producto en el trimestre correspondiente.
         </p>
          <table className="semaforo-table">
             <caption className="font-bold mb-2">Tabla 1: Rango de semaforización</caption>
@@ -105,17 +107,26 @@ const MethodologySection = () => (
     </div>
 );
 
-const AreaTypeAnalysis = ({ title, data, totalProjects }: { title: string, data: AreaComplianceData, totalProjects: number }) => {
+const AreaTypeAnalysis = ({ title, data, totalProjects, quarter, year, type }: { title: string, data: AreaComplianceData, totalProjects: number, quarter: string, year: number, type: 'misional' | 'transversal' }) => {
+    
+    const chartData = [
+        { name: '85% a 100%', value: data.highCompliancePercentage },
+        { name: '60% a 84%', value: data.mediumCompliancePercentage },
+        { name: '0% a 59%', value: data.lowCompliancePercentage },
+    ];
+
+    const colors = ['#2ca02c', '#ffdd57', '#d62728'];
+
     return (
         <div className="mt-4">
-            <h3 className="font-bold text-base mb-2">{title}</h3>
+            <h4 className="font-bold text-base mb-2">{title}</h4>
             <p>
-                Durante el año {new Date().getFullYear()}, las áreas misionales del Ministerio de Cultura incluyeron un total de
+                Durante el año {year}, las áreas {type === 'misional' ? 'misionales' : 'transversales'} del Ministerio de Cultura incluyeron un total de
                 {totalProjects} productos en el Plan Operativo Anual (POA). En este contexto, se
                 programaron {data.totalProgrammed} metas específicas para su ejecución en el segundo trimestre (abril a
                 junio). Además, se ejecutaron {data.totalExecutedNonProgrammed} metas adicionales no previstas inicialmente.
             </p>
-            <h4 className="font-bold text-sm my-2">NIVEL DE CUMPLIMIENTO</h4>
+            <h5 className="font-bold text-sm my-2">NIVEL DE CUMPLIMIENTO</h5>
             <p>El análisis del grado de avance de estas metas revela lo siguiente:</p>
             <ul>
                 <li><strong>Alto cumplimiento (85% - 100%):</strong> Un {data.highCompliancePercentage.toFixed(2)}% de las metas, tanto planificadas como no planificadas, alcanzaron un nivel de ejecución alto. Esto refleja un desempeño destacado en la implementación de las acciones previstas.</li>
@@ -123,48 +134,66 @@ const AreaTypeAnalysis = ({ title, data, totalProjects }: { title: string, data:
                 <li><strong>Bajo cumplimiento (0% - 59%):</strong> El {data.lowCompliancePercentage.toFixed(2)}% restante de las metas muestra un nivel bajo de avance, lo cual representa un área de oportunidad significativa para mejorar la eficiencia y efectividad en la ejecución de las actividades.</li>
             </ul>
 
-            <table className="analysis-table">
-                <caption>Metas programadas y no programadas con su porcentaje de ejecución</caption>
-                 <thead>
-                    <tr>
-                        <th rowSpan={2}>Rango de puntuación</th>
-                        <th colSpan={2}>Metas</th>
-                        <th rowSpan={2}>% Ejecución</th>
-                    </tr>
-                     <tr>
-                        <th>Programadas</th>
-                        <th>No programadas</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>85% a 100%</td>
-                        <td>{data.highComplianceProgrammed}</td>
-                        <td>{data.highComplianceNonProgrammed}</td>
-                        <td className="bg-green-cell">{data.highCompliancePercentage.toFixed(2)}</td>
-                    </tr>
-                    <tr>
-                        <td>60% a 84%</td>
-                        <td>{data.mediumComplianceProgrammed}</td>
-                        <td>0</td>
-                        <td className="bg-yellow-cell">{data.mediumCompliancePercentage.toFixed(2)}</td>
-                    </tr>
-                    <tr>
-                        <td>0% a 59%</td>
-                        <td>{data.lowComplianceProgrammed}</td>
-                        <td>0</td>
-                        <td className="bg-red-cell">{data.lowCompliancePercentage.toFixed(2)}</td>
-                    </tr>
-                </tbody>
-                <tfoot>
-                    <tr className="font-bold">
-                        <td>Totales</td>
-                        <td>{data.totalProgrammed}</td>
-                        <td>{data.totalExecutedNonProgrammed}</td>
-                        <td>{(data.highCompliancePercentage + data.mediumCompliancePercentage + data.lowCompliancePercentage).toFixed(2)}</td>
-                    </tr>
-                </tfoot>
-            </table>
+            <div className="grid grid-cols-2 gap-4 items-center">
+                 <table className="analysis-table">
+                    <caption>Metas programadas y no programadas con su porcentaje de ejecución</caption>
+                    <thead>
+                        <tr>
+                            <th rowSpan={2}>Rango de puntuación</th>
+                            <th colSpan={2}>Metas</th>
+                            <th rowSpan={2}>% Ejecución</th>
+                        </tr>
+                        <tr>
+                            <th>Programadas</th>
+                            <th>No programadas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>85% a 100%</td>
+                            <td>{data.highComplianceProgrammed}</td>
+                            <td>{data.highComplianceNonProgrammed}</td>
+                            <td className="bg-green-cell">{data.highCompliancePercentage.toFixed(2)}%</td>
+                        </tr>
+                        <tr>
+                            <td>60% a 84%</td>
+                            <td>{data.mediumComplianceProgrammed}</td>
+                            <td>0</td>
+                            <td className="bg-yellow-cell">{data.mediumCompliancePercentage.toFixed(2)}%</td>
+                        </tr>
+                        <tr>
+                            <td>0% a 59%</td>
+                            <td>{data.lowComplianceProgrammed}</td>
+                            <td>0</td>
+                            <td className="bg-red-cell">{data.lowCompliancePercentage.toFixed(2)}%</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr className="font-bold">
+                            <td>Totales</td>
+                            <td>{data.totalProgrammed}</td>
+                            <td>{data.totalExecutedNonProgrammed}</td>
+                            <td>{(data.highCompliancePercentage + data.mediumCompliancePercentage + data.lowCompliancePercentage).toFixed(2)}%</td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div className="h-80 w-full mt-4">
+                    <p className="text-center font-bold text-xs mb-2">Porcentaje de ejecución general por rango de puntuación</p>
+                    <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                            <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
+                            <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
+                            <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
+                            <Bar dataKey="value" barSize={20}>
+                                {chartData.map((entry, index) => (
+                                    <Cell key={`cell-${index}`} fill={colors[index]} />
+                                ))}
+                            </Bar>
+                        </BarChart>
+                    </ResponsiveContainer>
+                </div>
+            </div>
         </div>
     );
 };
@@ -174,19 +203,70 @@ const PoaComplianceAnalysis = ({ quarterData }: { quarterData: QuarterData }) =>
     return (
         <div className="report-section">
             <h3 className="font-bold text-base mb-2 text-center">ANÁLISIS GENERAL DEL CUMPLIMIENTO DEL POA</h3>
-            <AreaTypeAnalysis title="ÁREAS MISIONALES" data={quarterData.mission} totalProjects={quarterData.totalProjects} />
+            <AreaTypeAnalysis title="ÁREAS MISIONALES" data={quarterData.mission} totalProjects={quarterData.totalProjects} quarter={quarterData.quarter} year={quarterData.year} type="misional" />
             <div className="page-break"></div>
-            <AreaTypeAnalysis title="ÁREAS TRANSVERSALES" data={quarterData.transversal} totalProjects={quarterData.totalProjects} />
+            <AreaTypeAnalysis title="ÁREAS TRANSVERSALES" data={quarterData.transversal} totalProjects={quarterData.totalProjects} quarter={quarterData.quarter} year={quarterData.year} type="transversal" />
         </div>
     );
 };
 
 interface PoaReportLayoutProps {
   quarterData: QuarterData;
+  areas: AreaDetails[];
+  projects: Project[];
   children: React.ReactNode;
 }
 
-export function PoaReportLayout({ quarterData, children }: PoaReportLayoutProps) {
+export function PoaReportLayout({ quarterData, areas, projects, children }: PoaReportLayoutProps) {
+    
+    const AreaActivityMatrix = ({ area }: { area: AreaDetails }) => {
+        const areaProjects = projects.filter(p => p.area === area.name);
+        if (areaProjects.length === 0) return null;
+
+        const totalProducts = areaProjects.length;
+        const quarterSubProducts = areaProjects.flatMap(p => 
+            (p.subProducts?.length ? p.subProducts : [{ id: 'default', name: 'N/A' }])
+            .map(sp => ({
+                project: p,
+                subProduct: sp,
+                data: quarterData.monitoringData[`${p.id}-${sp.id}`]?.[quarterData.quarter]
+            }))
+        ).filter(item => item.data && (item.data.programmed > 0 || item.data.executed > 0));
+
+        const programmedGoals = quarterSubProducts.reduce((sum, item) => sum + item.data.programmed, 0);
+        const executedGoals = quarterSubProducts.reduce((sum, item) => sum + item.data.executed, 0);
+        const completionPercentage = programmedGoals > 0 ? (executedGoals / programmedGoals) * 100 : (executedGoals > 0 ? 100 : 0);
+
+        return (
+            <div className="mb-4">
+                <h4 className="font-bold text-sm mb-2 uppercase">{area.name}</h4>
+                 <p className="text-sm mb-2">
+                    El/La {area.name} posee un total de {totalProducts} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoals} metas específicas. Se ejecutaron {executedGoals} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage.toFixed(0)}%.
+                </p>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Producto POA / Nombre de la actividad</TableHead>
+                            <TableHead>Sub-Producto</TableHead>
+                            <TableHead>Unidad de Medida</TableHead>
+                            <TableHead className="text-center">Meta Anual</TableHead>
+                            <TableHead className="text-center">Metas Programadas</TableHead>
+                            <TableHead className="text-center">Metas Ejecutadas</TableHead>
+                            <TableHead className="text-center">% Ejecución</TableHead>
+                            <TableHead>Estado</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {children}
+                    </TableBody>
+                </Table>
+            </div>
+        )
+    };
+
+    const misionalAreas = areas.filter(a => quarterData.mission.areaNames.includes(a.name));
+    const transversalAreas = areas.filter(a => quarterData.transversal.areaNames.includes(a.name));
+
   return (
     <div className="print-container">
         <CommonHeader quarter={quarterData.quarter} year={quarterData.year} />
@@ -197,7 +277,21 @@ export function PoaReportLayout({ quarterData, children }: PoaReportLayoutProps)
             <div className="page-break"></div>
             <PoaComplianceAnalysis quarterData={quarterData} />
             <div className="page-break"></div>
-            {children}
+            <Card>
+                <CardHeader>
+                    <CardTitle className="font-bold text-base text-center">
+                        MATRICES DE LEVANTAMIENTO DE ACTIVIDADES TRIMESTRALES
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <h3 className="font-bold text-base mb-2">ÁREAS MISIONALES</h3>
+                    {misionalAreas.map(area => <AreaActivityMatrix key={area.id} area={area} />)}
+                    
+                    <div className="page-break"></div>
+                    <h3 className="font-bold text-base mb-2">ÁREAS TRANSVERSALES</h3>
+                    {transversalAreas.map(area => <AreaActivityMatrix key={area.id} area={area} />)}
+                </CardContent>
+            </Card>
         </main>
     </div>
   );
