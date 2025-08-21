@@ -342,3 +342,5 @@ export async function updateProject(prevState: any, formData: FormData) {
         return { errors: { form: ["No se pudo actualizar el proyecto."] } };
     }
 }
+
+    

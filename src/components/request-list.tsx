@@ -334,7 +334,7 @@ export function RequestList({ requests, currentUser, areas, searchParams, disabl
               ) : (
                   <TableRow>
                       <TableCell colSpan={8} className="text-center h-24">
-                      No se encontraron solicitudes.
+                          No hay solicitudes que coincidan con los filtros actuales.
                       </TableCell>
                   </TableRow>
               )}
@@ -369,3 +369,5 @@ export function RequestList({ requests, currentUser, areas, searchParams, disabl
     </div>
   );
 }
+
+    
