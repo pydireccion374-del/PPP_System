@@ -1,14 +1,14 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getPoaMonitoringData, getProjects } from '@/lib/data';
-import type { Project, SubProduct, PoaMonitoringData } from '@/lib/types';
+import type { Project, SubProduct, PoaMonitoringData, QuarterlyData } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Progress } from '@/components/ui/progress';
 import { MinistryLogo } from '@/components/ministry-logo';
@@ -57,6 +57,56 @@ export default function PoaReportPage() {
     fetchData();
   }, [currentYear]);
 
+  const quarterData = useMemo(() => {
+    if (isLoading) return null;
+
+    const quarterSubProducts = projects.flatMap(p => 
+        (p.subProducts?.length ? p.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct])
+        .map(sp => ({
+            project: p,
+            subProduct: sp,
+            data: monitoringData[`${p.id}-${sp.id}`]?.[activeTab]
+        }))
+    ).filter(item => item.data && (item.data.programmed > 0 || item.data.executed > 0));
+
+    const totalProgrammedGoals = quarterSubProducts.filter(item => item.data.programmed > 0).length;
+    const extraExecutedGoals = quarterSubProducts.filter(item => item.data.programmed === 0 && item.data.executed > 0).length;
+
+    const projectStatusMap = new Map<string, QuarterlyData['status']>();
+    projects.forEach(project => {
+        const subProducts = project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct];
+        const statuses = subProducts
+            .map(sp => monitoringData[`${project.id}-${sp.id}`]?.[activeTab]?.status)
+            .filter((s): s is QuarterlyData['status'] => !!s);
+
+        let projectStatus: QuarterlyData['status'] = 'Sin Avance';
+        if (statuses.length > 0) {
+            if (statuses.some(s => s === 'Retrasado')) projectStatus = 'Retrasado';
+            else if (statuses.some(s => s === 'En Ejecución')) projectStatus = 'En Ejecución';
+            else if (statuses.every(s => s === 'Completado')) projectStatus = 'Completado';
+            else if (statuses.some(s => s === 'Planificado')) projectStatus = 'Planificado';
+        }
+        projectStatusMap.set(project.id, projectStatus);
+    });
+
+    const completedProjectsCount = Array.from(projectStatusMap.values()).filter(s => s === 'Completado').length;
+    const inProgressProjectsCount = Array.from(projectStatusMap.values()).filter(s => s === 'En Ejecución').length;
+
+    const positiveProgressProjects = projects
+        .filter(p => ['Completado', 'En Ejecución'].includes(projectStatusMap.get(p.id) || ''))
+        .map(p => p.name);
+
+    return {
+        totalProgrammedGoals,
+        extraExecutedGoals,
+        totalProjects: projects.length,
+        completedProjectsCount,
+        inProgressProjectsCount,
+        positiveProgressProjects
+    };
+  }, [activeTab, projects, monitoringData, isLoading]);
+
+
   const handlePrint = () => {
     const printContent = document.getElementById('print-content-wrapper');
     if (!printContent) return;
@@ -82,7 +132,7 @@ export default function PoaReportPage() {
         table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 8pt; }
         th, td { border: 1px solid #ccc; padding: 4px; text-align: left; vertical-align: top; }
         th { background-color: #f2f2f2 !important; font-weight: bold; }
-        h1, h2, p, div, span, th, td, strong, label { color: black !important; }
+        h1, h2, h3, p, div, span, th, td, strong, label, li { color: black !important; }
         .font-artifex { font-family: 'Artifex-CF', serif; }
         .font-bold { font-weight: bold; }
         .font-extralight { font-weight: 200; }
@@ -90,6 +140,7 @@ export default function PoaReportPage() {
         .text-center { text-align: center; }
         .text-right { text-align: right; }
         .text-lg { font-size: 1.25rem; }
+        .text-base { font-size: 1rem; }
         .flex { display: flex; }
         .flex-col { flex-direction: column; }
         .items-center { align-items: center; }
@@ -98,6 +149,8 @@ export default function PoaReportPage() {
         .w-24 { width: 6rem; }
         .mt-2 { margin-top: 0.5rem; }
         .mt-4 { margin-top: 1rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
         .my-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
         .p-2 { padding: 0.5rem; }
         .ministry-logo-print path { fill: #0D2D50; }
@@ -105,6 +158,10 @@ export default function PoaReportPage() {
         .ministry-logo-print p:last-child { color: #8D1C3D; }
         .no-print { display: none; }
         .page-break { page-break-before: always; }
+        .executive-summary { border: 1px solid #eee; padding: 1rem; border-radius: 4px; background-color: #fcfcfc !important; }
+        .executive-summary p { margin-bottom: 0.5rem; }
+        .project-list { column-count: 2; column-gap: 2rem; list-style-position: inside; padding-left: 0; }
+        .project-list li { margin-bottom: 0.25rem; }
       </style>
     `);
     printWindow.document.write('</head><body>');
@@ -150,10 +207,17 @@ export default function PoaReportPage() {
             <TableBody>
                 {projects.map(project => {
                     const subProducts = project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct];
-                    return subProducts.map((sp, index) => {
+                    const filteredSubProducts = subProducts.filter(sp => {
+                      const data = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
+                      return data && (data.programmed > 0 || data.executed > 0);
+                    });
+
+                    if (filteredSubProducts.length === 0) return null;
+
+                    return filteredSubProducts.map((sp, index) => {
                         const key = `${project.id}-${sp.id}`;
                         const data = monitoringData[key]?.[quarter];
-                        if (!data || data.programmed === 0 && data.executed === 0) return null;
+                        if (!data) return null;
 
                         let executionPercentage = 0;
                         if (data.programmed > 0) {
@@ -164,7 +228,7 @@ export default function PoaReportPage() {
 
                         return (
                             <TableRow key={key}>
-                                {index === 0 && <TableCell rowSpan={subProducts.length} className="align-top font-medium">{project.name}</TableCell>}
+                                {index === 0 && <TableCell rowSpan={filteredSubProducts.length} className="align-top font-medium">{project.name}</TableCell>}
                                 <TableCell>{sp.name || 'N/A'}</TableCell>
                                 <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
                                 <TableCell className="text-center">{data.programmed}</TableCell>
@@ -185,6 +249,36 @@ export default function PoaReportPage() {
     )
   }
 
+  const ExecutiveSummary = ({ quarter }: { quarter: Quarter }) => {
+    if (!quarterData) return <Skeleton className="h-64 w-full" />;
+
+    return (
+        <div className="executive-summary mb-4">
+            <h3 className="font-bold text-base mb-2 text-center">RESUMEN EJECUTIVO</h3>
+            <p>
+                El presente informe de monitoreo del Plan Operativo Anual (POA) evalúa la ejecución de metas programadas por
+                las distintas áreas del Ministerio de Cultura (MINC) durante el <strong>Trimestre {quarter} de {currentYear}</strong>.
+            </p>
+            <p>
+                Para este período, se establecieron un total de <strong>{quarterData.totalProgrammedGoals}</strong> metas programadas en el POA. 
+                Adicionalmente, se destaca la ejecución de <strong>{quarterData.extraExecutedGoals}</strong> metas no previstas, 
+                demostrando una gestión proactiva.
+            </p>
+            <p>
+                Del total de <strong>{quarterData.totalProjects}</strong> proyectos, al cierre del trimestre, <strong>{quarterData.completedProjectsCount}</strong> han sido completados y <strong>{quarterData.inProgressProjectsCount}</strong> se encuentran en ejecución.
+                A continuación, se destacan los proyectos que han presentado un avance positivo durante este período:
+            </p>
+            {quarterData.positiveProgressProjects.length > 0 ? (
+                 <ul className="project-list">
+                    {quarterData.positiveProgressProjects.map(name => <li key={name}>{name}</li>)}
+                </ul>
+            ) : (
+                <p className="text-center font-medium mt-4">No hay proyectos con avance positivo para destacar en este trimestre.</p>
+            )}
+        </div>
+    );
+  }
+
   const PrintLayout = ({ quarter }: { quarter: Quarter }) => (
     <div className="print-container">
         <header className="mb-4">
@@ -203,6 +297,8 @@ export default function PoaReportPage() {
             </div>
         </header>
         <main>
+            <ExecutiveSummary quarter={quarter} />
+            <div className="page-break"></div>
             {renderReportContent(quarter)}
         </main>
     </div>
@@ -239,16 +335,32 @@ export default function PoaReportPage() {
                 <TabsTrigger value="4">Trimestre 4</TabsTrigger>
             </TabsList>
             <TabsContent value="1">
-                <Card><CardContent className="p-4">{renderReportContent('1')}</CardContent></Card>
+                 <Card>
+                    <CardHeader><CardTitle>Resumen Ejecutivo - Trimestre 1</CardTitle></CardHeader>
+                    <CardContent><ExecutiveSummary quarter="1" /></CardContent>
+                </Card>
+                <Card className="mt-4"><CardHeader><CardTitle>Detalle de Metas - Trimestre 1</CardTitle></CardHeader><CardContent className="p-4">{renderReportContent('1')}</CardContent></Card>
             </TabsContent>
             <TabsContent value="2">
-                <Card><CardContent className="p-4">{renderReportContent('2')}</CardContent></Card>
+                <Card>
+                    <CardHeader><CardTitle>Resumen Ejecutivo - Trimestre 2</CardTitle></CardHeader>
+                    <CardContent><ExecutiveSummary quarter="2" /></CardContent>
+                </Card>
+                <Card className="mt-4"><CardHeader><CardTitle>Detalle de Metas - Trimestre 2</CardTitle></CardHeader><CardContent className="p-4">{renderReportContent('2')}</CardContent></Card>
             </TabsContent>
             <TabsContent value="3">
-                <Card><CardContent className="p-4">{renderReportContent('3')}</CardContent></Card>
+                 <Card>
+                    <CardHeader><CardTitle>Resumen Ejecutivo - Trimestre 3</CardTitle></CardHeader>
+                    <CardContent><ExecutiveSummary quarter="3" /></CardContent>
+                </Card>
+                <Card className="mt-4"><CardHeader><CardTitle>Detalle de Metas - Trimestre 3</CardTitle></CardHeader><CardContent className="p-4">{renderReportContent('3')}</CardContent></Card>
             </TabsContent>
             <TabsContent value="4">
-                <Card><CardContent className="p-4">{renderReportContent('4')}</CardContent></Card>
+                 <Card>
+                    <CardHeader><CardTitle>Resumen Ejecutivo - Trimestre 4</CardTitle></CardHeader>
+                    <CardContent><ExecutiveSummary quarter="4" /></CardContent>
+                </Card>
+                <Card className="mt-4"><CardHeader><CardTitle>Detalle de Metas - Trimestre 4</CardTitle></CardHeader><CardContent className="p-4">{renderReportContent('4')}</CardContent></Card>
             </TabsContent>
         </Tabs>
 
