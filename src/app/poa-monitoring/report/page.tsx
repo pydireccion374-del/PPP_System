@@ -207,7 +207,7 @@ export default function PoaReportPage() {
         table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 8pt; }
         th, td { border: 1px solid #ccc; padding: 4px; text-align: left; vertical-align: top; }
         th { background-color: #f2f2f2 !important; font-weight: bold; }
-        caption { caption-side: bottom; font-size: 8pt; color: #555; margin-top: 4px; }
+        caption { caption-side: bottom; font-size: 8pt; color: #555; margin-top: 4px; text-align: center; }
         h1, h2, h3, h4, p, div, span, th, td, strong, label, li { color: black !important; }
         .font-artifex { font-family: 'Artifex-CF', serif; }
         .font-bold { font-weight: bold; }
@@ -215,6 +215,7 @@ export default function PoaReportPage() {
         .font-medium { font-weight: 500; }
         .text-center { text-align: center; }
         .text-right { text-align: right; }
+        .text-justify { text-align: justify; }
         .text-lg { font-size: 1.25rem; }
         .text-base { font-size: 1rem; }
         .flex { display: flex; }
@@ -353,7 +354,7 @@ export default function PoaReportPage() {
                 <TabsTrigger value="4">Trimestre 4</TabsTrigger>
             </TabsList>
             <div className="mt-6">
-                 <PoaReportLayout isScreenView quarterData={quarterData} areas={areas} projects={projects} />
+                 <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects} />
             </div>
         </Tabs>
         
