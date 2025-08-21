@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { MinistryLogo } from '@/components/ministry-logo';
-import { Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid, Legend, LabelList } from 'recharts';
+import { Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid, Legend, LabelList, Pie, PieChart } from 'recharts';
 import type { QuarterData, AreaComplianceData, Project, AreaDetails, SubProduct, PoaMonitoringData } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Progress } from './ui/progress';
@@ -58,9 +58,6 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: QuarterData }) => {
 
 const InstitutionalFrameworkSection = () => (
     <Card className="report-section">
-      <CardHeader>
-        <CardTitle className="text-center">Marco Institucional</CardTitle>
-      </CardHeader>
       <CardContent className="pt-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div>
@@ -153,7 +150,7 @@ const MethodologySection = () => (
            Un valor de cero (0) en 'Metas Programadas' indica que no hubo planificación para ese producto en el trimestre correspondiente.
         </p>
          <div className="overflow-x-auto">
-             <table className="semaforo-table mx-auto">
+             <table className="semaforo-table">
                 <caption className="font-bold mb-2">Tabla 1: Rango de semaforización</caption>
                 <thead>
                     <tr className="bg-primary/10">
@@ -166,17 +163,23 @@ const MethodologySection = () => (
                     <tr>
                         <td className="border p-1 text-center">85% a 100%</td>
                         <td className="border p-1 text-center">Alto</td>
-                        <td className="border p-1 text-center"><div className="semaforo-legend bg-[#2ca02c]"></div></td>
+                        <td className="border p-1 text-center">
+                          <div className="semaforo-legend" style={{ backgroundColor: '#2ca02c' }}></div>
+                        </td>
                     </tr>
                      <tr>
                         <td className="border p-1 text-center">60% a 84%</td>
                         <td className="border p-1 text-center">Medio</td>
-                        <td className="border p-1 text-center"><div className="semaforo-legend bg-[#ffdd57]"></div></td>
+                        <td className="border p-1 text-center">
+                          <div className="semaforo-legend" style={{ backgroundColor: '#ffdd57' }}></div>
+                        </td>
                     </tr>
                      <tr>
                         <td className="border p-1 text-center">0% a 59%</td>
                         <td className="border p-1 text-center">Bajo</td>
-                        <td className="border p-1 text-center"><div className="semaforo-legend bg-[#d62728]"></div></td>
+                        <td className="border p-1 text-center">
+                          <div className="semaforo-legend" style={{ backgroundColor: '#d62728' }}></div>
+                        </td>
                     </tr>
                 </tbody>
             </table>
@@ -188,9 +191,9 @@ const MethodologySection = () => (
 const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: { title: string, data: AreaComplianceData, allProjects: Project[], year: number, type: 'misional' | 'transversal', isPrinting?: boolean }) => {
     
     const chartData = [
-        { name: 'Alto', Programadas: data.highComplianceProgrammed, 'No Programadas': data.highComplianceNonProgrammed, fillProgrammed: '#2ca02c', fillNonProgrammed: '#98df8a' },
-        { name: 'Medio', Programadas: data.mediumComplianceProgrammed, 'No Programadas': 0, fillProgrammed: '#ffdd57', fillNonProgrammed: '#ffed9a' },
-        { name: 'Bajo', Programadas: data.lowComplianceProgrammed, 'No Programadas': 0, fillProgrammed: '#d62728', fillNonProgrammed: '#ff9896' },
+        { name: 'Alto', "% Ejecución": data.highCompliancePercentage, fill: '#2ca02c' },
+        { name: 'Medio', "% Ejecución": data.mediumCompliancePercentage, fill: '#ffdd57' },
+        { name: 'Bajo', "% Ejecución": data.lowCompliancePercentage, fill: '#d62728' },
     ];
     
     const areaProjectsCount = allProjects.filter(p => data.areaNames.includes(p.area)).length;
@@ -217,31 +220,24 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
 
             <div className="flex flex-col gap-8 items-center mt-8">
                 <div className="h-80 w-full chart-container-print">
-                    <p className="text-center font-bold text-xs mb-2">Cantidad de metas por nivel de cumplimiento</p>
+                    <p className="text-center font-bold text-xs mb-2">Porcentaje de metas por nivel de cumplimiento</p>
                     <ResponsiveContainer width="100%" height={isPrinting ? 240 : 320}>
                          <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                             <CartesianGrid strokeDasharray="3 3" />
                             <XAxis dataKey="name" />
-                            <YAxis allowDecimals={false} />
-                            <Tooltip />
-                            <Legend />
-                            <Bar dataKey="Programadas" barSize={40}>
+                            <YAxis allowDecimals={false} tickFormatter={(value) => `${value}%`}/>
+                            <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
+                            <Bar dataKey="% Ejecución" barSize={80}>
                                 {chartData.map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={entry.fillProgrammed} />
+                                    <Cell key={`cell-${index}`} fill={entry.fill} />
                                 ))}
-                                <LabelList dataKey="Programadas" position="top" />
-                            </Bar>
-                            <Bar dataKey="No Programadas" barSize={40}>
-                                {chartData.map((entry, index) => (
-                                     <Cell key={`cell-${index}`} fill={entry.fillNonProgrammed} />
-                                ))}
-                                 <LabelList dataKey="No Programadas" position="top" />
+                                <LabelList dataKey="% Ejecución" position="top" formatter={(value: number) => `${value.toFixed(2)}%`} />
                             </Bar>
                         </BarChart>
                     </ResponsiveContainer>
                 </div>
                  <div className="overflow-x-auto w-full mt-8">
-                    <table className="analysis-table mx-auto">
+                    <table className="analysis-table">
                         <caption>Metas programadas y no programadas con su porcentaje de ejecución</caption>
                         <thead>
                             <tr>
@@ -545,7 +541,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
         {content}
     </div>
   );
