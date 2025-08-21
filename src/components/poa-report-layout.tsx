@@ -2,6 +2,7 @@
 'use client';
 
 import React from 'react';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
 import { MinistryLogo } from '@/components/ministry-logo';
 import { Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import type { QuarterData, AreaComplianceData, Project, AreaDetails, SubProduct } from '@/lib/types';
@@ -166,17 +167,17 @@ const MethodologySection = () => (
                     <tr>
                         <td className="border p-1 text-center">85% a 100%</td>
                         <td className="border p-1 text-center">Alto</td>
-                        <td className="border p-1 text-center"><div className="semaforo-legend" style={{backgroundColor: '#2ca02c'}}></div></td>
+                        <td className="border p-1 text-center"><div className="semaforo-legend bg-green-500"></div></td>
                     </tr>
                      <tr>
                         <td className="border p-1 text-center">60% a 84%</td>
                         <td className="border p-1 text-center">Medio</td>
-                        <td className="border p-1 text-center"><div className="semaforo-legend" style={{backgroundColor: '#ffdd57'}}></div></td>
+                        <td className="border p-1 text-center"><div className="semaforo-legend bg-yellow-400"></div></td>
                     </tr>
                      <tr>
                         <td className="border p-1 text-center">0% a 59%</td>
                         <td className="border p-1 text-center">Bajo</td>
-                        <td className="border p-1 text-center"><div className="semaforo-legend" style={{backgroundColor: '#d62728'}}></div></td>
+                        <td className="border p-1 text-center"><div className="semaforo-legend bg-red-500"></div></td>
                     </tr>
                 </tbody>
             </table>
@@ -328,12 +329,6 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, isPrintin
 
     const completionPercentage = programmedGoalsCount > 0 ? (executedGoalsCount / programmedGoalsCount) * 100 : (executedGoalsCount > 0 ? 100 : 0);
     
-    const hasActivity = areaProjects.length > 0;
-
-    if (!hasActivity && isPrinting) {
-        return null;
-    }
-    
     const getArticle = (areaName: string) => {
         if (areaName.startsWith("Dirección") || areaName.startsWith("Comisión") || areaName.startsWith("Oficina") || areaName.startsWith("Gobernación")) return "La";
         if (areaName.startsWith("Viceministerio")) return "El";
@@ -428,65 +423,138 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
     const transversalAreas = areas.filter(a => quarterData.transversal.areaNames.includes(a.name));
 
   const content = (
-      <>
-        <div className="text-center">
-          <h3 className="font-bold text-lg mb-1">Resumen Ejecutivo</h3>
-          <p className="text-sm italic text-muted-foreground mb-2">Un vistazo general al desempeño del trimestre.</p>
-        </div>
-        <ExecutiveSummary quarterData={quarterData} />
-        <Separator className="my-8" />
-  
-        <div className="text-center">
-          <h3 className="font-bold text-lg mb-1">Marco Institucional</h3>
-          <p className="text-sm italic text-muted-foreground mb-2">Misión, Visión, Valores y Ejes Estratégicos que guían al Ministerio.</p>
-        </div>
-        <div className="space-y-6">
-            <InstitutionalFrameworkSection />
-            <StrategicAxesSection />
-        </div>
-        <Separator className="my-8" />
-  
-        <div className="text-center">
-          <h3 className="font-bold text-lg mb-1">Aspectos Metodológicos</h3>
-          <p className="text-sm italic text-muted-foreground mb-2">Cómo se recopiló y analizó la información para este informe.</p>
-        </div>
-        <MethodologySection />
-        <Separator className="my-8" />
-  
-        <div className="text-center">
-          <h3 className="font-bold text-lg mb-1">Análisis General del Cumplimiento del POA</h3>
-          <p className="text-sm italic text-muted-foreground mb-2">Evaluación del desempeño de las áreas misionales y transversales.</p>
-        </div>
-        <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
-        <Separator className="my-8" />
-  
-        <div className="text-center">
-          <h3 className="font-bold text-lg mb-1">Matrices de Levantamiento de Actividades Trimestrales</h3>
-          <p className="text-sm italic text-muted-foreground mb-2">Detalle de las actividades y metas por cada área.</p>
-        </div>
-  
-        <div className="mt-4">
-          <h4 className="font-semibold text-base mb-2 text-center">Áreas Misionales</h4>
-          {misionalAreas.map(area => (
-            <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} isPrinting={isPrinting} />
-          ))}
-        </div>
-        
-        <div className="mt-4">
-          <h4 className="font-semibold text-base mb-2 text-center">Áreas Transversales</h4>
-          {transversalAreas.map(area => (
-            <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} isPrinting={isPrinting} />
-          ))}
-        </div>
-      </>
+    <>
+        <Accordion type="multiple" defaultValue={['item-1', 'item-2', 'item-3', 'item-4', 'item-5']} className="w-full">
+            <AccordionItem value="item-1">
+                <AccordionTrigger>
+                    <div className="flex-1 text-center">
+                        <h3 className="font-bold text-lg">Resumen Ejecutivo</h3>
+                        <p className="text-sm italic text-muted-foreground font-normal">Un vistazo general al desempeño del trimestre.</p>
+                    </div>
+                </AccordionTrigger>
+                <AccordionContent>
+                    <ExecutiveSummary quarterData={quarterData} />
+                </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="item-2">
+                <AccordionTrigger>
+                    <div className="flex-1 text-center">
+                        <h3 className="font-bold text-lg">Marco Institucional</h3>
+                         <p className="text-sm italic text-muted-foreground font-normal">Misión, Visión, Valores y Ejes Estratégicos que guían al Ministerio.</p>
+                    </div>
+                </AccordionTrigger>
+                <AccordionContent>
+                    <div className="space-y-6">
+                        <InstitutionalFrameworkSection />
+                        <StrategicAxesSection />
+                    </div>
+                </AccordionContent>
+            </AccordionItem>
+            
+            <AccordionItem value="item-3">
+                 <AccordionTrigger>
+                    <div className="flex-1 text-center">
+                        <h3 className="font-bold text-lg">Aspectos Metodológicos</h3>
+                        <p className="text-sm italic text-muted-foreground font-normal">Cómo se recopiló y analizó la información para este informe.</p>
+                    </div>
+                </AccordionTrigger>
+                <AccordionContent>
+                     <MethodologySection />
+                </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="item-4">
+                 <AccordionTrigger>
+                    <div className="flex-1 text-center">
+                        <h3 className="font-bold text-lg">Análisis General del Cumplimiento del POA</h3>
+                        <p className="text-sm italic text-muted-foreground font-normal">Evaluación del desempeño de las áreas misionales y transversales.</p>
+                    </div>
+                </AccordionTrigger>
+                <AccordionContent>
+                    <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
+                </AccordionContent>
+            </AccordionItem>
+            
+             <AccordionItem value="item-5">
+                 <AccordionTrigger>
+                    <div className="flex-1 text-center">
+                        <h3 className="font-bold text-lg">Matrices de Levantamiento de Actividades Trimestrales</h3>
+                        <p className="text-sm italic text-muted-foreground font-normal">Detalle de las actividades y metas por cada área.</p>
+                    </div>
+                </AccordionTrigger>
+                <AccordionContent>
+                    <Accordion type="multiple" className="w-full">
+                        <AccordionItem value="misional-areas">
+                            <AccordionTrigger>
+                                <h4 className="font-semibold text-base">Áreas Misionales</h4>
+                            </AccordionTrigger>
+                            <AccordionContent>
+                                {misionalAreas.map(area => (
+                                    <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} isPrinting={isPrinting} />
+                                ))}
+                            </AccordionContent>
+                        </AccordionItem>
+                        <AccordionItem value="transversal-areas">
+                            <AccordionTrigger>
+                                 <h4 className="font-semibold text-base">Áreas Transversales</h4>
+                            </AccordionTrigger>
+                            <AccordionContent>
+                                {transversalAreas.map(area => (
+                                    <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} isPrinting={isPrinting} />
+                                ))}
+                            </AccordionContent>
+                        </AccordionItem>
+                    </Accordion>
+                </AccordionContent>
+            </AccordionItem>
+        </Accordion>
+    </>
     );
 
   if (isPrinting) {
       return (
           <div className="print-container">
               <CommonHeader quarter={quarterData.quarter} year={quarterData.year} />
-              <main>
-                  {content}
+              <main className="space-y-6">
+                <div>
+                  <h3 className="font-bold text-lg mb-1 text-center">Resumen Ejecutivo</h3>
+                  <ExecutiveSummary quarterData={quarterData} />
+                </div>
+                <Separator />
+                <div>
+                  <h3 className="font-bold text-lg mb-1 text-center">Marco Institucional</h3>
+                  <div className="space-y-6">
+                      <InstitutionalFrameworkSection />
+                      <StrategicAxesSection />
+                  </div>
+                </div>
+                <Separator />
+                <div>
+                  <h3 className="font-bold text-lg mb-1 text-center">Aspectos Metodológicos</h3>
+                  <MethodologySection />
+                </div>
+                 <Separator />
+                <div>
+                  <h3 className="font-bold text-lg mb-1 text-center">Análisis General del Cumplimiento del POA</h3>
+                   <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
+                </div>
+                <Separator />
+                <div>
+                  <h3 className="font-bold text-lg mb-1 text-center">Matrices de Levantamiento de Actividades Trimestrales</h3>
+                  <div className="mt-4">
+                    <h4 className="font-semibold text-base mb-2 text-center">Áreas Misionales</h4>
+                    {misionalAreas.map(area => (
+                      <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} isPrinting={isPrinting} />
+                    ))}
+                  </div>
+                  <div className="mt-4">
+                    <h4 className="font-semibold text-base mb-2 text-center">Áreas Transversales</h4>
+                    {transversalAreas.map(area => (
+                      <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} isPrinting={isPrinting} />
+                    ))}
+                  </div>
+                </div>
               </main>
           </div>
       )
