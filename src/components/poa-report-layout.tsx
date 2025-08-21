@@ -176,7 +176,7 @@ const MethodologySection = () => (
     </div>
 );
 
-const AreaTypeAnalysis = ({ title, data, projects, year, type, isPrinting }: { title: string, data: AreaComplianceData, projects: Project[], year: number, type: 'misional' | 'transversal', isPrinting?: boolean }) => {
+const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: { title: string, data: AreaComplianceData, allProjects: Project[], year: number, type: 'misional' | 'transversal', isPrinting?: boolean }) => {
     
     const chartData = [
         { name: '85% a 100%', value: data.highCompliancePercentage },
@@ -186,7 +186,7 @@ const AreaTypeAnalysis = ({ title, data, projects, year, type, isPrinting }: { t
 
     const colors = ['#2ca02c', '#ffdd57', '#d62728'];
 
-    const areaProjectsCount = projects.filter(p => data.areaNames.includes(p.area)).length;
+    const areaProjectsCount = allProjects.filter(p => data.areaNames.includes(p.area)).length;
 
     return (
         <div className="mt-4">
@@ -205,11 +205,11 @@ const AreaTypeAnalysis = ({ title, data, projects, year, type, isPrinting }: { t
                 <li><strong>Bajo cumplimiento (0% - 59%):</strong> El {data.lowCompliancePercentage.toFixed(2)}% restante de las metas muestra un nivel bajo de avance, lo cual representa un área de oportunidad significativa para mejorar la eficiencia y efectividad en la ejecución de las actividades.</li>
             </ul>
 
-            <div className="grid grid-cols-2 gap-4 items-center print:grid-cols-2">
+            <div className="flex flex-col gap-4 items-center">
                  <div className="h-80 w-full mt-4 print:h-60 chart-container-print">
                     <p className="text-center font-bold text-xs mb-2">Porcentaje de ejecución general por rango de puntuación</p>
-                    {isPrinting ? (
-                         <BarChart data={chartData} layout="vertical" width={400} height={200} margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
+                    <ResponsiveContainer width="100%" height="100%">
+                         <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
                             <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
                             <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
                             <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
@@ -219,20 +219,7 @@ const AreaTypeAnalysis = ({ title, data, projects, year, type, isPrinting }: { t
                                 ))}
                             </Bar>
                         </BarChart>
-                    ) : (
-                        <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
-                                <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
-                                <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
-                                <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
-                                <Bar dataKey="value" barSize={20} isAnimationActive={false}>
-                                    {chartData.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={colors[index]} />
-                                    ))}
-                                </Bar>
-                            </BarChart>
-                        </ResponsiveContainer>
-                    )}
+                    </ResponsiveContainer>
                 </div>
                  <table className="analysis-table">
                     <caption>Metas programadas y no programadas con su porcentaje de ejecución</caption>
@@ -315,11 +302,11 @@ const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterD
                 <p>
                     Para el trimestre evaluado, se programaron un total de {generalData.totalProgrammed} metas y se ejecutaron {generalData.totalExecutedNonProgrammed} metas adicionales no previstas. El análisis combinado del desempeño institucional es el siguiente:
                 </p>
-                <div className="grid grid-cols-2 gap-4 items-center print:grid-cols-2">
+                 <div className="flex flex-col gap-4 items-center">
                     <div className="h-80 w-full mt-4 print:h-60 chart-container-print">
                         <p className="text-center font-bold text-xs mb-2">Porcentaje de ejecución general por rango de puntuación</p>
-                        {isPrinting ? (
-                             <BarChart data={generalChartData} layout="vertical" width={400} height={200} margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={generalChartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
                                 <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
                                 <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
                                 <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
@@ -329,20 +316,7 @@ const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterD
                                     ))}
                                 </Bar>
                             </BarChart>
-                        ) : (
-                            <ResponsiveContainer width="100%" height="100%">
-                                <BarChart data={generalChartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
-                                    <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
-                                    <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
-                                    <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
-                                    <Bar dataKey="value" barSize={20} isAnimationActive={false}>
-                                        {generalChartData.map((entry, index) => (
-                                            <Cell key={`cell-${index}`} fill={colors[index]} />
-                                        ))}
-                                    </Bar>
-                                </BarChart>
-                            </ResponsiveContainer>
-                        )}
+                        </ResponsiveContainer>
                     </div>
                      <table className="analysis-table">
                         <caption>Metas programadas y no programadas con su porcentaje de ejecución</caption>
@@ -389,9 +363,9 @@ const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterD
                 </div>
             </div>
 
-            <AreaTypeAnalysis title="ÁREAS MISIONALES" data={quarterData.mission} projects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
+            <AreaTypeAnalysis title="ÁREAS MISIONALES" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
             <div className="page-break"></div>
-            <AreaTypeAnalysis title="ÁREAS TRANSVERSALES" data={quarterData.transversal} projects={projects} year={quarterData.year} type="transversal" isPrinting={isPrinting} />
+            <AreaTypeAnalysis title="ÁREAS TRANSVERSALES" data={quarterData.transversal} allProjects={projects} year={quarterData.year} type="transversal" isPrinting={isPrinting} />
         </div>
     );
 };
@@ -410,20 +384,19 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
         const areaProjects = projects.filter(p => p.area === area.name);
         if (areaProjects.length === 0) return null;
 
-        const quarterSubProducts = areaProjects.flatMap(p => 
-            (p.subProducts?.length ? p.subProducts : [{ id: 'default', name: 'N/A' }])
-            .map(sp => ({
-                project: p,
-                subProduct: sp,
-                data: quarterData.monitoringData[`${p.id}-${sp.id}`]?.[quarterData.quarter]
-            }))
+        const subProductsForArea = areaProjects.flatMap(project => 
+            (project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => {
+                const data = quarterData.monitoringData[`${project.id}-${sp.id}`]?.[quarterData.quarter];
+                return { sp, project, data };
+            })
         );
+        
+        const programmedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed >= 1).length;
+        const executedGoalsCount = subProductsForArea.filter(item => item.data && item.data.executed >= 1).length;
 
-        const programmedGoalsCount = quarterSubProducts.filter(item => item.data && item.data.programmed >= 1).length;
-        const executedGoalsCount = quarterSubProducts.filter(item => item.data && item.data.executed >= 1).length;
         const completionPercentage = programmedGoalsCount > 0 ? (executedGoalsCount / programmedGoalsCount) * 100 : (executedGoalsCount > 0 ? 100 : 0);
         
-        const hasContent = quarterSubProducts.some(item => item.data && (item.data.programmed > 0 || item.data.executed > 0));
+        const hasContent = subProductsForArea.some(item => item.data && (item.data.programmed > 0 || item.data.executed > 0));
 
         return (
             <div className="mb-4">
@@ -445,7 +418,7 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {hasContent ? renderContentByArea(area, quarterData.quarter)
+                        {areaProjects.length > 0 ? renderContentByArea(area, quarterData.quarter)
                           : (
                             <TableRow>
                                 <TableCell colSpan={8} className="text-center h-24">No hay metas programadas o ejecutadas para este trimestre.</TableCell>
