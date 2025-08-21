@@ -334,7 +334,7 @@ export default function PoaReportPage() {
         <div className="report-section">
             <h3 className="font-bold text-base mb-2 text-center">ANÁLISIS GENERAL DEL CUMPLIMIENTO DEL POA</h3>
             <p>
-                De los <strong>{quarterData.totalSubProducts}</strong> productos contemplados en el Plan Anual Operativo (POA) para el año {currentYear},
+                De los <strong>{quarterData.totalProjects}</strong> proyectos contemplados en el Plan Anual Operativo (POA) para el año {currentYear},
                 fueron programadas <strong>{quarterData.totalProgrammedGoals}</strong> metas específicamente para el tramo del Trimestre {quarter}.
                 Además, se ejecutaron <strong>{quarterData.extraExecutedGoals}</strong> metas adicionales no previstas inicialmente.
             </p>
@@ -476,4 +476,3 @@ export default function PoaReportPage() {
     </div>
   );
 }
-
