@@ -6,7 +6,7 @@ import { getProjects, getAreas, getPoaMonitoringData, updatePoaMonitoringData } 
 import type { Project, SubProduct, AreaDetails, PoaMonitoringData, QuarterlyData } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, Search, FilterX } from 'lucide-react';
+import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, Search, FilterX, FileText } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,6 +16,7 @@ import { useDebouncedCallback } from 'use-debounce';
 import { q1Data, q2Data } from '@/lib/poa-data';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 
 type MonitoringDataState = Record<string, PoaMonitoringData['quarters']>;
 type ActiveTab = 'overview' | '1' | '2' | '3' | '4';
@@ -135,7 +136,9 @@ export default function PoaMonitoringPage() {
     };
 
     const projectProgressData = useMemo(() => {
-        return filteredProjects.map(project => {
+        let projectsToProcess = areaFilter === 'all' ? projects : filteredProjects;
+
+        return projectsToProcess.map(project => {
             const subProducts = (project.subProducts && project.subProducts.length > 0)
                 ? project.subProducts
                 : [{ id: 'default', name: 'N/A' } as SubProduct];
@@ -184,7 +187,7 @@ export default function PoaMonitoringPage() {
                     return { id: sp.id, name: sp.name, progress, status: quarterData?.status || 'Sin Avance', isCountable };
                 }
             });
-
+            
             if (activeTab !== 'overview') {
                 subProductProgress = subProductProgress.filter(sp => sp.isCountable);
             }
@@ -208,7 +211,7 @@ export default function PoaMonitoringPage() {
                 subProductProgress,
             };
         });
-    }, [filteredProjects, monitoringData, activeTab]);
+    }, [filteredProjects, monitoringData, activeTab, projects, areaFilter]);
 
     const summaryStats = useMemo(() => {
         const stats = {
@@ -352,6 +355,14 @@ export default function PoaMonitoringPage() {
                     <p className="text-muted-foreground">
                         Esta página mostrará el monitoreo del Plan Operativo Anual.
                     </p>
+                </div>
+                 <div className="flex items-center gap-2">
+                    <Button asChild>
+                        <Link href="/poa-monitoring/report">
+                            <FileText className="mr-2 h-4 w-4" />
+                            Ver Informe
+                        </Link>
+                    </Button>
                 </div>
             </div>
             
@@ -547,6 +558,8 @@ export default function PoaMonitoringPage() {
 }
 
     
+    
+
     
 
     
