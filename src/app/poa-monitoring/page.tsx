@@ -148,7 +148,13 @@ export default function PoaMonitoringPage() {
                 if (activeTab === 'overview') {
                     const totalExecuted = [1, 2, 3, 4].reduce((sum, q) => sum + Number(data[q as keyof typeof data]?.executed || 0), 0);
                     const annualGoal = sp.annualGoal || 0;
-                    const progress = annualGoal > 0 ? Math.min(((totalExecuted / annualGoal) * 100), 100) : 0;
+                    
+                    let progress = 0;
+                    if (annualGoal > 0) {
+                        progress = Math.min(((totalExecuted / annualGoal) * 100), 100);
+                    } else if (totalExecuted > 0) {
+                        progress = 100;
+                    }
                     
                     let latestStatus: QuarterlyData['status'] = 'Sin Avance';
                     for (const q of [1, 2, 3, 4].slice().reverse()) {
@@ -166,8 +172,14 @@ export default function PoaMonitoringPage() {
                     const programmed = quarterData?.programmed || 0;
                     const executed = quarterData?.executed || 0;
                     
-                    const isCountable = programmed > 0;
-                    const progress = isCountable ? Math.min(((executed / programmed) * 100), 100) : 0;
+                    const isCountable = programmed > 0 || executed > 0;
+                    
+                    let progress = 0;
+                    if (programmed > 0) {
+                        progress = Math.min(((executed / programmed) * 100), 100);
+                    } else if (executed > 0) {
+                        progress = 100;
+                    }
 
                     return { id: sp.id, name: sp.name, progress, status: quarterData?.status || 'Sin Avance', isCountable };
                 }
@@ -272,7 +284,13 @@ export default function PoaMonitoringPage() {
                     return subProducts.map((sp, index) => {
                         const key = `${project.id}-${sp.id}`;
                         const data = monitoringData[key]?.[quarter as keyof typeof monitoringData[typeof key]] || { programmed: 0, executed: 0, status: 'Sin Avance' };
-                        const executionPercentage = data.programmed > 0 ? ((data.executed / data.programmed) * 100).toFixed(0) : 0;
+                        
+                        let executionPercentage: number | string = 0;
+                        if (data.programmed > 0) {
+                            executionPercentage = ((data.executed / data.programmed) * 100).toFixed(0);
+                        } else if (data.executed > 0) {
+                            executionPercentage = '100';
+                        }
                         
                         return (
                         <TableRow key={`${project.id}-${sp.id}`}>
@@ -529,4 +547,6 @@ export default function PoaMonitoringPage() {
 }
 
     
+    
+
     
