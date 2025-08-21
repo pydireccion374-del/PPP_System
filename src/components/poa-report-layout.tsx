@@ -382,8 +382,7 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
     
     const AreaActivityMatrix = ({ area }: { area: AreaDetails }) => {
         const areaProjects = projects.filter(p => p.area === area.name);
-        if (isPrinting && areaProjects.length === 0) return null;
-
+        
         const subProductsForArea = areaProjects.flatMap(project => 
             (project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => {
                 const data = quarterData.monitoringData[`${project.id}-${sp.id}`]?.[quarterData.quarter];
@@ -399,40 +398,19 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
         const hasContent = subProductsForArea.some(item => item.data && (item.data.programmed > 0 || item.data.executed > 0));
 
         if (!isPrinting && !hasContent && areaProjects.length > 0) {
-            return (
-                <div className="mb-4">
-                    <h4 className="font-bold text-sm mb-2 uppercase">{area.name}</h4>
-                     <p className="text-sm mb-2">
-                        El/La {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage.toFixed(0)}%.
-                    </p>
-                     <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Producto POA / Nombre de la actividad</TableHead>
-                                <TableHead>Sub-Producto</TableHead>
-                                <TableHead>Unidad de Medida</TableHead>
-                                <TableHead className="text-center">Meta Anual</TableHead>
-                                <TableHead className="text-center">Metas Programadas</TableHead>
-                                <TableHead className="text-center">Metas Ejecutadas</TableHead>
-                                <TableHead className="text-center">% Ejecución</TableHead>
-                                <TableHead>Estado</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            <TableRow>
-                                <TableCell colSpan={8} className="text-center h-24">No hay metas programadas o ejecutadas para este trimestre en esta área.</TableCell>
-                            </TableRow>
-                        </TableBody>
-                    </Table>
-                </div>
-            )
+          // This block now always renders the summary, even if there's no content to show in the table.
         }
+        
+        const getArticle = (areaName: string) => {
+            if (areaName.startsWith("Viceministerio")) return "El";
+            return "La";
+        };
 
         return (
             <div className="mb-4">
                 <h4 className="font-bold text-sm mb-2 uppercase">{area.name}</h4>
-                 <p className="text-sm mb-2">
-                    El/La {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage.toFixed(0)}%.
+                <p className="text-sm mb-2">
+                    {getArticle(area.name)} {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage.toFixed(0)}%.
                 </p>
                 <Table>
                     <TableHeader>
@@ -448,10 +426,10 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {(isPrinting || areaProjects.length > 0) ? renderContentByArea(area, quarterData.quarter, isPrinting)
+                        {areaProjects.length > 0 ? renderContentByArea(area, quarterData.quarter, isPrinting)
                           : !isPrinting ? (
                             <TableRow>
-                                <TableCell colSpan={8} className="text-center h-24">No hay metas programadas o ejecutadas para este trimestre.</TableCell>
+                                <TableCell colSpan={8} className="text-center h-24">No hay proyectos asignados a esta área.</TableCell>
                             </TableRow>
                           ) : null
                         }
@@ -502,3 +480,5 @@ PoaReportLayout.InstitutionalFrameworkSection = InstitutionalFrameworkSection;
 PoaReportLayout.StrategicAxesSection = StrategicAxesSection;
 PoaReportLayout.MethodologySection = MethodologySection;
 PoaReportLayout.PoaComplianceAnalysis = PoaComplianceAnalysis;
+
+    
