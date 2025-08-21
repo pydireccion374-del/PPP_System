@@ -4,10 +4,11 @@
 import React from 'react';
 import { MinistryLogo } from '@/components/ministry-logo';
 import { Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
-import type { QuarterData, AreaComplianceData, Project, AreaDetails } from '@/lib/types';
+import type { QuarterData, AreaComplianceData, Project, AreaDetails, QuarterlyGoalData } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Progress } from './ui/progress';
 import { Card, CardHeader, CardTitle, CardContent } from './ui/card';
+import { cn } from '@/lib/utils';
 
 const CommonHeader = ({ quarter, year }: { quarter: string, year: number }) => (
     <header className="mb-4">
@@ -215,10 +216,10 @@ interface PoaReportLayoutProps {
   quarterData: QuarterData;
   areas: AreaDetails[];
   projects: Project[];
-  children: React.ReactNode;
+  children: (area: AreaDetails, quarter: '1' | '2' | '3' | '4') => React.ReactNode;
 }
 
-export function PoaReportLayout({ quarterData, areas, projects, children }: PoaReportLayoutProps) {
+export function PoaReportLayout({ quarterData, areas, projects, children: renderContentByArea }: PoaReportLayoutProps) {
     
     const AreaActivityMatrix = ({ area }: { area: AreaDetails }) => {
         const areaProjects = projects.filter(p => p.area === area.name);
@@ -237,6 +238,10 @@ export function PoaReportLayout({ quarterData, areas, projects, children }: PoaR
         const programmedGoals = quarterSubProducts.reduce((sum, item) => sum + item.data.programmed, 0);
         const executedGoals = quarterSubProducts.reduce((sum, item) => sum + item.data.executed, 0);
         const completionPercentage = programmedGoals > 0 ? (executedGoals / programmedGoals) * 100 : (executedGoals > 0 ? 100 : 0);
+        
+        const hasContent = quarterSubProducts.length > 0;
+
+        if (!hasContent) return null;
 
         return (
             <div className="mb-4">
@@ -258,7 +263,7 @@ export function PoaReportLayout({ quarterData, areas, projects, children }: PoaR
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {children}
+                         {renderContentByArea(area, quarterData.quarter)}
                     </TableBody>
                 </Table>
             </div>
