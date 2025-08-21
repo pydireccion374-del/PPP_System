@@ -207,9 +207,8 @@ export default function PoaMonitoringPage() {
                 subProductProgress = subProductProgress.filter(sp => sp.isCountable);
             }
 
-            const totalWeightedProgress = subProductProgress.reduce((sum, sp) => sum + (sp.progress * (sp.annualGoal || 1)), 0);
-            const totalWeight = subProductProgress.reduce((sum, sp) => sum + (sp.annualGoal || 1), 0);
-            const averageProgress = totalWeight > 0 ? totalWeightedProgress / totalWeight : 0;
+            const totalProgress = subProductProgress.reduce((sum, sp) => sum + sp.progress, 0);
+            const averageProgress = subProductProgress.length > 0 ? totalProgress / subProductProgress.length : 0;
             
             let projectStatus: QuarterlyData['status'] = 'Sin Avance';
             if (subProductProgress.length > 0) {
