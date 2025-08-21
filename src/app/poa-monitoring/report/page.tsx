@@ -173,6 +173,7 @@ export default function PoaReportPage() {
         .flex-col { flex-direction: column; }
         .items-center { align-items: center; }
         .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
         .h-24 { height: 6rem; }
         .w-24 { width: 6rem; }
         .mt-2 { margin-top: 0.5rem; }
@@ -191,6 +192,15 @@ export default function PoaReportPage() {
         .project-list { column-count: 2; column-gap: 2rem; list-style-position: inside; padding-left: 0; }
         .project-list li { margin-bottom: 0.25rem; }
         .report-section ul { list-style-type: disc; padding-left: 1.5rem; }
+        .formula-container { display: flex; align-items: center; justify-content: center; margin: 1rem 0; }
+        .formula { font-style: italic; }
+        .formula-fraction { display: inline-block; text-align: center; vertical-align: middle; }
+        .formula-numerator { border-bottom: 1px solid black; padding: 0 0.5rem; }
+        .formula-denominator { padding: 0 0.5rem; }
+        .semaforo-table { width: 60%; margin-left: auto; margin-right: auto; border-collapse: collapse; }
+        .semaforo-table th, .semaforo-table td { border: 1px solid black; text-align: center; padding: 0.25rem; }
+        .semaforo-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
+        .semaforo-legend { width: 2rem; height: 1rem; display: inline-block; border: 1px solid #ccc; }
       </style>
     `);
     printWindow.document.write('</head><body>');
@@ -311,19 +321,56 @@ export default function PoaReportPage() {
     const MethodologySection = () => (
         <div className="report-section">
             <h3 className="font-bold text-base mb-2 text-center">ASPECTOS METODOLÓGICOS</h3>
-            <p>
-                El seguimiento y monitoreo de la ejecución del Plan Operativo Anual (POA) se realiza a través de la evaluación de metas físicas, utilizando la siguiente escala de valoración para determinar el estado de avance:
+             <p>
+                Para evaluar el segundo trimestre del POA, la Dirección de Planificación y Desarrollo solicitó a
+                todas las áreas responsables de los resultados institucionales que presentaran sus reportes de
+                ejecución, tanto de actividades programadas como no programadas. Este insumo permitió valorar
+                el cumplimiento de metas y los productos entregados.
             </p>
-            <ul>
-                <li><strong>Completado:</strong> Proyectos o subproductos que han alcanzado el 100% o más de la meta programada para el período.</li>
-                <li><strong>En Ejecución:</strong> Avance entre el 1% y el 99% de la meta programada. Indica que el proyecto está en marcha pero aún no ha concluido.</li>
-                <li><strong>Planificado:</strong> La meta está programada para el período pero aún no ha iniciado su ejecución (0% de avance).</li>
-                <li><strong>Retrasado:</strong> Proyectos que muestran un avance significativamente inferior al esperado o que no han reportado progreso en el tiempo previsto.</li>
-                <li><strong>Sin Avance:</strong> Proyectos con 0% de ejecución que no estaban necesariamente planificados para iniciar en el período.</li>
-            </ul>
             <p>
-                El porcentaje de ejecución se calcula como <strong>(Metas Ejecutadas / Metas Programadas) * 100</strong>. En casos donde la meta programada es 0 y hay ejecución, se considera un avance del 100% para reflejar la proactividad. Los subproductos con metas programadas y ejecutadas en 0 no se incluyen en el cálculo del progreso general del proyecto para no distorsionar el promedio.
+                Los reportes consolidados en este informe fueron analizados comparando lo planificado frente a
+                lo ejecutado, utilizando para el cálculo el monto trimestral programado y aplicando el método que
+                se detalla a continuación:
             </p>
+            <div className="formula-container">
+                <span className="formula">%Ejecución =</span>
+                <div className="formula-fraction">
+                    <span className="formula-numerator">total de metas cumplidas</span>
+                    <span>total de metas programadas</span>
+                </div>
+                <span className="formula">&nbsp;x 100</span>
+            </div>
+            <p>
+                Las metas que indiquen "N/A" (No aplica) en las tablas de rendimiento de los productos en
+                diferentes áreas indican que no hubo programación para el trimestre correspondiente.
+            </p>
+             <table className="semaforo-table">
+                <caption>Tabla 1: Rango de semaforización</caption>
+                <thead>
+                    <tr>
+                        <th>Rango de puntuación</th>
+                        <th>Nivel de cumplimiento</th>
+                        <th>Leyenda</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>85% a 100%</td>
+                        <td>Alto</td>
+                        <td><div className="semaforo-legend" style={{backgroundColor: '#2ca02c'}}></div></td>
+                    </tr>
+                     <tr>
+                        <td>60% a 84%</td>
+                        <td>Medio</td>
+                        <td><div className="semaforo-legend" style={{backgroundColor: '#ffdd57'}}></div></td>
+                    </tr>
+                     <tr>
+                        <td>0% a 59%</td>
+                        <td>Bajo</td>
+                        <td><div className="semaforo-legend" style={{backgroundColor: '#d62728'}}></div></td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     );
 
