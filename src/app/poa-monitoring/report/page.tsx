@@ -339,7 +339,7 @@ export default function PoaReportPage() {
     )
   }
 
-  const PageContent = ({ quarter }: { quarter: Quarter }) => {
+  const PageContent = ({ quarter, projects }: { quarter: Quarter, projects: Project[] }) => {
     if (isLoading || !quarterData) return (
       <div className="space-y-6">
         <Skeleton className="h-40 w-full" />
@@ -362,7 +362,7 @@ export default function PoaReportPage() {
 
         <div className="p-6 bg-background rounded-lg border">
             <h2 className="text-xl font-bold mb-4 text-center">Análisis de Cumplimiento - Trimestre {quarter}</h2>
-            <PoaReportLayout.PoaComplianceAnalysis quarterData={quarterData} />
+            <PoaReportLayout.PoaComplianceAnalysis quarterData={quarterData} projects={projects} />
         </div>
         
         <div id="print-content-wrapper" className="hidden">
@@ -407,12 +407,14 @@ export default function PoaReportPage() {
                 <TabsTrigger value="4">Trimestre 4</TabsTrigger>
             </TabsList>
             <div className="mt-6">
-              <TabsContent value="1"><PageContent quarter="1" /></TabsContent>
-              <TabsContent value="2"><PageContent quarter="2" /></TabsContent>
-              <TabsContent value="3"><PageContent quarter="3" /></TabsContent>
-              <TabsContent value="4"><PageContent quarter="4" /></TabsContent>
+              <TabsContent value="1"><PageContent quarter="1" projects={projects} /></TabsContent>
+              <TabsContent value="2"><PageContent quarter="2" projects={projects} /></TabsContent>
+              <TabsContent value="3"><PageContent quarter="3" projects={projects} /></TabsContent>
+              <TabsContent value="4"><PageContent quarter="4" projects={projects} /></TabsContent>
             </div>
         </Tabs>
     </div>
   );
 }
+
+    
