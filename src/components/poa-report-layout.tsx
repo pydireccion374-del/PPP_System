@@ -176,7 +176,7 @@ const MethodologySection = () => (
     </div>
 );
 
-const AreaTypeAnalysis = ({ title, data, projects: allProjects, year, type }: { title: string, data: AreaComplianceData, projects: Project[], year: number, type: 'misional' | 'transversal' }) => {
+const AreaTypeAnalysis = ({ title, data, projects: allProjects, year, type, isPrinting }: { title: string, data: AreaComplianceData, projects: Project[], year: number, type: 'misional' | 'transversal', isPrinting?: boolean }) => {
     
     const chartData = [
         { name: '85% a 100%', value: data.highCompliancePercentage },
@@ -251,18 +251,31 @@ const AreaTypeAnalysis = ({ title, data, projects: allProjects, year, type }: { 
 
                 <div className="h-80 w-full mt-4 print:h-60 chart-container-print">
                     <p className="text-center font-bold text-xs mb-2">Porcentaje de ejecución general por rango de puntuación</p>
-                    <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
+                    {isPrinting ? (
+                         <BarChart data={chartData} layout="vertical" width={400} height={200} margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
                             <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
                             <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
                             <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
-                            <Bar dataKey="value" barSize={20}>
+                            <Bar dataKey="value" barSize={20} isAnimationActive={false}>
                                 {chartData.map((entry, index) => (
                                     <Cell key={`cell-${index}`} fill={colors[index]} />
                                 ))}
                             </Bar>
                         </BarChart>
-                    </ResponsiveContainer>
+                    ) : (
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
+                                <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
+                                <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
+                                <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
+                                <Bar dataKey="value" barSize={20} isAnimationActive={false}>
+                                    {chartData.map((entry, index) => (
+                                        <Cell key={`cell-${index}`} fill={colors[index]} />
+                                    ))}
+                                </Bar>
+                            </BarChart>
+                        </ResponsiveContainer>
+                    )}
                 </div>
             </div>
         </div>
@@ -270,7 +283,7 @@ const AreaTypeAnalysis = ({ title, data, projects: allProjects, year, type }: { 
 };
 
 
-const PoaComplianceAnalysis = ({ quarterData, projects }: { quarterData: QuarterData, projects: Project[] }) => {
+const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterData: QuarterData, projects: Project[], isPrinting?: boolean }) => {
     const { mission, transversal } = quarterData;
     const totalGoals = mission.totalGoals + transversal.totalGoals;
     
@@ -348,25 +361,38 @@ const PoaComplianceAnalysis = ({ quarterData, projects }: { quarterData: Quarter
                     </table>
                     <div className="h-80 w-full mt-4 print:h-60 chart-container-print">
                         <p className="text-center font-bold text-xs mb-2">Porcentaje de ejecución general por rango de puntuación</p>
-                        <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={generalChartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
+                        {isPrinting ? (
+                             <BarChart data={generalChartData} layout="vertical" width={400} height={200} margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
                                 <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
                                 <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
                                 <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
-                                <Bar dataKey="value" barSize={20}>
+                                <Bar dataKey="value" barSize={20} isAnimationActive={false}>
                                     {generalChartData.map((entry, index) => (
                                         <Cell key={`cell-${index}`} fill={colors[index]} />
                                     ))}
                                 </Bar>
                             </BarChart>
-                        </ResponsiveContainer>
+                        ) : (
+                            <ResponsiveContainer width="100%" height="100%">
+                                <BarChart data={generalChartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
+                                    <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
+                                    <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
+                                    <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
+                                    <Bar dataKey="value" barSize={20} isAnimationActive={false}>
+                                        {generalChartData.map((entry, index) => (
+                                            <Cell key={`cell-${index}`} fill={colors[index]} />
+                                        ))}
+                                    </Bar>
+                                </BarChart>
+                            </ResponsiveContainer>
+                        )}
                     </div>
                 </div>
             </div>
 
-            <AreaTypeAnalysis title="ÁREAS MISIONALES" data={quarterData.mission} projects={projects} year={quarterData.year} type="misional" />
+            <AreaTypeAnalysis title="ÁREAS MISIONALES" data={quarterData.mission} projects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
             <div className="page-break"></div>
-            <AreaTypeAnalysis title="ÁREAS TRANSVERSALES" data={quarterData.transversal} projects={projects} year={quarterData.year} type="transversal" />
+            <AreaTypeAnalysis title="ÁREAS TRANSVERSALES" data={quarterData.transversal} projects={projects} year={quarterData.year} type="transversal" isPrinting={isPrinting} />
         </div>
     );
 };
@@ -375,10 +401,11 @@ interface PoaReportLayoutProps {
   quarterData: QuarterData;
   areas: AreaDetails[];
   projects: Project[];
+  isPrinting?: boolean;
   children: (area: AreaDetails, quarter: '1' | '2' | '3' | '4') => React.ReactNode;
 }
 
-export function PoaReportLayout({ quarterData, areas, projects, children: renderContentByArea }: PoaReportLayoutProps) {
+export function PoaReportLayout({ quarterData, areas, projects, children: renderContentByArea, isPrinting }: PoaReportLayoutProps) {
     
     const AreaActivityMatrix = ({ area }: { area: AreaDetails }) => {
         const areaProjects = projects.filter(p => p.area === area.name);
@@ -445,7 +472,7 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
             <div className="page-break"></div>
             <MethodologySection />
             <div className="page-break"></div>
-            <PoaComplianceAnalysis quarterData={quarterData} projects={projects} />
+            <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
             <div className="page-break"></div>
             <Card>
                 <CardHeader>
@@ -473,5 +500,3 @@ PoaReportLayout.InstitutionalFrameworkSection = InstitutionalFrameworkSection;
 PoaReportLayout.StrategicAxesSection = StrategicAxesSection;
 PoaReportLayout.MethodologySection = MethodologySection;
 PoaReportLayout.PoaComplianceAnalysis = PoaComplianceAnalysis;
-
-    

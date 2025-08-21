@@ -72,7 +72,7 @@ export default function PoaReportPage() {
         setProjects(fetchedProjects);
         setAreas(fetchedAreas);
 
-        const monitoringMap = new Map(fetchedMonitoringData.map(d => [`${d.projectId}-${d.subProductId}`, d.quarters]));
+        const monitoringMap = new Map(fetchedMonitoringData.map(d => [`${data.projectId}-${data.subProductId}`, d.quarters]));
         const initialData: Record<string, PoaMonitoringData['quarters']> = {};
         
         fetchedProjects.forEach(project => {
@@ -302,9 +302,9 @@ export default function PoaReportPage() {
         .gap-4 { gap: 1rem; }
         .gap-8 { gap: 2rem; }
         .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
-        .recharts-responsive-container { width: 100% !important; height: 240px !important; }
-        .recharts-surface { overflow: visible !important; width: 100% !important; height: 100% !important; }
-        .recharts-wrapper { width: 100% !important; height: 100% !important; }
+        .recharts-responsive-container { display: block !important; width: 100% !important; height: 240px !important; }
+        .chart-container-print .recharts-surface { overflow: visible !important; width: 100% !important; height: 100% !important; }
+        .chart-container-print .recharts-wrapper { width: 100% !important; height: 100% !important; }
         .chart-container-print { height: 240px; }
         .strategic-axis-arrow {
             display: flex;
@@ -356,27 +356,28 @@ export default function PoaReportPage() {
      const subProductsForArea = areaProjects.flatMap(project => 
         (project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => {
             const data = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
-            return data && (data.programmed > 0 || data.executed > 0) ? { ...sp, projectName: project.name } : null;
+            return { sp, project, data };
         })
-    ).filter(Boolean);
+    );
+    
+    const hasContentForArea = subProductsForArea.some(item => item.data && (item.data.programmed > 0 || item.data.executed > 0));
 
-    if (areaProjects.length > 0 && subProductsForArea.length === 0) {
-       return (
-            <TableRow>
-                <TableCell colSpan={8} className="text-center h-24">No hay metas programadas o ejecutadas para este trimestre en esta área.</TableCell>
-            </TableRow>
-       );
+    if (areaProjects.length === 0) {
+       return null;
     }
 
-    if (subProductsForArea.length === 0) return null;
+    if (!hasContentForArea) {
+      return (
+        <TableRow>
+          <TableCell colSpan={8} className="text-center h-24">No hay metas programadas o ejecutadas para este trimestre en esta área.</TableCell>
+        </TableRow>
+      );
+    }
 
     return (
         <React.Fragment key={area.id}>
-             {subProductsForArea.map((sp, index) => {
-                if (!sp) return null;
-                const project = areaProjects.find(p => p.name === sp.projectName)!;
-                const data = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
-                if (!data) return null;
+             {subProductsForArea.filter(item => item.data && (item.data.programmed > 0 || item.data.executed > 0)).map(({sp, project, data}, index) => {
+                if (!sp || !data) return null;
 
                 let executionPercentage = 0;
                 if (data.programmed > 0) {
@@ -385,9 +386,11 @@ export default function PoaReportPage() {
                     executionPercentage = 100;
                 }
                 
+                const isFirstSubProductForProject = subProductsForArea.findIndex(item => item.project.id === project.id) === subProductsForArea.findIndex(item => item.sp.id === sp.id);
+
                 return (
                      <TableRow key={`${project.id}-${sp.id}`}>
-                        <TableCell className="font-medium">{index === 0 ? project.name : ''}</TableCell>
+                        <TableCell className="font-medium">{isFirstSubProductForProject ? project.name : ''}</TableCell>
                         <TableCell>{sp.name || 'N/A'}</TableCell>
                         <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
                         <TableCell className="text-center">{sp.annualGoal || 'N/A'}</TableCell>
@@ -501,7 +504,7 @@ export default function PoaReportPage() {
           
           <div id="print-content-wrapper" className="hidden">
              {quarterData && (
-                <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects}>
+                <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects} isPrinting>
                   {renderContentByArea}
                 </PoaReportLayout>
              )}
@@ -550,5 +553,3 @@ export default function PoaReportPage() {
     </div>
   );
 }
-
-    
