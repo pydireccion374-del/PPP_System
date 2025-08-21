@@ -72,7 +72,7 @@ export default function PoaReportPage() {
         setProjects(fetchedProjects);
         setAreas(fetchedAreas);
 
-        const monitoringMap = new Map(fetchedMonitoringData.map(d => [`${d.projectId}-${d.subProductId}`, d.quarters]));
+        const monitoringMap = new Map(fetchedMonitoringData.map(d => [`${d.projectId}-${d.subProductId}-${d.year}`, d.quarters]));
         const initialData: Record<string, PoaMonitoringData['quarters']> = {};
         
         fetchedProjects.forEach(project => {
@@ -82,8 +82,9 @@ export default function PoaReportPage() {
             
             products.forEach(sp => {
                 const key = `${project.id}-${sp.id}`;
-                if (monitoringMap.has(key)) {
-                    initialData[key] = monitoringMap.get(key)!;
+                const fullKey = `${project.id}-${sp.id}-${currentYear}`;
+                if (monitoringMap.has(fullKey)) {
+                    initialData[key] = monitoringMap.get(fullKey)!;
                 } else {
                     const q1Key = `${project.name}/${sp.name}`;
                     const q1Entry = q1Data[q1Key] || {};
@@ -359,12 +360,11 @@ export default function PoaReportPage() {
         })
     );
     
-    if (isPrinting && areaProjects.length === 0) {
-       return null;
+    if (isPrinting) {
+      if(areaProjects.length === 0) return null;
+      if(itemsToRender.every(item => !item.data || (item.data.programmed === 0 && item.data.executed === 0))) return null;
     }
     
-    const showTable = !isPrinting || itemsToRender.length > 0;
-
     return (
         <React.Fragment key={area.id}>
              {itemsToRender.map(({sp, project, data}, index) => {
@@ -381,21 +381,21 @@ export default function PoaReportPage() {
                 const isFirstSubProductForProject = itemsToRender.findIndex(item => item.project.id === project.id) === index;
                 const isInactiveForPrint = isPrinting && quarterData.programmed === 0 && quarterData.executed === 0;
 
+                if(isInactiveForPrint) return null;
+
                 return (
                      <TableRow key={`${project.id}-${sp.id}`}>
                         <TableCell className="font-medium">{isFirstSubProductForProject ? project.name : ''}</TableCell>
                         <TableCell>{sp.name || 'N/A'}</TableCell>
                         <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
                         <TableCell className="text-center">{sp.annualGoal || 'N/A'}</TableCell>
-                        <TableCell className="text-center">{isInactiveForPrint ? 'N/A' : quarterData.programmed}</TableCell>
-                        <TableCell className="text-center">{isInactiveForPrint ? 'N/A' : quarterData.executed}</TableCell>
+                        <TableCell className="text-center">{quarterData.programmed}</TableCell>
+                        <TableCell className="text-center">{quarterData.executed}</TableCell>
                         <TableCell className="text-center">
-                            {isInactiveForPrint ? 'N/A' : (
-                                <div className="flex items-center justify-center gap-2">
-                                    <span>{executionPercentage}%</span>
-                                    <Progress value={executionPercentage} className="w-20" />
-                                </div>
-                            )}
+                            <div className="flex items-center justify-center gap-2">
+                                <span>{executionPercentage}%</span>
+                                <Progress value={executionPercentage} className="w-20" />
+                            </div>
                         </TableCell>
                         <TableCell className={cn("text-center", getStatusColor(quarterData.status))}>{quarterData.status}</TableCell>
                     </TableRow>
@@ -428,11 +428,24 @@ export default function PoaReportPage() {
 
     return (
        <div className="space-y-6">
-          <PoaReportLayout.ExecutiveSummary quarterData={quarterData} />
-          <PoaReportLayout.InstitutionalFrameworkSection />
-          <PoaReportLayout.StrategicAxesSection />
-          
-          <Accordion type="single" collapsible className="w-full">
+          <Accordion type="single" collapsible className="w-full" defaultValue='summary'>
+              <AccordionItem value="summary">
+                  <AccordionTrigger className="text-xl font-bold text-center justify-center">
+                       Resumen Ejecutivo
+                  </AccordionTrigger>
+                  <AccordionContent>
+                     <PoaReportLayout.ExecutiveSummary quarterData={quarterData} />
+                  </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="framework">
+                  <AccordionTrigger className="text-xl font-bold text-center justify-center">
+                       Marco Estratégico Institucional
+                  </AccordionTrigger>
+                  <AccordionContent>
+                     <PoaReportLayout.InstitutionalFrameworkSection />
+                     <PoaReportLayout.StrategicAxesSection />
+                  </AccordionContent>
+              </AccordionItem>
               <AccordionItem value="methodology">
                   <AccordionTrigger className="text-xl font-bold text-center justify-center">
                        Aspectos Metodológicos
@@ -441,48 +454,14 @@ export default function PoaReportPage() {
                      <PoaReportLayout.MethodologySection />
                   </AccordionContent>
               </AccordionItem>
-          </Accordion>
-          
-          <Accordion type="single" collapsible className="w-full" defaultValue="analysis">
-            <AccordionItem value="analysis">
-              <AccordionTrigger className="text-xl font-bold text-center justify-center">
-                Análisis General del Cumplimiento del POA
-              </AccordionTrigger>
-              <AccordionContent>
-                <PoaReportLayout.PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-          
-           <div className="space-y-6">
-              <h2 className="text-xl font-bold text-center">Análisis de Cumplimiento - Trimestre {quarter}</h2>
-              <div className="grid md:grid-cols-2 gap-8">
-                  <Card>
-                      <CardHeader>
-                          <CardTitle>Áreas Misionales</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                          <ComplianceChart data={missionChartData} />
-                          <p className="text-xs text-muted-foreground mt-4">
-                              {quarterData.mission.totalGoals} metas en total ({quarterData.mission.totalProgrammed} programadas).
-                          </p>
-                      </CardContent>
-                  </Card>
-                  <Card>
-                      <CardHeader>
-                          <CardTitle>Áreas Transversales</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                           <ComplianceChart data={transversalChartData} />
-                           <p className="text-xs text-muted-foreground mt-4">
-                              {quarterData.transversal.totalGoals} metas en total ({quarterData.transversal.totalProgrammed} programadas).
-                          </p>
-                      </CardContent>
-                  </Card>
-              </div>
-          </div>
-
-          <Accordion type="single" collapsible className="w-full">
+              <AccordionItem value="analysis" >
+                <AccordionTrigger className="text-xl font-bold text-center justify-center">
+                  Análisis General del Cumplimiento del POA
+                </AccordionTrigger>
+                <AccordionContent>
+                  <PoaReportLayout.PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
+                </AccordionContent>
+              </AccordionItem>
               <AccordionItem value="matrices">
                   <AccordionTrigger className="text-xl font-bold text-center justify-center">
                       Matrices de Levantamiento de Actividades Trimestrales
@@ -546,3 +525,5 @@ export default function PoaReportPage() {
     </div>
   );
 }
+
+    

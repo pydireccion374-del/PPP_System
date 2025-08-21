@@ -394,7 +394,9 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
 
         const completionPercentage = programmedGoalsCount > 0 ? (executedGoalsCount / programmedGoalsCount) * 100 : (executedGoalsCount > 0 ? 100 : 0);
         
-        if (areaProjects.length === 0) {
+        const hasActivity = subProductsForArea.some(item => item.data && (item.data.programmed > 0 || item.data.executed > 0));
+
+        if (isPrinting && !hasActivity) {
             return null;
         }
 
@@ -446,21 +448,29 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
             <div className="page-break"></div>
             <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
             <div className="page-break"></div>
-            <Card>
-                <CardHeader>
-                    <CardTitle className="font-bold text-base text-center">
+             <Accordion type="single" collapsible className="w-full">
+                <AccordionItem value="matrices">
+                    <AccordionTrigger className="font-bold text-base text-center justify-center">
                         MATRICES DE LEVANTAMIENTO DE ACTIVIDADES TRIMESTRALES
-                    </CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <h4 className="font-bold text-base my-4">ÁREAS MISIONALES</h4>
-                    {misionalAreas.map(area => <AreaActivityMatrix key={area.id} area={area} />)}
-                    
-                    <div className="page-break"></div>
-                    <h4 className="font-bold text-base my-4">ÁREAS TRANSVERSALES</h4>
-                    {transversalAreas.map(area => <AreaActivityMatrix key={area.id} area={area} />)}
-                </CardContent>
-            </Card>
+                    </AccordionTrigger>
+                    <AccordionContent>
+                        <Accordion type="single" collapsible className="w-full">
+                            <AccordionItem value="misionales">
+                                <AccordionTrigger>Áreas Misionales</AccordionTrigger>
+                                <AccordionContent>
+                                    {misionalAreas.map(area => <AreaActivityMatrix key={area.id} area={area} />)}
+                                </AccordionContent>
+                            </AccordionItem>
+                             <AccordionItem value="transversales">
+                                <AccordionTrigger>Áreas Transversales</AccordionTrigger>
+                                <AccordionContent>
+                                    {transversalAreas.map(area => <AreaActivityMatrix key={area.id} area={area} />)}
+                                </AccordionContent>
+                            </AccordionItem>
+                        </Accordion>
+                    </AccordionContent>
+                </AccordionItem>
+            </Accordion>
         </main>
     </div>
   );
@@ -472,3 +482,5 @@ PoaReportLayout.InstitutionalFrameworkSection = InstitutionalFrameworkSection;
 PoaReportLayout.StrategicAxesSection = StrategicAxesSection;
 PoaReportLayout.MethodologySection = MethodologySection;
 PoaReportLayout.PoaComplianceAnalysis = PoaComplianceAnalysis;
+
+    
