@@ -15,6 +15,7 @@ import { MinistryLogo } from '@/components/ministry-logo';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { cn } from '@/lib/utils';
+import { q1Data, q2Data } from '@/lib/poa-data';
 
 type Quarter = '1' | '2' | '3' | '4';
 
@@ -36,7 +37,7 @@ export default function PoaReportPage() {
 
         const monitoringMap = new Map(fetchedMonitoringData.map(d => [`${d.projectId}-${d.subProductId}`, d.quarters]));
         const initialData: Record<string, PoaMonitoringData['quarters']> = {};
-
+        
         fetchedProjects.forEach(project => {
             const products = (project.subProducts && project.subProducts.length > 0)
                 ? project.subProducts
@@ -44,15 +45,24 @@ export default function PoaReportPage() {
             
             products.forEach(sp => {
                 const key = `${project.id}-${sp.id}`;
-                initialData[key] = monitoringMap.get(key) ?? {
-                    '1': { programmed: 0, executed: 0, status: 'Sin Avance' },
-                    '2': { programmed: 0, executed: 0, status: 'Sin Avance' },
-                    '3': { programmed: 0, executed: 0, status: 'Sin Avance' },
-                    '4': { programmed: 0, executed: 0, status: 'Sin Avance' },
-                };
+                if (monitoringMap.has(key)) {
+                    initialData[key] = monitoringMap.get(key)!;
+                } else {
+                    const q1Key = `${project.name}/${sp.name}`;
+                    const q1Entry = q1Data[q1Key] || {};
+                    const q2Key = `${project.name}/${sp.name}`;
+                    const q2Entry = q2Data[q2Key] || {};
+
+                    initialData[key] = {
+                        '1': { programmed: 0, executed: 0, status: 'Sin Avance', ...q1Entry },
+                        '2': { programmed: 0, executed: 0, status: 'Sin Avance', ...q2Entry },
+                        '3': { programmed: 0, executed: 0, status: 'Sin Avance' },
+                        '4': { programmed: 0, executed: 0, status: 'Sin Avance' },
+                    };
+                }
             });
         });
-        
+
         setMonitoringData(initialData);
         setIsLoading(false);
     }
