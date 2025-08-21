@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { MinistryLogo } from '@/components/ministry-logo';
-import { Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid, Legend, LabelList, Pie, PieChart } from 'recharts';
+import { Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid, Legend, LabelList } from 'recharts';
 import type { QuarterData, AreaComplianceData, Project, AreaDetails, SubProduct, PoaMonitoringData } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Progress } from './ui/progress';
@@ -191,10 +191,10 @@ const MethodologySection = () => (
 const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: { title: string, data: AreaComplianceData, allProjects: Project[], year: number, type: 'misional' | 'transversal', isPrinting?: boolean }) => {
     
      const chartData = [
-        { name: 'Alto', '% Ejecución': data.highCompliancePercentage, fill: '#2ca02c' },
-        { name: 'Medio', '% Ejecución': data.mediumCompliancePercentage, fill: '#ffdd57' },
-        { name: 'Bajo', '% Ejecución': data.lowCompliancePercentage, fill: '#d62728' },
-    ].filter(item => item['% Ejecución'] > 0);
+        { name: 'Alto', value: data.highCompliancePercentage, fill: '#2ca02c' },
+        { name: 'Medio', value: data.mediumCompliancePercentage, fill: '#ffdd57' },
+        { name: 'Bajo', value: data.lowCompliancePercentage, fill: '#d62728' },
+    ].filter(item => item.value > 0);
     
     const areaProjectsCount = allProjects.filter(p => data.areaNames.includes(p.area)).length;
 
@@ -227,16 +227,16 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
                             <XAxis dataKey="name" />
                             <YAxis allowDecimals={false} tickFormatter={(value) => `${value}%`}/>
                             <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
-                            <Bar dataKey="% Ejecución" barSize={80}>
+                            <Bar dataKey="value" barSize={80}>
                                 {chartData.map((entry, index) => (
                                     <Cell key={`cell-${index}`} fill={entry.fill} />
                                 ))}
-                                <LabelList dataKey="% Ejecución" position="top" formatter={(value: number) => `${value.toFixed(2)}%`} />
+                                <LabelList dataKey="value" position="top" formatter={(value: number) => `${value.toFixed(2)}%`} />
                             </Bar>
                         </BarChart>
                     </ResponsiveContainer>
                 </div>
-                 <div className="flex justify-center w-full mt-8">
+                 <div className="flex justify-center w-full mt-4">
                     <div className='w-full max-w-xl rounded-lg border overflow-hidden'>
                         <table className="analysis-table w-full text-center">
                             <caption className="p-2 font-semibold">Metas programadas y no programadas con su porcentaje de ejecución</caption>
@@ -372,9 +372,9 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, isPrintin
                                     const quarterData = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
                                     const effectiveQuarterData = quarterData || { programmed: 0, executed: 0, status: 'Sin Avance' };
                                     
-                                    const isInactive = effectiveQuarterData.programmed === 0 && effectiveQuarterData.executed === 0;
+                                    const isInactive = !isPrinting && effectiveQuarterData.programmed === 0 && effectiveQuarterData.executed === 0;
 
-                                    if (isPrinting && isInactive) return null;
+                                    if (isInactive) return null;
 
                                     let executionPercentage = 0;
                                     if (effectiveQuarterData.programmed > 0) {
@@ -389,15 +389,13 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, isPrintin
                                             <TableCell>{sp.name || 'N/A'}</TableCell>
                                             <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
                                             <TableCell className="text-center">{sp.annualGoal || 'N/A'}</TableCell>
-                                            <TableCell className="text-center">{isInactive && !isPrinting ? 'N/A' : effectiveQuarterData.programmed}</TableCell>
-                                            <TableCell className="text-center">{isInactive && !isPrinting ? 'N/A' : effectiveQuarterData.executed}</TableCell>
+                                            <TableCell className="text-center">{effectiveQuarterData.programmed}</TableCell>
+                                            <TableCell className="text-center">{effectiveQuarterData.executed}</TableCell>
                                             <TableCell className="text-center">
-                                                {isInactive && !isPrinting ? 'N/A' : (
-                                                    <div className="flex items-center justify-center gap-2">
-                                                        <span>{executionPercentage}%</span>
-                                                        <Progress value={executionPercentage} className="w-20" />
-                                                    </div>
-                                                )}
+                                                <div className="flex items-center justify-center gap-2">
+                                                    <span>{executionPercentage}%</span>
+                                                    <Progress value={executionPercentage} className="w-20" />
+                                                </div>
                                             </TableCell>
                                             <TableCell className={cn("text-center", getStatusColor(effectiveQuarterData.status))}>{effectiveQuarterData.status}</TableCell>
                                         </TableRow>
