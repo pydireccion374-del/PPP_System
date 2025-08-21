@@ -272,7 +272,7 @@ export async function getPoaMonitoringData(year: number): Promise<PoaMonitoringD
 }
 
 export async function updatePoaMonitoringData(data: Omit<PoaMonitoringData, 'id'>) {
-    const docId = `${data.projectId}-${data.subProductId}-${data.year}`;
+    const docId = `${data.projectId}-${data.subProductId}`;
     const docRef = doc(poaMonitoringCollection, docId);
     await setDoc(docRef, data, { merge: true });
 }
