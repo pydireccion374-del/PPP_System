@@ -305,9 +305,9 @@ export default function PoaMonitoringPage() {
                         
                         let executionPercentage: number | string = 0;
                         if (data.programmed > 0) {
-                            executionPercentage = ((data.executed / data.programmed) * 100).toFixed(0);
+                            executionPercentage = ((data.executed / data.programmed) * 100).toFixed(2);
                         } else if (data.executed > 0) {
-                            executionPercentage = '100';
+                            executionPercentage = '100.00';
                         }
                         
                         return (
@@ -400,7 +400,7 @@ export default function PoaMonitoringPage() {
                         <Percent className="h-6 w-6 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{summaryStats.overallProgress.toFixed(0)}%</div>
+                        <div className="text-2xl font-bold">{summaryStats.overallProgress.toFixed(2)}%</div>
                         <p className="text-xs text-muted-foreground mb-2">
                             {activeTab === 'overview' ? 'Porcentaje de completitud de los proyectos.' : `Completitud del Trimestre ${activeTab}.`}
                         </p>
@@ -528,7 +528,7 @@ export default function PoaMonitoringPage() {
                                                     )}
                                                 </TableCell>
                                                 <TableCell className="font-medium">{project.name}</TableCell>
-                                                <TableCell className="text-right">{project.progress.toFixed(0)}%</TableCell>
+                                                <TableCell className="text-right">{project.progress.toFixed(2)}%</TableCell>
                                             </TableRow>
                                             {expandedProjects[project.id] && project.subProductProgress && project.subProductProgress.length > 0 && (
                                                 <TableRow>
@@ -551,7 +551,7 @@ export default function PoaMonitoringPage() {
                                                                                 <TableCell>{sp.name || 'N/A'}</TableCell>
                                                                                 <TableCell>{sp.annualGoal || 'N/A'}</TableCell>
                                                                                 <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
-                                                                                <TableCell className="text-right">{progressInfo ? progressInfo.progress.toFixed(0) : 0}%</TableCell>
+                                                                                <TableCell className="text-right">{progressInfo ? progressInfo.progress.toFixed(2) : 0.00}%</TableCell>
                                                                             </TableRow>
                                                                         );
                                                                     })}
@@ -581,3 +581,5 @@ export default function PoaMonitoringPage() {
         </div>
     );
 }
+
+    
