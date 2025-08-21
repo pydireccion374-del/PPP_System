@@ -71,6 +71,30 @@ export default function PoaReportPage() {
 
     const totalProgrammedGoals = quarterSubProducts.filter(item => item.data.programmed > 0).length;
     const extraExecutedGoals = quarterSubProducts.filter(item => item.data.programmed === 0 && item.data.executed > 0).length;
+    
+    const allGoalsInQuarter = totalProgrammedGoals + extraExecutedGoals;
+
+    let highComplianceCount = 0;
+    let mediumComplianceCount = 0;
+    let lowComplianceCount = 0;
+
+    quarterSubProducts.forEach(item => {
+        const { programmed, executed } = item.data;
+        let percentage = 0;
+        if (programmed > 0) {
+            percentage = (executed / programmed) * 100;
+        } else if (executed > 0) {
+            percentage = 100; // Extra goals count as 100%
+        }
+
+        if (percentage >= 85) highComplianceCount++;
+        else if (percentage >= 60) mediumComplianceCount++;
+        else lowComplianceCount++;
+    });
+
+    const highCompliancePercentage = allGoalsInQuarter > 0 ? (highComplianceCount / allGoalsInQuarter) * 100 : 0;
+    const mediumCompliancePercentage = allGoalsInQuarter > 0 ? (mediumComplianceCount / allGoalsInQuarter) * 100 : 0;
+    const lowCompliancePercentage = allGoalsInQuarter > 0 ? (lowComplianceCount / allGoalsInQuarter) * 100 : 0;
 
     const projectStatusMap = new Map<string, QuarterlyData['status']>();
     projects.forEach(project => {
@@ -100,9 +124,13 @@ export default function PoaReportPage() {
         totalProgrammedGoals,
         extraExecutedGoals,
         totalProjects: projects.length,
+        totalSubProducts: projects.flatMap(p => p.subProducts ?? []).length,
         completedProjectsCount,
         inProgressProjectsCount,
-        positiveProgressProjects
+        positiveProgressProjects,
+        highCompliancePercentage,
+        mediumCompliancePercentage,
+        lowCompliancePercentage,
     };
   }, [activeTab, projects, monitoringData, isLoading]);
 
@@ -158,11 +186,11 @@ export default function PoaReportPage() {
         .ministry-logo-print p:last-child { color: #8D1C3D; }
         .no-print { display: none; }
         .page-break { page-break-before: always; }
-        .executive-summary { border: 1px solid #eee; padding: 1rem; border-radius: 4px; background-color: #fcfcfc !important; }
-        .executive-summary p, .methodology-section p, .methodology-section li { margin-bottom: 0.5rem; }
+        .report-section { border: 1px solid #eee; padding: 1rem; border-radius: 4px; background-color: #fcfcfc !important; }
+        .report-section p, .report-section li { margin-bottom: 0.5rem; }
         .project-list { column-count: 2; column-gap: 2rem; list-style-position: inside; padding-left: 0; }
         .project-list li { margin-bottom: 0.25rem; }
-        .methodology-section ul { list-style-type: disc; padding-left: 1.5rem; }
+        .report-section ul { list-style-type: disc; padding-left: 1.5rem; }
       </style>
     `);
     printWindow.document.write('</head><body>');
@@ -254,7 +282,7 @@ export default function PoaReportPage() {
     if (!quarterData) return <Skeleton className="h-64 w-full" />;
 
     return (
-        <div className="executive-summary mb-4">
+        <div className="report-section mb-4">
             <h3 className="font-bold text-base mb-2 text-center">RESUMEN EJECUTIVO</h3>
             <p>
                 El presente informe de monitoreo del Plan Operativo Anual (POA) evalúa la ejecución de metas programadas por
@@ -281,7 +309,7 @@ export default function PoaReportPage() {
   }
 
     const MethodologySection = () => (
-        <div className="methodology-section">
+        <div className="report-section">
             <h3 className="font-bold text-base mb-2 text-center">ASPECTOS METODOLÓGICOS</h3>
             <p>
                 El seguimiento y monitoreo de la ejecución del Plan Operativo Anual (POA) se realiza a través de la evaluación de metas físicas, utilizando la siguiente escala de valoración para determinar el estado de avance:
@@ -298,6 +326,27 @@ export default function PoaReportPage() {
             </p>
         </div>
     );
+
+  const PoaComplianceAnalysis = ({ quarter }: { quarter: Quarter }) => {
+    if (!quarterData) return <Skeleton className="h-64 w-full" />;
+
+    return (
+        <div className="report-section">
+            <h3 className="font-bold text-base mb-2 text-center">ANÁLISIS GENERAL DEL CUMPLIMIENTO DEL POA</h3>
+            <p>
+                De los <strong>{quarterData.totalSubProducts}</strong> productos contemplados en el Plan Anual Operativo (POA) para el año {currentYear},
+                fueron programadas <strong>{quarterData.totalProgrammedGoals}</strong> metas específicamente para el tramo del Trimestre {quarter}.
+                Además, se ejecutaron <strong>{quarterData.extraExecutedGoals}</strong> metas adicionales no previstas inicialmente.
+            </p>
+            <p>
+                Hasta la fecha, el <strong>{quarterData.highCompliancePercentage.toFixed(2)}%</strong> de las metas planificadas y no planificadas para
+                el trimestre se ha cumplido en un nivel alto (entre el 85% y el 100%), mientras que un <strong>{quarterData.mediumCompliancePercentage.toFixed(2)}%</strong> presenta
+                un cumplimiento medio (entre el 60% y el 84%) y el restante <strong>{quarterData.lowCompliancePercentage.toFixed(2)}%</strong> muestra un nivel bajo de
+                avance (entre el 0% y el 59%).
+            </p>
+        </div>
+    );
+  };
 
   const PrintLayout = ({ quarter }: { quarter: Quarter }) => (
     <div className="print-container">
@@ -320,6 +369,8 @@ export default function PoaReportPage() {
             <ExecutiveSummary quarter={quarter} />
             <div className="page-break"></div>
             <MethodologySection />
+             <div className="page-break"></div>
+            <PoaComplianceAnalysis quarter={quarter} />
             <div className="page-break"></div>
             {renderReportContent(quarter)}
         </main>
@@ -365,6 +416,10 @@ export default function PoaReportPage() {
                     <CardHeader><CardTitle>Aspectos Metodológicos</CardTitle></CardHeader>
                     <CardContent><MethodologySection /></CardContent>
                 </Card>
+                 <Card className="mt-4">
+                    <CardHeader><CardTitle>Análisis de Cumplimiento - Trimestre 1</CardTitle></CardHeader>
+                    <CardContent><PoaComplianceAnalysis quarter="1" /></CardContent>
+                </Card>
                 <Card className="mt-4"><CardHeader><CardTitle>Detalle de Metas - Trimestre 1</CardTitle></CardHeader><CardContent className="p-4">{renderReportContent('1')}</CardContent></Card>
             </TabsContent>
             <TabsContent value="2">
@@ -375,6 +430,10 @@ export default function PoaReportPage() {
                  <Card className="mt-4">
                     <CardHeader><CardTitle>Aspectos Metodológicos</CardTitle></CardHeader>
                     <CardContent><MethodologySection /></CardContent>
+                </Card>
+                 <Card className="mt-4">
+                    <CardHeader><CardTitle>Análisis de Cumplimiento - Trimestre 2</CardTitle></CardHeader>
+                    <CardContent><PoaComplianceAnalysis quarter="2" /></CardContent>
                 </Card>
                 <Card className="mt-4"><CardHeader><CardTitle>Detalle de Metas - Trimestre 2</CardTitle></CardHeader><CardContent className="p-4">{renderReportContent('2')}</CardContent></Card>
             </TabsContent>
@@ -387,6 +446,10 @@ export default function PoaReportPage() {
                     <CardHeader><CardTitle>Aspectos Metodológicos</CardTitle></CardHeader>
                     <CardContent><MethodologySection /></CardContent>
                 </Card>
+                 <Card className="mt-4">
+                    <CardHeader><CardTitle>Análisis de Cumplimiento - Trimestre 3</CardTitle></CardHeader>
+                    <CardContent><PoaComplianceAnalysis quarter="3" /></CardContent>
+                </Card>
                 <Card className="mt-4"><CardHeader><CardTitle>Detalle de Metas - Trimestre 3</CardTitle></CardHeader><CardContent className="p-4">{renderReportContent('3')}</CardContent></Card>
             </TabsContent>
             <TabsContent value="4">
@@ -397,6 +460,10 @@ export default function PoaReportPage() {
                  <Card className="mt-4">
                     <CardHeader><CardTitle>Aspectos Metodológicos</CardTitle></CardHeader>
                     <CardContent><MethodologySection /></CardContent>
+                </Card>
+                 <Card className="mt-4">
+                    <CardHeader><CardTitle>Análisis de Cumplimiento - Trimestre 4</CardTitle></CardHeader>
+                    <CardContent><PoaComplianceAnalysis quarter="4" /></CardContent>
                 </Card>
                 <Card className="mt-4"><CardHeader><CardTitle>Detalle de Metas - Trimestre 4</CardTitle></CardHeader><CardContent className="p-4">{renderReportContent('4')}</CardContent></Card>
             </TabsContent>
@@ -409,3 +476,4 @@ export default function PoaReportPage() {
     </div>
   );
 }
+
