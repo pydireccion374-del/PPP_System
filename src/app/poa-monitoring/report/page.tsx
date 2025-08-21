@@ -159,9 +159,10 @@ export default function PoaReportPage() {
         .no-print { display: none; }
         .page-break { page-break-before: always; }
         .executive-summary { border: 1px solid #eee; padding: 1rem; border-radius: 4px; background-color: #fcfcfc !important; }
-        .executive-summary p { margin-bottom: 0.5rem; }
+        .executive-summary p, .methodology-section p, .methodology-section li { margin-bottom: 0.5rem; }
         .project-list { column-count: 2; column-gap: 2rem; list-style-position: inside; padding-left: 0; }
         .project-list li { margin-bottom: 0.25rem; }
+        .methodology-section ul { list-style-type: disc; padding-left: 1.5rem; }
       </style>
     `);
     printWindow.document.write('</head><body>');
@@ -279,6 +280,25 @@ export default function PoaReportPage() {
     );
   }
 
+    const MethodologySection = () => (
+        <div className="methodology-section">
+            <h3 className="font-bold text-base mb-2 text-center">ASPECTOS METODOLÓGICOS</h3>
+            <p>
+                El seguimiento y monitoreo de la ejecución del Plan Operativo Anual (POA) se realiza a través de la evaluación de metas físicas, utilizando la siguiente escala de valoración para determinar el estado de avance:
+            </p>
+            <ul>
+                <li><strong>Completado:</strong> Proyectos o subproductos que han alcanzado el 100% o más de la meta programada para el período.</li>
+                <li><strong>En Ejecución:</strong> Avance entre el 1% y el 99% de la meta programada. Indica que el proyecto está en marcha pero aún no ha concluido.</li>
+                <li><strong>Planificado:</strong> La meta está programada para el período pero aún no ha iniciado su ejecución (0% de avance).</li>
+                <li><strong>Retrasado:</strong> Proyectos que muestran un avance significativamente inferior al esperado o que no han reportado progreso en el tiempo previsto.</li>
+                <li><strong>Sin Avance:</strong> Proyectos con 0% de ejecución que no estaban necesariamente planificados para iniciar en el período.</li>
+            </ul>
+            <p>
+                El porcentaje de ejecución se calcula como <strong>(Metas Ejecutadas / Metas Programadas) * 100</strong>. En casos donde la meta programada es 0 y hay ejecución, se considera un avance del 100% para reflejar la proactividad. Los subproductos con metas programadas y ejecutadas en 0 no se incluyen en el cálculo del progreso general del proyecto para no distorsionar el promedio.
+            </p>
+        </div>
+    );
+
   const PrintLayout = ({ quarter }: { quarter: Quarter }) => (
     <div className="print-container">
         <header className="mb-4">
@@ -298,6 +318,8 @@ export default function PoaReportPage() {
         </header>
         <main>
             <ExecutiveSummary quarter={quarter} />
+            <div className="page-break"></div>
+            <MethodologySection />
             <div className="page-break"></div>
             {renderReportContent(quarter)}
         </main>
@@ -339,12 +361,20 @@ export default function PoaReportPage() {
                     <CardHeader><CardTitle>Resumen Ejecutivo - Trimestre 1</CardTitle></CardHeader>
                     <CardContent><ExecutiveSummary quarter="1" /></CardContent>
                 </Card>
+                <Card className="mt-4">
+                    <CardHeader><CardTitle>Aspectos Metodológicos</CardTitle></CardHeader>
+                    <CardContent><MethodologySection /></CardContent>
+                </Card>
                 <Card className="mt-4"><CardHeader><CardTitle>Detalle de Metas - Trimestre 1</CardTitle></CardHeader><CardContent className="p-4">{renderReportContent('1')}</CardContent></Card>
             </TabsContent>
             <TabsContent value="2">
                 <Card>
                     <CardHeader><CardTitle>Resumen Ejecutivo - Trimestre 2</CardTitle></CardHeader>
                     <CardContent><ExecutiveSummary quarter="2" /></CardContent>
+                </Card>
+                 <Card className="mt-4">
+                    <CardHeader><CardTitle>Aspectos Metodológicos</CardTitle></CardHeader>
+                    <CardContent><MethodologySection /></CardContent>
                 </Card>
                 <Card className="mt-4"><CardHeader><CardTitle>Detalle de Metas - Trimestre 2</CardTitle></CardHeader><CardContent className="p-4">{renderReportContent('2')}</CardContent></Card>
             </TabsContent>
@@ -353,12 +383,20 @@ export default function PoaReportPage() {
                     <CardHeader><CardTitle>Resumen Ejecutivo - Trimestre 3</CardTitle></CardHeader>
                     <CardContent><ExecutiveSummary quarter="3" /></CardContent>
                 </Card>
+                 <Card className="mt-4">
+                    <CardHeader><CardTitle>Aspectos Metodológicos</CardTitle></CardHeader>
+                    <CardContent><MethodologySection /></CardContent>
+                </Card>
                 <Card className="mt-4"><CardHeader><CardTitle>Detalle de Metas - Trimestre 3</CardTitle></CardHeader><CardContent className="p-4">{renderReportContent('3')}</CardContent></Card>
             </TabsContent>
             <TabsContent value="4">
                  <Card>
                     <CardHeader><CardTitle>Resumen Ejecutivo - Trimestre 4</CardTitle></CardHeader>
                     <CardContent><ExecutiveSummary quarter="4" /></CardContent>
+                </Card>
+                 <Card className="mt-4">
+                    <CardHeader><CardTitle>Aspectos Metodológicos</CardTitle></CardHeader>
+                    <CardContent><MethodologySection /></CardContent>
                 </Card>
                 <Card className="mt-4"><CardHeader><CardTitle>Detalle de Metas - Trimestre 4</CardTitle></CardHeader><CardContent className="p-4">{renderReportContent('4')}</CardContent></Card>
             </TabsContent>
