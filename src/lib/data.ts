@@ -114,25 +114,22 @@ export const getProjectsByArea = (area: Area, allProjects: Project[]) => {
 
 export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'status' | 'comments' | 'requester'>, requester: User): Promise<BudgetRequest> => {
     const acronym = areaAcronyms[request.area] || 'DPD';
-    const q = query(requestsCollection, where("area", "==", request.area));
-    const areaRequestsSnapshot = await getDocs(q);
+    const allRequests = await getRequests();
     
-    let newNumericId = 1;
-    const existingIds = areaRequestsSnapshot.docs.map(d => d.id as string);
-    
-    if (existingIds.length > 0) {
-        const numericIds = existingIds
-            .map(id => id.split('-')[1])
-            .filter(numStr => !isNaN(parseInt(numStr, 10)))
-            .map(numStr => parseInt(numStr, 10));
+    const areaRequests = allRequests.filter(r => r.area === request.area);
 
-        if (numericIds.length > 0) {
-           newNumericId = Math.max(...numericIds) + 1;
-        } else {
-           newNumericId = areaRequestsSnapshot.size + 1;
+    const maxNumericId = areaRequests.reduce((maxId, r) => {
+        const parts = r.id.split('-');
+        if (parts.length > 1) {
+            const numericPart = parseInt(parts[1], 10);
+            if (!isNaN(numericPart) && numericPart > maxId) {
+                return numericPart;
+            }
         }
-    }
-    
+        return maxId;
+    }, 0);
+
+    const newNumericId = maxNumericId + 1;
     const newId = `${acronym}-${String(newNumericId).padStart(3, '0')}`;
     const docRef = doc(db, 'requests', newId);
 
@@ -288,3 +285,5 @@ export async function updatePoaMonitoringData(data: Omit<PoaMonitoringData, 'id'
     const docRef = doc(poaMonitoringCollection, docId);
     await setDoc(docRef, data, { merge: true });
 }
+
+    

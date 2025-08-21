@@ -34,7 +34,7 @@ import { useDebouncedCallback } from 'use-debounce';
 interface RequestListProps {
   requests: BudgetRequest[];
   currentUser: User | null;
-  areas: AreaDetails[];
+  areas?: AreaDetails[];
   searchParams?: { [key: string]: string | string[] | undefined };
   disableStatusFilter?: boolean;
   disableAreaFilter?: boolean;
@@ -225,7 +225,7 @@ export function RequestList({ requests, currentUser, areas, searchParams, disabl
     <div>
        <div className="mb-4 flex flex-col gap-4">
          <div className="grid sm:grid-cols-4 gap-2 w-full">
-            {!disableAreaFilter && (
+            {!disableAreaFilter && areas && (
                 <div className="sm:col-span-1">
                     <Label htmlFor='area-filter' className="text-sm font-medium text-muted-foreground">Área:</Label>
                     <Select value={areaFilter} onValueChange={(value) => handleFilterChange('area', value)}>
@@ -239,7 +239,7 @@ export function RequestList({ requests, currentUser, areas, searchParams, disabl
                     </Select>
                 </div>
             )}
-            <div className={cn(!disableAreaFilter ? "sm:col-span-3" : "sm:col-span-4")}>
+            <div className={cn(!disableAreaFilter && areas ? "sm:col-span-3" : "sm:col-span-4")}>
                 <Label htmlFor="search-filter" className="text-sm font-medium text-muted-foreground">Búsqueda Rápida:</Label>
                 <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
