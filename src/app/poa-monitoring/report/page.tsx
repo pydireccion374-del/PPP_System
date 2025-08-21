@@ -351,7 +351,7 @@ export default function PoaReportPage() {
     }
   };
 
-  const renderContentByArea = (area: AreaDetails, quarter: Quarter) => {
+  const renderContentByArea = (area: AreaDetails, quarter: Quarter, isPrinting: boolean) => {
     const areaProjects = projects.filter(p => p.area === area.name);
      const subProductsForArea = areaProjects.flatMap(project => 
         (project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => {
@@ -360,33 +360,41 @@ export default function PoaReportPage() {
         })
     );
     
-    const hasContentForArea = subProductsForArea.some(item => item.data && (item.data.programmed > 0 || item.data.executed > 0));
+    let itemsToRender = subProductsForArea;
 
+    if (!isPrinting) {
+      itemsToRender = subProductsForArea.filter(item => item.data && (item.data.programmed > 0 || item.data.executed > 0));
+    }
+    
     if (areaProjects.length === 0) {
        return null;
     }
-
-    if (!hasContentForArea) {
-      return (
-        <TableRow>
-          <TableCell colSpan={8} className="text-center h-24">No hay metas programadas o ejecutadas para este trimestre en esta área.</TableCell>
-        </TableRow>
-      );
+    
+    if (itemsToRender.length === 0 && !isPrinting) {
+        return (
+          <TableRow>
+            <TableCell colSpan={8} className="text-center h-24">No hay metas programadas o ejecutadas para este trimestre en esta área.</TableCell>
+          </TableRow>
+        );
     }
+    
 
     return (
         <React.Fragment key={area.id}>
-             {subProductsForArea.filter(item => item.data && (item.data.programmed > 0 || item.data.executed > 0)).map(({sp, project, data}, index) => {
-                if (!sp || !data) return null;
+             {itemsToRender.map(({sp, project, data}, index) => {
+                if (!sp) return null;
+                const quarterData = data || { programmed: 0, executed: 0, status: 'Sin Avance' };
 
                 let executionPercentage = 0;
-                if (data.programmed > 0) {
-                    executionPercentage = Math.round((data.executed / data.programmed) * 100);
-                } else if (data.executed > 0) {
+                if (quarterData.programmed > 0) {
+                    executionPercentage = Math.round((quarterData.executed / quarterData.programmed) * 100);
+                } else if (quarterData.executed > 0) {
                     executionPercentage = 100;
                 }
                 
-                const isFirstSubProductForProject = subProductsForArea.findIndex(item => item.project.id === project.id) === subProductsForArea.findIndex(item => item.sp.id === sp.id);
+                const isFirstSubProductForProject = itemsToRender.findIndex(item => item.project.id === project.id) === index;
+                
+                const isInactiveForPrint = isPrinting && quarterData.programmed === 0 && quarterData.executed === 0;
 
                 return (
                      <TableRow key={`${project.id}-${sp.id}`}>
@@ -394,15 +402,17 @@ export default function PoaReportPage() {
                         <TableCell>{sp.name || 'N/A'}</TableCell>
                         <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
                         <TableCell className="text-center">{sp.annualGoal || 'N/A'}</TableCell>
-                        <TableCell className="text-center">{data.programmed}</TableCell>
-                        <TableCell className="text-center">{data.executed}</TableCell>
+                        <TableCell className="text-center">{isInactiveForPrint ? 'N/A' : quarterData.programmed}</TableCell>
+                        <TableCell className="text-center">{isInactiveForPrint ? 'N/A' : quarterData.executed}</TableCell>
                         <TableCell className="text-center">
-                            <div className="flex items-center justify-center gap-2">
-                                <span>{executionPercentage}%</span>
-                                <Progress value={executionPercentage} className="w-20" />
-                            </div>
+                            {isInactiveForPrint ? 'N/A' : (
+                                <div className="flex items-center justify-center gap-2">
+                                    <span>{executionPercentage}%</span>
+                                    <Progress value={executionPercentage} className="w-20" />
+                                </div>
+                            )}
                         </TableCell>
-                        <TableCell className={cn("text-center", getStatusColor(data.status))}>{data.status}</TableCell>
+                        <TableCell className={cn("text-center", getStatusColor(quarterData.status))}>{quarterData.status}</TableCell>
                     </TableRow>
                 )
              })}
@@ -495,7 +505,7 @@ export default function PoaReportPage() {
                     </AccordionTrigger>
                     <AccordionContent>
                        <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects}>
-                            {renderContentByArea}
+                            {(area, qtr, isPrinting) => renderContentByArea(area, qtr, isPrinting)}
                         </PoaReportLayout>
                     </AccordionContent>
                 </AccordionItem>
@@ -505,7 +515,7 @@ export default function PoaReportPage() {
           <div id="print-content-wrapper" className="hidden">
              {quarterData && (
                 <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects} isPrinting>
-                  {renderContentByArea}
+                  {(area, qtr, isPrinting) => renderContentByArea(area, qtr, isPrinting)}
                 </PoaReportLayout>
              )}
           </div>
@@ -553,3 +563,5 @@ export default function PoaReportPage() {
     </div>
   );
 }
+
+    

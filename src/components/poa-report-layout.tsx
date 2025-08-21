@@ -4,7 +4,7 @@
 import React from 'react';
 import { MinistryLogo } from '@/components/ministry-logo';
 import { Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, PieChart, Pie, Legend } from 'recharts';
-import type { QuarterData, AreaComplianceData, Project, AreaDetails } from '@/lib/types';
+import type { QuarterData, AreaComplianceData, Project, AreaDetails, SubProduct } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Progress } from './ui/progress';
 import { Card, CardHeader, CardTitle, CardContent } from './ui/card';
@@ -375,14 +375,14 @@ interface PoaReportLayoutProps {
   areas: AreaDetails[];
   projects: Project[];
   isPrinting?: boolean;
-  children: (area: AreaDetails, quarter: '1' | '2' | '3' | '4') => React.ReactNode;
+  children: (area: AreaDetails, quarter: '1' | '2' | '3' | '4', isPrinting: boolean) => React.ReactNode;
 }
 
-export function PoaReportLayout({ quarterData, areas, projects, children: renderContentByArea, isPrinting }: PoaReportLayoutProps) {
+export function PoaReportLayout({ quarterData, areas, projects, children: renderContentByArea, isPrinting = false }: PoaReportLayoutProps) {
     
     const AreaActivityMatrix = ({ area }: { area: AreaDetails }) => {
         const areaProjects = projects.filter(p => p.area === area.name);
-        if (areaProjects.length === 0) return null;
+        if (isPrinting && areaProjects.length === 0) return null;
 
         const subProductsForArea = areaProjects.flatMap(project => 
             (project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => {
@@ -401,9 +401,11 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
         return (
             <div className="mb-4">
                 <h4 className="font-bold text-sm mb-2 uppercase">{area.name}</h4>
-                 <p className="text-sm mb-2">
-                    El/La {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage.toFixed(0)}%.
-                </p>
+                {!isPrinting && (
+                    <p className="text-sm mb-2">
+                        El/La {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage.toFixed(0)}%.
+                    </p>
+                )}
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -418,12 +420,12 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {areaProjects.length > 0 ? renderContentByArea(area, quarterData.quarter)
-                          : (
+                        {(areaProjects.length > 0) ? renderContentByArea(area, quarterData.quarter, isPrinting)
+                          : !isPrinting ? (
                             <TableRow>
                                 <TableCell colSpan={8} className="text-center h-24">No hay metas programadas o ejecutadas para este trimestre.</TableCell>
                             </TableRow>
-                          )
+                          ) : null
                         }
                     </TableBody>
                 </Table>
@@ -472,3 +474,5 @@ PoaReportLayout.InstitutionalFrameworkSection = InstitutionalFrameworkSection;
 PoaReportLayout.StrategicAxesSection = StrategicAxesSection;
 PoaReportLayout.MethodologySection = MethodologySection;
 PoaReportLayout.PoaComplianceAnalysis = PoaComplianceAnalysis;
+
+    
