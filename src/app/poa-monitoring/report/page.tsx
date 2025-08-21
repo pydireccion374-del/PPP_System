@@ -371,41 +371,41 @@ export default function PoaReportPage() {
                 lo ejecutado, utilizando para el cálculo el monto trimestral programado y aplicando el método que
                 se detalla a continuación:
             </p>
-             <div className="formula-container">
-                <span className="formula text-sm">%Ejecución =</span>
-                <div className="formula-fraction text-sm">
-                    <span className="formula-numerator">total de metas cumplidas</span>
-                    <span className="formula-denominator">total de metas programadas</span>
+             <div className="formula-container flex items-center justify-center my-4">
+                <span className="formula text-sm italic">%Ejecución =</span>
+                <div className="formula-fraction text-sm inline-block text-center align-middle mx-2">
+                    <span className="formula-numerator border-b border-black px-2">total de metas cumplidas</span>
+                    <span className="formula-denominator px-2">total de metas programadas</span>
                 </div>
-                <span className="formula text-sm">x 100</span>
+                <span className="formula text-sm italic">x 100</span>
             </div>
             <p>
                 Un valor de cero (0) en 'Metas Programadas' indica que no hubo planificación para ese producto en el trimestre correspondiente.
             </p>
-             <table className="semaforo-table my-4">
+             <table className="semaforo-table my-4 w-[60%] mx-auto border-collapse">
                 <caption className="font-bold mb-2">Tabla 1: Rango de semaforización</caption>
                 <thead>
-                    <tr>
-                        <th>Rango de puntuación</th>
-                        <th>Nivel de cumplimiento</th>
-                        <th>Leyenda</th>
+                    <tr className="bg-primary/10">
+                        <th className="border p-1 text-center font-bold">Rango de puntuación</th>
+                        <th className="border p-1 text-center font-bold">Nivel de cumplimiento</th>
+                        <th className="border p-1 text-center font-bold">Leyenda</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td>85% a 100%</td>
-                        <td>Alto</td>
-                        <td><div className="semaforo-legend" style={{backgroundColor: '#2ca02c'}}></div></td>
+                        <td className="border p-1 text-center">85% a 100%</td>
+                        <td className="border p-1 text-center">Alto</td>
+                        <td className="border p-1 text-center"><div className="semaforo-legend h-4 w-8 mx-auto" style={{backgroundColor: '#2ca02c'}}></div></td>
                     </tr>
                      <tr>
-                        <td>60% a 84%</td>
-                        <td>Medio</td>
-                        <td><div className="semaforo-legend" style={{backgroundColor: '#ffdd57'}}></div></td>
+                        <td className="border p-1 text-center">60% a 84%</td>
+                        <td className="border p-1 text-center">Medio</td>
+                        <td className="border p-1 text-center"><div className="semaforo-legend h-4 w-8 mx-auto" style={{backgroundColor: '#ffdd57'}}></div></td>
                     </tr>
                      <tr>
-                        <td>0% a 59%</td>
-                        <td>Bajo</td>
-                        <td><div className="semaforo-legend" style={{backgroundColor: '#d62728'}}></div></td>
+                        <td className="border p-1 text-center">0% a 59%</td>
+                        <td className="border p-1 text-center">Bajo</td>
+                        <td className="border p-1 text-center"><div className="semaforo-legend h-4 w-8 mx-auto" style={{backgroundColor: '#d62728'}}></div></td>
                     </tr>
                 </tbody>
             </table>
@@ -438,44 +438,44 @@ export default function PoaReportPage() {
 
             <div className="mt-4">
                 <p className='text-center text-sm font-bold mb-2'>Tabla 2: Metas programadas y no programadas con su porcentaje de ejecución</p>
-                <table className="analysis-table">
+                <table className="analysis-table w-[80%] mx-auto border-collapse mt-4 mb-4">
                      <thead>
-                        <tr>
-                            <th rowSpan={2}>Rango de puntuación</th>
-                            <th colSpan={2}>Metas</th>
-                            <th rowSpan={2}>% Ejecución</th>
+                        <tr className="bg-primary/10">
+                            <th className="border p-1 text-center font-bold" rowSpan={2}>Rango de puntuación</th>
+                            <th className="border p-1 text-center font-bold" colSpan={2}>Metas</th>
+                            <th className="border p-1 text-center font-bold" rowSpan={2}>% Ejecución</th>
                         </tr>
-                         <tr>
-                            <th>Programadas</th>
-                            <th>No programadas</th>
+                         <tr className="bg-primary/10">
+                            <th className="border p-1 text-center font-bold">Programadas</th>
+                            <th className="border p-1 text-center font-bold">No programadas</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td>85% a 100%</td>
-                            <td>{quarterData.highComplianceProgrammed}</td>
-                            <td>{quarterData.highComplianceNonProgrammed}</td>
-                            <td className="bg-green-cell">{quarterData.highCompliancePercentage.toFixed(2)}%</td>
+                            <td className="border p-1 text-center">85% a 100%</td>
+                            <td className="border p-1 text-center">{quarterData.highComplianceProgrammed}</td>
+                            <td className="border p-1 text-center">{quarterData.highComplianceNonProgrammed}</td>
+                            <td className="border p-1 text-center bg-green-500/80 text-white font-bold">{quarterData.highCompliancePercentage.toFixed(2)}%</td>
                         </tr>
                          <tr>
-                            <td>60% a 84%</td>
-                            <td>{quarterData.mediumComplianceProgrammed}</td>
-                            <td>0</td>
-                            <td className="bg-yellow-cell">{quarterData.mediumCompliancePercentage.toFixed(2)}%</td>
+                            <td className="border p-1 text-center">60% a 84%</td>
+                            <td className="border p-1 text-center">{quarterData.mediumComplianceProgrammed}</td>
+                            <td className="border p-1 text-center">0</td>
+                            <td className="border p-1 text-center bg-yellow-500/80 text-black font-bold">{quarterData.mediumCompliancePercentage.toFixed(2)}%</td>
                         </tr>
                          <tr>
-                            <td>0% a 59%</td>
-                            <td>{quarterData.lowComplianceProgrammed}</td>
-                            <td>0</td>
-                            <td className="bg-red-cell">{quarterData.lowCompliancePercentage.toFixed(2)}%</td>
+                            <td className="border p-1 text-center">0% a 59%</td>
+                            <td className="border p-1 text-center">{quarterData.lowComplianceProgrammed}</td>
+                            <td className="border p-1 text-center">0</td>
+                            <td className="border p-1 text-center bg-red-500/80 text-white font-bold">{quarterData.lowCompliancePercentage.toFixed(2)}%</td>
                         </tr>
                     </tbody>
                     <tfoot>
-                        <tr className="font-bold">
-                            <td>Totales</td>
-                            <td>{quarterData.totalProgrammedGoals}</td>
-                            <td>{quarterData.extraExecutedGoals}</td>
-                            <td>{(quarterData.highCompliancePercentage + quarterData.mediumCompliancePercentage + quarterData.lowCompliancePercentage).toFixed(2)}%</td>
+                        <tr className="font-bold bg-primary/10">
+                            <td className="border p-1 text-center">Totales</td>
+                            <td className="border p-1 text-center">{quarterData.totalProgrammedGoals}</td>
+                            <td className="border p-1 text-center">{quarterData.extraExecutedGoals}</td>
+                            <td className="border p-1 text-center">{(quarterData.highCompliancePercentage + quarterData.mediumCompliancePercentage + quarterData.lowCompliancePercentage).toFixed(2)}%</td>
                         </tr>
                     </tfoot>
                 </table>
