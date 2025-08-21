@@ -5,7 +5,7 @@ config();
 import { db } from '@/lib/firebase';
 import { collection, doc, writeBatch } from 'firebase/firestore';
 import type { User, AreaDetails, BudgetRequest, Comment } from '@/lib/types';
-import { areas as areaDetails } from './seed-projects';
+import { projectMetadata } from './seed-projects';
 import { accountingAccounts } from '@/lib/accounting-data';
 import { users } from '@/lib/user-data';
 
@@ -69,7 +69,7 @@ const createSampleRequests = (): Omit<BudgetRequest, 'id'>[] => {
     const statuses: BudgetRequest['status'][] = ['Pending', 'Approved', 'Rejected', 'En revisión', 'Modificación', 'Archived'];
     const adminUser = users.find(u => u.role === 'admin')!;
 
-    areaDetails.forEach((project, index) => {
+    projectMetadata.forEach((project, index) => {
         const areaDetail = areas.find(a => a.name === project.area);
         if (!areaDetail) return;
         
