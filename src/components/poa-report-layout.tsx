@@ -176,7 +176,7 @@ const MethodologySection = () => (
     </div>
 );
 
-const AreaTypeAnalysis = ({ title, data, projects: allProjects, year, type, isPrinting }: { title: string, data: AreaComplianceData, projects: Project[], year: number, type: 'misional' | 'transversal', isPrinting?: boolean }) => {
+const AreaTypeAnalysis = ({ title, data, projects, year, type, isPrinting }: { title: string, data: AreaComplianceData, projects: Project[], year: number, type: 'misional' | 'transversal', isPrinting?: boolean }) => {
     
     const chartData = [
         { name: '85% a 100%', value: data.highCompliancePercentage },
@@ -186,7 +186,7 @@ const AreaTypeAnalysis = ({ title, data, projects: allProjects, year, type, isPr
 
     const colors = ['#2ca02c', '#ffdd57', '#d62728'];
 
-    const areaProjectsCount = allProjects.filter(p => data.areaNames.includes(p.area)).length;
+    const areaProjectsCount = projects.filter(p => data.areaNames.includes(p.area)).length;
 
     return (
         <div className="mt-4">
@@ -206,6 +206,34 @@ const AreaTypeAnalysis = ({ title, data, projects: allProjects, year, type, isPr
             </ul>
 
             <div className="grid grid-cols-2 gap-4 items-center print:grid-cols-2">
+                 <div className="h-80 w-full mt-4 print:h-60 chart-container-print">
+                    <p className="text-center font-bold text-xs mb-2">Porcentaje de ejecución general por rango de puntuación</p>
+                    {isPrinting ? (
+                         <BarChart data={chartData} layout="vertical" width={400} height={200} margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
+                            <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
+                            <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
+                            <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
+                            <Bar dataKey="value" barSize={20} isAnimationActive={false}>
+                                {chartData.map((entry, index) => (
+                                    <Cell key={`cell-${index}`} fill={colors[index]} />
+                                ))}
+                            </Bar>
+                        </BarChart>
+                    ) : (
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
+                                <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
+                                <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
+                                <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
+                                <Bar dataKey="value" barSize={20} isAnimationActive={false}>
+                                    {chartData.map((entry, index) => (
+                                        <Cell key={`cell-${index}`} fill={colors[index]} />
+                                    ))}
+                                </Bar>
+                            </BarChart>
+                        </ResponsiveContainer>
+                    )}
+                </div>
                  <table className="analysis-table">
                     <caption>Metas programadas y no programadas con su porcentaje de ejecución</caption>
                     <thead>
@@ -248,35 +276,6 @@ const AreaTypeAnalysis = ({ title, data, projects: allProjects, year, type, isPr
                         </tr>
                     </tfoot>
                 </table>
-
-                <div className="h-80 w-full mt-4 print:h-60 chart-container-print">
-                    <p className="text-center font-bold text-xs mb-2">Porcentaje de ejecución general por rango de puntuación</p>
-                    {isPrinting ? (
-                         <BarChart data={chartData} layout="vertical" width={400} height={200} margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
-                            <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
-                            <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
-                            <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
-                            <Bar dataKey="value" barSize={20} isAnimationActive={false}>
-                                {chartData.map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={colors[index]} />
-                                ))}
-                            </Bar>
-                        </BarChart>
-                    ) : (
-                        <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
-                                <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
-                                <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
-                                <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
-                                <Bar dataKey="value" barSize={20} isAnimationActive={false}>
-                                    {chartData.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={colors[index]} />
-                                    ))}
-                                </Bar>
-                            </BarChart>
-                        </ResponsiveContainer>
-                    )}
-                </div>
             </div>
         </div>
     );
@@ -317,6 +316,34 @@ const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterD
                     Para el trimestre evaluado, se programaron un total de {generalData.totalProgrammed} metas y se ejecutaron {generalData.totalExecutedNonProgrammed} metas adicionales no previstas. El análisis combinado del desempeño institucional es el siguiente:
                 </p>
                 <div className="grid grid-cols-2 gap-4 items-center print:grid-cols-2">
+                    <div className="h-80 w-full mt-4 print:h-60 chart-container-print">
+                        <p className="text-center font-bold text-xs mb-2">Porcentaje de ejecución general por rango de puntuación</p>
+                        {isPrinting ? (
+                             <BarChart data={generalChartData} layout="vertical" width={400} height={200} margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
+                                <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
+                                <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
+                                <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
+                                <Bar dataKey="value" barSize={20} isAnimationActive={false}>
+                                    {generalChartData.map((entry, index) => (
+                                        <Cell key={`cell-${index}`} fill={colors[index]} />
+                                    ))}
+                                </Bar>
+                            </BarChart>
+                        ) : (
+                            <ResponsiveContainer width="100%" height="100%">
+                                <BarChart data={generalChartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
+                                    <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
+                                    <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
+                                    <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
+                                    <Bar dataKey="value" barSize={20} isAnimationActive={false}>
+                                        {generalChartData.map((entry, index) => (
+                                            <Cell key={`cell-${index}`} fill={colors[index]} />
+                                        ))}
+                                    </Bar>
+                                </BarChart>
+                            </ResponsiveContainer>
+                        )}
+                    </div>
                      <table className="analysis-table">
                         <caption>Metas programadas y no programadas con su porcentaje de ejecución</caption>
                         <thead>
@@ -359,34 +386,6 @@ const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterD
                             </tr>
                         </tfoot>
                     </table>
-                    <div className="h-80 w-full mt-4 print:h-60 chart-container-print">
-                        <p className="text-center font-bold text-xs mb-2">Porcentaje de ejecución general por rango de puntuación</p>
-                        {isPrinting ? (
-                             <BarChart data={generalChartData} layout="vertical" width={400} height={200} margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
-                                <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
-                                <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
-                                <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
-                                <Bar dataKey="value" barSize={20} isAnimationActive={false}>
-                                    {generalChartData.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={colors[index]} />
-                                    ))}
-                                </Bar>
-                            </BarChart>
-                        ) : (
-                            <ResponsiveContainer width="100%" height="100%">
-                                <BarChart data={generalChartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
-                                    <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
-                                    <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
-                                    <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
-                                    <Bar dataKey="value" barSize={20} isAnimationActive={false}>
-                                        {generalChartData.map((entry, index) => (
-                                            <Cell key={`cell-${index}`} fill={colors[index]} />
-                                        ))}
-                                    </Bar>
-                                </BarChart>
-                            </ResponsiveContainer>
-                        )}
-                    </div>
                 </div>
             </div>
 
