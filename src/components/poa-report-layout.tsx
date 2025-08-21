@@ -9,13 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { Progress } from './ui/progress';
 import { Card, CardHeader, CardTitle, CardContent } from './ui/card';
 import { cn } from '@/lib/utils';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion"
-
+import { Separator } from './ui/separator';
 
 const CommonHeader = ({ quarter, year }: { quarter: string, year: number }) => (
     <header className="mb-4 print:mb-2">
@@ -40,8 +34,8 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: QuarterData }) => {
     const totalTransversalGoals = quarterData.transversal.totalProgrammed;
 
     return (
-        <div className="report-section mb-4">
-            <h3 className="font-bold text-base mb-2 text-center">RESUMEN EJECUTIVO</h3>
+        <Card className="report-section mb-4">
+          <CardContent className="pt-6">
             <p>
                 El presente informe de monitoreo del Plan Operativo Anual (POA) evalúa la ejecución de metas programadas por las áreas misionales y transversales del Ministerio de Cultura (MINC) durante el <strong>Trimestre {quarterData.quarter} de {quarterData.year}</strong>. 
                 En el POA, las áreas establecieron un total de <strong>{quarterData.totalProgrammedGoals}</strong> metas para este periodo ({totalMissionGoals} misionales + {totalTransversalGoals} transversales), ejecutándose además <strong>{quarterData.extraExecutedGoals}</strong> metas adicionales no previstas.
@@ -57,13 +51,14 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: QuarterData }) => {
             ) : (
                 <p className="text-center font-medium mt-4">No hay proyectos con avance positivo para destacar en este trimestre.</p>
             )}
-        </div>
+          </CardContent>
+        </Card>
     );
 };
 
 const InstitutionalFrameworkSection = () => (
-    <div className="report-section mb-4">
-        <h3 className="font-bold text-base mb-2 text-center">MARCO ESTRATÉGICO INSTITUCIONAL</h3>
+    <Card className="report-section mb-4">
+      <CardContent className="pt-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
                 <h4 className="font-bold text-sm mb-1">Misión</h4>
@@ -90,7 +85,8 @@ const InstitutionalFrameworkSection = () => (
                 <li>Innovación</li>
             </ul>
         </div>
-    </div>
+      </CardContent>
+    </Card>
 );
 
 const StrategicAxesSection = () => {
@@ -102,28 +98,29 @@ const StrategicAxesSection = () => {
     ];
 
     return (
-        <div className="report-section mb-4">
-            <h3 className="font-bold text-base mb-2 text-center">EJES ESTRATÉGICOS</h3>
-            <div className="space-y-2">
-                {axes.map((text, index) => (
-                    <div key={index} className="flex items-center">
-                        <div className="strategic-axis-arrow">
-                            <span>{index + 1}</span>
+        <Card className="report-section mb-4">
+            <CardContent className="pt-6">
+                <div className="space-y-2">
+                    {axes.map((text, index) => (
+                        <div key={index} className="flex items-center">
+                            <div className="strategic-axis-arrow">
+                                <span>{index + 1}</span>
+                            </div>
+                            <div className="strategic-axis-text">
+                                <p>{text}</p>
+                            </div>
                         </div>
-                        <div className="strategic-axis-text">
-                            <p>{text}</p>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </div>
+                    ))}
+                </div>
+            </CardContent>
+        </Card>
     );
 };
 
 
 const MethodologySection = () => (
-    <div className="report-section">
-        <h3 className="font-bold text-base mb-2 text-center">ASPECTOS METODOLÓGICOS</h3>
+    <Card className="report-section">
+      <CardContent className="pt-6">
          <p>
             Para evaluar el segundo trimestre del POA, la Dirección de Planificación y Desarrollo solicitó a
             todas las áreas responsables de los resultados institucionales que presentaran sus reportes de
@@ -173,7 +170,8 @@ const MethodologySection = () => (
                 </tr>
             </tbody>
         </table>
-    </div>
+      </CardContent>
+    </Card>
 );
 
 const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: { title: string, data: AreaComplianceData, allProjects: Project[], year: number, type: 'misional' | 'transversal', isPrinting?: boolean }) => {
@@ -189,8 +187,11 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
     const areaProjectsCount = allProjects.filter(p => data.areaNames.includes(p.area)).length;
 
     return (
-        <div className="mt-4">
-            <h4 className="font-bold text-base mb-2">{title}</h4>
+        <Card className="mt-4">
+          <CardHeader>
+            <CardTitle>{title}</CardTitle>
+          </CardHeader>
+          <CardContent>
             <p>
                 Durante el año {year}, las áreas {type === 'misional' ? 'misionales' : 'transversales'} del Ministerio de Cultura incluyeron un total de
                 {' '}{areaProjectsCount} productos en el Plan Operativo Anual (POA). En este contexto, se
@@ -199,7 +200,7 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
             </p>
             <h5 className="font-bold text-sm my-2">NIVEL DE CUMPLIMIENTO</h5>
             <p>El análisis del grado de avance de estas metas revela lo siguiente:</p>
-            <ul>
+            <ul className="list-disc pl-5">
                 <li><strong>Alto cumplimiento (85% - 100%):</strong> Un {data.highCompliancePercentage.toFixed(2)}% de las metas, tanto planificadas como no planificadas, alcanzaron un nivel de ejecución alto. Esto refleja un desempeño destacado en la implementación de las acciones previstas.</li>
                 <li><strong>Cumplimiento medio (60% - 84%):</strong> {data.mediumCompliancePercentage.toFixed(2)}% de las metas se encuentran en este rango, lo que indica que no hubo metas con un avance intermedio.</li>
                 <li><strong>Bajo cumplimiento (0% - 59%):</strong> El {data.lowCompliancePercentage.toFixed(2)}% restante de las metas muestra un nivel bajo de avance, lo cual representa un área de oportunidad significativa para mejorar la eficiencia y efectividad en la ejecución de las actividades.</li>
@@ -213,7 +214,7 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
                             <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
                             <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
                             <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
-                            <Bar dataKey="value" barSize={20} isAnimationActive={false}>
+                            <Bar dataKey="value" barSize={20} isAnimationActive={!isPrinting}>
                                 {chartData.map((entry, index) => (
                                     <Cell key={`cell-${index}`} fill={colors[index]} />
                                 ))}
@@ -264,7 +265,8 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
                     </tfoot>
                 </table>
             </div>
-        </div>
+          </CardContent>
+        </Card>
     );
 };
 
@@ -295,72 +297,75 @@ const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterD
     
     return (
         <div className="report-section">
-
-            <div className="mt-4">
-                <h4 className="font-bold text-base mb-2">Análisis General</h4>
-                <p>
-                    Para el trimestre evaluado, se programaron un total de {generalData.totalProgrammed} metas y se ejecutaron {generalData.totalExecutedNonProgrammed} metas adicionales no previstas. El análisis combinado del desempeño institucional es el siguiente:
-                </p>
-                 <div className="flex flex-col gap-4 items-center">
-                    <div className="h-80 w-full mt-4 chart-container-print">
-                        <p className="text-center font-bold text-xs mb-2">Porcentaje de ejecución general por rango de puntuación</p>
-                        <ResponsiveContainer width="100%" height={isPrinting ? 240 : '100%'}>
-                            <BarChart data={generalChartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
-                                <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
-                                <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
-                                <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
-                                <Bar dataKey="value" barSize={20} isAnimationActive={false}>
-                                    {generalChartData.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={colors[index]} />
-                                    ))}
-                                </Bar>
-                            </BarChart>
-                        </ResponsiveContainer>
+            <Card className="mt-4">
+                <CardHeader>
+                    <CardTitle>Análisis General</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <p>
+                        Para el trimestre evaluado, se programaron un total de {generalData.totalProgrammed} metas y se ejecutaron {generalData.totalExecutedNonProgrammed} metas adicionales no previstas. El análisis combinado del desempeño institucional es el siguiente:
+                    </p>
+                    <div className="flex flex-col gap-4 items-center">
+                        <div className="h-80 w-full mt-4 chart-container-print">
+                            <p className="text-center font-bold text-xs mb-2">Porcentaje de ejecución general por rango de puntuación</p>
+                            <ResponsiveContainer width="100%" height={isPrinting ? 240 : '100%'}>
+                                <BarChart data={generalChartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={!isPrinting}>
+                                    <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
+                                    <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
+                                    <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
+                                    <Bar dataKey="value" barSize={20} isAnimationActive={!isPrinting}>
+                                        {generalChartData.map((entry, index) => (
+                                            <Cell key={`cell-${index}`} fill={colors[index]} />
+                                        ))}
+                                    </Bar>
+                                </BarChart>
+                            </ResponsiveContainer>
+                        </div>
+                        <table className="analysis-table">
+                            <caption>Metas programadas y no programadas con su porcentaje de ejecución</caption>
+                            <thead>
+                                <tr>
+                                    <th rowSpan={2}>Rango de puntuación</th>
+                                    <th colSpan={2}>Metas</th>
+                                    <th rowSpan={2}>% Ejecución</th>
+                                </tr>
+                                <tr>
+                                    <th>Programadas</th>
+                                    <th>No programadas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>85% a 100%</td>
+                                    <td>{generalData.highComplianceProgrammed}</td>
+                                    <td>{generalData.highComplianceNonProgrammed}</td>
+                                    <td className="bg-green-cell">{generalData.high.toFixed(2)}%</td>
+                                </tr>
+                                <tr>
+                                    <td>60% a 84%</td>
+                                    <td>{generalData.mediumComplianceProgrammed}</td>
+                                    <td>0</td>
+                                    <td className="bg-yellow-cell">{generalData.medium.toFixed(2)}%</td>
+                                </tr>
+                                <tr>
+                                    <td>0% a 59%</td>
+                                    <td>{generalData.lowComplianceProgrammed}</td>
+                                    <td>0</td>
+                                    <td className="bg-red-cell">{generalData.low.toFixed(2)}%</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr className="font-bold">
+                                    <td>Totales</td>
+                                    <td>{generalData.totalProgrammed}</td>
+                                    <td>{generalData.totalExecutedNonProgrammed}</td>
+                                    <td>{(generalData.high + generalData.medium + generalData.low).toFixed(2)}%</td>
+                                </tr>
+                            </tfoot>
+                        </table>
                     </div>
-                     <table className="analysis-table">
-                        <caption>Metas programadas y no programadas con su porcentaje de ejecución</caption>
-                        <thead>
-                            <tr>
-                                <th rowSpan={2}>Rango de puntuación</th>
-                                <th colSpan={2}>Metas</th>
-                                <th rowSpan={2}>% Ejecución</th>
-                            </tr>
-                            <tr>
-                                <th>Programadas</th>
-                                <th>No programadas</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>85% a 100%</td>
-                                <td>{generalData.highComplianceProgrammed}</td>
-                                <td>{generalData.highComplianceNonProgrammed}</td>
-                                <td className="bg-green-cell">{generalData.high.toFixed(2)}%</td>
-                            </tr>
-                            <tr>
-                                <td>60% a 84%</td>
-                                <td>{generalData.mediumComplianceProgrammed}</td>
-                                <td>0</td>
-                                <td className="bg-yellow-cell">{generalData.medium.toFixed(2)}%</td>
-                            </tr>
-                            <tr>
-                                <td>0% a 59%</td>
-                                <td>{generalData.lowComplianceProgrammed}</td>
-                                <td>0</td>
-                                <td className="bg-red-cell">{generalData.low.toFixed(2)}%</td>
-                            </tr>
-                        </tbody>
-                        <tfoot>
-                            <tr className="font-bold">
-                                <td>Totales</td>
-                                <td>{generalData.totalProgrammed}</td>
-                                <td>{generalData.totalExecutedNonProgrammed}</td>
-                                <td>{(generalData.high + generalData.medium + generalData.low).toFixed(2)}%</td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-            </div>
+                </CardContent>
+            </Card>
 
             <AreaTypeAnalysis title="ÁREAS MISIONALES" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
             <div className="page-break"></div>
@@ -369,49 +374,56 @@ const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterD
     );
 };
 
-interface PoaReportLayoutProps {
-  quarterData: QuarterData;
-  areas: AreaDetails[];
-  projects: Project[];
-  isPrinting?: boolean;
-  children: (area: AreaDetails, quarter: '1' | '2' | '3' | '4', isPrinting: boolean) => React.ReactNode;
-}
+const getStatusColor = (status: string) => {
+    switch (status) {
+        case 'Completado': return 'bg-green-100';
+        case 'En Ejecución': return 'bg-blue-100';
+        case 'Planificado': return 'bg-gray-100';
+        case 'Retrasado': return 'bg-orange-100';
+        case 'Sin Avance': return 'bg-red-100';
+        default: return '';
+    }
+};
 
-export function PoaReportLayout({ quarterData, areas, projects, children: renderContentByArea, isPrinting = false }: PoaReportLayoutProps) {
+const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, isPrinting }: { area: AreaDetails, quarter: '1'|'2'|'3'|'4', projects: Project[], monitoringData: Record<string, PoaMonitoringData['quarters']>, isPrinting?: boolean }) => {
+    const areaProjects = projects.filter(p => p.area === area.name);
     
-    const AreaActivityMatrix = ({ area }: { area: AreaDetails }) => {
-        const areaProjects = projects.filter(p => p.area === area.name);
-        
-        const subProductsForArea = areaProjects.flatMap(project => 
-            (project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => {
-                const data = quarterData.monitoringData[`${project.id}-${sp.id}`]?.[quarterData.quarter];
-                return { sp, project, data };
-            })
-        );
-        
-        const programmedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed >= 1).length;
-        const executedGoalsCount = subProductsForArea.filter(item => item.data && item.data.executed >= 1).length;
+    const subProductsForArea = areaProjects.flatMap(project => 
+        (project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => {
+            const data = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
+            return { sp, project, data };
+        })
+    );
+    
+    const programmedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed >= 1).length;
+    const executedGoalsCount = subProductsForArea.filter(item => item.data && item.data.executed >= 1).length;
 
-        const completionPercentage = programmedGoalsCount > 0 ? (executedGoalsCount / programmedGoalsCount) * 100 : (executedGoalsCount > 0 ? 100 : 0);
-        
-        const hasActivity = subProductsForArea.some(item => item.data && (item.data.programmed > 0 || item.data.executed > 0));
+    const completionPercentage = programmedGoalsCount > 0 ? (executedGoalsCount / programmedGoalsCount) * 100 : (executedGoalsCount > 0 ? 100 : 0);
+    
+    const hasActivity = subProductsForArea.some(item => {
+        if (!isPrinting) return true; // Show all for screen view
+        return item.data && (item.data.programmed > 0 || item.data.executed > 0);
+    });
 
-        if (isPrinting && !hasActivity) {
-            return null;
-        }
+    if (!hasActivity) {
+        return null;
+    }
+    
+    const getArticle = (areaName: string) => {
+        if (areaName.startsWith("Dirección") || areaName.startsWith("Comisión") || areaName.startsWith("Oficina") || areaName.startsWith("Gobernación")) return "La";
+        if (areaName.startsWith("Viceministerio")) return "El";
+        return "El/La";
+    };
 
-        const getArticle = (areaName: string) => {
-            if (areaName.startsWith("Viceministerio")) return "El";
-            if (areaName.startsWith("Comisión") || areaName.startsWith("Dirección") || areaName.startsWith("Oficina") || areaName.startsWith("Gobernación")) return "La";
-            return "El/La";
-        };
-
-        return (
-            <div className="mb-4">
-                <h4 className="font-bold text-sm mb-2 uppercase">{area.name}</h4>
-                <p className="text-sm mb-2">
+    return (
+        <Card className="mb-4">
+            <CardHeader>
+                <CardTitle className="font-bold text-base mb-2 uppercase">{area.name}</CardTitle>
+                 <p className="text-sm text-muted-foreground">
                     {getArticle(area.name)} {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage.toFixed(0)}%.
                 </p>
+            </CardHeader>
+            <CardContent>
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -426,61 +438,124 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {renderContentByArea(area, quarterData.quarter, isPrinting)}
+                        {areaProjects.map(project => (
+                            <React.Fragment key={project.id}>
+                                {(project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => {
+                                    const quarterData = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
+                                    if (!quarterData) return null;
+
+                                    const isInactiveForPrint = isPrinting && quarterData.programmed === 0 && quarterData.executed === 0;
+                                    if (isInactiveForPrint) return null;
+
+                                    let executionPercentage = 0;
+                                    if (quarterData.programmed > 0) {
+                                        executionPercentage = Math.round((quarterData.executed / quarterData.programmed) * 100);
+                                    } else if (quarterData.executed > 0) {
+                                        executionPercentage = 100;
+                                    }
+
+                                    return (
+                                        <TableRow key={`${project.id}-${sp.id}`}>
+                                            <TableCell className="font-medium">{project.name}</TableCell>
+                                            <TableCell>{sp.name || 'N/A'}</TableCell>
+                                            <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
+                                            <TableCell className="text-center">{sp.annualGoal || 'N/A'}</TableCell>
+                                            <TableCell className="text-center">{isInactiveForPrint ? 'N/A' : quarterData.programmed}</TableCell>
+                                            <TableCell className="text-center">{isInactiveForPrint ? 'N/A' : quarterData.executed}</TableCell>
+                                            <TableCell className="text-center">
+                                                {isInactiveForPrint ? 'N/A' : (
+                                                    <div className="flex items-center justify-center gap-2">
+                                                        <span>{executionPercentage}%</span>
+                                                        <Progress value={executionPercentage} className="w-20" />
+                                                    </div>
+                                                )}
+                                            </TableCell>
+                                            <TableCell className={cn("text-center", getStatusColor(quarterData.status))}>{quarterData.status}</TableCell>
+                                        </TableRow>
+                                    );
+                                })}
+                            </React.Fragment>
+                        ))}
                     </TableBody>
                 </Table>
-            </div>
-        )
-    };
+            </CardContent>
+        </Card>
+    );
+};
 
+interface PoaReportLayoutProps {
+  quarterData: QuarterData;
+  areas: AreaDetails[];
+  projects: Project[];
+  isPrinting?: boolean;
+  isScreenView?: boolean;
+}
+
+export function PoaReportLayout({ quarterData, areas, projects, isPrinting = false, isScreenView = false }: PoaReportLayoutProps) {
     const misionalAreas = areas.filter(a => quarterData.mission.areaNames.includes(a.name));
     const transversalAreas = areas.filter(a => quarterData.transversal.areaNames.includes(a.name));
 
+  const content = (
+    <>
+      <div className="text-center">
+        <h3 className="font-bold text-lg mb-1">Resumen Ejecutivo</h3>
+      </div>
+      <ExecutiveSummary quarterData={quarterData} />
+      <Separator className="my-6" />
+
+      <div className="text-center">
+        <h3 className="font-bold text-lg mb-1">Marco Estratégico Institucional</h3>
+      </div>
+      <InstitutionalFrameworkSection />
+      <StrategicAxesSection />
+      <Separator className="my-6" />
+
+      <div className="text-center">
+        <h3 className="font-bold text-lg mb-1">Aspectos Metodológicos</h3>
+      </div>
+      <MethodologySection />
+      <Separator className="my-6" />
+
+      <div className="text-center">
+        <h3 className="font-bold text-lg mb-1">Análisis General del Cumplimiento del POA</h3>
+      </div>
+      <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
+      <Separator className="my-6" />
+
+      <div className="text-center">
+        <h3 className="font-bold text-lg mb-1">Matrices de Levantamiento de Actividades Trimestrales</h3>
+      </div>
+
+      <div className="mt-4">
+        <h4 className="font-semibold text-base mb-2">Áreas Misionales</h4>
+        {misionalAreas.map(area => (
+          <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} isPrinting={isPrinting} />
+        ))}
+      </div>
+      
+      <div className="mt-4">
+        <h4 className="font-semibold text-base mb-2">Áreas Transversales</h4>
+        {transversalAreas.map(area => (
+          <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} isPrinting={isPrinting} />
+        ))}
+      </div>
+    </>
+  );
+
+  if (isPrinting) {
+      return (
+          <div className="print-container">
+              <CommonHeader quarter={quarterData.quarter} year={quarterData.year} />
+              <main>
+                  {content}
+              </main>
+          </div>
+      )
+  }
+
   return (
-    <div className="print-container">
-        <CommonHeader quarter={quarterData.quarter} year={quarterData.year} />
-        <main>
-            <ExecutiveSummary quarterData={quarterData} />
-            <InstitutionalFrameworkSection />
-            <StrategicAxesSection />
-            <div className="page-break"></div>
-            <MethodologySection />
-            <div className="page-break"></div>
-            <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
-            <div className="page-break"></div>
-             <Accordion type="single" collapsible className="w-full">
-                <AccordionItem value="matrices">
-                    <AccordionTrigger className="font-bold text-base text-center justify-center">
-                        MATRICES DE LEVANTAMIENTO DE ACTIVIDADES TRIMESTRALES
-                    </AccordionTrigger>
-                    <AccordionContent>
-                        <Accordion type="single" collapsible className="w-full">
-                            <AccordionItem value="misionales">
-                                <AccordionTrigger>Áreas Misionales</AccordionTrigger>
-                                <AccordionContent>
-                                    {misionalAreas.map(area => <AreaActivityMatrix key={area.id} area={area} />)}
-                                </AccordionContent>
-                            </AccordionItem>
-                             <AccordionItem value="transversales">
-                                <AccordionTrigger>Áreas Transversales</AccordionTrigger>
-                                <AccordionContent>
-                                    {transversalAreas.map(area => <AreaActivityMatrix key={area.id} area={area} />)}
-                                </AccordionContent>
-                            </AccordionItem>
-                        </Accordion>
-                    </AccordionContent>
-                </AccordionItem>
-            </Accordion>
-        </main>
+    <div className="space-y-6">
+        {content}
     </div>
   );
 }
-
-// Assign sub-components for individual use
-PoaReportLayout.ExecutiveSummary = ExecutiveSummary;
-PoaReportLayout.InstitutionalFrameworkSection = InstitutionalFrameworkSection;
-PoaReportLayout.StrategicAxesSection = StrategicAxesSection;
-PoaReportLayout.MethodologySection = MethodologySection;
-PoaReportLayout.PoaComplianceAnalysis = PoaComplianceAnalysis;
-
-    

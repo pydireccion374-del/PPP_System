@@ -2,56 +2,17 @@
 'use client';
 
 import React, { useEffect, useState, useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, Printer, CheckCircle, Play, AlertTriangle, PauseCircle, ChevronRight, BarChart, PieChart as PieChartIcon } from 'lucide-react';
+import { ArrowLeft, Printer } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getPoaMonitoringData, getProjects, getAreas } from '@/lib/data';
 import type { Project, SubProduct, PoaMonitoringData, QuarterData, AreaDetails } from '@/lib/types';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { q1Data, q2Data } from '@/lib/poa-data';
 import { PoaReportLayout } from '@/components/poa-report-layout';
-import { cn } from '@/lib/utils';
-import { Separator } from '@/components/ui/separator';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion"
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, Bar, XAxis, YAxis } from 'recharts';
 
 type Quarter = '1' | '2' | '3' | '4';
-
-const ComplianceChart = ({ data }: { data: { name: string; value: number }[] }) => {
-    const COLORS = ['#2ca02c', '#ffdd57', '#d62728'];
-    return (
-        <ResponsiveContainer width="100%" height={200}>
-            <PieChart>
-                <Pie
-                    data={data}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    outerRadius={80}
-                    fill="#8884d8"
-                    dataKey="value"
-                    nameKey="name"
-                    isAnimationActive={false}
-                >
-                    {data.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                </Pie>
-                <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
-                <Legend />
-            </PieChart>
-        </ResponsiveContainer>
-    );
-};
 
 export default function PoaReportPage() {
   const [activeTab, setActiveTab] = useState<Quarter>('1');
@@ -340,150 +301,26 @@ export default function PoaReportPage() {
     }, 250);
   };
   
-  const getStatusColor = (status: string) => {
-    switch (status) {
-        case 'Completado': return 'bg-green-100';
-        case 'En Ejecución': return 'bg-blue-100';
-        case 'Planificado': return 'bg-gray-100';
-        case 'Retrasado': return 'bg-orange-100';
-        case 'Sin Avance': return 'bg-red-100';
-        default: return '';
-    }
-  };
-
-  const renderContentByArea = (area: AreaDetails, quarter: Quarter, isPrinting: boolean) => {
-    const areaProjects = projects.filter(p => p.area === area.name);
-    const itemsToRender = areaProjects.flatMap(project => 
-        (project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => {
-            const data = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
-            return { sp, project, data };
-        })
-    );
-    
-    if (isPrinting) {
-      if(areaProjects.length === 0) return null;
-      if(itemsToRender.every(item => !item.data || (item.data.programmed === 0 && item.data.executed === 0))) return null;
-    }
-    
-    return (
-        <React.Fragment key={area.id}>
-             {itemsToRender.map(({sp, project, data}, index) => {
-                if (!sp) return null;
-                const quarterData = data || { programmed: 0, executed: 0, status: 'Sin Avance' };
-
-                let executionPercentage = 0;
-                if (quarterData.programmed > 0) {
-                    executionPercentage = Math.round((quarterData.executed / quarterData.programmed) * 100);
-                } else if (quarterData.executed > 0) {
-                    executionPercentage = 100;
-                }
-                
-                const isFirstSubProductForProject = itemsToRender.findIndex(item => item.project.id === project.id) === index;
-                const isInactiveForPrint = isPrinting && quarterData.programmed === 0 && quarterData.executed === 0;
-
-                if(isInactiveForPrint) return null;
-
-                return (
-                     <TableRow key={`${project.id}-${sp.id}`}>
-                        <TableCell className="font-medium">{isFirstSubProductForProject ? project.name : ''}</TableCell>
-                        <TableCell>{sp.name || 'N/A'}</TableCell>
-                        <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
-                        <TableCell className="text-center">{sp.annualGoal || 'N/A'}</TableCell>
-                        <TableCell className="text-center">{quarterData.programmed}</TableCell>
-                        <TableCell className="text-center">{quarterData.executed}</TableCell>
-                        <TableCell className="text-center">
-                            <div className="flex items-center justify-center gap-2">
-                                <span>{executionPercentage}%</span>
-                                <Progress value={executionPercentage} className="w-20" />
-                            </div>
-                        </TableCell>
-                        <TableCell className={cn("text-center", getStatusColor(quarterData.status))}>{quarterData.status}</TableCell>
-                    </TableRow>
-                )
-             })}
-        </React.Fragment>
-    )
-  }
-
-  const PageContent = ({ quarter, projects, isPrinting = false }: { quarter: Quarter, projects: Project[], isPrinting?: boolean }) => {
-    if (isLoading || !quarterData) return (
+  if (isLoading || !quarterData) return (
       <div className="space-y-6">
-        <Skeleton className="h-40 w-full" />
-        <Skeleton className="h-64 w-full" />
-        <Skeleton className="h-96 w-full" />
+        <div className="flex items-center justify-between no-print">
+            <div>
+                <Skeleton className="h-8 w-64" />
+                <Skeleton className="h-4 w-80 mt-2" />
+            </div>
+            <div className="flex items-center gap-2">
+                <Skeleton className="h-9 w-32" />
+                <Skeleton className="h-9 w-32" />
+            </div>
+        </div>
+        <Skeleton className="h-10 w-full" />
+        <div className="space-y-6">
+          <Skeleton className="h-40 w-full" />
+          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-96 w-full" />
+        </div>
       </div>
-    );
-      
-    const missionChartData = [
-        { name: 'Alto', value: quarterData.mission.highCompliancePercentage },
-        { name: 'Medio', value: quarterData.mission.mediumCompliancePercentage },
-        { name: 'Bajo', value: quarterData.mission.lowCompliancePercentage },
-    ].filter(d => d.value > 0);
-
-    const transversalChartData = [
-        { name: 'Alto', value: quarterData.transversal.highCompliancePercentage },
-        { name: 'Medio', value: quarterData.transversal.mediumCompliancePercentage },
-        { name: 'Bajo', value: quarterData.transversal.lowCompliancePercentage },
-    ].filter(d => d.value > 0);
-
-    return (
-       <div className="space-y-6">
-          <Accordion type="single" collapsible className="w-full" defaultValue='summary'>
-              <AccordionItem value="summary">
-                  <AccordionTrigger className="text-xl font-bold text-center justify-center">
-                       Resumen Ejecutivo
-                  </AccordionTrigger>
-                  <AccordionContent>
-                     <PoaReportLayout.ExecutiveSummary quarterData={quarterData} />
-                  </AccordionContent>
-              </AccordionItem>
-              <AccordionItem value="framework">
-                  <AccordionTrigger className="text-xl font-bold text-center justify-center">
-                       Marco Estratégico Institucional
-                  </AccordionTrigger>
-                  <AccordionContent>
-                     <PoaReportLayout.InstitutionalFrameworkSection />
-                     <PoaReportLayout.StrategicAxesSection />
-                  </AccordionContent>
-              </AccordionItem>
-              <AccordionItem value="methodology">
-                  <AccordionTrigger className="text-xl font-bold text-center justify-center">
-                       Aspectos Metodológicos
-                  </AccordionTrigger>
-                  <AccordionContent>
-                     <PoaReportLayout.MethodologySection />
-                  </AccordionContent>
-              </AccordionItem>
-              <AccordionItem value="analysis" >
-                <AccordionTrigger className="text-xl font-bold text-center justify-center">
-                  Análisis General del Cumplimiento del POA
-                </AccordionTrigger>
-                <AccordionContent>
-                  <PoaReportLayout.PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
-                </AccordionContent>
-              </AccordionItem>
-              <AccordionItem value="matrices">
-                  <AccordionTrigger className="text-xl font-bold text-center justify-center">
-                      Matrices de Levantamiento de Actividades Trimestrales
-                  </AccordionTrigger>
-                  <AccordionContent>
-                     <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects}>
-                          {(area, qtr, isPrinting) => renderContentByArea(area, qtr, isPrinting)}
-                      </PoaReportLayout>
-                  </AccordionContent>
-              </AccordionItem>
-          </Accordion>
-          
-          <div id="print-content-wrapper" className="hidden">
-             {quarterData && (
-                <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects} isPrinting>
-                  {(area, qtr, isPrinting) => renderContentByArea(area, qtr, isPrinting)}
-                </PoaReportLayout>
-             )}
-          </div>
-      </div>
-    );
-  };
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -516,14 +353,13 @@ export default function PoaReportPage() {
                 <TabsTrigger value="4">Trimestre 4</TabsTrigger>
             </TabsList>
             <div className="mt-6">
-              <TabsContent value="1"><PageContent quarter="1" projects={projects} /></TabsContent>
-              <TabsContent value="2"><PageContent quarter="2" projects={projects} /></TabsContent>
-              <TabsContent value="3"><PageContent quarter="3" projects={projects} /></TabsContent>
-              <TabsContent value="4"><PageContent quarter="4" projects={projects} /></TabsContent>
+                 <PoaReportLayout isScreenView quarterData={quarterData} areas={areas} projects={projects} />
             </div>
         </Tabs>
+        
+        <div id="print-content-wrapper" className="hidden">
+            <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects} isPrinting />
+        </div>
     </div>
   );
 }
-
-    
