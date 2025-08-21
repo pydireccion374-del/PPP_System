@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { MinistryLogo } from '@/components/ministry-logo';
-import { Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, PieChart, Pie, Legend } from 'recharts';
 import type { QuarterData, AreaComplianceData, Project, AreaDetails } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Progress } from './ui/progress';
@@ -290,9 +290,9 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
             <div className="page-break"></div>
             <MethodologySection />
             <div className="page-break"></div>
-            <PoaComplianceAnalysis quarterData={quarterData} projects={projects}/>
+            <PoaComplianceAnalysis quarterData={quarterData} projects={projects} />
             <div className="page-break"></div>
-             <div className="report-section">
+            <div className="report-section">
                 <h3 className="font-bold text-base text-center">
                     MATRICES DE LEVANTAMIENTO DE ACTIVIDADES TRIMESTRALES
                 </h3>
@@ -314,4 +314,5 @@ PoaReportLayout.ExecutiveSummary = ExecutiveSummary;
 PoaReportLayout.MethodologySection = MethodologySection;
 PoaReportLayout.PoaComplianceAnalysis = PoaComplianceAnalysis;
 
+    
     
