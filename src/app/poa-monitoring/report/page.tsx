@@ -367,41 +367,41 @@ export default function PoaReportPage() {
                 lo ejecutado, utilizando para el cálculo el monto trimestral programado y aplicando el método que
                 se detalla a continuación:
             </p>
-             <div className="flex items-center justify-center my-4">
-                <span className="italic text-sm">%Ejecución =</span>
-                <div className="inline-flex flex-col text-center mx-2 text-sm">
-                    <span className="border-b border-foreground px-2">total de metas cumplidas</span>
-                    <span className="px-2">total de metas programadas</span>
+             <div className="formula-container">
+                <span className="formula text-sm">%Ejecución =</span>
+                <div className="formula-fraction mx-2 text-sm">
+                    <span className="formula-numerator">total de metas cumplidas</span>
+                    <span className="formula-denominator">total de metas programadas</span>
                 </div>
-                <span className="italic text-sm">&nbsp;x 100</span>
+                <span className="formula text-sm">&nbsp;x 100</span>
             </div>
             <p>
                 Un valor de cero (0) en 'Metas Programadas' indica que no hubo planificación para ese producto en el trimestre correspondiente.
             </p>
-             <table className="w-3/5 mx-auto border-collapse border border-gray-400 my-4">
+             <table className="semaforo-table my-4">
                 <caption className="font-bold mb-2">Tabla 1: Rango de semaforización</caption>
                 <thead>
                     <tr>
-                        <th className="border p-1 bg-primary text-primary-foreground font-semibold">Rango de puntuación</th>
-                        <th className="border p-1 bg-primary text-primary-foreground font-semibold">Nivel de cumplimiento</th>
-                        <th className="border p-1 bg-primary text-primary-foreground font-semibold">Leyenda</th>
+                        <th>Rango de puntuación</th>
+                        <th>Nivel de cumplimiento</th>
+                        <th>Leyenda</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td className="border p-1 text-center">85% a 100%</td>
-                        <td className="border p-1 text-center">Alto</td>
-                        <td className="border p-1 text-center"><div className="w-8 h-4 inline-block" style={{backgroundColor: '#2ca02c'}}></div></td>
+                        <td>85% a 100%</td>
+                        <td>Alto</td>
+                        <td><div className="semaforo-legend" style={{backgroundColor: '#2ca02c'}}></div></td>
                     </tr>
                      <tr>
-                        <td className="border p-1 text-center">60% a 84%</td>
-                        <td className="border p-1 text-center">Medio</td>
-                        <td className="border p-1 text-center"><div className="w-8 h-4 inline-block" style={{backgroundColor: '#ffdd57'}}></div></td>
+                        <td>60% a 84%</td>
+                        <td>Medio</td>
+                        <td><div className="semaforo-legend" style={{backgroundColor: '#ffdd57'}}></div></td>
                     </tr>
                      <tr>
-                        <td className="border p-1 text-center">0% a 59%</td>
-                        <td className="border p-1 text-center">Bajo</td>
-                        <td className="border p-1 text-center"><div className="w-8 h-4 inline-block" style={{backgroundColor: '#d62728'}}></div></td>
+                        <td>0% a 59%</td>
+                        <td>Bajo</td>
+                        <td><div className="semaforo-legend" style={{backgroundColor: '#d62728'}}></div></td>
                     </tr>
                 </tbody>
             </table>
