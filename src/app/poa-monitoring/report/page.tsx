@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { q1Data, q2Data } from '@/lib/poa-data';
 import { PoaReportLayout } from '@/components/poa-report-layout';
 import { cn } from '@/lib/utils';
+import { Separator } from '@/components/ui/separator';
 
 type Quarter = '1' | '2' | '3' | '4';
 
@@ -339,35 +340,31 @@ export default function PoaReportPage() {
   }
 
   const PageContent = ({ quarter }: { quarter: Quarter }) => {
-    if (!quarterData) return (
-      <Card>
-        <CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader>
-        <CardContent><Skeleton className="h-96 w-full" /></CardContent>
-      </Card>
+    if (isLoading || !quarterData) return (
+      <div className="space-y-6">
+        <Skeleton className="h-40 w-full" />
+        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-96 w-full" />
+      </div>
     );
 
     return (
-      <>
-        <Card>
-          <CardHeader><CardTitle>Resumen Ejecutivo - Trimestre {quarter}</CardTitle></CardHeader>
-          <CardContent><PoaReportLayout.ExecutiveSummary quarterData={quarterData} /></CardContent>
-        </Card>
-        <Card className="mt-4">
-          <CardHeader><CardTitle>Aspectos Metodológicos</CardTitle></CardHeader>
-          <CardContent>
-              <div style={{ columns: 1 }}>
-                <PoaReportLayout.MethodologySection />
-              </div>
-          </CardContent>
-        </Card>
-        <Card className="mt-4">
-          <CardHeader><CardTitle>Análisis de Cumplimiento - Trimestre {quarter}</CardTitle></CardHeader>
-          <CardContent>
-            <div style={{ columns: 1 }}>
-                <PoaReportLayout.PoaComplianceAnalysis quarterData={quarterData} />
-            </div>
-          </CardContent>
-        </Card>
+      <div className="space-y-6">
+        <div className="p-6 bg-background rounded-lg border">
+          <h2 className="text-xl font-bold mb-4 text-center">Resumen Ejecutivo - Trimestre {quarter}</h2>
+          <PoaReportLayout.ExecutiveSummary quarterData={quarterData} />
+        </div>
+
+        <div className="p-6 bg-background rounded-lg border">
+            <h2 className="text-xl font-bold mb-4 text-center">Aspectos Metodológicos</h2>
+            <PoaReportLayout.MethodologySection />
+        </div>
+
+        <div className="p-6 bg-background rounded-lg border">
+            <h2 className="text-xl font-bold mb-4 text-center">Análisis de Cumplimiento - Trimestre {quarter}</h2>
+            <PoaReportLayout.PoaComplianceAnalysis quarterData={quarterData} />
+        </div>
+        
         <div id="print-content-wrapper" className="hidden">
            {quarterData && (
               <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects}>
@@ -375,7 +372,7 @@ export default function PoaReportPage() {
               </PoaReportLayout>
            )}
         </div>
-      </>
+      </div>
     );
   };
 
@@ -409,10 +406,12 @@ export default function PoaReportPage() {
                 <TabsTrigger value="3">Trimestre 3</TabsTrigger>
                 <TabsTrigger value="4">Trimestre 4</TabsTrigger>
             </TabsList>
-            <TabsContent value="1"><PageContent quarter="1" /></TabsContent>
-            <TabsContent value="2"><PageContent quarter="2" /></TabsContent>
-            <TabsContent value="3"><PageContent quarter="3" /></TabsContent>
-            <TabsContent value="4"><PageContent quarter="4" /></TabsContent>
+            <div className="mt-6">
+              <TabsContent value="1"><PageContent quarter="1" /></TabsContent>
+              <TabsContent value="2"><PageContent quarter="2" /></TabsContent>
+              <TabsContent value="3"><PageContent quarter="3" /></TabsContent>
+              <TabsContent value="4"><PageContent quarter="4" /></TabsContent>
+            </div>
         </Tabs>
     </div>
   );
