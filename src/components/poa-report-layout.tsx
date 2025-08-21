@@ -34,7 +34,7 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: QuarterData }) => {
     const totalTransversalGoals = quarterData.transversal.totalProgrammed;
 
     return (
-        <Card className="report-section mb-4">
+        <Card className="report-section">
           <CardContent className="pt-6">
             <p>
                 El presente informe de monitoreo del Plan Operativo Anual (POA) evalúa la ejecución de metas programadas por las áreas misionales y transversales del Ministerio de Cultura (MINC) durante el <strong>Trimestre {quarterData.quarter} de {quarterData.year}</strong>. 
@@ -45,7 +45,7 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: QuarterData }) => {
                 A continuación, se destacan aquellos que han presentado un avance positivo:
             </p>
             {quarterData.positiveProgressProjects.length > 0 ? (
-                 <ul className="project-list">
+                 <ul className="project-list list-disc pl-5 mt-2">
                     {quarterData.positiveProgressProjects.map(name => <li key={name}>{name}</li>)}
                 </ul>
             ) : (
@@ -57,7 +57,7 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: QuarterData }) => {
 };
 
 const InstitutionalFrameworkSection = () => (
-    <Card className="report-section mb-4">
+    <Card className="report-section">
       <CardHeader>
         <CardTitle className="text-center">Marco Estratégico Institucional</CardTitle>
       </CardHeader>
@@ -101,11 +101,11 @@ const StrategicAxesSection = () => {
     ];
 
     return (
-        <Card className="report-section mb-4">
+        <Card className="report-section">
             <CardHeader>
                 <CardTitle className="text-center">Ejes Estratégicos Institucionales</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-6">
                 <div className="space-y-2">
                     {axes.map((text, index) => (
                         <div key={index} className="flex items-center">
@@ -196,9 +196,9 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
     const areaProjectsCount = allProjects.filter(p => data.areaNames.includes(p.area)).length;
 
     return (
-        <Card className="mt-4">
+        <Card className="mt-4 report-section">
           <CardHeader>
-            <CardTitle>{title}</CardTitle>
+            <CardTitle className="text-center">{title}</CardTitle>
           </CardHeader>
           <CardContent>
             <p>
@@ -281,105 +281,17 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
 
 
 const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterData: QuarterData, projects: Project[], isPrinting?: boolean }) => {
-    const { mission, transversal } = quarterData;
-    const totalGoals = mission.totalGoals + transversal.totalGoals;
-    
-    const generalData = {
-        high: totalGoals > 0 ? ((mission.highComplianceCount + transversal.highComplianceCount) / totalGoals) * 100 : 0,
-        medium: totalGoals > 0 ? ((mission.mediumComplianceCount + transversal.mediumComplianceCount) / totalGoals) * 100 : 0,
-        low: totalGoals > 0 ? ((mission.lowComplianceCount + transversal.lowComplianceCount) / totalGoals) * 100 : 0,
-        totalProgrammed: mission.totalProgrammed + transversal.totalProgrammed,
-        totalExecutedNonProgrammed: mission.totalExecutedNonProgrammed + transversal.totalExecutedNonProgrammed,
-        highComplianceProgrammed: mission.highComplianceProgrammed + transversal.highComplianceProgrammed,
-        highComplianceNonProgrammed: mission.highComplianceNonProgrammed + transversal.highComplianceNonProgrammed,
-        mediumComplianceProgrammed: mission.mediumComplianceProgrammed + transversal.mediumComplianceProgrammed,
-        lowComplianceProgrammed: mission.lowComplianceProgrammed + transversal.lowComplianceProgrammed,
-    };
-    
-    const generalChartData = [
-        { name: '85% a 100%', value: generalData.high },
-        { name: '60% a 84%', value: generalData.medium },
-        { name: '0% a 59%', value: generalData.low },
-    ];
-
-    const colors = ['#2ca02c', '#ffdd57', '#d62728'];
-    
     return (
-        <div className="report-section">
-            <Card className="mt-4">
-                <CardHeader>
-                    <CardTitle>Análisis General</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p>
-                        Para el trimestre evaluado, se programaron un total de {generalData.totalProgrammed} metas y se ejecutaron {generalData.totalExecutedNonProgrammed} metas adicionales no previstas. El análisis combinado del desempeño institucional es el siguiente:
-                    </p>
-                    <div className="flex flex-col gap-4 items-center">
-                        <div className="h-80 w-full mt-4 chart-container-print">
-                            <p className="text-center font-bold text-xs mb-2">Porcentaje de ejecución general por rango de puntuación</p>
-                            <ResponsiveContainer width="100%" height={isPrinting ? 240 : '100%'}>
-                                <BarChart data={generalChartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={!isPrinting}>
-                                    <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
-                                    <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
-                                    <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
-                                    <Bar dataKey="value" barSize={20} isAnimationActive={!isPrinting}>
-                                        {generalChartData.map((entry, index) => (
-                                            <Cell key={`cell-${index}`} fill={colors[index]} />
-                                        ))}
-                                    </Bar>
-                                </BarChart>
-                            </ResponsiveContainer>
-                        </div>
-                        <table className="analysis-table">
-                            <caption>Metas programadas y no programadas con su porcentaje de ejecución</caption>
-                            <thead>
-                                <tr>
-                                    <th rowSpan={2}>Rango de puntuación</th>
-                                    <th colSpan={2}>Metas</th>
-                                    <th rowSpan={2}>% Ejecución</th>
-                                </tr>
-                                <tr>
-                                    <th>Programadas</th>
-                                    <th>No programadas</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>85% a 100%</td>
-                                    <td>{generalData.highComplianceProgrammed}</td>
-                                    <td>{generalData.highComplianceNonProgrammed}</td>
-                                    <td className="bg-green-cell">{generalData.high.toFixed(2)}%</td>
-                                </tr>
-                                <tr>
-                                    <td>60% a 84%</td>
-                                    <td>{generalData.mediumComplianceProgrammed}</td>
-                                    <td>0</td>
-                                    <td className="bg-yellow-cell">{generalData.medium.toFixed(2)}%</td>
-                                </tr>
-                                <tr>
-                                    <td>0% a 59%</td>
-                                    <td>{generalData.lowComplianceProgrammed}</td>
-                                    <td>0</td>
-                                    <td className="bg-red-cell">{generalData.low.toFixed(2)}%</td>
-                                </tr>
-                            </tbody>
-                            <tfoot>
-                                <tr className="font-bold">
-                                    <td>Totales</td>
-                                    <td>{generalData.totalProgrammed}</td>
-                                    <td>{generalData.totalExecutedNonProgrammed}</td>
-                                    <td>{(generalData.high + generalData.medium + generalData.low).toFixed(2)}%</td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-                </CardContent>
-            </Card>
-
-            <AreaTypeAnalysis title="ÁREAS MISIONALES" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
-            <div className="page-break"></div>
-            <AreaTypeAnalysis title="ÁREAS TRANSVERSALES" data={quarterData.transversal} allProjects={projects} year={quarterData.year} type="transversal" isPrinting={isPrinting} />
-        </div>
+        <Card className="report-section">
+            <CardHeader>
+                <CardTitle className="text-center">Análisis General del Cumplimiento del POA</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <AreaTypeAnalysis title="ÁREAS MISIONALES" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
+                <div className="page-break"></div>
+                <AreaTypeAnalysis title="ÁREAS TRANSVERSALES" data={quarterData.transversal} allProjects={projects} year={quarterData.year} type="transversal" isPrinting={isPrinting} />
+            </CardContent>
+        </Card>
     );
 };
 
@@ -398,10 +310,11 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, isPrintin
     const areaProjects = projects.filter(p => p.area === area.name);
     
     const subProductsForArea = areaProjects.flatMap(project => 
-        (project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => {
-            const data = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
-            return { sp, project, data };
-        })
+        (project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => ({
+            project,
+            subProduct: sp,
+            data: monitoringData[`${project.id}-${sp.id}`]?.[quarter]
+        }))
     );
     
     const programmedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed >= 1).length;
@@ -411,7 +324,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, isPrintin
     
     const hasActivity = areaProjects.length > 0;
 
-    if (!hasActivity) {
+    if (!hasActivity && isPrinting) {
         return null;
     }
     
@@ -422,7 +335,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, isPrintin
     };
 
     return (
-        <Card className="mb-4">
+        <Card className="mb-4 report-section">
             <CardHeader>
                 <CardTitle className="font-bold text-base mb-2 uppercase">{area.name}</CardTitle>
                  <p className="text-sm text-muted-foreground">
@@ -448,21 +361,23 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, isPrintin
                             <React.Fragment key={project.id}>
                                 {(project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => {
                                     const quarterData = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
-                                    if (!quarterData) return null;
+                                    if (!quarterData && isPrinting) return null;
 
-                                    const isInactiveForPrint = isPrinting && quarterData.programmed === 0 && quarterData.executed === 0;
+                                    const effectiveQuarterData = quarterData || { programmed: 0, executed: 0, status: 'Sin Avance' };
+                                    
+                                    const isInactive = effectiveQuarterData.programmed === 0 && effectiveQuarterData.executed === 0;
 
-                                    if(isPrinting && isInactiveForPrint) return null;
-                                    if(isScreenView && isInactiveForPrint) return null;
+                                    if (isPrinting && isInactive) return null;
+                                    if (isScreenView && isInactive) return null;
 
                                     let executionPercentage = 0;
-                                    if (quarterData.programmed > 0) {
-                                        executionPercentage = Math.round((quarterData.executed / quarterData.programmed) * 100);
-                                    } else if (quarterData.executed > 0) {
+                                    if (effectiveQuarterData.programmed > 0) {
+                                        executionPercentage = Math.round((effectiveQuarterData.executed / effectiveQuarterData.programmed) * 100);
+                                    } else if (effectiveQuarterData.executed > 0) {
                                         executionPercentage = 100;
                                     }
                                     
-                                    const showNA = (isPrinting || isScreenView) && quarterData.programmed === 0 && quarterData.executed === 0;
+                                    const showNA = isInactive;
 
                                     return (
                                         <TableRow key={`${project.id}-${sp.id}`}>
@@ -470,8 +385,8 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, isPrintin
                                             <TableCell>{sp.name || 'N/A'}</TableCell>
                                             <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
                                             <TableCell className="text-center">{sp.annualGoal || 'N/A'}</TableCell>
-                                            <TableCell className="text-center">{showNA ? 'N/A' : quarterData.programmed}</TableCell>
-                                            <TableCell className="text-center">{showNA ? 'N/A' : quarterData.executed}</TableCell>
+                                            <TableCell className="text-center">{showNA ? 'N/A' : effectiveQuarterData.programmed}</TableCell>
+                                            <TableCell className="text-center">{showNA ? 'N/A' : effectiveQuarterData.executed}</TableCell>
                                             <TableCell className="text-center">
                                                 {showNA ? 'N/A' : (
                                                     <div className="flex items-center justify-center gap-2">
@@ -480,7 +395,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, isPrintin
                                                     </div>
                                                 )}
                                             </TableCell>
-                                            <TableCell className={cn("text-center", getStatusColor(quarterData.status))}>{quarterData.status}</TableCell>
+                                            <TableCell className={cn("text-center", getStatusColor(effectiveQuarterData.status))}>{effectiveQuarterData.status}</TableCell>
                                         </TableRow>
                                     );
                                 })}
