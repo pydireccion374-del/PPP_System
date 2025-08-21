@@ -436,6 +436,17 @@ export default function PoaReportPage() {
                 </AccordionItem>
             </Accordion>
             
+            <Accordion type="single" collapsible className="w-full" defaultValue="analysis">
+              <AccordionItem value="analysis">
+                <AccordionTrigger className="text-xl font-bold text-center justify-center">
+                  Análisis General del Cumplimiento del POA
+                </AccordionTrigger>
+                <AccordionContent>
+                  <PoaReportLayout.PoaComplianceAnalysis quarterData={quarterData} projects={projects} />
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+            
              <div className="space-y-6">
                 <h2 className="text-xl font-bold text-center">Análisis de Cumplimiento - Trimestre {quarter}</h2>
                 <div className="grid md:grid-cols-2 gap-8">
