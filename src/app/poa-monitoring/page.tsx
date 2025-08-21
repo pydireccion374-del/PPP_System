@@ -161,7 +161,7 @@ export default function PoaMonitoringPage() {
             let subProductProgress = subProducts.map(sp => {
                 const key = `${project.id}-${sp.id}`;
                 const data = monitoringData[key];
-                if (!data) return { id: sp.id, name: sp.name, progress: 0, status: 'Sin Avance' as QuarterlyData['status'], isCountable: false };
+                if (!data) return { id: sp.id, name: sp.name, progress: 0, status: 'Sin Avance' as QuarterlyData['status'], isCountable: false, annualGoal: sp.annualGoal || 0 };
 
                 if (activeTab === 'overview') {
                     const totalExecuted = [1, 2, 3, 4].reduce((sum, q) => sum + Number(data[q as keyof typeof data]?.executed || 0), 0);
@@ -182,7 +182,7 @@ export default function PoaMonitoringPage() {
                             break;
                         }
                     }
-                    return { id: sp.id, name: sp.name, progress, status: latestStatus, isCountable: true };
+                    return { id: sp.id, name: sp.name, progress, status: latestStatus, isCountable: true, annualGoal };
                 } else {
                     const quarter = parseInt(activeTab);
                     const quarterData = data[quarter as keyof typeof data];
@@ -199,7 +199,7 @@ export default function PoaMonitoringPage() {
                         progress = 100;
                     }
 
-                    return { id: sp.id, name: sp.name, progress, status: quarterData?.status || 'Sin Avance', isCountable };
+                    return { id: sp.id, name: sp.name, progress, status: quarterData?.status || 'Sin Avance', isCountable, annualGoal: sp.annualGoal || 0 };
                 }
             });
             
@@ -207,8 +207,9 @@ export default function PoaMonitoringPage() {
                 subProductProgress = subProductProgress.filter(sp => sp.isCountable);
             }
 
-            const totalProgress = subProductProgress.reduce((sum, sp) => sum + sp.progress, 0);
-            const averageProgress = subProductProgress.length > 0 ? totalProgress / subProductProgress.length : 0;
+            const totalWeightedProgress = subProductProgress.reduce((sum, sp) => sum + (sp.progress * (sp.annualGoal || 1)), 0);
+            const totalWeight = subProductProgress.reduce((sum, sp) => sum + (sp.annualGoal || 1), 0);
+            const averageProgress = totalWeight > 0 ? totalWeightedProgress / totalWeight : 0;
             
             let projectStatus: QuarterlyData['status'] = 'Sin Avance';
             if (subProductProgress.length > 0) {
