@@ -369,5 +369,3 @@ export function RequestList({ requests, currentUser, areas, searchParams, disabl
     </div>
   );
 }
-
-    
