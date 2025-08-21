@@ -7,6 +7,7 @@ import { Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 
 import type { QuarterData, AreaComplianceData, Project, AreaDetails } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Progress } from './ui/progress';
+import { Card, CardHeader, CardTitle, CardContent } from './ui/card';
 
 const CommonHeader = ({ quarter, year }: { quarter: string, year: number }) => (
     <header className="mb-4">
