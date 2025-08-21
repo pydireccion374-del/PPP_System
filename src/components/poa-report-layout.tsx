@@ -45,7 +45,7 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: QuarterData }) => {
                 A continuación, se destacan aquellos que han presentado un avance positivo:
             </p>
             {quarterData.positiveProgressProjects.length > 0 ? (
-                 <ul className="project-list list-disc pl-5 mt-2">
+                 <ul className="project-list list-disc pl-5 mt-2 space-y-1">
                     {quarterData.positiveProgressProjects.map(name => <li key={name}>{name}</li>)}
                 </ul>
             ) : (
@@ -58,34 +58,34 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: QuarterData }) => {
 
 const InstitutionalFrameworkSection = () => (
     <Card className="report-section">
-      <CardContent className="pt-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div>
-                <h4 className="font-bold text-sm mb-1">Misión</h4>
-                <p className="text-justify">
-                    Conducir el Sistema Nacional de Cultura, mediante la formulación y aplicación de políticas públicas, de manera eficiente, participativa, inclusiva y diversa, salvaguardando el patrimonio cultural, las manifestaciones creativas y los derechos culturales.
-                </p>
+        <CardContent className="pt-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h4 className="font-bold text-sm mb-1">Misión</h4>
+                    <p className="text-justify">
+                        Conducir el Sistema Nacional de Cultura, mediante la formulación y aplicación de políticas públicas, de manera eficiente, participativa, inclusiva y diversa, salvaguardando el patrimonio cultural, las manifestaciones creativas y los derechos culturales.
+                    </p>
+                </div>
+                <div>
+                    <h4 className="font-bold text-sm mb-1">Visión</h4>
+                    <p className="text-justify">
+                        Ser una institución cohesionada, fortalecida, moderna, y eficaz que responda a los desafíos del desarrollo cultural sostenible a través de la participación de todos los sectores con iniciativas innovadoras y creativas que propicien la cultura como un ente de desarrollo.
+                    </p>
+                </div>
             </div>
-            <div>
-                <h4 className="font-bold text-sm mb-1">Visión</h4>
-                <p className="text-justify">
-                    Ser una institución cohesionada, fortalecida, moderna, y eficaz que responda a los desafíos del desarrollo cultural sostenible a través de la participación de todos los sectores con iniciativas innovadoras y creativas que propicien la cultura como un ente de desarrollo.
-                </p>
+            <div className="mt-4">
+                <h4 className="font-bold text-sm mb-2 text-center">Valores</h4>
+                <ul className="grid grid-cols-2 md:grid-cols-4 gap-2 text-center">
+                    <li>Transparencia</li>
+                    <li>Compromiso</li>
+                    <li>Respeto</li>
+                    <li>Ética</li>
+                    <li>Calidad en el servicio</li>
+                    <li>Resiliencia</li>
+                    <li>Innovación</li>
+                </ul>
             </div>
-        </div>
-        <div className="mt-4">
-            <h4 className="font-bold text-sm mb-2 text-center">Valores</h4>
-            <ul className="grid grid-cols-2 md:grid-cols-4 gap-2 text-center">
-                <li>Transparencia</li>
-                <li>Compromiso</li>
-                <li>Respeto</li>
-                <li>Ética</li>
-                <li>Calidad en el servicio</li>
-                <li>Resiliencia</li>
-                <li>Innovación</li>
-            </ul>
-        </div>
-      </CardContent>
+        </CardContent>
     </Card>
 );
 
@@ -149,36 +149,36 @@ const MethodologySection = () => (
         <p className="text-justify my-4">
            Un valor de cero (0) en 'Metas Programadas' indica que no hubo planificación para ese producto en el trimestre correspondiente.
         </p>
-         <div className="overflow-x-auto">
-             <table className="semaforo-table">
-                <caption className="font-bold mb-2">Tabla 1: Rango de semaforización</caption>
-                <thead>
-                    <tr className="bg-primary/10">
-                        <th className="border p-1 text-center font-bold">Rango de puntuación</th>
-                        <th className="border p-1 text-center font-bold">Nivel de cumplimiento</th>
-                        <th className="border p-1 text-center font-bold">Leyenda</th>
+         <div className="flex justify-center">
+             <table className="semaforo-table w-full max-w-md border rounded-lg overflow-hidden">
+                <caption className="font-bold mb-2 text-sm">Tabla 1: Rango de semaforización</caption>
+                <thead className="bg-muted">
+                    <tr>
+                        <th className="p-2 text-center font-semibold">Rango de puntuación</th>
+                        <th className="p-2 text-center font-semibold">Nivel de cumplimiento</th>
+                        <th className="p-2 text-center font-semibold">Leyenda</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td className="border p-1 text-center">85% a 100%</td>
-                        <td className="border p-1 text-center">Alto</td>
-                        <td className="border p-1 text-center">
-                          <div className="semaforo-legend" style={{ backgroundColor: '#2ca02c' }}></div>
+                        <td className="border p-2 text-center">85% a 100%</td>
+                        <td className="border p-2 text-center">Alto</td>
+                        <td className="border p-2 text-center">
+                          <div className="semaforo-legend mx-auto" style={{ backgroundColor: '#2ca02c' }}></div>
                         </td>
                     </tr>
                      <tr>
-                        <td className="border p-1 text-center">60% a 84%</td>
-                        <td className="border p-1 text-center">Medio</td>
-                        <td className="border p-1 text-center">
-                          <div className="semaforo-legend" style={{ backgroundColor: '#ffdd57' }}></div>
+                        <td className="border p-2 text-center">60% a 84%</td>
+                        <td className="border p-2 text-center">Medio</td>
+                        <td className="border p-2 text-center">
+                          <div className="semaforo-legend mx-auto" style={{ backgroundColor: '#ffdd57' }}></div>
                         </td>
                     </tr>
                      <tr>
-                        <td className="border p-1 text-center">0% a 59%</td>
-                        <td className="border p-1 text-center">Bajo</td>
-                        <td className="border p-1 text-center">
-                          <div className="semaforo-legend" style={{ backgroundColor: '#d62728' }}></div>
+                        <td className="border p-2 text-center">0% a 59%</td>
+                        <td className="border p-2 text-center">Bajo</td>
+                        <td className="border p-2 text-center">
+                          <div className="semaforo-legend mx-auto" style={{ backgroundColor: '#d62728' }}></div>
                         </td>
                     </tr>
                 </tbody>
@@ -190,11 +190,11 @@ const MethodologySection = () => (
 
 const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: { title: string, data: AreaComplianceData, allProjects: Project[], year: number, type: 'misional' | 'transversal', isPrinting?: boolean }) => {
     
-    const chartData = [
-        { name: 'Alto', "% Ejecución": data.highCompliancePercentage, fill: '#2ca02c' },
-        { name: 'Medio', "% Ejecución": data.mediumCompliancePercentage, fill: '#ffdd57' },
-        { name: 'Bajo', "% Ejecución": data.lowCompliancePercentage, fill: '#d62728' },
-    ];
+     const chartData = [
+        { name: 'Alto', '% Ejecución': data.highCompliancePercentage, fill: '#2ca02c' },
+        { name: 'Medio', '% Ejecución': data.mediumCompliancePercentage, fill: '#ffdd57' },
+        { name: 'Bajo', '% Ejecución': data.lowCompliancePercentage, fill: '#d62728' },
+    ].filter(item => item['% Ejecución'] > 0);
     
     const areaProjectsCount = allProjects.filter(p => data.areaNames.includes(p.area)).length;
 
@@ -236,49 +236,51 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
                         </BarChart>
                     </ResponsiveContainer>
                 </div>
-                 <div className="overflow-x-auto w-full mt-8">
-                    <table className="analysis-table">
-                        <caption>Metas programadas y no programadas con su porcentaje de ejecución</caption>
-                        <thead>
-                            <tr>
-                                <th rowSpan={2}>Rango de puntuación</th>
-                                <th colSpan={2}>Metas</th>
-                                <th rowSpan={2}>% Ejecución</th>
-                            </tr>
-                            <tr>
-                                <th>Programadas</th>
-                                <th>No programadas</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>85% a 100%</td>
-                                <td>{data.highComplianceProgrammed}</td>
-                                <td>{data.highComplianceNonProgrammed}</td>
-                                <td className="bg-green-cell">{data.highCompliancePercentage.toFixed(2)}%</td>
-                            </tr>
-                            <tr>
-                                <td>60% a 84%</td>
-                                <td>{data.mediumComplianceProgrammed}</td>
-                                <td>0</td>
-                                <td className="bg-yellow-cell">{data.mediumCompliancePercentage.toFixed(2)}%</td>
-                            </tr>
-                            <tr>
-                                <td>0% a 59%</td>
-                                <td>{data.lowComplianceProgrammed}</td>
-                                <td>0</td>
-                                <td className="bg-red-cell">{data.lowCompliancePercentage.toFixed(2)}%</td>
-                            </tr>
-                        </tbody>
-                        <tfoot>
-                            <tr className="font-bold">
-                                <td>Totales</td>
-                                <td>{data.totalProgrammed}</td>
-                                <td>{data.totalExecutedNonProgrammed}</td>
-                                <td>{(data.highCompliancePercentage + data.mediumCompliancePercentage + data.lowCompliancePercentage).toFixed(2)}%</td>
-                            </tr>
-                        </tfoot>
-                    </table>
+                 <div className="flex justify-center w-full mt-8">
+                    <div className='w-full max-w-xl rounded-lg border overflow-hidden'>
+                        <table className="analysis-table w-full text-center">
+                            <caption className="p-2 font-semibold">Metas programadas y no programadas con su porcentaje de ejecución</caption>
+                            <thead className='bg-muted'>
+                                <tr>
+                                    <th className="p-2 font-semibold border-b" rowSpan={2}>Rango de puntuación</th>
+                                    <th className="p-2 font-semibold border-b" colSpan={2}>Metas</th>
+                                    <th className="p-2 font-semibold border-b" rowSpan={2}>% Ejecución</th>
+                                </tr>
+                                <tr>
+                                    <th className="p-2 font-semibold border-b">Programadas</th>
+                                    <th className="p-2 font-semibold border-b">No programadas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td className='p-2 border-b'>85% a 100%</td>
+                                    <td className='p-2 border-b'>{data.highComplianceProgrammed}</td>
+                                    <td className='p-2 border-b'>{data.highComplianceNonProgrammed}</td>
+                                    <td className="p-2 border-b bg-green-100 text-green-800 font-bold">{data.highCompliancePercentage.toFixed(2)}%</td>
+                                </tr>
+                                <tr>
+                                    <td className='p-2 border-b'>60% a 84%</td>
+                                    <td className='p-2 border-b'>{data.mediumComplianceProgrammed}</td>
+                                    <td className='p-2 border-b'>0</td>
+                                    <td className="p-2 border-b bg-yellow-100 text-yellow-800 font-bold">{data.mediumCompliancePercentage.toFixed(2)}%</td>
+                                </tr>
+                                <tr>
+                                    <td className='p-2 border-b'>0% a 59%</td>
+                                    <td className='p-2 border-b'>{data.lowComplianceProgrammed}</td>
+                                    <td className='p-2 border-b'>0</td>
+                                    <td className="p-2 border-b bg-red-100 text-red-800 font-bold">{data.lowCompliancePercentage.toFixed(2)}%</td>
+                                </tr>
+                            </tbody>
+                            <tfoot className='bg-muted'>
+                                <tr className="font-bold">
+                                    <td className='p-2'>Totales</td>
+                                    <td className='p-2'>{data.totalProgrammed}</td>
+                                    <td className='p-2'>{data.totalExecutedNonProgrammed}</td>
+                                    <td className='p-2'>{(data.highCompliancePercentage + data.mediumCompliancePercentage + data.lowCompliancePercentage).toFixed(2)}%</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
                  </div>
             </div>
           </CardContent>
