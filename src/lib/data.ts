@@ -1,5 +1,6 @@
 
-import { collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, where, getCountFromServer } from 'firebase/firestore';
+
+import { collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, where, getCountFromServer, Timestamp } from 'firebase/firestore';
 import { db } from './firebase';
 import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Comment, EditRequestData, Project, SubProduct, PoaMonitoringData } from '@/lib/types';
 import { accountingAccounts } from '@/lib/accounting-data';
@@ -72,11 +73,11 @@ const requestsCollection = collection(db, 'requests');
 
 const convertFirestoreTimestamps = (data: any) => {
     for (const key in data) {
-        if (data[key] && typeof data[key].toDate === 'function') {
+        if (data[key] instanceof Timestamp) {
             data[key] = data[key].toDate().toISOString();
         }
         if (key === 'comments' && Array.isArray(data[key])) {
-            data[key] = data[key].map(convertFirestoreTimestamps);
+            data[key] = data[key].map(comment => convertFirestoreTimestamps(comment));
         }
     }
     return data;
@@ -126,7 +127,7 @@ export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt'
     const newRequestData = {
         ...request,
         id: newId,
-        createdAt: serverTimestamp(),
+        createdAt: new Date(),
         status: 'Pending',
         comments: [],
         requester: requester,
