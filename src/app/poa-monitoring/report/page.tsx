@@ -303,8 +303,7 @@ export default function PoaReportPage() {
         .gap-8 { gap: 2rem; }
         .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
         .recharts-responsive-container { display: block !important; width: 100% !important; height: 240px !important; }
-        .chart-container-print .recharts-surface { overflow: visible !important; width: 100% !important; height: 100% !important; }
-        .chart-container-print .recharts-wrapper { width: 100% !important; height: 100% !important; }
+        .chart-container-print .recharts-surface, .chart-container-print .recharts-wrapper { overflow: visible !important; width: 100% !important; height: 100% !important; }
         .chart-container-print { height: 240px; }
         .strategic-axis-arrow {
             display: flex;
@@ -360,9 +359,11 @@ export default function PoaReportPage() {
         })
     );
     
-    if (areaProjects.length === 0) {
+    if (isPrinting && areaProjects.length === 0) {
        return null;
     }
+    
+    const showTable = !isPrinting || itemsToRender.length > 0;
 
     return (
         <React.Fragment key={area.id}>
@@ -426,75 +427,73 @@ export default function PoaReportPage() {
     ].filter(d => d.value > 0);
 
     return (
-       <div className="bg-white p-6 md:p-8 lg:p-12 rounded-lg shadow-lg">
-          <div className="space-y-8">
-            <PoaReportLayout.ExecutiveSummary quarterData={quarterData} />
-            <PoaReportLayout.InstitutionalFrameworkSection />
-            <PoaReportLayout.StrategicAxesSection />
-            
-            <Accordion type="single" collapsible className="w-full">
-                <AccordionItem value="methodology">
-                    <AccordionTrigger className="text-xl font-bold text-center justify-center">
-                         Aspectos Metodológicos
-                    </AccordionTrigger>
-                    <AccordionContent>
-                       <PoaReportLayout.MethodologySection />
-                    </AccordionContent>
-                </AccordionItem>
-            </Accordion>
-            
-            <Accordion type="single" collapsible className="w-full" defaultValue="analysis">
-              <AccordionItem value="analysis">
-                <AccordionTrigger className="text-xl font-bold text-center justify-center">
-                  Análisis General del Cumplimiento del POA
-                </AccordionTrigger>
-                <AccordionContent>
-                  <PoaReportLayout.PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
-                </AccordionContent>
+       <div className="space-y-6">
+          <PoaReportLayout.ExecutiveSummary quarterData={quarterData} />
+          <PoaReportLayout.InstitutionalFrameworkSection />
+          <PoaReportLayout.StrategicAxesSection />
+          
+          <Accordion type="single" collapsible className="w-full">
+              <AccordionItem value="methodology">
+                  <AccordionTrigger className="text-xl font-bold text-center justify-center">
+                       Aspectos Metodológicos
+                  </AccordionTrigger>
+                  <AccordionContent>
+                     <PoaReportLayout.MethodologySection />
+                  </AccordionContent>
               </AccordionItem>
-            </Accordion>
-            
-             <div className="space-y-6">
-                <h2 className="text-xl font-bold text-center">Análisis de Cumplimiento - Trimestre {quarter}</h2>
-                <div className="grid md:grid-cols-2 gap-8">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Áreas Misionales</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <ComplianceChart data={missionChartData} />
-                            <p className="text-xs text-muted-foreground mt-4">
-                                {quarterData.mission.totalGoals} metas en total ({quarterData.mission.totalProgrammed} programadas).
-                            </p>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Áreas Transversales</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                             <ComplianceChart data={transversalChartData} />
-                             <p className="text-xs text-muted-foreground mt-4">
-                                {quarterData.transversal.totalGoals} metas en total ({quarterData.transversal.totalProgrammed} programadas).
-                            </p>
-                        </CardContent>
-                    </Card>
-                </div>
-            </div>
-
-            <Accordion type="single" collapsible className="w-full">
-                <AccordionItem value="matrices">
-                    <AccordionTrigger className="text-xl font-bold text-center justify-center">
-                        Matrices de Levantamiento de Actividades Trimestrales
-                    </AccordionTrigger>
-                    <AccordionContent>
-                       <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects}>
-                            {(area, qtr, isPrinting) => renderContentByArea(area, qtr, isPrinting)}
-                        </PoaReportLayout>
-                    </AccordionContent>
-                </AccordionItem>
-            </Accordion>
+          </Accordion>
+          
+          <Accordion type="single" collapsible className="w-full" defaultValue="analysis">
+            <AccordionItem value="analysis">
+              <AccordionTrigger className="text-xl font-bold text-center justify-center">
+                Análisis General del Cumplimiento del POA
+              </AccordionTrigger>
+              <AccordionContent>
+                <PoaReportLayout.PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+          
+           <div className="space-y-6">
+              <h2 className="text-xl font-bold text-center">Análisis de Cumplimiento - Trimestre {quarter}</h2>
+              <div className="grid md:grid-cols-2 gap-8">
+                  <Card>
+                      <CardHeader>
+                          <CardTitle>Áreas Misionales</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                          <ComplianceChart data={missionChartData} />
+                          <p className="text-xs text-muted-foreground mt-4">
+                              {quarterData.mission.totalGoals} metas en total ({quarterData.mission.totalProgrammed} programadas).
+                          </p>
+                      </CardContent>
+                  </Card>
+                  <Card>
+                      <CardHeader>
+                          <CardTitle>Áreas Transversales</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                           <ComplianceChart data={transversalChartData} />
+                           <p className="text-xs text-muted-foreground mt-4">
+                              {quarterData.transversal.totalGoals} metas en total ({quarterData.transversal.totalProgrammed} programadas).
+                          </p>
+                      </CardContent>
+                  </Card>
+              </div>
           </div>
+
+          <Accordion type="single" collapsible className="w-full">
+              <AccordionItem value="matrices">
+                  <AccordionTrigger className="text-xl font-bold text-center justify-center">
+                      Matrices de Levantamiento de Actividades Trimestrales
+                  </AccordionTrigger>
+                  <AccordionContent>
+                     <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects}>
+                          {(area, qtr, isPrinting) => renderContentByArea(area, qtr, isPrinting)}
+                      </PoaReportLayout>
+                  </AccordionContent>
+              </AccordionItem>
+          </Accordion>
           
           <div id="print-content-wrapper" className="hidden">
              {quarterData && (
