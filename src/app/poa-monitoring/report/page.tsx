@@ -341,8 +341,7 @@ export default function PoaReportPage() {
                 <span className="italic text-sm">&nbsp;x 100</span>
             </div>
             <p>
-                Las metas que indiquen "N/A" (No aplica) en las tablas de rendimiento de los productos en
-                diferentes áreas indican que no hubo programación para el trimestre correspondiente.
+                Un valor de cero (0) en 'Metas Programadas' indica que no hubo planificación para ese producto en el trimestre correspondiente.
             </p>
              <table className="w-3/5 mx-auto border-collapse">
                 <caption className="font-bold mb-2">Tabla 1: Rango de semaforización</caption>
@@ -523,3 +522,5 @@ export default function PoaReportPage() {
     </div>
   );
 }
+
+    
