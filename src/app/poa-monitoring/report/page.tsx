@@ -22,7 +22,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, Bar, XAxis, YAxis } from 'recharts';
 
 type Quarter = '1' | '2' | '3' | '4';
 
@@ -410,7 +410,7 @@ export default function PoaReportPage() {
     )
   }
 
-  const PageContent = ({ quarter, projects }: { quarter: Quarter, projects: Project[] }) => {
+  const PageContent = ({ quarter, projects, isPrinting = false }: { quarter: Quarter, projects: Project[], isPrinting?: boolean }) => {
     if (isLoading || !quarterData) return (
       <div className="space-y-6">
         <Skeleton className="h-40 w-full" />
@@ -455,7 +455,7 @@ export default function PoaReportPage() {
                   Análisis General del Cumplimiento del POA
                 </AccordionTrigger>
                 <AccordionContent>
-                  <PoaReportLayout.PoaComplianceAnalysis quarterData={quarterData} projects={projects} />
+                  <PoaReportLayout.PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
                 </AccordionContent>
               </AccordionItem>
             </Accordion>

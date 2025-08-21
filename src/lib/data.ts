@@ -271,10 +271,8 @@ export async function getPoaMonitoringData(year: number): Promise<PoaMonitoringD
     return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as PoaMonitoringData));
 }
 
-export async function updatePoaMonitoringData(data: Omit<PoaMonitoringData, 'id'>) {
-    const docId = `${data.projectId}-${data.subProductId}`;
+export async function updatePoaMonitoringData({ projectId, subProductId, year, quarters }: Omit<PoaMonitoringData, 'id'>) {
+    const docId = `${projectId}-${subProductId}-${year}`;
     const docRef = doc(poaMonitoringCollection, docId);
-    await setDoc(docRef, data, { merge: true });
+    await setDoc(docRef, { projectId, subProductId, year, quarters }, { merge: true });
 }
-
-    
