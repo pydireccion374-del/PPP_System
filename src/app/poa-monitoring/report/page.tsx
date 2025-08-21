@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getPoaMonitoringData, getProjects, getAreas } from '@/lib/data';
-import type { Project, SubProduct, PoaMonitoringData, QuarterlyData, AreaDetails } from '@/lib/types';
+import type { Project, SubProduct, PoaMonitoringData, QuarterlyGoalData, AreaDetails, QuarterData, AreaComplianceData } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -70,10 +70,10 @@ export default function PoaReportPage() {
     fetchData();
   }, [currentYear]);
 
-  const quarterData = useMemo(() => {
+  const quarterData = useMemo((): QuarterData | null => {
     if (isLoading) return null;
 
-    const missionAreas = [
+    const missionAreaNames = [
         'Viceministerio de Creatividad y Formación Artística',
         'Viceministerio de Desarrollo e Investigación Cultural',
         'Viceministerio de Identidad Cultural y Ciudadanía',
@@ -84,69 +84,72 @@ export default function PoaReportPage() {
         'Dirección de Cultura Dominicana en el Exterior'
     ];
 
-    const quarterSubProducts = projects.flatMap(p => 
-        (p.subProducts?.length ? p.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct])
-        .map(sp => ({
-            project: p,
-            subProduct: sp,
-            data: monitoringData[`${p.id}-${sp.id}`]?.[activeTab]
-        }))
-    ).filter(item => item.data && (item.data.programmed > 0 || item.data.executed > 0));
+    const calculateCompliance = (filteredProjects: Project[]): AreaComplianceData => {
+        const quarterSubProducts = filteredProjects.flatMap(p => 
+            (p.subProducts?.length ? p.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct])
+            .map(sp => ({
+                project: p,
+                subProduct: sp,
+                data: monitoringData[`${p.id}-${sp.id}`]?.[activeTab]
+            }))
+        ).filter(item => item.data && (item.data.programmed > 0 || item.data.executed > 0));
 
-    const totalProgrammedGoals = quarterSubProducts.filter(item => item.data.programmed > 0).length;
-    const extraExecutedGoals = quarterSubProducts.filter(item => item.data.programmed === 0 && item.data.executed > 0).length;
-    
-    const allGoalsInQuarter = totalProgrammedGoals + extraExecutedGoals;
+        const totalProgrammed = quarterSubProducts.filter(item => item.data.programmed > 0).length;
+        const totalExecutedNonProgrammed = quarterSubProducts.filter(item => item.data.programmed === 0 && item.data.executed > 0).length;
+        const totalGoals = totalProgrammed + totalExecutedNonProgrammed;
 
-    let highComplianceProgrammed = 0;
-    let highComplianceNonProgrammed = 0;
-    let mediumComplianceProgrammed = 0;
-    let lowComplianceProgrammed = 0;
-    let missionGoals = 0;
-    let transversalGoals = 0;
+        let highComplianceProgrammed = 0, highComplianceNonProgrammed = 0;
+        let mediumComplianceProgrammed = 0, lowComplianceProgrammed = 0;
 
-    quarterSubProducts.forEach(item => {
-        const { programmed, executed } = item.data;
-        let percentage = 0;
-        const isProgrammed = programmed > 0;
-        
-        if (isProgrammed) {
-            percentage = (executed / programmed) * 100;
-            if (missionAreas.includes(item.project.area)) {
-                missionGoals++;
+        quarterSubProducts.forEach(item => {
+            const { programmed, executed } = item.data;
+            const isProgrammed = programmed > 0;
+            const percentage = isProgrammed ? (executed / programmed) * 100 : (executed > 0 ? 100 : 0);
+
+            if (percentage >= 85) {
+                if (isProgrammed) highComplianceProgrammed++; else highComplianceNonProgrammed++;
+            } else if (percentage >= 60) {
+                if (isProgrammed) mediumComplianceProgrammed++;
             } else {
-                transversalGoals++;
+                if (isProgrammed) lowComplianceProgrammed++;
             }
-        } else if (executed > 0) {
-            percentage = 100; // Extra goals count as 100%
-        }
+        });
 
-        if (percentage >= 85) {
-            if (isProgrammed) highComplianceProgrammed++;
-            else highComplianceNonProgrammed++;
-        } else if (percentage >= 60) {
-            if (isProgrammed) mediumComplianceProgrammed++;
-        } else {
-            if (isProgrammed) lowComplianceProgrammed++;
-        }
-    });
+        const highComplianceCount = highComplianceProgrammed + highComplianceNonProgrammed;
+        const mediumComplianceCount = mediumComplianceProgrammed;
+        const lowComplianceCount = lowComplianceProgrammed;
 
-    const highComplianceCount = highComplianceProgrammed + highComplianceNonProgrammed;
-    const mediumComplianceCount = mediumComplianceProgrammed;
-    const lowComplianceCount = lowComplianceProgrammed;
+        return {
+            totalProgrammed,
+            totalExecutedNonProgrammed,
+            totalGoals,
+            highComplianceCount,
+            mediumComplianceCount,
+            lowComplianceCount,
+            highComplianceProgrammed,
+            highComplianceNonProgrammed,
+            mediumComplianceProgrammed,
+            lowComplianceProgrammed,
+            highCompliancePercentage: totalGoals > 0 ? (highComplianceCount / totalGoals) * 100 : 0,
+            mediumCompliancePercentage: totalGoals > 0 ? (mediumComplianceCount / totalGoals) * 100 : 0,
+            lowCompliancePercentage: totalGoals > 0 ? (lowComplianceCount / totalGoals) * 100 : 0,
+        };
+    };
 
-    const highCompliancePercentage = allGoalsInQuarter > 0 ? (highComplianceCount / allGoalsInQuarter) * 100 : 0;
-    const mediumCompliancePercentage = allGoalsInQuarter > 0 ? (mediumComplianceCount / allGoalsInQuarter) * 100 : 0;
-    const lowCompliancePercentage = allGoalsInQuarter > 0 ? (lowComplianceCount / allGoalsInQuarter) * 100 : 0;
+    const missionProjects = projects.filter(p => missionAreaNames.includes(p.area));
+    const transversalProjects = projects.filter(p => !missionAreaNames.includes(p.area));
+    
+    const missionData = calculateCompliance(missionProjects);
+    const transversalData = calculateCompliance(transversalProjects);
 
-    const projectStatusMap = new Map<string, QuarterlyData['status']>();
+    const projectStatusMap = new Map<string, QuarterlyGoalData['status']>();
     projects.forEach(project => {
         const subProducts = project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct];
         const statuses = subProducts
             .map(sp => monitoringData[`${project.id}-${sp.id}`]?.[activeTab]?.status)
-            .filter((s): s is QuarterlyData['status'] => !!s);
+            .filter((s): s is QuarterlyGoalData['status'] => !!s);
 
-        let projectStatus: QuarterlyData['status'] = 'Sin Avance';
+        let projectStatus: QuarterlyGoalData['status'] = 'Sin Avance';
         if (statuses.length > 0) {
             if (statuses.some(s => s === 'Retrasado')) projectStatus = 'Retrasado';
             else if (statuses.some(s => s === 'En Ejecución')) projectStatus = 'En Ejecución';
@@ -164,25 +167,17 @@ export default function PoaReportPage() {
         .map(p => p.name);
 
     return {
-        totalProgrammedGoals,
-        extraExecutedGoals,
+        totalProgrammedGoals: missionData.totalProgrammed + transversalData.totalProgrammed,
+        extraExecutedGoals: missionData.totalExecutedNonProgrammed + transversalData.totalExecutedNonProgrammed,
         totalProjects: projects.length,
-        totalSubProducts: projects.flatMap(p => p.subProducts ?? []).length,
         completedProjectsCount,
         inProgressProjectsCount,
         positiveProgressProjects,
-        highComplianceProgrammed,
-        highComplianceNonProgrammed,
-        mediumComplianceProgrammed,
-        lowComplianceProgrammed,
-        highCompliancePercentage,
-        mediumCompliancePercentage,
-        lowCompliancePercentage,
-        allGoalsInQuarter,
+        allGoalsInQuarter: missionData.totalGoals + transversalData.totalGoals,
         quarter: activeTab,
         year: currentYear,
-        missionGoals,
-        transversalGoals,
+        mission: missionData,
+        transversal: transversalData,
     };
   }, [activeTab, projects, monitoringData, isLoading, currentYear]);
 
@@ -212,7 +207,8 @@ export default function PoaReportPage() {
         table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 8pt; }
         th, td { border: 1px solid #ccc; padding: 4px; text-align: left; vertical-align: top; }
         th { background-color: #f2f2f2 !important; font-weight: bold; }
-        h1, h2, h3, p, div, span, th, td, strong, label, li { color: black !important; }
+        caption { caption-side: bottom; font-size: 8pt; color: #555; margin-top: 4px; }
+        h1, h2, h3, h4, p, div, span, th, td, strong, label, li { color: black !important; }
         .font-artifex { font-family: 'Artifex-CF', serif; }
         .font-bold { font-weight: bold; }
         .font-extralight { font-weight: 200; }
@@ -246,17 +242,17 @@ export default function PoaReportPage() {
         .project-list { column-count: 2; column-gap: 2rem; list-style-position: inside; padding-left: 0; }
         .project-list li { margin-bottom: 0.25rem; }
         .report-section ul { list-style-type: disc; padding-left: 1.5rem; }
-        .formula-container { display: flex; align-items: center; justify-content: center; margin: 1rem 0; }
+        .formula-container { display: flex; align-items: center; justify-content: center; margin: 1rem 0; gap: 0.5rem; }
         .formula { font-style: italic; }
-        .formula-fraction { display: inline-block; text-align: center; vertical-align: middle; margin: 0 0.5rem; }
+        .formula-fraction { display: inline-block; text-align: center; vertical-align: middle; }
         .formula-numerator { border-bottom: 1px solid black; padding: 0 0.5rem; }
         .formula-denominator { padding: 0 0.5rem; }
         .semaforo-table { width: 60%; margin-left: auto; margin-right: auto; border-collapse: collapse; }
         .semaforo-table th, .semaforo-table td { border: 1px solid black; text-align: center; padding: 0.25rem; }
         .semaforo-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
-        .semaforo-legend { width: 2rem; height: 1rem; display: inline-block; border: 1px solid #ccc; }
+        .semaforo-legend { width: 2rem; height: 1rem; display: inline-block; border: 1px solid #ccc; margin: auto; }
         .analysis-table { width: 80%; margin-left: auto; margin-right: auto; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1rem; }
-        .analysis-table th, .analysis-table td { border: 1px solid black; text-align: center; padding: 0.25rem; }
+        .analysis-table th, .analysis-table td { border: 1px solid black; text-align: center; padding: 0.25rem; vertical-align: middle; }
         .analysis-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
         .analysis-table .bg-green-cell { background-color: #2ca02c !important; color: white !important; }
         .analysis-table .bg-yellow-cell { background-color: #ffdd57 !important; color: black !important; }

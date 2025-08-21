@@ -120,7 +120,7 @@ export type EditRequestData = Omit<BudgetRequest, 'id' | 'createdAt' | 'comments
   status?: 'En revisión' | 'Archived';
 };
 
-export type QuarterlyData = {
+export type QuarterlyGoalData = {
     programmed: number;
     executed: number;
     status: 'Completado' | 'En Ejecución' | 'Planificado' | 'Retrasado' | 'Sin Avance';
@@ -132,9 +132,39 @@ export type PoaMonitoringData = {
     subProductId: string;
     year: number;
     quarters: {
-        '1': QuarterlyData;
-        '2': QuarterlyData;
-        '3': QuarterlyData;
-        '4': QuarterlyData;
+        '1': QuarterlyGoalData;
+        '2': QuarterlyGoalData;
+        '3': QuarterlyGoalData;
+        '4': QuarterlyGoalData;
     };
+};
+
+export type AreaComplianceData = {
+    totalProgrammed: number;
+    totalExecutedNonProgrammed: number;
+    totalGoals: number;
+    highComplianceCount: number;
+    mediumComplianceCount: number;
+    lowComplianceCount: number;
+    highComplianceProgrammed: number;
+    highComplianceNonProgrammed: number;
+    mediumComplianceProgrammed: number;
+    lowComplianceProgrammed: number;
+    highCompliancePercentage: number;
+    mediumCompliancePercentage: number;
+    lowCompliancePercentage: number;
+};
+
+export type QuarterData = {
+    totalProgrammedGoals: number;
+    extraExecutedGoals: number;
+    totalProjects: number;
+    completedProjectsCount: number;
+    inProgressProjectsCount: number;
+    positiveProgressProjects: string[];
+    allGoalsInQuarter: number;
+    quarter: '1' | '2' | '3' | '4';
+    year: number;
+    mission: AreaComplianceData;
+    transversal: AreaComplianceData;
 };
