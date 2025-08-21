@@ -271,9 +271,99 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type }: { title: str
 
 
 const PoaComplianceAnalysis = ({ quarterData, projects }: { quarterData: QuarterData, projects: Project[] }) => {
+    const { mission, transversal } = quarterData;
+    const totalGoals = mission.totalGoals + transversal.totalGoals;
+    
+    const generalData = {
+        high: totalGoals > 0 ? ((mission.highComplianceCount + transversal.highComplianceCount) / totalGoals) * 100 : 0,
+        medium: totalGoals > 0 ? ((mission.mediumComplianceCount + transversal.mediumComplianceCount) / totalGoals) * 100 : 0,
+        low: totalGoals > 0 ? ((mission.lowComplianceCount + transversal.lowComplianceCount) / totalGoals) * 100 : 0,
+        totalProgrammed: mission.totalProgrammed + transversal.totalProgrammed,
+        totalExecutedNonProgrammed: mission.totalExecutedNonProgrammed + transversal.totalExecutedNonProgrammed,
+        highComplianceProgrammed: mission.highComplianceProgrammed + transversal.highComplianceProgrammed,
+        highComplianceNonProgrammed: mission.highComplianceNonProgrammed + transversal.highComplianceNonProgrammed,
+        mediumComplianceProgrammed: mission.mediumComplianceProgrammed + transversal.mediumComplianceProgrammed,
+        lowComplianceProgrammed: mission.lowComplianceProgrammed + transversal.lowComplianceProgrammed,
+    };
+    
+    const generalChartData = [
+        { name: '85% a 100%', value: generalData.high },
+        { name: '60% a 84%', value: generalData.medium },
+        { name: '0% a 59%', value: generalData.low },
+    ];
+
+    const colors = ['#2ca02c', '#ffdd57', '#d62728'];
+    
     return (
         <div className="report-section">
             <h3 className="font-bold text-base mb-2 text-center">ANÁLISIS GENERAL DEL CUMPLIMIENTO DEL POA</h3>
+
+            <div className="mt-4">
+                <h4 className="font-bold text-base mb-2">Análisis General</h4>
+                <p>
+                    Para el trimestre evaluado, se programaron un total de {generalData.totalProgrammed} metas y se ejecutaron {generalData.totalExecutedNonProgrammed} metas adicionales no previstas. El análisis combinado del desempeño institucional es el siguiente:
+                </p>
+                <div className="grid grid-cols-2 gap-4 items-center print:grid-cols-2">
+                     <table className="analysis-table">
+                        <caption>Metas programadas y no programadas con su porcentaje de ejecución</caption>
+                        <thead>
+                            <tr>
+                                <th rowSpan={2}>Rango de puntuación</th>
+                                <th colSpan={2}>Metas</th>
+                                <th rowSpan={2}>% Ejecución</th>
+                            </tr>
+                            <tr>
+                                <th>Programadas</th>
+                                <th>No programadas</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>85% a 100%</td>
+                                <td>{generalData.highComplianceProgrammed}</td>
+                                <td>{generalData.highComplianceNonProgrammed}</td>
+                                <td className="bg-green-cell">{generalData.high.toFixed(2)}%</td>
+                            </tr>
+                            <tr>
+                                <td>60% a 84%</td>
+                                <td>{generalData.mediumComplianceProgrammed}</td>
+                                <td>0</td>
+                                <td className="bg-yellow-cell">{generalData.medium.toFixed(2)}%</td>
+                            </tr>
+                            <tr>
+                                <td>0% a 59%</td>
+                                <td>{generalData.lowComplianceProgrammed}</td>
+                                <td>0</td>
+                                <td className="bg-red-cell">{generalData.low.toFixed(2)}%</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr className="font-bold">
+                                <td>Totales</td>
+                                <td>{generalData.totalProgrammed}</td>
+                                <td>{generalData.totalExecutedNonProgrammed}</td>
+                                <td>{(generalData.high + generalData.medium + generalData.low).toFixed(2)}%</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <div className="h-80 w-full mt-4 print:h-60">
+                        <p className="text-center font-bold text-xs mb-2">Porcentaje de ejecución general por rango de puntuación</p>
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={generalChartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                                <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
+                                <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
+                                <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
+                                <Bar dataKey="value" barSize={20}>
+                                    {generalChartData.map((entry, index) => (
+                                        <Cell key={`cell-${index}`} fill={colors[index]} />
+                                    ))}
+                                </Bar>
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
+            </div>
+
             <AreaTypeAnalysis title="ÁREAS MISIONALES" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" />
             <div className="page-break"></div>
             <AreaTypeAnalysis title="ÁREAS TRANSVERSALES" data={quarterData.transversal} allProjects={projects} year={quarterData.year} type="transversal" />
