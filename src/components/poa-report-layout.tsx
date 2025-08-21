@@ -206,9 +206,9 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
             </ul>
 
             <div className="flex flex-col gap-4 items-center">
-                 <div className="h-80 w-full mt-4 print:h-60 chart-container-print">
+                 <div className="h-80 w-full mt-4 chart-container-print">
                     <p className="text-center font-bold text-xs mb-2">Porcentaje de ejecución general por rango de puntuación</p>
-                    <ResponsiveContainer width="100%" height="100%">
+                    <ResponsiveContainer width="100%" height={isPrinting ? 240 : '100%'}>
                          <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
                             <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
                             <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
@@ -303,9 +303,9 @@ const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterD
                     Para el trimestre evaluado, se programaron un total de {generalData.totalProgrammed} metas y se ejecutaron {generalData.totalExecutedNonProgrammed} metas adicionales no previstas. El análisis combinado del desempeño institucional es el siguiente:
                 </p>
                  <div className="flex flex-col gap-4 items-center">
-                    <div className="h-80 w-full mt-4 print:h-60 chart-container-print">
+                    <div className="h-80 w-full mt-4 chart-container-print">
                         <p className="text-center font-bold text-xs mb-2">Porcentaje de ejecución general por rango de puntuación</p>
-                        <ResponsiveContainer width="100%" height="100%">
+                        <ResponsiveContainer width="100%" height={isPrinting ? 240 : '100%'}>
                             <BarChart data={generalChartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
                                 <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
                                 <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
@@ -398,14 +398,42 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
         
         const hasContent = subProductsForArea.some(item => item.data && (item.data.programmed > 0 || item.data.executed > 0));
 
+        if (!isPrinting && !hasContent && areaProjects.length > 0) {
+            return (
+                <div className="mb-4">
+                    <h4 className="font-bold text-sm mb-2 uppercase">{area.name}</h4>
+                     <p className="text-sm mb-2">
+                        El/La {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage.toFixed(0)}%.
+                    </p>
+                     <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Producto POA / Nombre de la actividad</TableHead>
+                                <TableHead>Sub-Producto</TableHead>
+                                <TableHead>Unidad de Medida</TableHead>
+                                <TableHead className="text-center">Meta Anual</TableHead>
+                                <TableHead className="text-center">Metas Programadas</TableHead>
+                                <TableHead className="text-center">Metas Ejecutadas</TableHead>
+                                <TableHead className="text-center">% Ejecución</TableHead>
+                                <TableHead>Estado</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            <TableRow>
+                                <TableCell colSpan={8} className="text-center h-24">No hay metas programadas o ejecutadas para este trimestre en esta área.</TableCell>
+                            </TableRow>
+                        </TableBody>
+                    </Table>
+                </div>
+            )
+        }
+
         return (
             <div className="mb-4">
                 <h4 className="font-bold text-sm mb-2 uppercase">{area.name}</h4>
-                {!isPrinting && (
-                    <p className="text-sm mb-2">
-                        El/La {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage.toFixed(0)}%.
-                    </p>
-                )}
+                 <p className="text-sm mb-2">
+                    El/La {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage.toFixed(0)}%.
+                </p>
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -420,7 +448,7 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {(areaProjects.length > 0) ? renderContentByArea(area, quarterData.quarter, isPrinting)
+                        {(isPrinting || areaProjects.length > 0) ? renderContentByArea(area, quarterData.quarter, isPrinting)
                           : !isPrinting ? (
                             <TableRow>
                                 <TableCell colSpan={8} className="text-center h-24">No hay metas programadas o ejecutadas para este trimestre.</TableCell>
@@ -474,5 +502,3 @@ PoaReportLayout.InstitutionalFrameworkSection = InstitutionalFrameworkSection;
 PoaReportLayout.StrategicAxesSection = StrategicAxesSection;
 PoaReportLayout.MethodologySection = MethodologySection;
 PoaReportLayout.PoaComplianceAnalysis = PoaComplianceAnalysis;
-
-    
