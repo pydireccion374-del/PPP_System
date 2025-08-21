@@ -40,6 +40,7 @@ const ComplianceChart = ({ data }: { data: { name: string; value: number }[] }) 
                     fill="#8884d8"
                     dataKey="value"
                     nameKey="name"
+                    isAnimationActive={false}
                 >
                     {data.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
@@ -261,7 +262,6 @@ export default function PoaReportPage() {
         .justify-between { justify-content: space-between; }
         .h-24 { height: 6rem; }
         .w-24 { width: 6rem; }
-        .h-80 { height: 20rem; }
         .mt-2 { margin-top: 0.5rem; }
         .mt-4 { margin-top: 1rem; }
         .mt-8 { margin-top: 2rem; }
@@ -300,10 +300,12 @@ export default function PoaReportPage() {
         .grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
         .gap-2 { gap: 0.5rem; }
         .gap-4 { gap: 1rem; }
+        .gap-8 { gap: 2rem; }
         .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
-        .recharts-responsive-container { width: 100% !important; height: 100% !important; }
-        .recharts-surface { overflow: visible; }
+        .recharts-responsive-container { width: 100% !important; height: 240px !important; }
+        .recharts-surface { overflow: visible !important; width: 100% !important; height: 100% !important; }
         .recharts-wrapper { width: 100% !important; height: 100% !important; }
+        .chart-container-print { height: 240px; }
         .strategic-axis-arrow {
             display: flex;
             align-items: center;
@@ -358,11 +360,19 @@ export default function PoaReportPage() {
         })
     ).filter(Boolean);
 
+    if (areaProjects.length > 0 && subProductsForArea.length === 0) {
+       return (
+            <TableRow>
+                <TableCell colSpan={8} className="text-center h-24">No hay metas programadas o ejecutadas para este trimestre en esta área.</TableCell>
+            </TableRow>
+       );
+    }
+
     if (subProductsForArea.length === 0) return null;
 
     return (
         <React.Fragment key={area.id}>
-             {subProductsForArea.map((sp) => {
+             {subProductsForArea.map((sp, index) => {
                 if (!sp) return null;
                 const project = areaProjects.find(p => p.name === sp.projectName)!;
                 const data = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
@@ -377,7 +387,7 @@ export default function PoaReportPage() {
                 
                 return (
                      <TableRow key={`${project.id}-${sp.id}`}>
-                        <TableCell className="font-medium">{project.name}</TableCell>
+                        <TableCell className="font-medium">{index === 0 ? project.name : ''}</TableCell>
                         <TableCell>{sp.name || 'N/A'}</TableCell>
                         <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
                         <TableCell className="text-center">{sp.annualGoal || 'N/A'}</TableCell>
@@ -540,3 +550,5 @@ export default function PoaReportPage() {
     </div>
   );
 }
+
+    

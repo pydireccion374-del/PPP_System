@@ -176,7 +176,7 @@ const MethodologySection = () => (
     </div>
 );
 
-const AreaTypeAnalysis = ({ title, data, projects, year, type }: { title: string, data: AreaComplianceData, projects: Project[], year: number, type: 'misional' | 'transversal' }) => {
+const AreaTypeAnalysis = ({ title, data, projects: allProjects, year, type }: { title: string, data: AreaComplianceData, projects: Project[], year: number, type: 'misional' | 'transversal' }) => {
     
     const chartData = [
         { name: '85% a 100%', value: data.highCompliancePercentage },
@@ -186,7 +186,7 @@ const AreaTypeAnalysis = ({ title, data, projects, year, type }: { title: string
 
     const colors = ['#2ca02c', '#ffdd57', '#d62728'];
 
-    const areaProjectsCount = projects.filter(p => data.areaNames.includes(p.area)).length;
+    const areaProjectsCount = allProjects.filter(p => data.areaNames.includes(p.area)).length;
 
     return (
         <div className="mt-4">
@@ -249,10 +249,10 @@ const AreaTypeAnalysis = ({ title, data, projects, year, type }: { title: string
                     </tfoot>
                 </table>
 
-                <div className="h-80 w-full mt-4 print:h-60">
+                <div className="h-80 w-full mt-4 print:h-60 chart-container-print">
                     <p className="text-center font-bold text-xs mb-2">Porcentaje de ejecución general por rango de puntuación</p>
                     <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                        <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
                             <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
                             <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
                             <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
@@ -346,10 +346,10 @@ const PoaComplianceAnalysis = ({ quarterData, projects }: { quarterData: Quarter
                             </tr>
                         </tfoot>
                     </table>
-                    <div className="h-80 w-full mt-4 print:h-60">
+                    <div className="h-80 w-full mt-4 print:h-60 chart-container-print">
                         <p className="text-center font-bold text-xs mb-2">Porcentaje de ejecución general por rango de puntuación</p>
                         <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={generalChartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                            <BarChart data={generalChartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }} isAnimationActive={false}>
                                 <XAxis type="number" domain={[0, 100]} tickFormatter={(tick) => `${tick}%`} />
                                 <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: '10px' }}/>
                                 <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
@@ -473,3 +473,5 @@ PoaReportLayout.InstitutionalFrameworkSection = InstitutionalFrameworkSection;
 PoaReportLayout.StrategicAxesSection = StrategicAxesSection;
 PoaReportLayout.MethodologySection = MethodologySection;
 PoaReportLayout.PoaComplianceAnalysis = PoaComplianceAnalysis;
+
+    
