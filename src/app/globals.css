@@ -166,3 +166,21 @@
     display: block !important;
   }
 }
+
+@layer components {
+  .strategic-axis-arrow {
+    @apply flex items-center justify-center flex-shrink-0 w-10 h-10;
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    font-weight: bold;
+    clip-path: polygon(0% 0%, 75% 0%, 100% 50%, 75% 100%, 0% 100%);
+  }
+
+  .strategic-axis-text {
+    @apply bg-muted border border-l-0 border-border p-2 flex-grow rounded-r-md;
+  }
+
+  .strategic-axis-text p {
+    @apply m-0;
+  }
+}

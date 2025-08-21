@@ -2,13 +2,13 @@
 'use client';
 
 import React, { useEffect, useState, useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, Printer } from 'lucide-react';
+import { ArrowLeft, Printer, CheckCircle, Play, AlertTriangle, PauseCircle, ChevronRight, BarChart, PieChart as PieChartIcon } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getPoaMonitoringData, getProjects, getAreas } from '@/lib/data';
-import type { Project, SubProduct, PoaMonitoringData, QuarterlyGoalData, AreaDetails, QuarterData, AreaComplianceData } from '@/lib/types';
+import type { Project, SubProduct, PoaMonitoringData, QuarterData, AreaDetails } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,8 +16,41 @@ import { q1Data, q2Data } from '@/lib/poa-data';
 import { PoaReportLayout } from '@/components/poa-report-layout';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 
 type Quarter = '1' | '2' | '3' | '4';
+
+const ComplianceChart = ({ data }: { data: { name: string; value: number }[] }) => {
+    const COLORS = ['#2ca02c', '#ffdd57', '#d62728'];
+    return (
+        <ResponsiveContainer width="100%" height={200}>
+            <PieChart>
+                <Pie
+                    data={data}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    outerRadius={80}
+                    fill="#8884d8"
+                    dataKey="value"
+                    nameKey="name"
+                >
+                    {data.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                </Pie>
+                <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
+                <Legend />
+            </PieChart>
+        </ResponsiveContainer>
+    );
+};
 
 export default function PoaReportPage() {
   const [activeTab, setActiveTab] = useState<Quarter>('1');
@@ -88,7 +121,7 @@ export default function PoaReportPage() {
      const transversalAreaNames = areas.filter(a => !missionAreaNames.includes(a.name)).map(a => a.name);
 
 
-    const calculateCompliance = (areaNames: string[]): AreaComplianceData => {
+    const calculateCompliance = (areaNames: string[]) => {
         const filteredProjects = projects.filter(p => areaNames.includes(p.area));
         const quarterSubProducts = filteredProjects.flatMap(p => 
             (p.subProducts?.length ? p.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct])
@@ -145,14 +178,14 @@ export default function PoaReportPage() {
     const missionData = calculateCompliance(missionAreaNames);
     const transversalData = calculateCompliance(transversalAreaNames);
 
-    const projectStatusMap = new Map<string, QuarterlyGoalData['status']>();
+    const projectStatusMap = new Map();
     projects.forEach(project => {
         const subProducts = project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct];
         const statuses = subProducts
             .map(sp => monitoringData[`${project.id}-${sp.id}`]?.[activeTab]?.status)
-            .filter((s): s is QuarterlyGoalData['status'] => !!s);
+            .filter((s) => !!s);
 
-        let projectStatus: QuarterlyGoalData['status'] = 'Sin Avance';
+        let projectStatus = 'Sin Avance';
         if (statuses.length > 0) {
             if (statuses.some(s => s === 'Retrasado')) projectStatus = 'Retrasado';
             else if (statuses.some(s => s === 'En Ejecución')) projectStatus = 'En Ejecución';
@@ -262,11 +295,36 @@ export default function PoaReportPage() {
         .analysis-table .bg-yellow-cell { background-color: #ffdd57 !important; color: black !important; }
         .analysis-table .bg-red-cell { background-color: #d62728 !important; color: white !important; }
         .grid { display: grid; }
+        .grid-cols-1 { grid-template-columns: repeat(1, 1fr); }
         .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
+        .gap-2 { gap: 0.5rem; }
         .gap-4 { gap: 1rem; }
+        .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
         .recharts-responsive-container { width: 100% !important; height: 100% !important; }
         .recharts-surface { overflow: visible; }
         .recharts-wrapper { width: 100% !important; height: 100% !important; }
+        .strategic-axis-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            background-color: #0D2D50;
+            color: white;
+            font-weight: bold;
+            clip-path: polygon(0% 0%, 75% 0%, 100% 50%, 75% 100%, 0% 100%);
+        }
+        .strategic-axis-text {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-left: none;
+            padding: 0.5rem 1rem;
+            flex-grow: 1;
+            border-radius: 0 0.25rem 0.25rem 0;
+        }
+        .strategic-axis-text p { margin: 0; }
       </style>
     `);
     printWindow.document.write('</head><body>');
@@ -347,31 +405,86 @@ export default function PoaReportPage() {
         <Skeleton className="h-96 w-full" />
       </div>
     );
+      
+    const missionChartData = [
+        { name: 'Alto', value: quarterData.mission.highCompliancePercentage },
+        { name: 'Medio', value: quarterData.mission.mediumCompliancePercentage },
+        { name: 'Bajo', value: quarterData.mission.lowCompliancePercentage },
+    ].filter(d => d.value > 0);
+
+    const transversalChartData = [
+        { name: 'Alto', value: quarterData.transversal.highCompliancePercentage },
+        { name: 'Medio', value: quarterData.transversal.mediumCompliancePercentage },
+        { name: 'Bajo', value: quarterData.transversal.lowCompliancePercentage },
+    ].filter(d => d.value > 0);
 
     return (
-      <div className="space-y-6">
-        <div className="p-6 bg-background rounded-lg border">
-          <h2 className="text-xl font-bold mb-4 text-center">Resumen Ejecutivo - Trimestre {quarter}</h2>
-          <PoaReportLayout.ExecutiveSummary quarterData={quarterData} />
-        </div>
+       <div className="bg-white p-6 md:p-8 lg:p-12 rounded-lg shadow-lg">
+          <div className="space-y-8">
+            <PoaReportLayout.ExecutiveSummary quarterData={quarterData} />
+            <PoaReportLayout.InstitutionalFrameworkSection />
+            <PoaReportLayout.StrategicAxesSection />
+            
+            <Accordion type="single" collapsible className="w-full">
+                <AccordionItem value="methodology">
+                    <AccordionTrigger className="text-xl font-bold text-center justify-center">
+                         Aspectos Metodológicos
+                    </AccordionTrigger>
+                    <AccordionContent>
+                       <PoaReportLayout.MethodologySection />
+                    </AccordionContent>
+                </AccordionItem>
+            </Accordion>
+            
+             <div className="space-y-6">
+                <h2 className="text-xl font-bold text-center">Análisis de Cumplimiento - Trimestre {quarter}</h2>
+                <div className="grid md:grid-cols-2 gap-8">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Áreas Misionales</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <ComplianceChart data={missionChartData} />
+                            <p className="text-xs text-muted-foreground mt-4">
+                                {quarterData.mission.totalGoals} metas en total ({quarterData.mission.totalProgrammed} programadas).
+                            </p>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Áreas Transversales</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                             <ComplianceChart data={transversalChartData} />
+                             <p className="text-xs text-muted-foreground mt-4">
+                                {quarterData.transversal.totalGoals} metas en total ({quarterData.transversal.totalProgrammed} programadas).
+                            </p>
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
 
-        <div className="p-6 bg-background rounded-lg border">
-            <h2 className="text-xl font-bold mb-4 text-center">Aspectos Metodológicos</h2>
-            <PoaReportLayout.MethodologySection />
-        </div>
-
-        <div className="p-6 bg-background rounded-lg border">
-            <h2 className="text-xl font-bold mb-4 text-center">Análisis de Cumplimiento - Trimestre {quarter}</h2>
-            <PoaReportLayout.PoaComplianceAnalysis quarterData={quarterData} projects={projects} />
-        </div>
-        
-        <div id="print-content-wrapper" className="hidden">
-           {quarterData && (
-              <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects}>
-                {renderContentByArea}
-              </PoaReportLayout>
-           )}
-        </div>
+            <Accordion type="single" collapsible className="w-full">
+                <AccordionItem value="matrices">
+                    <AccordionTrigger className="text-xl font-bold text-center justify-center">
+                        Matrices de Levantamiento de Actividades Trimestrales
+                    </AccordionTrigger>
+                    <AccordionContent>
+                       <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects}>
+                            {renderContentByArea}
+                        </PoaReportLayout>
+                    </AccordionContent>
+                </AccordionItem>
+            </Accordion>
+          </div>
+          
+          <div id="print-content-wrapper" className="hidden">
+             {quarterData && (
+                <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects}>
+                  {renderContentByArea}
+                </PoaReportLayout>
+             )}
+          </div>
       </div>
     );
   };
@@ -416,5 +529,3 @@ export default function PoaReportPage() {
     </div>
   );
 }
-
-    

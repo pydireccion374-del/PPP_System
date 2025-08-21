@@ -61,6 +61,66 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: QuarterData }) => {
     );
 };
 
+const InstitutionalFrameworkSection = () => (
+    <div className="report-section mb-4">
+        <h3 className="font-bold text-base mb-2 text-center">MARCO ESTRATÉGICO INSTITUCIONAL</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <h4 className="font-bold text-sm mb-1">Misión</h4>
+                <p>
+                    Conducir el Sistema Nacional de Cultura, mediante la formulación y aplicación de políticas públicas, de manera eficiente, participativa, inclusiva y diversa, salvaguardando el patrimonio cultural, las manifestaciones creativas y los derechos culturales.
+                </p>
+            </div>
+            <div>
+                <h4 className="font-bold text-sm mb-1">Visión</h4>
+                <p>
+                    Ser una institución cohesionada, fortalecida, moderna, y eficaz que responda a los desafíos del desarrollo cultural sostenible a través de la participación de todos los sectores con iniciativas innovadoras y creativas que propicien la cultura como un ente de desarrollo.
+                </p>
+            </div>
+        </div>
+        <div className="mt-4">
+            <h4 className="font-bold text-sm mb-1 text-center">Valores</h4>
+            <ul className="grid grid-cols-2 md:grid-cols-4 gap-2 text-center">
+                <li>Transparencia</li>
+                <li>Compromiso</li>
+                <li>Respeto</li>
+                <li>Ética</li>
+                <li>Calidad en el servicio</li>
+                <li>Resiliencia</li>
+                <li>Innovación</li>
+            </ul>
+        </div>
+    </div>
+);
+
+const StrategicAxesSection = () => {
+    const axes = [
+        "Optimización de la Gestión Operativa y Administrativa en el Ministerio de Cultura y sus dependencias",
+        "Promoción y Valoración de la Cultura Nacional",
+        "Profesionalización y Desarrollo de las Industrias Culturales",
+        "Generación de Conocimiento y Fortalecimiento del Análisis Cultural"
+    ];
+
+    return (
+        <div className="report-section mb-4">
+            <h3 className="font-bold text-base mb-2 text-center">EJES ESTRATÉGICOS</h3>
+            <div className="space-y-2">
+                {axes.map((text, index) => (
+                    <div key={index} className="flex items-center">
+                        <div className="strategic-axis-arrow">
+                            <span>{index + 1}</span>
+                        </div>
+                        <div className="strategic-axis-text">
+                            <p>{text}</p>
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+};
+
+
 const MethodologySection = () => (
     <div className="report-section">
         <h3 className="font-bold text-base mb-2 text-center">ASPECTOS METODOLÓGICOS</h3>
@@ -287,23 +347,28 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
         <CommonHeader quarter={quarterData.quarter} year={quarterData.year} />
         <main>
             <ExecutiveSummary quarterData={quarterData} />
+            <InstitutionalFrameworkSection />
+            <StrategicAxesSection />
             <div className="page-break"></div>
             <MethodologySection />
             <div className="page-break"></div>
             <PoaComplianceAnalysis quarterData={quarterData} projects={projects} />
             <div className="page-break"></div>
-            <div className="report-section">
-                <h3 className="font-bold text-base text-center">
-                    MATRICES DE LEVANTAMIENTO DE ACTIVIDADES TRIMESTRALES
-                </h3>
-                
-                <h4 className="font-bold text-base my-4">ÁREAS MISIONALES</h4>
-                {misionalAreas.map(area => <AreaActivityMatrix key={area.id} area={area} />)}
-                
-                <div className="page-break"></div>
-                <h4 className="font-bold text-base my-4">ÁREAS TRANSVERSALES</h4>
-                {transversalAreas.map(area => <AreaActivityMatrix key={area.id} area={area} />)}
-            </div>
+            <Card>
+                <CardHeader>
+                    <CardTitle className="font-bold text-base text-center">
+                        MATRICES DE LEVANTAMIENTO DE ACTIVIDADES TRIMESTRALES
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <h4 className="font-bold text-base my-4">ÁREAS MISIONALES</h4>
+                    {misionalAreas.map(area => <AreaActivityMatrix key={area.id} area={area} />)}
+                    
+                    <div className="page-break"></div>
+                    <h4 className="font-bold text-base my-4">ÁREAS TRANSVERSALES</h4>
+                    {transversalAreas.map(area => <AreaActivityMatrix key={area.id} area={area} />)}
+                </CardContent>
+            </Card>
         </main>
     </div>
   );
@@ -311,8 +376,7 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
 
 // Assign sub-components for individual use
 PoaReportLayout.ExecutiveSummary = ExecutiveSummary;
+PoaReportLayout.InstitutionalFrameworkSection = InstitutionalFrameworkSection;
+PoaReportLayout.StrategicAxesSection = StrategicAxesSection;
 PoaReportLayout.MethodologySection = MethodologySection;
 PoaReportLayout.PoaComplianceAnalysis = PoaComplianceAnalysis;
-
-    
-    
