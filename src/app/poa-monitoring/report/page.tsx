@@ -353,31 +353,16 @@ export default function PoaReportPage() {
 
   const renderContentByArea = (area: AreaDetails, quarter: Quarter, isPrinting: boolean) => {
     const areaProjects = projects.filter(p => p.area === area.name);
-     const subProductsForArea = areaProjects.flatMap(project => 
+    const itemsToRender = areaProjects.flatMap(project => 
         (project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => {
             const data = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
             return { sp, project, data };
         })
     );
     
-    let itemsToRender = subProductsForArea;
-
-    if (!isPrinting) {
-      itemsToRender = subProductsForArea.filter(item => item.data && (item.data.programmed > 0 || item.data.executed > 0));
-    }
-    
     if (areaProjects.length === 0) {
        return null;
     }
-    
-    if (itemsToRender.length === 0 && !isPrinting) {
-        return (
-          <TableRow>
-            <TableCell colSpan={8} className="text-center h-24">No hay metas programadas o ejecutadas para este trimestre en esta área.</TableCell>
-          </TableRow>
-        );
-    }
-    
 
     return (
         <React.Fragment key={area.id}>
@@ -393,7 +378,6 @@ export default function PoaReportPage() {
                 }
                 
                 const isFirstSubProductForProject = itemsToRender.findIndex(item => item.project.id === project.id) === index;
-                
                 const isInactiveForPrint = isPrinting && quarterData.programmed === 0 && quarterData.executed === 0;
 
                 return (
@@ -563,5 +547,3 @@ export default function PoaReportPage() {
     </div>
   );
 }
-
-    

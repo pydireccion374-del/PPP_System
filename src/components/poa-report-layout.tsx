@@ -295,7 +295,6 @@ const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterD
     
     return (
         <div className="report-section">
-            <h3 className="font-bold text-base mb-2 text-center">ANÁLISIS GENERAL DEL CUMPLIMIENTO DEL POA</h3>
 
             <div className="mt-4">
                 <h4 className="font-bold text-base mb-2">Análisis General</h4>
@@ -395,15 +394,14 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
 
         const completionPercentage = programmedGoalsCount > 0 ? (executedGoalsCount / programmedGoalsCount) * 100 : (executedGoalsCount > 0 ? 100 : 0);
         
-        const hasContent = subProductsForArea.some(item => item.data && (item.data.programmed > 0 || item.data.executed > 0));
-
-        if (!isPrinting && !hasContent && areaProjects.length > 0) {
-          // This block now always renders the summary, even if there's no content to show in the table.
+        if (areaProjects.length === 0) {
+            return null;
         }
-        
+
         const getArticle = (areaName: string) => {
             if (areaName.startsWith("Viceministerio")) return "El";
-            return "La";
+            if (areaName.startsWith("Comisión") || areaName.startsWith("Dirección") || areaName.startsWith("Oficina") || areaName.startsWith("Gobernación")) return "La";
+            return "El/La";
         };
 
         return (
@@ -426,13 +424,7 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {areaProjects.length > 0 ? renderContentByArea(area, quarterData.quarter, isPrinting)
-                          : !isPrinting ? (
-                            <TableRow>
-                                <TableCell colSpan={8} className="text-center h-24">No hay proyectos asignados a esta área.</TableCell>
-                            </TableRow>
-                          ) : null
-                        }
+                        {renderContentByArea(area, quarterData.quarter, isPrinting)}
                     </TableBody>
                 </Table>
             </div>
@@ -480,5 +472,3 @@ PoaReportLayout.InstitutionalFrameworkSection = InstitutionalFrameworkSection;
 PoaReportLayout.StrategicAxesSection = StrategicAxesSection;
 PoaReportLayout.MethodologySection = MethodologySection;
 PoaReportLayout.PoaComplianceAnalysis = PoaComplianceAnalysis;
-
-    
