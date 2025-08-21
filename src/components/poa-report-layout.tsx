@@ -22,6 +22,8 @@ type QuarterData = {
     allGoalsInQuarter: number;
     quarter: '1' | '2' | '3' | '4';
     year: number;
+    missionGoals: number;
+    transversalGoals: number;
 };
 
 const CommonHeader = ({ quarter, year }: { quarter: string, year: number }) => (
@@ -47,17 +49,12 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: QuarterData }) => {
         <div className="report-section mb-4">
             <h3 className="font-bold text-base mb-2 text-center">RESUMEN EJECUTIVO</h3>
             <p>
-                El presente informe de monitoreo del Plan Operativo Anual (POA) evalúa la ejecución de metas programadas por
-                las distintas áreas del Ministerio de Cultura (MINC) durante el <strong>Trimestre {quarterData.quarter} de {quarterData.year}</strong>.
+                El presente informe de monitoreo del Plan Operativo Anual (POA) evalúa la ejecución de metas programadas por las áreas misionales y transversales del Ministerio de Cultura (MINC) durante el <strong>Trimestre {quarterData.quarter} de {quarterData.year}</strong>. 
+                En el POA, las áreas establecieron un total de <strong>{quarterData.totalProgrammedGoals}</strong> metas para este periodo ({quarterData.missionGoals} misionales + {quarterData.transversalGoals} transversales), ejecutándose además <strong>{quarterData.extraExecutedGoals}</strong> metas adicionales no previstas.
             </p>
             <p>
-                Para este período, se establecieron un total de <strong>{quarterData.totalProgrammedGoals}</strong> metas programadas en el POA. 
-                Adicionalmente, se destaca la ejecución de <strong>{quarterData.extraExecutedGoals}</strong> metas no previstas, 
-                demostrando una gestión proactiva.
-            </p>
-            <p>
-                Del total de <strong>{quarterData.totalProjects}</strong> proyectos, al cierre del trimestre, <strong>{quarterData.completedProjectsCount}</strong> han sido completados y <strong>{quarterData.inProgressProjectsCount}</strong> se encuentran en ejecución.
-                A continuación, se destacan los proyectos que han presentado un avance positivo durante este período:
+                Del total de <strong>{quarterData.totalProjects}</strong> proyectos programados, hasta la fecha <strong>{quarterData.completedProjectsCount}</strong> han sido completados y <strong>{quarterData.inProgressProjectsCount}</strong> se encuentran en ejecución.
+                A continuación, se destacan aquellos que han presentado un avance positivo:
             </p>
             {quarterData.positiveProgressProjects.length > 0 ? (
                  <ul className="project-list">

@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { getPoaMonitoringData, getProjects } from '@/lib/data';
-import type { Project, SubProduct, PoaMonitoringData, QuarterlyData } from '@/lib/types';
+import { getPoaMonitoringData, getProjects, getAreas } from '@/lib/data';
+import type { Project, SubProduct, PoaMonitoringData, QuarterlyData, AreaDetails } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -20,6 +20,7 @@ type Quarter = '1' | '2' | '3' | '4';
 export default function PoaReportPage() {
   const [activeTab, setActiveTab] = useState<Quarter>('1');
   const [projects, setProjects] = useState<Project[]>([]);
+  const [areas, setAreas] = useState<AreaDetails[]>([]);
   const [monitoringData, setMonitoringData] = useState<Record<string, PoaMonitoringData['quarters']>>({});
   const [isLoading, setIsLoading] = useState(true);
   const currentYear = new Date().getFullYear();
@@ -27,11 +28,13 @@ export default function PoaReportPage() {
   useEffect(() => {
     async function fetchData() {
         setIsLoading(true);
-        const [fetchedProjects, fetchedMonitoringData] = await Promise.all([
+        const [fetchedProjects, fetchedMonitoringData, fetchedAreas] = await Promise.all([
             getProjects(),
             getPoaMonitoringData(currentYear),
+            getAreas(),
         ]);
         setProjects(fetchedProjects);
+        setAreas(fetchedAreas);
 
         const monitoringMap = new Map(fetchedMonitoringData.map(d => [`${d.projectId}-${d.subProductId}`, d.quarters]));
         const initialData: Record<string, PoaMonitoringData['quarters']> = {};
@@ -70,6 +73,17 @@ export default function PoaReportPage() {
   const quarterData = useMemo(() => {
     if (isLoading) return null;
 
+    const missionAreas = [
+        'Viceministerio de Creatividad y Formación Artística',
+        'Viceministerio de Desarrollo e Investigación Cultural',
+        'Viceministerio de Identidad Cultural y Ciudadanía',
+        'Viceministerio de Industrias Culturales',
+        'Viceministerio de Patrimonio Cultural',
+        'Viceministerio para la Descentralización y Coordinación Territorial',
+        'Comisión Nacional Dominicana para la UNESCO',
+        'Dirección de Cultura Dominicana en el Exterior'
+    ];
+
     const quarterSubProducts = projects.flatMap(p => 
         (p.subProducts?.length ? p.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct])
         .map(sp => ({
@@ -88,6 +102,8 @@ export default function PoaReportPage() {
     let highComplianceNonProgrammed = 0;
     let mediumComplianceProgrammed = 0;
     let lowComplianceProgrammed = 0;
+    let missionGoals = 0;
+    let transversalGoals = 0;
 
     quarterSubProducts.forEach(item => {
         const { programmed, executed } = item.data;
@@ -96,6 +112,11 @@ export default function PoaReportPage() {
         
         if (isProgrammed) {
             percentage = (executed / programmed) * 100;
+            if (missionAreas.includes(item.project.area)) {
+                missionGoals++;
+            } else {
+                transversalGoals++;
+            }
         } else if (executed > 0) {
             percentage = 100; // Extra goals count as 100%
         }
@@ -160,6 +181,8 @@ export default function PoaReportPage() {
         allGoalsInQuarter,
         quarter: activeTab,
         year: currentYear,
+        missionGoals,
+        transversalGoals,
     };
   }, [activeTab, projects, monitoringData, isLoading, currentYear]);
 
@@ -343,11 +366,19 @@ export default function PoaReportPage() {
         </Card>
         <Card className="mt-4">
           <CardHeader><CardTitle>Aspectos Metodológicos</CardTitle></CardHeader>
-          <CardContent><PoaReportLayout.MethodologySection /></CardContent>
+          <CardContent>
+              <div style={{ columns: 1 }}>
+                <PoaReportLayout.MethodologySection />
+              </div>
+          </CardContent>
         </Card>
         <Card className="mt-4">
           <CardHeader><CardTitle>Análisis de Cumplimiento - Trimestre {quarter}</CardTitle></CardHeader>
-          <CardContent><PoaReportLayout.PoaComplianceAnalysis quarterData={quarterData} /></CardContent>
+          <CardContent>
+            <div style={{ columns: 1 }}>
+                <PoaReportLayout.PoaComplianceAnalysis quarterData={quarterData} />
+            </div>
+          </CardContent>
         </Card>
         <Card className="mt-4">
           <CardHeader><CardTitle>Detalle de Metas - Trimestre {quarter}</CardTitle></CardHeader>
