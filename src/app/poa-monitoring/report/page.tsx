@@ -13,6 +13,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Progress } from '@/components/ui/progress';
 import { MinistryLogo } from '@/components/ministry-logo';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { cn } from '@/lib/utils';
 
 type Quarter = '1' | '2' | '3' | '4';
 
@@ -74,23 +76,35 @@ export default function PoaReportPage() {
     
     const allGoalsInQuarter = totalProgrammedGoals + extraExecutedGoals;
 
-    let highComplianceCount = 0;
-    let mediumComplianceCount = 0;
-    let lowComplianceCount = 0;
+    let highComplianceProgrammed = 0;
+    let highComplianceNonProgrammed = 0;
+    let mediumComplianceProgrammed = 0;
+    let lowComplianceProgrammed = 0;
 
     quarterSubProducts.forEach(item => {
         const { programmed, executed } = item.data;
         let percentage = 0;
-        if (programmed > 0) {
+        const isProgrammed = programmed > 0;
+        
+        if (isProgrammed) {
             percentage = (executed / programmed) * 100;
         } else if (executed > 0) {
             percentage = 100; // Extra goals count as 100%
         }
 
-        if (percentage >= 85) highComplianceCount++;
-        else if (percentage >= 60) mediumComplianceCount++;
-        else lowComplianceCount++;
+        if (percentage >= 85) {
+            if (isProgrammed) highComplianceProgrammed++;
+            else highComplianceNonProgrammed++;
+        } else if (percentage >= 60) {
+            if (isProgrammed) mediumComplianceProgrammed++;
+        } else {
+            if (isProgrammed) lowComplianceProgrammed++;
+        }
     });
+
+    const highComplianceCount = highComplianceProgrammed + highComplianceNonProgrammed;
+    const mediumComplianceCount = mediumComplianceProgrammed;
+    const lowComplianceCount = lowComplianceProgrammed;
 
     const highCompliancePercentage = allGoalsInQuarter > 0 ? (highComplianceCount / allGoalsInQuarter) * 100 : 0;
     const mediumCompliancePercentage = allGoalsInQuarter > 0 ? (mediumComplianceCount / allGoalsInQuarter) * 100 : 0;
@@ -128,9 +142,14 @@ export default function PoaReportPage() {
         completedProjectsCount,
         inProgressProjectsCount,
         positiveProgressProjects,
+        highComplianceProgrammed,
+        highComplianceNonProgrammed,
+        mediumComplianceProgrammed,
+        lowComplianceProgrammed,
         highCompliancePercentage,
         mediumCompliancePercentage,
         lowCompliancePercentage,
+        allGoalsInQuarter
     };
   }, [activeTab, projects, monitoringData, isLoading]);
 
@@ -201,6 +220,12 @@ export default function PoaReportPage() {
         .semaforo-table th, .semaforo-table td { border: 1px solid black; text-align: center; padding: 0.25rem; }
         .semaforo-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
         .semaforo-legend { width: 2rem; height: 1rem; display: inline-block; border: 1px solid #ccc; }
+        .analysis-table { width: 80%; margin-left: auto; margin-right: auto; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1rem; }
+        .analysis-table th, .analysis-table td { border: 1px solid black; text-align: center; padding: 0.25rem; }
+        .analysis-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
+        .analysis-table .bg-green-cell { background-color: #2ca02c !important; }
+        .analysis-table .bg-yellow-cell { background-color: #ffdd57 !important; }
+        .analysis-table .bg-red-cell { background-color: #d62728 !important; }
       </style>
     `);
     printWindow.document.write('</head><body>');
@@ -332,7 +357,7 @@ export default function PoaReportPage() {
                 lo ejecutado, utilizando para el cálculo el monto trimestral programado y aplicando el método que
                 se detalla a continuación:
             </p>
-            <div className="flex items-center justify-center my-4">
+             <div className="flex items-center justify-center my-4">
                 <span className="italic text-sm">%Ejecución =</span>
                 <div className="inline-flex flex-col text-center mx-2 text-sm">
                     <span className="border-b border-foreground px-2">total de metas cumplidas</span>
@@ -343,7 +368,7 @@ export default function PoaReportPage() {
             <p>
                 Un valor de cero (0) en 'Metas Programadas' indica que no hubo planificación para ese producto en el trimestre correspondiente.
             </p>
-             <table className="w-3/5 mx-auto border-collapse">
+             <table className="w-3/5 mx-auto border-collapse border border-gray-400">
                 <caption className="font-bold mb-2">Tabla 1: Rango de semaforización</caption>
                 <thead>
                     <tr>
@@ -376,11 +401,17 @@ export default function PoaReportPage() {
   const PoaComplianceAnalysis = ({ quarter }: { quarter: Quarter }) => {
     if (!quarterData) return <Skeleton className="h-64 w-full" />;
 
+    const barChartData = [
+        { name: '85% a 100%', value: quarterData.highCompliancePercentage, color: '#2ca02c' },
+        { name: '60% a 84%', value: quarterData.mediumCompliancePercentage, color: '#ffdd57' },
+        { name: '0% a 59%', value: quarterData.lowCompliancePercentage, color: '#d62728' },
+    ];
+    
     return (
         <div className="report-section">
             <h3 className="font-bold text-base mb-2 text-center">ANÁLISIS GENERAL DEL CUMPLIMIENTO DEL POA</h3>
             <p>
-                De los <strong>{quarterData.totalProjects}</strong> proyectos contemplados en el Plan Anual Operativo (POA) para el año {currentYear},
+                Del total de <strong>{quarterData.totalProjects}</strong> proyectos contemplados en el Plan Anual Operativo (POA) para el año {currentYear},
                 fueron programadas <strong>{quarterData.totalProgrammedGoals}</strong> metas específicamente para el tramo del Trimestre {quarter}.
                 Además, se ejecutaron <strong>{quarterData.extraExecutedGoals}</strong> metas adicionales no previstas inicialmente.
             </p>
@@ -390,6 +421,67 @@ export default function PoaReportPage() {
                 un cumplimiento medio (entre el 60% y el 84%) y el restante <strong>{quarterData.lowCompliancePercentage.toFixed(2)}%</strong> muestra un nivel bajo de
                 avance (entre el 0% y el 59%).
             </p>
+
+            <div className="mt-4">
+                <p className='text-center text-sm font-bold mb-2'>Tabla 2: Metas programadas y no programadas con su porcentaje de ejecución</p>
+                <table className="analysis-table">
+                     <thead>
+                        <tr>
+                            <th rowSpan={2}>Rango de puntuación</th>
+                            <th colSpan={2}>Metas</th>
+                            <th rowSpan={2}>% Ejecución</th>
+                        </tr>
+                         <tr>
+                            <th>Programadas</th>
+                            <th>No programadas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>85% a 100%</td>
+                            <td>{quarterData.highComplianceProgrammed}</td>
+                            <td>{quarterData.highComplianceNonProgrammed}</td>
+                            <td className="bg-green-cell text-white font-bold">{quarterData.highCompliancePercentage.toFixed(2)}</td>
+                        </tr>
+                         <tr>
+                            <td>60% a 84%</td>
+                            <td>{quarterData.mediumComplianceProgrammed}</td>
+                            <td>0</td>
+                            <td className="bg-yellow-cell text-white font-bold">{quarterData.mediumCompliancePercentage.toFixed(2)}</td>
+                        </tr>
+                         <tr>
+                            <td>0% a 59%</td>
+                            <td>{quarterData.lowComplianceProgrammed}</td>
+                            <td>0</td>
+                            <td className="bg-red-cell text-white font-bold">{quarterData.lowCompliancePercentage.toFixed(2)}</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr className="font-bold">
+                            <td>Totales</td>
+                            <td>{quarterData.totalProgrammedGoals}</td>
+                            <td>{quarterData.extraExecutedGoals}</td>
+                            <td>{(quarterData.highCompliancePercentage + quarterData.mediumCompliancePercentage + quarterData.lowCompliancePercentage).toFixed(2)}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div className="mt-8 h-80">
+                    <p className='text-center text-sm font-bold mb-2'>Ilustración 1: Porcentaje de ejecución general por rango de puntuación</p>
+                    <ResponsiveContainer width="100%" height="100%">
+                         <BarChart data={barChartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                            <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                            <YAxis tickFormatter={(value) => `${value.toFixed(2)}%`} tick={{ fontSize: 10 }} />
+                            <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
+                            <Bar dataKey="value" fill="#8884d8">
+                                {barChartData.map((entry, index) => (
+                                    <Cell key={`cell-${index}`} fill={entry.color} />
+                                ))}
+                            </Bar>
+                        </BarChart>
+                    </ResponsiveContainer>
+                </div>
+            </div>
         </div>
     );
   };
