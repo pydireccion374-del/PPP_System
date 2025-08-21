@@ -72,7 +72,7 @@ export default function PoaReportPage() {
         setProjects(fetchedProjects);
         setAreas(fetchedAreas);
 
-        const monitoringMap = new Map(fetchedMonitoringData.map(d => [`${data.projectId}-${data.subProductId}`, d.quarters]));
+        const monitoringMap = new Map(fetchedMonitoringData.map(d => [`${d.projectId}-${d.subProductId}`, d.quarters]));
         const initialData: Record<string, PoaMonitoringData['quarters']> = {};
         
         fetchedProjects.forEach(project => {
