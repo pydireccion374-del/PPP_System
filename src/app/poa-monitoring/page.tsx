@@ -29,8 +29,20 @@ export default function PoaMonitoringPage() {
     const [monitoringData, setMonitoringData] = useState<MonitoringDataState>({});
     const [searchQuery, setSearchQuery] = useState('');
     const [areaFilter, setAreaFilter] = useState('all');
+    const [typeFilter, setTypeFilter] = useState('all');
     const [activeTab, setActiveTab] = useState<ActiveTab>('overview');
     const currentYear = new Date().getFullYear();
+
+    const missionAreas = useMemo(() => [
+        'Viceministerio de Creatividad y Formación Artística',
+        'Viceministerio de Desarrollo e Investigación Cultural',
+        'Viceministerio de Identidad Cultural y Ciudadanía',
+        'Viceministerio de Industrias Culturales',
+        'Viceministerio de Patrimonio Cultural',
+        'Viceministerio para la Descentralización y Coordinación Territorial',
+        'Comisión Nacional Dominicana para la UNESCO',
+        'Dirección de Cultura Dominicana en el Exterior'
+    ], []);
 
     const handleDebouncedSearch = useDebouncedCallback((value: string) => {
         setSearchQuery(value);
@@ -84,12 +96,15 @@ export default function PoaMonitoringPage() {
     const filteredProjects = useMemo(() => {
         return projects.filter(project => {
             const areaMatch = areaFilter === 'all' || project.area === areaFilter;
+            const typeMatch = typeFilter === 'all' ||
+                (typeFilter === 'misionales' && missionAreas.includes(project.area)) ||
+                (typeFilter === 'transversales' && !missionAreas.includes(project.area));
             const searchMatch = !searchQuery ||
                 project.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                 project.subProducts?.some(sp => sp.name.toLowerCase().includes(searchQuery.toLowerCase()));
-            return areaMatch && searchMatch;
+            return areaMatch && typeMatch && searchMatch;
         });
-    }, [projects, areaFilter, searchQuery]);
+    }, [projects, areaFilter, typeFilter, searchQuery, missionAreas]);
 
 
     const handleDebouncedMonitoringUpdate = useDebouncedCallback(async (
@@ -136,7 +151,7 @@ export default function PoaMonitoringPage() {
     };
 
     const projectProgressData = useMemo(() => {
-        let projectsToProcess = areaFilter === 'all' ? projects : filteredProjects;
+        let projectsToProcess = filteredProjects;
 
         return projectsToProcess.map(project => {
             const subProducts = (project.subProducts && project.subProducts.length > 0)
@@ -211,7 +226,7 @@ export default function PoaMonitoringPage() {
                 subProductProgress,
             };
         });
-    }, [filteredProjects, monitoringData, activeTab, projects, areaFilter]);
+    }, [filteredProjects, monitoringData, activeTab]);
 
     const summaryStats = useMemo(() => {
         const stats = {
@@ -248,7 +263,7 @@ export default function PoaMonitoringPage() {
         return stats;
     }, [projectProgressData]);
     
-    const filtersAreActive = areaFilter !== 'all' || searchQuery !== '';
+    const filtersAreActive = areaFilter !== 'all' || searchQuery !== '' || typeFilter !== 'all';
 
 
     if (isLoading) {
@@ -456,6 +471,16 @@ export default function PoaMonitoringPage() {
                                 {areas.map(area => <SelectItem key={area.id} value={area.name}>{area.name}</SelectItem>)}
                             </SelectContent>
                         </Select>
+                        <Select value={typeFilter} onValueChange={setTypeFilter}>
+                            <SelectTrigger className="w-full sm:w-[240px]">
+                                <SelectValue placeholder="Filtrar por tipo de área" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">Todos los Tipos</SelectItem>
+                                <SelectItem value="misionales">Áreas Misionales</SelectItem>
+                                <SelectItem value="transversales">Áreas Transversales</SelectItem>
+                            </SelectContent>
+                        </Select>
                         <div className="relative flex-grow w-full">
                             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                             <Input
@@ -466,7 +491,7 @@ export default function PoaMonitoringPage() {
                             />
                         </div>
                         {filtersAreActive && (
-                            <Button variant="ghost" onClick={() => { setAreaFilter('all'); setSearchQuery(''); (document.querySelector('input[type="search"]') as HTMLInputElement).value = ''; }}>
+                            <Button variant="ghost" onClick={() => { setAreaFilter('all'); setTypeFilter('all'); setSearchQuery(''); (document.querySelector('input[type="search"]') as HTMLInputElement).value = ''; }}>
                                 <FilterX className="mr-2 h-4 w-4" />
                                 Borrar Filtros
                             </Button>
@@ -558,6 +583,8 @@ export default function PoaMonitoringPage() {
 }
 
     
+    
+
     
 
     
