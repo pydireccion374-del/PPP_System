@@ -4,14 +4,21 @@
 import React from 'react';
 import { MinistryLogo } from '@/components/ministry-logo';
 import { Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
-import type { QuarterData, AreaComplianceData, Project, AreaDetails, QuarterlyGoalData } from '@/lib/types';
+import type { QuarterData, AreaComplianceData, Project, AreaDetails } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Progress } from './ui/progress';
 import { Card, CardHeader, CardTitle, CardContent } from './ui/card';
 import { cn } from '@/lib/utils';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+
 
 const CommonHeader = ({ quarter, year }: { quarter: string, year: number }) => (
-    <header className="mb-4">
+    <header className="mb-4 print:mb-2">
        <div className="flex flex-col items-center justify-center p-2 text-center ministry-logo-print">
         <MinistryLogo className="h-24 w-24" />
         <div className="flex flex-col items-center mt-2">
@@ -21,7 +28,7 @@ const CommonHeader = ({ quarter, year }: { quarter: string, year: number }) => (
             <p className="font-artifex font-medium" style={{ fontSize: '12px', letterSpacing: '0.1em' }}>MINISTERIO DE CULTURA</p>
         </div>
        </div>
-        <div className="mt-4">
+        <div className="mt-4 print:mt-2">
             <h1 className="font-bold text-lg text-center">Informe de Seguimiento del Plan Operativo Anual (POA)</h1>
             <h2 className="text-center font-bold">Trimestre {quarter}, {year}</h2>
         </div>
@@ -109,7 +116,7 @@ const MethodologySection = () => (
     </div>
 );
 
-const AreaTypeAnalysis = ({ title, data, totalProjects, quarter, year, type }: { title: string, data: AreaComplianceData, totalProjects: number, quarter: string, year: number, type: 'misional' | 'transversal' }) => {
+const AreaTypeAnalysis = ({ title, data, allProjects, year, type }: { title: string, data: AreaComplianceData, allProjects: Project[], year: number, type: 'misional' | 'transversal' }) => {
     
     const chartData = [
         { name: '85% a 100%', value: data.highCompliancePercentage },
@@ -119,12 +126,14 @@ const AreaTypeAnalysis = ({ title, data, totalProjects, quarter, year, type }: {
 
     const colors = ['#2ca02c', '#ffdd57', '#d62728'];
 
+    const areaProjectsCount = allProjects.filter(p => data.areaNames.includes(p.area)).length;
+
     return (
         <div className="mt-4">
             <h4 className="font-bold text-base mb-2">{title}</h4>
             <p>
                 Durante el año {year}, las áreas {type === 'misional' ? 'misionales' : 'transversales'} del Ministerio de Cultura incluyeron un total de
-                {totalProjects} productos en el Plan Operativo Anual (POA). En este contexto, se
+                {' '}{areaProjectsCount} productos en el Plan Operativo Anual (POA). En este contexto, se
                 programaron {data.totalProgrammed} metas específicas para su ejecución en el segundo trimestre (abril a
                 junio). Además, se ejecutaron {data.totalExecutedNonProgrammed} metas adicionales no previstas inicialmente.
             </p>
@@ -136,7 +145,7 @@ const AreaTypeAnalysis = ({ title, data, totalProjects, quarter, year, type }: {
                 <li><strong>Bajo cumplimiento (0% - 59%):</strong> El {data.lowCompliancePercentage.toFixed(2)}% restante de las metas muestra un nivel bajo de avance, lo cual representa un área de oportunidad significativa para mejorar la eficiencia y efectividad en la ejecución de las actividades.</li>
             </ul>
 
-            <div className="grid grid-cols-2 gap-4 items-center">
+            <div className="grid grid-cols-2 gap-4 items-center print:grid-cols-2">
                  <table className="analysis-table">
                     <caption>Metas programadas y no programadas con su porcentaje de ejecución</caption>
                     <thead>
@@ -180,7 +189,7 @@ const AreaTypeAnalysis = ({ title, data, totalProjects, quarter, year, type }: {
                     </tfoot>
                 </table>
 
-                <div className="h-80 w-full mt-4">
+                <div className="h-80 w-full mt-4 print:h-60">
                     <p className="text-center font-bold text-xs mb-2">Porcentaje de ejecución general por rango de puntuación</p>
                     <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
@@ -201,13 +210,13 @@ const AreaTypeAnalysis = ({ title, data, totalProjects, quarter, year, type }: {
 };
 
 
-const PoaComplianceAnalysis = ({ quarterData }: { quarterData: QuarterData }) => {
+const PoaComplianceAnalysis = ({ quarterData, projects }: { quarterData: QuarterData, projects: Project[] }) => {
     return (
         <div className="report-section">
             <h3 className="font-bold text-base mb-2 text-center">ANÁLISIS GENERAL DEL CUMPLIMIENTO DEL POA</h3>
-            <AreaTypeAnalysis title="ÁREAS MISIONALES" data={quarterData.mission} totalProjects={quarterData.totalProjects} quarter={quarterData.quarter} year={quarterData.year} type="misional" />
+            <AreaTypeAnalysis title="ÁREAS MISIONALES" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" />
             <div className="page-break"></div>
-            <AreaTypeAnalysis title="ÁREAS TRANSVERSALES" data={quarterData.transversal} totalProjects={quarterData.totalProjects} quarter={quarterData.quarter} year={quarterData.year} type="transversal" />
+            <AreaTypeAnalysis title="ÁREAS TRANSVERSALES" data={quarterData.transversal} allProjects={projects} year={quarterData.year} type="transversal" />
         </div>
     );
 };
@@ -281,23 +290,20 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
             <div className="page-break"></div>
             <MethodologySection />
             <div className="page-break"></div>
-            <PoaComplianceAnalysis quarterData={quarterData} />
+            <PoaComplianceAnalysis quarterData={quarterData} projects={projects}/>
             <div className="page-break"></div>
-            <Card>
-                <CardHeader>
-                    <CardTitle className="font-bold text-base text-center">
-                        MATRICES DE LEVANTAMIENTO DE ACTIVIDADES TRIMESTRALES
-                    </CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <h3 className="font-bold text-base mb-2">ÁREAS MISIONALES</h3>
-                    {misionalAreas.map(area => <AreaActivityMatrix key={area.id} area={area} />)}
-                    
-                    <div className="page-break"></div>
-                    <h3 className="font-bold text-base mb-2">ÁREAS TRANSVERSALES</h3>
-                    {transversalAreas.map(area => <AreaActivityMatrix key={area.id} area={area} />)}
-                </CardContent>
-            </Card>
+             <div className="report-section">
+                <h3 className="font-bold text-base text-center">
+                    MATRICES DE LEVANTAMIENTO DE ACTIVIDADES TRIMESTRALES
+                </h3>
+                
+                <h4 className="font-bold text-base my-4">ÁREAS MISIONALES</h4>
+                {misionalAreas.map(area => <AreaActivityMatrix key={area.id} area={area} />)}
+                
+                <div className="page-break"></div>
+                <h4 className="font-bold text-base my-4">ÁREAS TRANSVERSALES</h4>
+                {transversalAreas.map(area => <AreaActivityMatrix key={area.id} area={area} />)}
+            </div>
         </main>
     </div>
   );
@@ -307,3 +313,5 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
 PoaReportLayout.ExecutiveSummary = ExecutiveSummary;
 PoaReportLayout.MethodologySection = MethodologySection;
 PoaReportLayout.PoaComplianceAnalysis = PoaComplianceAnalysis;
+
+    
