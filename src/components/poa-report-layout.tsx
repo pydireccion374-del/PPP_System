@@ -395,9 +395,8 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
         ).filter(item => item.data && (item.data.programmed > 0 || item.data.executed > 0));
 
         const programmedGoalsCount = quarterSubProducts.filter(item => item.data.programmed >= 1).length;
-        const executedGoals = quarterSubProducts.reduce((sum, item) => sum + item.data.executed, 0);
-        const totalProgrammedValue = quarterSubProducts.reduce((sum, item) => sum + item.data.programmed, 0);
-        const completionPercentage = totalProgrammedValue > 0 ? (executedGoals / totalProgrammedValue) * 100 : (executedGoals > 0 ? 100 : 0);
+        const executedGoalsCount = quarterSubProducts.filter(item => item.data.executed >= 1).length;
+        const completionPercentage = programmedGoalsCount > 0 ? (executedGoalsCount / programmedGoalsCount) * 100 : (executedGoalsCount > 0 ? 100 : 0);
         
         const hasContent = quarterSubProducts.length > 0;
 
@@ -407,7 +406,7 @@ export function PoaReportLayout({ quarterData, areas, projects, children: render
             <div className="mb-4">
                 <h4 className="font-bold text-sm mb-2 uppercase">{area.name}</h4>
                  <p className="text-sm mb-2">
-                    El/La {area.name} posee un total de {totalProducts} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoals.toLocaleString()} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage.toFixed(0)}%.
+                    El/La {area.name} posee un total de {totalProducts} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage.toFixed(0)}%.
                 </p>
                 <Table>
                     <TableHeader>
@@ -471,3 +470,5 @@ PoaReportLayout.InstitutionalFrameworkSection = InstitutionalFrameworkSection;
 PoaReportLayout.StrategicAxesSection = StrategicAxesSection;
 PoaReportLayout.MethodologySection = MethodologySection;
 PoaReportLayout.PoaComplianceAnalysis = PoaComplianceAnalysis;
+
+    
