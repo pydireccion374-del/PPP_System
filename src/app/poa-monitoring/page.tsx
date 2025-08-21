@@ -27,7 +27,7 @@ export default function PoaMonitoringPage() {
     const [monitoringData, setMonitoringData] = useState<MonitoringDataState>({});
     const [searchQuery, setSearchQuery] = useState('');
     const [areaFilter, setAreaFilter] = useState('all');
-    const [activeTab, setActiveTab] = useState('general');
+    const [quarterFilter, setQuarterFilter] = useState('all');
     const currentYear = new Date().getFullYear();
 
     const handleDebouncedSearch = useDebouncedCallback((value: string) => {
@@ -215,7 +215,7 @@ export default function PoaMonitoringPage() {
         return stats;
     }, [projectProgressData]);
     
-    const filtersAreActive = areaFilter !== 'all' || searchQuery !== '';
+    const filtersAreActive = areaFilter !== 'all' || searchQuery !== '' || quarterFilter !== 'all';
 
 
     if (isLoading) {
@@ -312,13 +312,116 @@ export default function PoaMonitoringPage() {
         </Card>
     )
 
+    const renderContent = () => {
+        if (quarterFilter === 'all') {
+            return (
+                 <Card>
+                    <CardHeader>
+                       <CardTitle>Progreso General de Proyectos</CardTitle>
+                       <CardDescription>Resumen del avance anual de cada proyecto y sus sub-productos.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead className="w-[50px]"></TableHead>
+                                    <TableHead>Proyecto</TableHead>
+                                    <TableHead className="text-right">% Avance</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {projectProgressData.map(project => (
+                                    <Fragment key={project.id}>
+                                        <TableRow>
+                                            <TableCell>
+                                                {project.subProducts && project.subProducts.length > 0 && !(project.subProducts.length === 1 && project.subProducts[0].name === 'N/A') && (
+                                                    <Button variant="ghost" size="icon" onClick={() => toggleProjectExpansion(project.id)}>
+                                                        {expandedProjects[project.id] ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                                                    </Button>
+                                                )}
+                                            </TableCell>
+                                            <TableCell className="font-medium">{project.name}</TableCell>
+                                            <TableCell className="text-right">{project.progress.toFixed(0)}%</TableCell>
+                                        </TableRow>
+                                        {expandedProjects[project.id] && project.subProductProgress && project.subProductProgress.length > 0 && (
+                                            <TableRow>
+                                                <TableCell colSpan={3} className="p-0">
+                                                    <div className="p-4 bg-muted/50">
+                                                        <Table>
+                                                            <TableHeader>
+                                                                <TableRow>
+                                                                    <TableHead>Sub-Producto</TableHead>
+                                                                    <TableHead>Meta Anual</TableHead>
+                                                                    <TableHead>Unidad de Medida</TableHead>
+                                                                    <TableHead className="text-right">% Avance</TableHead>
+                                                                </TableRow>
+                                                            </TableHeader>
+                                                            <TableBody>
+                                                                {project.subProducts.map((sp, index) => {
+                                                                    const progressInfo = project.subProductProgress.find(p => p.id === sp.id);
+                                                                    return (
+                                                                        <TableRow key={index}>
+                                                                            <TableCell>{sp.name || 'N/A'}</TableCell>
+                                                                            <TableCell>{sp.annualGoal || 'N/A'}</TableCell>
+                                                                            <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
+                                                                            <TableCell className="text-right">{progressInfo ? progressInfo.progress.toFixed(0) : 0}%</TableCell>
+                                                                        </TableRow>
+                                                                    );
+                                                                })}
+                                                            </TableBody>
+                                                        </Table>
+                                                    </div>
+                                                </TableCell>
+                                            </TableRow>
+                                        )}
+                                    </Fragment>
+                                ))}
+                                {projectProgressData.length === 0 && (
+                                    <TableRow>
+                                        <TableCell colSpan={3} className="text-center h-24">No se encontraron proyectos.</TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
+            )
+        }
+        return renderQuarterTable(Number(quarterFilter));
+    }
+
     return (
         <div className="flex flex-col gap-6">
-            <div>
-                <h1 className="text-2xl font-bold tracking-tight">Monitoreo de POA ({currentYear})</h1>
-                <p className="text-muted-foreground">
-                    Esta página mostrará el monitoreo del Plan Operativo Anual.
-                </p>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-2xl font-bold tracking-tight">Monitoreo de POA ({currentYear})</h1>
+                    <p className="text-muted-foreground">
+                        Esta página mostrará el monitoreo del Plan Operativo Anual.
+                    </p>
+                </div>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                    <Select value={areaFilter} onValueChange={setAreaFilter}>
+                        <SelectTrigger className="w-full sm:w-[200px]">
+                            <SelectValue placeholder="Filtrar por área" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">Todas las Áreas</SelectItem>
+                            {areas.map(area => <SelectItem key={area.id} value={area.name}>{area.name}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                    <Select value={quarterFilter} onValueChange={setQuarterFilter}>
+                        <SelectTrigger className="w-full sm:w-[180px]">
+                            <SelectValue placeholder="Filtrar por trimestre" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">General</SelectItem>
+                            <SelectItem value="1">Trimestre 1</SelectItem>
+                            <SelectItem value="2">Trimestre 2</SelectItem>
+                            <SelectItem value="3">Trimestre 3</SelectItem>
+                            <SelectItem value="4">Trimestre 4</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
             </div>
             
             <div className="grid gap-4 md:grid-cols-2">
@@ -398,15 +501,6 @@ export default function PoaMonitoringPage() {
             </div>
             
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full">
-                <Select value={areaFilter} onValueChange={setAreaFilter}>
-                    <SelectTrigger className="w-full sm:w-[240px]">
-                        <SelectValue placeholder="Filtrar por área" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">Todas las Áreas</SelectItem>
-                        {areas.map(area => <SelectItem key={area.id} value={area.name}>{area.name}</SelectItem>)}
-                    </SelectContent>
-                </Select>
                 <div className="relative flex-grow w-full">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -417,98 +511,14 @@ export default function PoaMonitoringPage() {
                     />
                 </div>
                  {filtersAreActive && (
-                    <Button variant="ghost" onClick={() => { setAreaFilter('all'); setSearchQuery(''); (document.querySelector('input[type="search"]') as HTMLInputElement).value = ''; }}>
+                    <Button variant="ghost" onClick={() => { setAreaFilter('all'); setQuarterFilter('all'); setSearchQuery(''); (document.querySelector('input[type="search"]') as HTMLInputElement).value = ''; }}>
                         <FilterX className="mr-2 h-4 w-4" />
                         Borrar Filtros
                     </Button>
                 )}
             </div>
 
-            <Tabs defaultValue={activeTab} onValueChange={setActiveTab} className="w-full">
-                <TabsList className="grid w-full grid-cols-5">
-                    <TabsTrigger value="general">General</TabsTrigger>
-                    <TabsTrigger value="q1">Trimestre 1</TabsTrigger>
-                    <TabsTrigger value="q2">Trimestre 2</TabsTrigger>
-                    <TabsTrigger value="q3">Trimestre 3</TabsTrigger>
-                    <TabsTrigger value="q4">Trimestre 4</TabsTrigger>
-                </TabsList>
-                <TabsContent value="general" className="mt-4">
-                     <Card>
-                        <CardHeader>
-                           <CardTitle>Progreso General de Proyectos</CardTitle>
-                           <CardDescription>Resumen del avance anual de cada proyecto y sus sub-productos.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead className="w-[50px]"></TableHead>
-                                        <TableHead>Proyecto</TableHead>
-                                        <TableHead className="text-right">% Avance</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {projectProgressData.map(project => (
-                                        <Fragment key={project.id}>
-                                            <TableRow>
-                                                <TableCell>
-                                                    {project.subProducts && project.subProducts.length > 0 && !(project.subProducts.length === 1 && project.subProducts[0].name === 'N/A') && (
-                                                        <Button variant="ghost" size="icon" onClick={() => toggleProjectExpansion(project.id)}>
-                                                            {expandedProjects[project.id] ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                                                        </Button>
-                                                    )}
-                                                </TableCell>
-                                                <TableCell className="font-medium">{project.name}</TableCell>
-                                                <TableCell className="text-right">{project.progress.toFixed(0)}%</TableCell>
-                                            </TableRow>
-                                            {expandedProjects[project.id] && project.subProductProgress && project.subProductProgress.length > 0 && (
-                                                <TableRow>
-                                                    <TableCell colSpan={3} className="p-0">
-                                                        <div className="p-4 bg-muted/50">
-                                                            <Table>
-                                                                <TableHeader>
-                                                                    <TableRow>
-                                                                        <TableHead>Sub-Producto</TableHead>
-                                                                        <TableHead>Meta Anual</TableHead>
-                                                                        <TableHead>Unidad de Medida</TableHead>
-                                                                        <TableHead className="text-right">% Avance</TableHead>
-                                                                    </TableRow>
-                                                                </TableHeader>
-                                                                <TableBody>
-                                                                    {project.subProducts.map((sp, index) => {
-                                                                        const progressInfo = project.subProductProgress.find(p => p.id === sp.id);
-                                                                        return (
-                                                                            <TableRow key={index}>
-                                                                                <TableCell>{sp.name || 'N/A'}</TableCell>
-                                                                                <TableCell>{sp.annualGoal || 'N/A'}</TableCell>
-                                                                                <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
-                                                                                <TableCell className="text-right">{progressInfo ? progressInfo.progress.toFixed(0) : 0}%</TableCell>
-                                                                            </TableRow>
-                                                                        );
-                                                                    })}
-                                                                </TableBody>
-                                                            </Table>
-                                                        </div>
-                                                    </TableCell>
-                                                </TableRow>
-                                            )}
-                                        </Fragment>
-                                    ))}
-                                    {projectProgressData.length === 0 && (
-                                        <TableRow>
-                                            <TableCell colSpan={3} className="text-center h-24">No se encontraron proyectos.</TableCell>
-                                        </TableRow>
-                                    )}
-                                </TableBody>
-                            </Table>
-                        </CardContent>
-                    </Card>
-                </TabsContent>
-                <TabsContent value="q1" className="mt-4">{renderQuarterTable(1)}</TabsContent>
-                <TabsContent value="q2" className="mt-4">{renderQuarterTable(2)}</TabsContent>
-                <TabsContent value="q3" className="mt-4">{renderQuarterTable(3)}</TabsContent>
-                <TabsContent value="q4" className="mt-4">{renderQuarterTable(4)}</TabsContent>
-            </Tabs>
+            {renderContent()}
 
         </div>
     );
