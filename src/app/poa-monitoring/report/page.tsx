@@ -205,8 +205,10 @@ export default function PoaReportPage() {
         .justify-between { justify-content: space-between; }
         .h-24 { height: 6rem; }
         .w-24 { width: 6rem; }
+        .h-80 { height: 20rem; }
         .mt-2 { margin-top: 0.5rem; }
         .mt-4 { margin-top: 1rem; }
+        .mt-8 { margin-top: 2rem; }
         .mb-2 { margin-bottom: 0.5rem; }
         .mb-4 { margin-bottom: 1rem; }
         .my-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
@@ -223,7 +225,7 @@ export default function PoaReportPage() {
         .report-section ul { list-style-type: disc; padding-left: 1.5rem; }
         .formula-container { display: flex; align-items: center; justify-content: center; margin: 1rem 0; }
         .formula { font-style: italic; }
-        .formula-fraction { display: inline-block; text-align: center; vertical-align: middle; }
+        .formula-fraction { display: inline-block; text-align: center; vertical-align: middle; margin: 0 0.5rem; }
         .formula-numerator { border-bottom: 1px solid black; padding: 0 0.5rem; }
         .formula-denominator { padding: 0 0.5rem; }
         .semaforo-table { width: 60%; margin-left: auto; margin-right: auto; border-collapse: collapse; }
@@ -236,6 +238,8 @@ export default function PoaReportPage() {
         .analysis-table .bg-green-cell { background-color: #2ca02c !important; color: white !important; }
         .analysis-table .bg-yellow-cell { background-color: #ffdd57 !important; color: black !important; }
         .analysis-table .bg-red-cell { background-color: #d62728 !important; color: white !important; }
+        .recharts-responsive-container { width: 100% !important; height: 100% !important; }
+        .recharts-surface { overflow: visible; }
       </style>
     `);
     printWindow.document.write('</head><body>');
@@ -369,11 +373,11 @@ export default function PoaReportPage() {
             </p>
              <div className="formula-container">
                 <span className="formula text-sm">%Ejecución =</span>
-                <div className="formula-fraction mx-2 text-sm">
+                <div className="formula-fraction text-sm">
                     <span className="formula-numerator">total de metas cumplidas</span>
                     <span className="formula-denominator">total de metas programadas</span>
                 </div>
-                <span className="formula text-sm">&nbsp;x 100</span>
+                <span className="formula text-sm">x 100</span>
             </div>
             <p>
                 Un valor de cero (0) en 'Metas Programadas' indica que no hubo planificación para ese producto en el trimestre correspondiente.
@@ -624,7 +628,3 @@ export default function PoaReportPage() {
     </div>
   );
 }
-
-    
-
-    
