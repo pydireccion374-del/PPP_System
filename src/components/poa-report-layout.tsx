@@ -347,9 +347,22 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
 
 const OverallComplianceSummary = ({ quarterData }: { quarterData: QuarterData }) => {
     const totalGoals = quarterData.allGoalsInQuarter;
+
     const highCompliance = quarterData.mission.highComplianceCount + quarterData.transversal.highComplianceCount;
+    const highComplianceProgrammed = quarterData.mission.highComplianceProgrammed + quarterData.transversal.highComplianceProgrammed;
+    const highComplianceNonProgrammed = quarterData.mission.highComplianceNonProgrammed + quarterData.transversal.highComplianceNonProgrammed;
+    
     const mediumCompliance = quarterData.mission.mediumComplianceCount + quarterData.transversal.mediumComplianceCount;
+    const mediumComplianceProgrammed = quarterData.mission.mediumComplianceProgrammed + quarterData.transversal.mediumComplianceProgrammed;
+    const mediumComplianceNonProgrammed = quarterData.mission.mediumComplianceNonProgrammed + quarterData.transversal.mediumComplianceNonProgrammed;
+
     const lowCompliance = quarterData.mission.lowComplianceCount + quarterData.transversal.lowComplianceCount;
+    const lowComplianceProgrammed = quarterData.mission.lowComplianceProgrammed + quarterData.transversal.lowComplianceProgrammed;
+    const lowComplianceNonProgrammed = quarterData.mission.lowComplianceNonProgrammed + quarterData.transversal.lowComplianceNonProgrammed;
+
+    const totalProgrammed = highComplianceProgrammed + mediumComplianceProgrammed + lowComplianceProgrammed;
+    const totalNonProgrammed = highComplianceNonProgrammed + mediumComplianceNonProgrammed + lowComplianceNonProgrammed;
+
 
     return (
         <Card className="report-section mb-6">
@@ -360,28 +373,48 @@ const OverallComplianceSummary = ({ quarterData }: { quarterData: QuarterData })
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Nivel de Cumplimiento</TableHead>
-                            <TableHead className="text-center">Cantidad de Metas</TableHead>
-                            <TableHead className="text-center">Porcentaje</TableHead>
+                            <TableHead rowSpan={2} className="align-bottom">Nivel de Cumplimiento</TableHead>
+                            <TableHead colSpan={3} className="text-center">Cantidad de Metas</TableHead>
+                            <TableHead rowSpan={2} className="text-center align-bottom">Porcentaje</TableHead>
+                        </TableRow>
+                         <TableRow>
+                            <TableHead className="text-center">Programadas</TableHead>
+                            <TableHead className="text-center">No Programadas</TableHead>
+                            <TableHead className="text-center">Total</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         <TableRow>
                             <TableCell>Alto (85% - 100%)</TableCell>
-                            <TableCell className="text-center">{highCompliance}</TableCell>
+                            <TableCell className="text-center">{highComplianceProgrammed}</TableCell>
+                            <TableCell className="text-center">{highComplianceNonProgrammed}</TableCell>
+                            <TableCell className="text-center font-bold">{highCompliance}</TableCell>
                             <TableCell className="text-center">{totalGoals > 0 ? (highCompliance / totalGoals * 100).toFixed(2) : 0}%</TableCell>
                         </TableRow>
                         <TableRow>
                             <TableCell>Medio (60% - 84%)</TableCell>
-                            <TableCell className="text-center">{mediumCompliance}</TableCell>
+                            <TableCell className="text-center">{mediumComplianceProgrammed}</TableCell>
+                            <TableCell className="text-center">{mediumComplianceNonProgrammed}</TableCell>
+                            <TableCell className="text-center font-bold">{mediumCompliance}</TableCell>
                             <TableCell className="text-center">{totalGoals > 0 ? (mediumCompliance / totalGoals * 100).toFixed(2) : 0}%</TableCell>
                         </TableRow>
                         <TableRow>
                             <TableCell>Bajo (0% - 59%)</TableCell>
-                            <TableCell className="text-center">{lowCompliance}</TableCell>
+                             <TableCell className="text-center">{lowComplianceProgrammed}</TableCell>
+                            <TableCell className="text-center">{lowComplianceNonProgrammed}</TableCell>
+                            <TableCell className="text-center font-bold">{lowCompliance}</TableCell>
                             <TableCell className="text-center">{totalGoals > 0 ? (lowCompliance / totalGoals * 100).toFixed(2) : 0}%</TableCell>
                         </TableRow>
                     </TableBody>
+                     <tfoot className="font-bold bg-muted/50">
+                        <TableRow>
+                            <TableCell>Total General</TableCell>
+                            <TableCell className="text-center">{totalProgrammed}</TableCell>
+                            <TableCell className="text-center">{totalNonProgrammed}</TableCell>
+                            <TableCell className="text-center">{totalProgrammed + totalNonProgrammed}</TableCell>
+                            <TableCell className="text-center">100.00%</TableCell>
+                        </TableRow>
+                    </tfoot>
                 </Table>
             </CardContent>
         </Card>
