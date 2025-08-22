@@ -108,7 +108,9 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
       if (formRef.current) {
         formRef.current.reset();
         // This is a way to reset the useActionState
-        dispatch({ type: 'reset' }); 
+        React.startTransition(() => {
+          dispatch({ type: 'reset' }); 
+        });
       }
       setSubProducts(project.subProducts || []);
     }
