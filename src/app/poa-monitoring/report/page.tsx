@@ -98,21 +98,22 @@ export default function PoaReportPage() {
         const totalProgrammed = quarterSubProducts.filter(item => item.data.programmed > 0).length;
         const totalExecutedNonProgrammed = quarterSubProducts.filter(item => item.data.programmed === 0 && item.data.executed > 0).length;
         const totalGoals = totalProgrammed + totalExecutedNonProgrammed;
-
-        let highComplianceProgrammed = 0, highComplianceNonProgrammed = 0;
-        let mediumComplianceProgrammed = 0, lowComplianceProgrammed = 0;
-
+        
+        let highComplianceProgrammed = 0, mediumComplianceProgrammed = 0, lowComplianceProgrammed = 0;
+        let highComplianceNonProgrammed = 0;
+        
         quarterSubProducts.forEach(item => {
             const { programmed, executed } = item.data;
             const isProgrammed = programmed > 0;
             const percentage = isProgrammed ? (executed / programmed) * 100 : (executed > 0 ? 100 : 0);
-
-            if (percentage >= 85) {
-                if (isProgrammed) highComplianceProgrammed++; else highComplianceNonProgrammed++;
-            } else if (percentage >= 60) {
-                if (isProgrammed) mediumComplianceProgrammed++;
-            } else {
-                if (isProgrammed) lowComplianceProgrammed++;
+        
+            if (isProgrammed) {
+                if (percentage >= 85) highComplianceProgrammed++;
+                else if (percentage >= 60) mediumComplianceProgrammed++;
+                else lowComplianceProgrammed++;
+            } else if (executed > 0) {
+                // Non-programmed are considered 100% executed if they have any execution
+                highComplianceNonProgrammed++;
             }
         });
 

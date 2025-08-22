@@ -346,25 +346,21 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
 
 
 const OverallComplianceSummary = ({ quarterData }: { quarterData: QuarterData }) => {
-    const totalProgrammedGoals = quarterData.mission.totalProgrammed + quarterData.transversal.totalProgrammed;
-    const totalNonProgrammedGoals = quarterData.mission.totalExecutedNonProgrammed + quarterData.transversal.totalExecutedNonProgrammed;
-    const totalGoals = totalProgrammedGoals + totalNonProgrammedGoals;
-
-    const highCompliance = quarterData.mission.highComplianceCount + quarterData.transversal.highComplianceCount;
     const highComplianceProgrammed = quarterData.mission.highComplianceProgrammed + quarterData.transversal.highComplianceProgrammed;
     const highComplianceNonProgrammed = quarterData.mission.highComplianceNonProgrammed + quarterData.transversal.highComplianceNonProgrammed;
-    
-    const mediumCompliance = quarterData.mission.mediumComplianceCount + quarterData.transversal.mediumComplianceCount;
+    const highCompliance = highComplianceProgrammed + highComplianceNonProgrammed;
+
     const mediumComplianceProgrammed = quarterData.mission.mediumComplianceProgrammed + quarterData.transversal.mediumComplianceProgrammed;
     const mediumComplianceNonProgrammed = quarterData.mission.mediumComplianceNonProgrammed + quarterData.transversal.mediumComplianceNonProgrammed;
-
-    const lowCompliance = quarterData.mission.lowComplianceCount + quarterData.transversal.lowComplianceCount;
+    const mediumCompliance = mediumComplianceProgrammed + mediumComplianceNonProgrammed;
+    
     const lowComplianceProgrammed = quarterData.mission.lowComplianceProgrammed + quarterData.transversal.lowComplianceProgrammed;
     const lowComplianceNonProgrammed = quarterData.mission.lowComplianceNonProgrammed + quarterData.transversal.lowComplianceNonProgrammed;
+    const lowCompliance = lowComplianceProgrammed + lowComplianceNonProgrammed;
 
     const totalProgrammed = highComplianceProgrammed + mediumComplianceProgrammed + lowComplianceProgrammed;
     const totalNonProgrammed = highComplianceNonProgrammed + mediumComplianceNonProgrammed + lowComplianceNonProgrammed;
-
+    const totalGoals = totalProgrammed + totalNonProgrammed;
 
     return (
         <Card className="report-section mb-6">
@@ -413,7 +409,7 @@ const OverallComplianceSummary = ({ quarterData }: { quarterData: QuarterData })
                             <TableCell>Total General</TableCell>
                             <TableCell className="text-center">{totalProgrammed}</TableCell>
                             <TableCell className="text-center">{totalNonProgrammed}</TableCell>
-                            <TableCell className="text-center">{totalProgrammed + totalNonProgrammed}</TableCell>
+                            <TableCell className="text-center">{totalGoals}</TableCell>
                             <TableCell className="text-center">100.00%</TableCell>
                         </TableRow>
                     </tfoot>
