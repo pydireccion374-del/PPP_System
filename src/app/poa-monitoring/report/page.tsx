@@ -289,6 +289,17 @@ export default function PoaReportPage() {
             border-radius: 0 0.25rem 0.25rem 0;
         }
         .strategic-axis-text p { margin: 0; }
+        .cover-page-print-only {
+          display: flex;
+        }
+        @media screen {
+          .cover-page-print-only {
+            display: none;
+          }
+        }
+        .page-break {
+          page-break-after: always;
+        }
       </style>
     `);
     printWindow.document.write('</head><body>');

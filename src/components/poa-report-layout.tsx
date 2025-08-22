@@ -11,6 +11,62 @@ import { Card, CardHeader, CardTitle, CardContent } from './ui/card';
 import { cn } from '@/lib/utils';
 import { Separator } from './ui/separator';
 
+const CoverPage = ({ quarterData }: { quarterData: QuarterData }) => {
+    const getMonthRange = (quarter: '1' | '2' | '3' | '4') => {
+        switch (quarter) {
+            case '1': return 'enero - marzo';
+            case '2': return 'abril - junio';
+            case '3': return 'julio - septiembre';
+            case '4': return 'octubre - diciembre';
+        }
+    };
+
+    const getElaborationMonth = (quarter: '1' | '2' | '3' | '4') => {
+        switch (quarter) {
+            case '1': return 'abril';
+            case '2': return 'julio';
+            case '3': return 'octubre';
+            case '4': return 'enero'; // of next year
+        }
+    };
+    
+    const elaborationYear = quarterData.quarter === '4' ? quarterData.year + 1 : quarterData.year;
+
+    return (
+        <div className="cover-page-print-only flex flex-col justify-between" style={{ height: '25cm' }}>
+            <div className="flex-grow flex flex-col items-center justify-center text-center">
+                <MinistryLogo className="h-24 w-24 mb-4" />
+                <p className="font-artifex font-medium text-[16px] tracking-[0.1em]">GOBIERNO DE LA</p>
+                <p className="font-artifex font-bold text-[22px] tracking-[0.1em]">REPÚBLICA</p>
+                <p className="font-artifex font-bold text-[22px] tracking-[0.1em]">DOMINICANA</p>
+
+                <hr className="w-20 my-6 border-red-600 border-t-2" />
+
+                <p className="font-artifex font-bold text-red-600 text-[18px] tracking-wider">MINISTERIO DE</p>
+                <p className="font-artifex font-bold text-red-600 text-[18px] tracking-wider">CULTURA</p>
+
+                <div className="mt-12 text-[12px] font-bold font-mono tracking-wide">
+                    <p>INFORME DE MONITOREO Y EVALUACIÓN DEL</p>
+                    <p>PLAN OPERATIVO ANUAL (POA)</p>
+                    <p className="mt-2 capitalize">{getMonthRange(quarterData.quarter)} {quarterData.year}</p>
+                </div>
+            </div>
+
+            <div className="flex-shrink-0 text-center text-[12px] font-sans">
+                <p className="font-bold">Elaborado por:</p>
+                <p>Dirección de Planificación y Desarrollo</p>
+                <p>Departamento Formulación, Monitoreo y Evaluación de</p>
+                <p>Planes, Programas y Proyectos</p>
+
+                <div className="mt-12">
+                    <p>Santo Domingo, D. N.</p>
+                    <p className="capitalize">{getElaborationMonth(quarterData.quarter)} {elaborationYear}</p>
+                </div>
+            </div>
+        </div>
+    )
+}
+
 const CommonHeader = ({ quarter, year }: { quarter: string, year: number }) => (
     <header className="mb-4 print:mb-2">
        <div className="flex flex-col items-center justify-center p-2 text-center ministry-logo-print">
@@ -35,12 +91,12 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: QuarterData }) => {
 
     return (
         <Card className="report-section">
-          <CardContent className="pt-6">
-            <p className="text-justify mb-4 space-y-2">
+          <CardContent className="pt-6 space-y-4">
+            <p className="text-justify">
                 El presente informe de monitoreo del Plan Operativo Anual (POA) evalúa la ejecución de metas programadas por las áreas misionales y transversales del Ministerio de Cultura (MINC) durante el <strong>Trimestre {quarterData.quarter} de {quarterData.year}</strong>. 
                 En el POA, las áreas establecieron un total de <strong>{quarterData.totalProgrammedGoals}</strong> metas para este periodo ({totalMissionGoals} misionales + {totalTransversalGoals} transversales), ejecutándose además <strong>{quarterData.extraExecutedGoals}</strong> metas adicionales no previstas.
             </p>
-            <p className="text-justify my-4">
+            <p className="text-justify">
                 Del total de <strong>{quarterData.totalProjects}</strong> proyectos programados, hasta la fecha <strong>{quarterData.completedProjectsCount}</strong> han sido completados y <strong>{quarterData.inProgressProjectsCount}</strong> se encuentran en ejecución.
                 A continuación, se destacan aquellos que han presentado un avance positivo:
             </p>
@@ -191,9 +247,9 @@ const MethodologySection = () => (
 const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: { title: string, data: AreaComplianceData, allProjects: Project[], year: number, type: 'misional' | 'transversal', isPrinting?: boolean }) => {
     
     const chartData = [
-        { name: 'Alto', value: data.highCompliancePercentage },
-        { name: 'Medio', value: data.mediumCompliancePercentage },
-        { name: 'Bajo', value: data.lowCompliancePercentage },
+        { name: 'Alto', value: data.highCompliancePercentage, color: '#2ca02c' },
+        { name: 'Medio', value: data.mediumCompliancePercentage, color: '#ffdd57' },
+        { name: 'Bajo', value: data.lowCompliancePercentage, color: '#d62728' },
     ].filter(item => item.value > 0);
     
     const areaProjectsCount = allProjects.filter(p => data.areaNames.includes(p.area)).length;
@@ -222,19 +278,16 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
                 <div className="h-80 w-full chart-container-print">
                     <p className="text-center font-bold text-xs mb-2">Porcentaje de metas por nivel de cumplimiento</p>
                     <ResponsiveContainer width="100%" height={isPrinting ? 240 : 320}>
-                        <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }} layout="vertical">
+                        <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                             <CartesianGrid strokeDasharray="3 3" />
-                            <YAxis type="category" dataKey="name" />
-                            <XAxis type="number" allowDecimals={false} tickFormatter={(value) => `${value.toFixed(0)}%`}/>
+                            <XAxis dataKey="name" />
+                            <YAxis type="number" allowDecimals={false} tickFormatter={(value) => `${value.toFixed(0)}%`}/>
                             <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
-                            <Bar dataKey="value" barSize={40}>
-                                <LabelList dataKey="value" position="right" formatter={(value: number) => `${value.toFixed(2)}%`} />
-                                {chartData.map((entry, index) => {
-                                    let color = '#2ca02c'; // green for high
-                                    if (entry.name === 'Medio') color = '#ffdd57'; // yellow for medium
-                                    if (entry.name === 'Bajo') color = '#d62728'; // red for low
-                                    return <Cell key={`cell-${index}`} fill={color} />;
-                                })}
+                            <Bar dataKey="value" barSize={80}>
+                                <LabelList dataKey="value" position="top" formatter={(value: number) => `${value.toFixed(2)}%`} />
+                                {chartData.map((entry, index) => (
+                                    <Cell key={`cell-${index}`} fill={entry.color} />
+                                ))}
                             </Bar>
                         </BarChart>
                     </ResponsiveContainer>
@@ -320,7 +373,7 @@ const getStatusColor = (status: string) => {
     }
 };
 
-const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, isPrinting }: { area: AreaDetails, quarter: '1'|'2'|'3'|'4', projects: Project[], monitoringData: Record<string, PoaMonitoringData['quarters']>, isPrinting?: boolean }) => {
+const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area: AreaDetails, quarter: '1'|'2'|'3'|'4', projects: Project[], monitoringData: Record<string, PoaMonitoringData['quarters']> }) => {
     const areaProjects = projects.filter(p => p.area === area.name);
     
     const subProductsForArea = areaProjects.flatMap(project => 
@@ -369,10 +422,9 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, isPrintin
                             <React.Fragment key={project.id}>
                                 {(project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => {
                                     const quarterData = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
-                                    const hasData = quarterData && (quarterData.programmed > 0 || quarterData.executed > 0);
-
-                                    let executionPercentage = 0;
-                                    if (hasData) {
+                                    
+                                    let executionPercentage: number | string = 'N/A';
+                                    if (quarterData) {
                                         if (quarterData.programmed > 0) {
                                             executionPercentage = Math.round((quarterData.executed / quarterData.programmed) * 100);
                                         } else if (quarterData.executed > 0) {
@@ -386,17 +438,17 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, isPrintin
                                             <TableCell>{sp.name || 'N/A'}</TableCell>
                                             <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
                                             <TableCell className="text-center">{sp.annualGoal || 'N/A'}</TableCell>
-                                            <TableCell className="text-center">{hasData ? quarterData.programmed : 'N/A'}</TableCell>
-                                            <TableCell className="text-center">{hasData ? quarterData.executed : 'N/A'}</TableCell>
+                                            <TableCell className="text-center">{quarterData?.programmed ?? 'N/A'}</TableCell>
+                                            <TableCell className="text-center">{quarterData?.executed ?? 'N/A'}</TableCell>
                                             <TableCell className="text-center">
-                                                {hasData ? (
+                                                {executionPercentage !== 'N/A' ? (
                                                 <div className="flex items-center justify-center gap-2">
                                                     <span>{executionPercentage}%</span>
-                                                    <Progress value={executionPercentage} className="w-20" />
+                                                    <Progress value={Number(executionPercentage)} className="w-20" />
                                                 </div>
                                                 ) : 'N/A'}
                                             </TableCell>
-                                            <TableCell className={cn("text-center", hasData ? getStatusColor(quarterData.status) : '')}>{hasData ? quarterData.status : 'N/A'}</TableCell>
+                                            <TableCell className={cn("text-center", quarterData ? getStatusColor(quarterData.status) : '')}>{quarterData?.status || 'N/A'}</TableCell>
                                         </TableRow>
                                     );
                                 })}
@@ -435,7 +487,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
         <ExecutiveSummary quarterData={quarterData} />
       </div>
 
-      <Separator />
+      <Separator className="my-8" />
 
       <div>
         <h3 className="font-bold text-lg mb-1 text-center">Marco Institucional</h3>
@@ -446,7 +498,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
         </div>
       </div>
       
-      <Separator />
+      <Separator className="my-8" />
 
       <div>
         <h3 className="font-bold text-lg mb-1 text-center">Aspectos Metodológicos</h3>
@@ -454,7 +506,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
         <MethodologySection />
       </div>
 
-      <Separator />
+      <Separator className="my-8" />
 
       <div>
         <h3 className="font-bold text-lg mb-1 text-center">Análisis General del Cumplimiento del POA</h3>
@@ -462,7 +514,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
         <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
       </div>
             
-      <Separator />
+      <Separator className="my-8" />
 
       <div>
         <h3 className="font-bold text-lg mb-1 text-center">Matrices de Levantamiento de Actividades Trimestrales</h3>
@@ -473,7 +525,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
             </CardHeader>
             <CardContent className="pt-6">
                 {misionalAreas.map(area => (
-                    <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} isPrinting={isPrinting} />
+                    <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} />
                 ))}
             </CardContent>
         </Card>
@@ -483,7 +535,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
             </CardHeader>
             <CardContent className="pt-6">
                 {transversalAreas.map(area => (
-                    <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} isPrinting={isPrinting} />
+                    <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} />
                 ))}
             </CardContent>
         </Card>
@@ -494,47 +546,50 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
   if (isPrinting) {
       return (
           <div className="print-container">
-              <CommonHeader quarter={quarterData.quarter} year={quarterData.year} />
-              <main className="space-y-6">
-                <div>
-                  <h3 className="font-bold text-lg mb-1 text-center">Resumen Ejecutivo</h3>
-                  <ExecutiveSummary quarterData={quarterData} />
+            <CoverPage quarterData={quarterData} />
+            <div className="page-break" />
+
+            <CommonHeader quarter={quarterData.quarter} year={quarterData.year} />
+            <main className="space-y-6">
+              <div>
+                <h3 className="font-bold text-lg mb-1 text-center">Resumen Ejecutivo</h3>
+                <ExecutiveSummary quarterData={quarterData} />
+              </div>
+              <Separator />
+              <div>
+                <h3 className="font-bold text-lg mb-1 text-center">Marco Institucional</h3>
+                <div className="space-y-6">
+                    <InstitutionalFrameworkSection />
+                    <StrategicAxesSection />
                 </div>
-                <Separator />
-                <div>
-                  <h3 className="font-bold text-lg mb-1 text-center">Marco Institucional</h3>
-                  <div className="space-y-6">
-                      <InstitutionalFrameworkSection />
-                      <StrategicAxesSection />
-                  </div>
+              </div>
+              <Separator />
+              <div>
+                <h3 className="font-bold text-lg mb-1 text-center">Aspectos Metodológicos</h3>
+                <MethodologySection />
+              </div>
+               <Separator />
+              <div>
+                <h3 className="font-bold text-lg mb-1 text-center">Análisis General del Cumplimiento del POA</h3>
+                 <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
+              </div>
+              <Separator />
+              <div>
+                <h3 className="font-bold text-lg mb-1 text-center">Matrices de Levantamiento de Actividades Trimestrales</h3>
+                <div className="mt-4">
+                  <h4 className="font-semibold text-base mb-2 text-center">Áreas Misionales</h4>
+                  {misionalAreas.map(area => (
+                    <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} />
+                  ))}
                 </div>
-                <Separator />
-                <div>
-                  <h3 className="font-bold text-lg mb-1 text-center">Aspectos Metodológicos</h3>
-                  <MethodologySection />
+                <div className="mt-4">
+                  <h4 className="font-semibold text-base mb-2 text-center">Áreas Transversales</h4>
+                  {transversalAreas.map(area => (
+                    <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} />
+                  ))}
                 </div>
-                 <Separator />
-                <div>
-                  <h3 className="font-bold text-lg mb-1 text-center">Análisis General del Cumplimiento del POA</h3>
-                   <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
-                </div>
-                <Separator />
-                <div>
-                  <h3 className="font-bold text-lg mb-1 text-center">Matrices de Levantamiento de Actividades Trimestrales</h3>
-                  <div className="mt-4">
-                    <h4 className="font-semibold text-base mb-2 text-center">Áreas Misionales</h4>
-                    {misionalAreas.map(area => (
-                      <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} isPrinting={isPrinting} />
-                    ))}
-                  </div>
-                  <div className="mt-4">
-                    <h4 className="font-semibold text-base mb-2 text-center">Áreas Transversales</h4>
-                    {transversalAreas.map(area => (
-                      <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} isPrinting={isPrinting} />
-                    ))}
-                  </div>
-                </div>
-              </main>
+              </div>
+            </main>
           </div>
       )
   }
