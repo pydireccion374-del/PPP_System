@@ -45,7 +45,7 @@ const CoverPage = ({ quarterData }: { quarterData: QuarterData }) => {
                 <p className="font-artifex font-bold text-red-600 text-[18px] tracking-wider">MINISTERIO DE</p>
                 <p className="font-artifex font-bold text-red-600 text-[18px] tracking-wider">CULTURA</p>
 
-                <div className="mt-20 text-[12px] font-bold font-mono tracking-wide">
+                <div className="mt-32 text-[12px] font-bold font-mono tracking-wide">
                     <p>INFORME DE MONITOREO Y EVALUACIÓN DEL</p>
                     <p>PLAN OPERATIVO ANUAL (POA)</p>
                     <p className="mt-2 capitalize">{getMonthRange(quarterData.quarter)} {quarterData.year}</p>
@@ -53,12 +53,14 @@ const CoverPage = ({ quarterData }: { quarterData: QuarterData }) => {
             </div>
 
             <div className="flex-shrink-0 text-center text-[12px] font-sans">
-                <p className="font-bold">Elaborado por:</p>
-                <p>Dirección de Planificación y Desarrollo</p>
-                <p>Departamento Formulación, Monitoreo y Evaluación de</p>
-                <p>Planes, Programas y Proyectos</p>
+                <div className="mb-16">
+                    <p className="font-bold">Elaborado por:</p>
+                    <p>Dirección de Planificación y Desarrollo</p>
+                    <p>Departamento Formulación, Monitoreo y Evaluación de</p>
+                    <p>Planes, Programas y Proyectos</p>
+                </div>
 
-                <div className="mt-16">
+                <div>
                     <p>Santo Domingo, D. N.</p>
                     <p className="capitalize">{getElaborationMonth(quarterData.quarter)} {elaborationYear}</p>
                 </div>
@@ -248,12 +250,11 @@ const MethodologySection = () => (
 );
 
 const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: { title: string, data: AreaComplianceData, allProjects: Project[], year: number, type: 'misional' | 'transversal', isPrinting?: boolean }) => {
-    
     const chartData = [
         { name: 'Alto', value: data.highCompliancePercentage, color: '#2ca02c' },
         { name: 'Medio', value: data.mediumCompliancePercentage, color: '#ffdd57' },
         { name: 'Bajo', value: data.lowCompliancePercentage, color: '#d62728' },
-    ].filter(item => item.value > 0);
+    ];
     
     const areaProjectsCount = allProjects.filter(p => data.areaNames.includes(p.area)).length;
 
@@ -284,7 +285,7 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
                         <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                             <CartesianGrid strokeDasharray="3 3" />
                             <XAxis dataKey="name" />
-                            <YAxis type="number" allowDecimals={false} tickFormatter={(value) => `${value.toFixed(0)}%`}/>
+                            <YAxis type="number" domain={[0, 100]} tickFormatter={(value) => `${value}%`}/>
                             <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
                             <Bar dataKey="value" barSize={80}>
                                 <LabelList dataKey="value" position="top" formatter={(value: number) => `${value.toFixed(2)}%`} />
@@ -295,7 +296,7 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
                         </BarChart>
                     </ResponsiveContainer>
                 </div>
-                 <div className="flex justify-center w-full mt-4">
+                <div className="flex justify-center w-full mt-4">
                     <div className='w-full max-w-xl rounded-lg border overflow-hidden'>
                         <table className="analysis-table w-full text-center">
                             <caption className="p-2 font-semibold">Metas programadas y no programadas con su porcentaje de ejecución</caption>
@@ -490,21 +491,20 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
 
       <Separator className="my-8" />
 
-      <div>
-        <h3 className="font-bold text-lg mb-1 text-center">Marco Institucional</h3>
-        <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Misión, Visión y Valores que guían al Ministerio.</p>
-        <div className="space-y-6">
-            <InstitutionalFrameworkSection />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div>
+            <h3 className="font-bold text-lg mb-1 text-center">Marco Institucional</h3>
+            <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Misión, Visión y Valores que guían al Ministerio.</p>
+            <div className="space-y-6">
+                <InstitutionalFrameworkSection />
+            </div>
         </div>
-      </div>
-      
-      <Separator className="my-8" />
-
         <div>
             <h3 className="font-bold text-lg mb-1 text-center">Ejes Estratégicos</h3>
              <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Alineación estratégica de los proyectos y metas.</p>
             <StrategicAxesSection />
         </div>
+      </div>
 
       <Separator className="my-8" />
 
@@ -564,19 +564,20 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                 <ExecutiveSummary quarterData={quarterData} />
               </div>
               <Separator />
-              <div>
-                <h3 className="font-bold text-lg mb-1 text-center">Marco Institucional</h3>
-                 <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Misión, Visión y Valores que guían al Ministerio.</p>
-                <div className="space-y-6">
-                    <InstitutionalFrameworkSection />
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h3 className="font-bold text-lg mb-1 text-center">Marco Institucional</h3>
+                    <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Misión, Visión y Valores que guían al Ministerio.</p>
+                    <div className="space-y-6">
+                        <InstitutionalFrameworkSection />
+                    </div>
                 </div>
-              </div>
-                <Separator />
                 <div>
                     <h3 className="font-bold text-lg mb-1 text-center">Ejes Estratégicos</h3>
                     <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Alineación estratégica de los proyectos y metas.</p>
                     <StrategicAxesSection />
                 </div>
+              </div>
               <Separator />
               <div>
                 <h3 className="font-bold text-lg mb-1 text-center">Aspectos Metodológicos</h3>
