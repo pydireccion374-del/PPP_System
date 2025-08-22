@@ -33,7 +33,6 @@ import { Separator } from './ui/separator';
 const initialState = {
   errors: {},
   success: false,
-  message: '',
 };
 
 interface EditProjectFormProps {
@@ -69,11 +68,10 @@ const budgetPrograms = [
 ];
 
 export function EditProjectForm({ project, areas, onProjectUpdate }: EditProjectFormProps) {
-  const [state, dispatch] = useActionState(updateProject, initialState);
+  const [state, dispatch, isPending] = useActionState(updateProject, initialState);
   const { toast } = useToast();
   const [isOpen, setIsOpen] = React.useState(false);
   const formRef = React.useRef<HTMLFormElement>(null);
-  const isMounted = useRef(false);
 
   const [subProducts, setSubProducts] = useState<SubProduct[]>(project.subProducts || []);
 
@@ -82,14 +80,10 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
     (newSubProducts[index] as any)[field] = value;
     setSubProducts(newSubProducts);
   };
-
+  
   useEffect(() => {
-    // Evitar que se ejecute en el montaje inicial
-    if (!isMounted.current) {
-        isMounted.current = true;
-        return;
-    }
-
+    if (!isOpen) return;
+    
     if (state.success) {
       toast({ title: 'Proyecto Actualizado', description: 'El proyecto ha sido actualizado exitosamente.' });
       onProjectUpdate();
@@ -104,17 +98,22 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
         });
       }
     }
-  }, [state, toast, onProjectUpdate]);
+  }, [state, toast, onProjectUpdate, isOpen]);
+
 
   const onOpenChange = (open: boolean) => {
-    if (!open) {
-        // Resetear el estado cuando se cierra el diálogo
-        isMounted.current = false;
-        formRef.current?.reset();
-        setSubProducts(project.subProducts || []);
-    }
     setIsOpen(open);
+    if (!open) {
+      // Reset state when dialog closes
+      if (formRef.current) {
+        formRef.current.reset();
+        // This is a way to reset the useActionState
+        dispatch({ type: 'reset' }); 
+      }
+      setSubProducts(project.subProducts || []);
+    }
   }
+
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -131,7 +130,10 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
             Realice cambios en el proyecto. Haga clic en guardar cuando haya terminado.
           </DialogDescription>
         </DialogHeader>
-        <form ref={formRef} action={dispatch}>
+        <form
+          ref={formRef}
+          action={dispatch}
+        >
             <input type="hidden" name="id" value={project.id} />
             <input type="hidden" name="subProducts" value={JSON.stringify(subProducts)} />
             <div className="grid gap-4 py-4">
@@ -218,9 +220,9 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
                 <DialogClose asChild>
                     <Button variant="outline">Cancelar</Button>
                 </DialogClose>
-                <Button type="submit">
+                <Button type="submit" disabled={isPending}>
                     <Save className="mr-2" />
-                    Guardar Cambios
+                    {isPending ? 'Guardando...' : 'Guardar Cambios'}
                 </Button>
             </DialogFooter>
         </form>
