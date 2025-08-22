@@ -45,7 +45,7 @@ const CoverPage = ({ quarterData }: { quarterData: QuarterData }) => {
                 <p className="font-artifex font-bold text-red-600 text-[18px] tracking-wider">MINISTERIO DE</p>
                 <p className="font-artifex font-bold text-red-600 text-[18px] tracking-wider">CULTURA</p>
 
-                <div className="mt-12 text-[12px] font-bold font-mono tracking-wide">
+                <div className="mt-20 text-[12px] font-bold font-mono tracking-wide">
                     <p>INFORME DE MONITOREO Y EVALUACIÓN DEL</p>
                     <p>PLAN OPERATIVO ANUAL (POA)</p>
                     <p className="mt-2 capitalize">{getMonthRange(quarterData.quarter)} {quarterData.year}</p>
@@ -58,7 +58,7 @@ const CoverPage = ({ quarterData }: { quarterData: QuarterData }) => {
                 <p>Departamento Formulación, Monitoreo y Evaluación de</p>
                 <p>Planes, Programas y Proyectos</p>
 
-                <div className="mt-12">
+                <div className="mt-16">
                     <p>Santo Domingo, D. N.</p>
                     <p className="capitalize">{getElaborationMonth(quarterData.quarter)} {elaborationYear}</p>
                 </div>
@@ -114,6 +114,9 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: QuarterData }) => {
 
 const InstitutionalFrameworkSection = () => (
     <Card className="report-section">
+        <CardHeader>
+            <CardTitle className="text-center">Marco Institucional</CardTitle>
+        </CardHeader>
         <CardContent className="pt-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div>
@@ -424,12 +427,10 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
                                     const quarterData = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
                                     
                                     let executionPercentage: number | string = 'N/A';
-                                    if (quarterData) {
-                                        if (quarterData.programmed > 0) {
-                                            executionPercentage = Math.round((quarterData.executed / quarterData.programmed) * 100);
-                                        } else if (quarterData.executed > 0) {
-                                            executionPercentage = 100;
-                                        }
+                                    if (quarterData && quarterData.programmed > 0) {
+                                        executionPercentage = Math.round((quarterData.executed / quarterData.programmed) * 100);
+                                    } else if (quarterData && quarterData.executed > 0) {
+                                        executionPercentage = 100;
                                     }
 
                                     return (
@@ -491,13 +492,20 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
 
       <div>
         <h3 className="font-bold text-lg mb-1 text-center">Marco Institucional</h3>
-        <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Misión, Visión, Valores y Ejes Estratégicos que guían al Ministerio.</p>
+        <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Misión, Visión y Valores que guían al Ministerio.</p>
         <div className="space-y-6">
             <InstitutionalFrameworkSection />
-            <StrategicAxesSection />
         </div>
       </div>
       
+      <Separator className="my-8" />
+
+        <div>
+            <h3 className="font-bold text-lg mb-1 text-center">Ejes Estratégicos</h3>
+             <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Alineación estratégica de los proyectos y metas.</p>
+            <StrategicAxesSection />
+        </div>
+
       <Separator className="my-8" />
 
       <div>
@@ -558,11 +566,17 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
               <Separator />
               <div>
                 <h3 className="font-bold text-lg mb-1 text-center">Marco Institucional</h3>
+                 <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Misión, Visión y Valores que guían al Ministerio.</p>
                 <div className="space-y-6">
                     <InstitutionalFrameworkSection />
-                    <StrategicAxesSection />
                 </div>
               </div>
+                <Separator />
+                <div>
+                    <h3 className="font-bold text-lg mb-1 text-center">Ejes Estratégicos</h3>
+                    <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Alineación estratégica de los proyectos y metas.</p>
+                    <StrategicAxesSection />
+                </div>
               <Separator />
               <div>
                 <h3 className="font-bold text-lg mb-1 text-center">Aspectos Metodológicos</h3>
