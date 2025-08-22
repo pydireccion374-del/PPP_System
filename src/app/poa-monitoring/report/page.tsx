@@ -244,9 +244,9 @@ export default function PoaReportPage() {
         .report-section ul { list-style-type: disc; padding-left: 1.5rem; }
         .formula-container { display: flex; align-items: center; justify-content: center; margin: 1rem 0; gap: 0.5rem; }
         .formula { font-style: italic; }
-        .formula-fraction { display: inline-block; text-align: center; vertical-align: middle; }
-        .formula-numerator { border-bottom: 1px solid black; padding: 0 0.5rem; }
-        .formula-denominator { padding: 0 0.5rem; }
+        .formula-fraction { display: inline-flex; flex-direction: column; text-align: center; vertical-align: middle; }
+        .formula-numerator { padding: 0 0.5rem; }
+        .formula-denominator { border-top: 1px solid black; padding: 0 0.5rem; }
         .semaforo-table { width: 60%; margin-left: auto; margin-right: auto; border-collapse: collapse; }
         .semaforo-table th, .semaforo-table td { border: 1px solid black; text-align: center; padding: 0.25rem; }
         .semaforo-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
