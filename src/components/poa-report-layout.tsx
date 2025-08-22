@@ -350,6 +350,7 @@ const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterD
         <Card className="report-section">
             <CardHeader>
                 <CardTitle className="text-center">Análisis General del Cumplimiento del POA</CardTitle>
+                <p className="text-sm italic text-muted-foreground font-normal text-center mt-2">Evaluación del desempeño de las áreas misionales y transversales.</p>
             </CardHeader>
             <CardContent className="pt-6">
                 <div className="flex flex-col gap-6">
@@ -511,8 +512,6 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
       <Separator className="my-8" />
 
       <div>
-        <h3 className="font-bold text-lg mb-1 text-center">Análisis General del Cumplimiento del POA</h3>
-        <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Evaluación del desempeño de las áreas misionales y transversales.</p>
         <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
       </div>
             
@@ -578,7 +577,6 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
               </div>
                <Separator />
               <div>
-                <h3 className="font-bold text-lg mb-1 text-center">Análisis General del Cumplimiento del POA</h3>
                  <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
               </div>
               <Separator />
@@ -614,5 +612,3 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
     </div>
   );
 }
-
-    
