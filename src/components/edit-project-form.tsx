@@ -52,6 +52,24 @@ const igpProducts = [
     'Acciones que no generan producción'
 ];
 
+const budgetPrograms = [
+    '01.00.00.0001-Dirección y coordinación',
+    '01.00.00.0003-Transversalización con enfoque de género',
+    '11.00.00.0005-Conservación y restauración del patrimonio cultural material e inmaterial',
+    '13.00.00.0002 – Estudio y medición de la cultura',
+    '13.00.00.0002-Estudio y medición de la cultura',
+    '13.00.00.0003-Fomento de la cultura en el exterior',
+    '13.02.00.0002-Fortalecimiento técnico/profesional cultural',
+    '13.05.00.0001-Publicaciones y ediciones de obras literarias, artísticas y culturales',
+    '13.06.00.0001-Festivales de las expresiones artísticas y culturales',
+    '13.06.00.0002-Bienales de artes',
+    '13.06.00.0003-Ferias de bienes y servicios culturales',
+    '13.06.00.0004-Desfile Nacional de Carnaval',
+    '13.08.00.0001-Premiación de las expresiones del arte y la cultura',
+    '13.10.00.0001-Ferias del Libro',
+    'N/A'
+];
+
 export function EditProjectForm({ project, areas, onProjectUpdate }: EditProjectFormProps) {
   const [state, dispatch] = useActionState(updateProject, initialState);
   const { toast } = useToast();
@@ -180,7 +198,19 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
                                             </Select>
                                         </TableCell>
                                         <TableCell>
-                                            <Input defaultValue={sp.budgetProgram} onChange={(e) => handleSubProductChange(index, 'budgetProgram', e.target.value)} />
+                                            <Select
+                                                defaultValue={sp.budgetProgram}
+                                                onValueChange={(value) => handleSubProductChange(index, 'budgetProgram', value)}
+                                            >
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Seleccione un programa" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {budgetPrograms.map((program) => (
+                                                        <SelectItem key={program} value={program}>{program}</SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
                                         </TableCell>
                                     </TableRow>
                                 ))}
