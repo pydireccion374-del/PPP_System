@@ -190,10 +190,10 @@ const MethodologySection = () => (
 
 const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: { title: string, data: AreaComplianceData, allProjects: Project[], year: number, type: 'misional' | 'transversal', isPrinting?: boolean }) => {
     
-     const chartData = [
-        { name: 'Alto', value: data.highCompliancePercentage, fill: '#2ca02c' },
-        { name: 'Medio', value: data.mediumCompliancePercentage, fill: '#ffdd57' },
-        { name: 'Bajo', value: data.lowCompliancePercentage, fill: '#d62728' },
+    const chartData = [
+        { name: 'Alto', value: data.highCompliancePercentage },
+        { name: 'Medio', value: data.mediumCompliancePercentage },
+        { name: 'Bajo', value: data.lowCompliancePercentage },
     ].filter(item => item.value > 0);
     
     const areaProjectsCount = allProjects.filter(p => data.areaNames.includes(p.area)).length;
@@ -222,16 +222,16 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
                 <div className="h-80 w-full chart-container-print">
                     <p className="text-center font-bold text-xs mb-2">Porcentaje de metas por nivel de cumplimiento</p>
                     <ResponsiveContainer width="100%" height={isPrinting ? 240 : 320}>
-                         <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                        <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                             <CartesianGrid strokeDasharray="3 3" />
                             <XAxis dataKey="name" />
-                            <YAxis allowDecimals={false} tickFormatter={(value) => `${value}%`}/>
+                            <YAxis allowDecimals={false} tickFormatter={(value) => `${value.toFixed(0)}%`}/>
                             <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
                             <Bar dataKey="value" barSize={80}>
-                                {chartData.map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={entry.fill} />
-                                ))}
                                 <LabelList dataKey="value" position="top" formatter={(value: number) => `${value.toFixed(2)}%`} />
+                                <Cell fill="#2ca02c" />
+                                <Cell fill="#ffdd57" />
+                                <Cell fill="#d62728" />
                             </Bar>
                         </BarChart>
                     </ResponsiveContainer>
@@ -320,10 +320,6 @@ const getStatusColor = (status: string) => {
 const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, isPrinting }: { area: AreaDetails, quarter: '1'|'2'|'3'|'4', projects: Project[], monitoringData: Record<string, PoaMonitoringData['quarters']>, isPrinting?: boolean }) => {
     const areaProjects = projects.filter(p => p.area === area.name);
     
-    if (isPrinting && areaProjects.length === 0) {
-        return null;
-    }
-    
     const subProductsForArea = areaProjects.flatMap(project => 
         (project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => ({
             project,
@@ -371,10 +367,6 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, isPrintin
                                 {(project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => {
                                     const quarterData = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
                                     const effectiveQuarterData = quarterData || { programmed: 0, executed: 0, status: 'Sin Avance' };
-                                    
-                                    const isInactive = !isPrinting && effectiveQuarterData.programmed === 0 && effectiveQuarterData.executed === 0;
-
-                                    if (isInactive) return null;
 
                                     let executionPercentage = 0;
                                     if (effectiveQuarterData.programmed > 0) {
