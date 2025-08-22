@@ -21,37 +21,38 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
 
   const areaFilter = typeof searchParams?.area === 'string' ? searchParams.area : 'all';
     
-  const requests = allRequests.filter(r => r.status !== 'Archived');
-  const offScheduleRequestsExist = requests.some(r => r.offSchedule);
+  const activeRequests = allRequests.filter(r => r.status !== 'Archived');
+  const offScheduleRequestsExist = activeRequests.some(r => r.offSchedule);
+  const standardRequestsExist = activeRequests.some(r => !r.offSchedule);
 
   const historicalData = await getMonthlyHistoricalData(areaFilter === 'all' ? undefined : areaFilter);
 
-  const totalRequests = requests.length;
-  const approvedRequestsCount = requests.filter(r => r.status === 'Approved').length;
-  const pendingRequestsCount = requests.filter(r => r.status === 'Pending').length;
-  const rejectedRequestsCount = requests.filter(r => r.status === 'Rejected').length;
-  const inReviewRequestsCount = requests.filter(r => r.status === 'En revisión').length;
-  const modificationRequestsCount = requests.filter(r => r.status === 'Modificación').length;
+  const totalRequests = activeRequests.length;
+  const approvedRequestsCount = activeRequests.filter(r => r.status === 'Approved').length;
+  const pendingRequestsCount = activeRequests.filter(r => r.status === 'Pending').length;
+  const rejectedRequestsCount = activeRequests.filter(r => r.status === 'Rejected').length;
+  const inReviewRequestsCount = activeRequests.filter(r => r.status === 'En revisión').length;
+  const modificationRequestsCount = activeRequests.filter(r => r.status === 'Modificación').length;
   
-  const totalAmountRequested = requests.reduce((sum, r) => sum + r.amount, 0);
+  const totalAmountRequested = activeRequests.reduce((sum, r) => sum + r.amount, 0);
   
-  const totalAmountApproved = requests
+  const totalAmountApproved = activeRequests
     .filter(r => r.status === 'Approved')
     .reduce((sum, r) => sum + (r.approvedAmount ?? r.amount), 0);
     
-  const totalAmountPending = requests
+  const totalAmountPending = activeRequests
     .filter(r => r.status === 'Pending')
     .reduce((sum, r) => sum + r.amount, 0);
     
-  const totalAmountInReview = requests
+  const totalAmountInReview = activeRequests
     .filter(r => r.status === 'En revisión')
     .reduce((sum, r) => sum + r.amount, 0);
 
-  const totalAmountRejected = requests
+  const totalAmountRejected = activeRequests
     .filter(r => r.status === 'Rejected')
     .reduce((sum, r) => sum + r.amount, 0);
     
-  const totalAmountModification = requests
+  const totalAmountModification = activeRequests
     .filter(r => r.status === 'Modificación')
     .reduce((sum, r) => sum + r.amount, 0);
 
@@ -194,25 +195,27 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
       </div>
       
       <div className="grid grid-cols-1 gap-6">
-        <Card>
-            <CardHeader className="flex flex-row items-start justify-between">
-              <div>
-                <CardTitle>Solicitudes Dentro de Programación</CardTitle>
-                <CardDescription>Filtre y ordene todas las solicitudes enviadas dentro de la programación financiera.</CardDescription>
-              </div>
-              {filtersAreActive && (
-                 <Button asChild variant="outline" size="sm">
-                    <Link href="/requests" scroll={false}>
-                        <FilterX className="mr-2 h-4 w-4" />
-                        Borrar Filtros
-                    </Link>
-                </Button>
-              )}
-            </CardHeader>
-            <CardContent>
-                <RequestList requests={requests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} type="standard" />
-            </CardContent>
-        </Card>
+        {standardRequestsExist && (
+          <Card>
+              <CardHeader className="flex flex-row items-start justify-between">
+                <div>
+                  <CardTitle>Solicitudes Dentro de Programación</CardTitle>
+                  <CardDescription>Filtre y ordene todas las solicitudes enviadas dentro de la programación financiera.</CardDescription>
+                </div>
+                {filtersAreActive && (
+                   <Button asChild variant="outline" size="sm">
+                      <Link href="/requests" scroll={false}>
+                          <FilterX className="mr-2 h-4 w-4" />
+                          Borrar Filtros
+                      </Link>
+                  </Button>
+                )}
+              </CardHeader>
+              <CardContent>
+                  <RequestList requests={activeRequests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} type="standard" />
+              </CardContent>
+          </Card>
+        )}
         
         {offScheduleRequestsExist && (
           <Card>
@@ -231,7 +234,7 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
                  )}
               </CardHeader>
               <CardContent>
-                  <RequestList requests={requests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} type="off-schedule" />
+                  <RequestList requests={activeRequests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} type="off-schedule" />
               </CardContent>
           </Card>
         )}

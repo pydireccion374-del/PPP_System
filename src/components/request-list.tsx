@@ -154,7 +154,6 @@ export function RequestList({ requests, currentUser, areas, searchParams, type, 
   }, [requests, type, disableStatusFilter, statusFilter, disableAreaFilter, areaFilter, searchQuery, sort, order]);
 
   const totalPages = Math.ceil(filteredRequests.length / ITEMS_PER_PAGE);
-
   const paginatedRequests = filteredRequests.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
     currentPage * ITEMS_PER_PAGE
