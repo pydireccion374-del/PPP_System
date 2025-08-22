@@ -36,11 +36,11 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: QuarterData }) => {
     return (
         <Card className="report-section">
           <CardContent className="pt-6">
-            <p className="text-justify mb-4">
+            <p className="text-justify mb-4 space-y-2">
                 El presente informe de monitoreo del Plan Operativo Anual (POA) evalúa la ejecución de metas programadas por las áreas misionales y transversales del Ministerio de Cultura (MINC) durante el <strong>Trimestre {quarterData.quarter} de {quarterData.year}</strong>. 
                 En el POA, las áreas establecieron un total de <strong>{quarterData.totalProgrammedGoals}</strong> metas para este periodo ({totalMissionGoals} misionales + {totalTransversalGoals} transversales), ejecutándose además <strong>{quarterData.extraExecutedGoals}</strong> metas adicionales no previstas.
             </p>
-            <p className="text-justify">
+            <p className="text-justify my-4">
                 Del total de <strong>{quarterData.totalProjects}</strong> proyectos programados, hasta la fecha <strong>{quarterData.completedProjectsCount}</strong> han sido completados y <strong>{quarterData.inProgressProjectsCount}</strong> se encuentran en ejecución.
                 A continuación, se destacan aquellos que han presentado un avance positivo:
             </p>
@@ -62,13 +62,13 @@ const InstitutionalFrameworkSection = () => (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div>
                     <h4 className="font-bold text-sm mb-1">Misión</h4>
-                    <p className="text-justify">
+                    <p className="text-justify my-4">
                         Conducir el Sistema Nacional de Cultura, mediante la formulación y aplicación de políticas públicas, de manera eficiente, participativa, inclusiva y diversa, salvaguardando el patrimonio cultural, las manifestaciones creativas y los derechos culturales.
                     </p>
                 </div>
                 <div>
                     <h4 className="font-bold text-sm mb-1">Visión</h4>
-                    <p className="text-justify">
+                    <p className="text-justify my-4">
                         Ser una institución cohesionada, fortalecida, moderna, y eficaz que responda a los desafíos del desarrollo cultural sostenible a través de la participación de todos los sectores con iniciativas innovadoras y creativas que propicien la cultura como un ente de desarrollo.
                     </p>
                 </div>
@@ -127,13 +127,13 @@ const MethodologySection = () => (
         <CardTitle className="text-center">Aspectos Metodológicos</CardTitle>
       </CardHeader>
       <CardContent className="pt-6 space-y-4">
-         <p className="text-justify mb-4">
+         <p className="text-justify my-4">
             Para evaluar el segundo trimestre del POA, la Dirección de Planificación y Desarrollo solicitó a
             todas las áreas responsables de los resultados institucionales que presentaran sus reportes de
             ejecución, tanto de actividades programadas como no programadas. Este insumo permitió valorar
             el cumplimiento de metas y los productos entregados.
         </p>
-        <p className="text-justify mb-4">
+        <p className="text-justify my-4">
             Los reportes consolidados en este informe fueron analizados comparando lo planificado frente a
             lo ejecutado, utilizando para el cálculo el monto trimestral programado y aplicando el método que
             se detalla a continuación:
@@ -204,14 +204,14 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
             <CardTitle className="text-center">{title}</CardTitle>
           </CardHeader>
           <CardContent className="pt-6 space-y-4">
-            <p className="text-justify mb-4">
+            <p className="text-justify my-4">
                 Durante el año {year}, las áreas {type === 'misional' ? 'misionales' : 'transversales'} del Ministerio de Cultura incluyeron un total de
                 {' '}{areaProjectsCount} productos en el Plan Operativo Anual (POA). En este contexto, se
                 programaron {data.totalProgrammed} metas específicas para su ejecución en el segundo trimestre (abril a
                 junio). Además, se ejecutaron {data.totalExecutedNonProgrammed} metas adicionales no previstas inicialmente.
             </p>
             <h5 className="font-bold text-sm my-2">NIVEL DE CUMPLIMIENTO</h5>
-            <p className="text-justify mb-4">El análisis del grado de avance de estas metas revela lo siguiente:</p>
+            <p className="text-justify my-4">El análisis del grado de avance de estas metas revela lo siguiente:</p>
             <ul className="list-disc pl-5 space-y-2">
                 <li><strong>Alto cumplimiento (85% - 100%):</strong> Un {data.highCompliancePercentage.toFixed(2)}% de las metas, tanto planificadas como no planificadas, alcanzaron un nivel de ejecución alto. Esto refleja un desempeño destacado en la implementación de las acciones previstas.</li>
                 <li><strong>Cumplimiento medio (60% - 84%):</strong> {data.mediumCompliancePercentage.toFixed(2)}% de las metas se encuentran en este rango, lo que indica que no hubo metas con un avance intermedio.</li>
@@ -222,16 +222,19 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
                 <div className="h-80 w-full chart-container-print">
                     <p className="text-center font-bold text-xs mb-2">Porcentaje de metas por nivel de cumplimiento</p>
                     <ResponsiveContainer width="100%" height={isPrinting ? 240 : 320}>
-                        <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                        <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }} layout="vertical">
                             <CartesianGrid strokeDasharray="3 3" />
-                            <XAxis dataKey="name" />
-                            <YAxis allowDecimals={false} tickFormatter={(value) => `${value.toFixed(0)}%`}/>
+                            <YAxis type="category" dataKey="name" />
+                            <XAxis type="number" allowDecimals={false} tickFormatter={(value) => `${value.toFixed(0)}%`}/>
                             <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
-                            <Bar dataKey="value" barSize={80}>
-                                <LabelList dataKey="value" position="top" formatter={(value: number) => `${value.toFixed(2)}%`} />
-                                <Cell fill="#2ca02c" />
-                                <Cell fill="#ffdd57" />
-                                <Cell fill="#d62728" />
+                            <Bar dataKey="value" barSize={40}>
+                                <LabelList dataKey="value" position="right" formatter={(value: number) => `${value.toFixed(2)}%`} />
+                                {chartData.map((entry, index) => {
+                                    let color = '#2ca02c'; // green for high
+                                    if (entry.name === 'Medio') color = '#ffdd57'; // yellow for medium
+                                    if (entry.name === 'Bajo') color = '#d62728'; // red for low
+                                    return <Cell key={`cell-${index}`} fill={color} />;
+                                })}
                             </Bar>
                         </BarChart>
                     </ResponsiveContainer>
@@ -276,7 +279,7 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
                                     <td className='p-2'>Totales</td>
                                     <td className='p-2'>{data.totalProgrammed}</td>
                                     <td className='p-2'>{data.totalExecutedNonProgrammed}</td>
-                                    <td className='p-2'>{(data.highCompliancePercentage + data.mediumCompliancePercentage + data.lowCompliancePercentage).toFixed(2)}%</td>
+                                    <td className='p-2'>100.00%</td>
                                 </tr>
                             </tfoot>
                         </table>
@@ -343,7 +346,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, isPrintin
         <Card className="mb-4 report-section">
             <CardHeader>
                 <CardTitle className="font-bold text-base mb-2 uppercase">{area.name}</CardTitle>
-                 <p className="text-sm text-justify text-muted-foreground">
+                 <p className="text-sm text-justify text-muted-foreground my-4">
                     {getArticle(area.name)} {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage.toFixed(0)}%.
                 </p>
             </CardHeader>
@@ -366,13 +369,15 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, isPrintin
                             <React.Fragment key={project.id}>
                                 {(project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => {
                                     const quarterData = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
-                                    const effectiveQuarterData = quarterData || { programmed: 0, executed: 0, status: 'Sin Avance' };
+                                    const hasData = quarterData && (quarterData.programmed > 0 || quarterData.executed > 0);
 
                                     let executionPercentage = 0;
-                                    if (effectiveQuarterData.programmed > 0) {
-                                        executionPercentage = Math.round((effectiveQuarterData.executed / effectiveQuarterData.programmed) * 100);
-                                    } else if (effectiveQuarterData.executed > 0) {
-                                        executionPercentage = 100;
+                                    if (hasData) {
+                                        if (quarterData.programmed > 0) {
+                                            executionPercentage = Math.round((quarterData.executed / quarterData.programmed) * 100);
+                                        } else if (quarterData.executed > 0) {
+                                            executionPercentage = 100;
+                                        }
                                     }
 
                                     return (
@@ -381,15 +386,17 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, isPrintin
                                             <TableCell>{sp.name || 'N/A'}</TableCell>
                                             <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
                                             <TableCell className="text-center">{sp.annualGoal || 'N/A'}</TableCell>
-                                            <TableCell className="text-center">{effectiveQuarterData.programmed}</TableCell>
-                                            <TableCell className="text-center">{effectiveQuarterData.executed}</TableCell>
+                                            <TableCell className="text-center">{hasData ? quarterData.programmed : 'N/A'}</TableCell>
+                                            <TableCell className="text-center">{hasData ? quarterData.executed : 'N/A'}</TableCell>
                                             <TableCell className="text-center">
+                                                {hasData ? (
                                                 <div className="flex items-center justify-center gap-2">
                                                     <span>{executionPercentage}%</span>
                                                     <Progress value={executionPercentage} className="w-20" />
                                                 </div>
+                                                ) : 'N/A'}
                                             </TableCell>
-                                            <TableCell className={cn("text-center", getStatusColor(effectiveQuarterData.status))}>{effectiveQuarterData.status}</TableCell>
+                                            <TableCell className={cn("text-center", hasData ? getStatusColor(quarterData.status) : '')}>{hasData ? quarterData.status : 'N/A'}</TableCell>
                                         </TableRow>
                                     );
                                 })}
