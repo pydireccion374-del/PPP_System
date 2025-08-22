@@ -262,5 +262,3 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
     </div>
   );
 }
-
-    
