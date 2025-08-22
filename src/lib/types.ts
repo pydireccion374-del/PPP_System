@@ -102,8 +102,6 @@ export type SubProduct = {
   id: string;
   projectId: string;
   name: string;
-  igpProduct: string;
-  budgetProgram: string;
   annualGoal?: number;
   unitOfMeasure?: string;
   projectName?: string;
@@ -114,6 +112,8 @@ export type Project = {
   name: string;
   area: Area;
   assignedAmount?: number;
+  igpProduct?: string;
+  budgetProgram?: string;
   subProducts?: SubProduct[];
 };
 

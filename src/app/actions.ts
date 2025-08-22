@@ -81,8 +81,6 @@ const updateRequestSchema = standardRequestSchema.merge(z.object({
 const SubProductUpdateSchema = z.object({
     id: z.string(),
     name: z.string(),
-    igpProduct: z.string(),
-    budgetProgram: z.string(),
 });
 
 const updateProjectSchema = z.object({
@@ -90,6 +88,8 @@ const updateProjectSchema = z.object({
     name: z.string().min(1, "El nombre del proyecto es requerido."),
     area: z.string().min(1, "El área es requerida."),
     assignedAmount: z.coerce.number().optional(),
+    igpProduct: z.string().optional(),
+    budgetProgram: z.string().optional(),
     subProducts: z.string().optional(),
 });
 
@@ -350,6 +350,8 @@ export async function updateProject(prevState: any, formData: FormData) {
             name: projectData.name,
             area: projectData.area,
             assignedAmount: projectData.assignedAmount,
+            igpProduct: projectData.igpProduct,
+            budgetProgram: projectData.budgetProgram,
         });
 
         // Update sub-products if they exist
@@ -362,11 +364,7 @@ export async function updateProject(prevState: any, formData: FormData) {
             
             await Promise.all(
                 validatedSubProducts.data.map(sp => 
-                    updateSubProductData(sp.id, {
-                        name: sp.name,
-                        igpProduct: sp.igpProduct,
-                        budgetProgram: sp.budgetProgram
-                    })
+                    updateSubProductData(sp.id, { name: sp.name })
                 )
             );
         }

@@ -123,10 +123,10 @@ export default function ProjectsPage() {
                 : 'N/A';
             if (project.subProducts && project.subProducts.length > 0) {
               project.subProducts.forEach(sp => {
-                text += `${project.name}\t${sp.name || 'N/A'}\t${sp.igpProduct || 'N/A'}\t${sp.budgetProgram || 'N/A'}\t${project.area}\t${budget}\n`;
+                text += `${project.name}\t${sp.name || 'N/A'}\t${project.igpProduct || 'N/A'}\t${project.budgetProgram || 'N/A'}\t${project.area}\t${budget}\n`;
               })
             } else {
-              text += `${project.name}\tN/A\tN/A\tN/A\t${project.area}\t${budget}\n`;
+              text += `${project.name}\tN/A\t${project.igpProduct || 'N/A'}\t${project.budgetProgram || 'N/A'}\t${project.area}\t${budget}\n`;
             }
         });
         return text;
@@ -215,11 +215,9 @@ export default function ProjectsPage() {
                                     <Fragment key={project.id}>
                                         <TableRow>
                                             <TableCell>
-                                                {project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A') && (
-                                                    <Button variant="ghost" size="icon" onClick={() => toggleProjectExpansion(project.id)}>
-                                                        {expandedProjects[project.id] ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                                                    </Button>
-                                                )}
+                                                <Button variant="ghost" size="icon" onClick={() => toggleProjectExpansion(project.id)}>
+                                                    {expandedProjects[project.id] ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                                                </Button>
                                             </TableCell>
                                             <TableCell className="font-medium">{project.name}</TableCell>
                                             <TableCell>{project.area}</TableCell>
@@ -233,29 +231,36 @@ export default function ProjectsPage() {
                                                 <EditProjectForm project={project} areas={allAreas} onProjectUpdate={fetchProjects} />
                                             </TableCell>
                                         </TableRow>
-                                        {expandedProjects[project.id] && project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A') && (
+                                        {expandedProjects[project.id] && (
                                             <TableRow>
                                                 <TableCell colSpan={5} className="p-0">
                                                     <div className="p-4 bg-muted/50">
-                                                        <Table>
-                                                            <TableHeader>
-                                                                <TableRow>
-                                                                    <TableHead>Sub-Producto</TableHead>
-                                                                    <TableHead>Producto IGP</TableHead>
-                                                                    <TableHead>Programa Presupuestario</TableHead>
-                                                                </TableRow>
-                                                            </TableHeader>
-                                                            <TableBody>
-                                                                {project.subProducts.map((sp, index) => (
-                                                                    sp.name !== 'N/A' &&
-                                                                    <TableRow key={index}>
-                                                                        <TableCell>{sp.name || 'N/A'}</TableCell>
-                                                                        <TableCell>{sp.igpProduct || 'N/A'}</TableCell>
-                                                                        <TableCell>{sp.budgetProgram || 'N/A'}</TableCell>
+                                                        <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                                                            <div className="font-semibold">Producto IGP:</div>
+                                                            <div>{project.igpProduct || 'N/A'}</div>
+                                                            <div className="font-semibold">Programa Presupuestario:</div>
+                                                            <div>{project.budgetProgram || 'N/A'}</div>
+                                                        </div>
+                                                        {project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A') && (
+                                                        <>
+                                                            <h4 className="font-semibold mt-4 mb-2">Sub-Productos:</h4>
+                                                            <Table>
+                                                                <TableHeader>
+                                                                    <TableRow>
+                                                                        <TableHead>Nombre</TableHead>
                                                                     </TableRow>
-                                                                ))}
-                                                            </TableBody>
-                                                        </Table>
+                                                                </TableHeader>
+                                                                <TableBody>
+                                                                    {project.subProducts.map((sp, index) => (
+                                                                        sp.name !== 'N/A' &&
+                                                                        <TableRow key={index}>
+                                                                            <TableCell>{sp.name || 'N/A'}</TableCell>
+                                                                        </TableRow>
+                                                                    ))}
+                                                                </TableBody>
+                                                            </Table>
+                                                        </>
+                                                        )}
                                                     </div>
                                                 </TableCell>
                                             </TableRow>

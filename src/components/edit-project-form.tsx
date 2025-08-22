@@ -44,7 +44,6 @@ interface EditProjectFormProps {
 
 const igpProducts = [
     '5849-Publicaciones y ediciones de obras literarias artísticas y culturales',
-    '5850 – Público en general disfrutando de las creaciones y expresiones humanas',
     '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento',
     '5851-Artistas e intelectuales reciben premios a la innovación y emprendimiento cultural',
     '6530-Población nacional y extranjera accede a oferta literaria a través de eventos para el fomento de la lectura y la cultura',
@@ -56,7 +55,6 @@ const budgetPrograms = [
     '01.00.00.0001-Dirección y coordinación',
     '01.00.00.0003-Transversalización con enfoque de género',
     '11.00.00.0005-Conservación y restauración del patrimonio cultural material e inmaterial',
-    '13.00.00.0002 – Estudio y medición de la cultura',
     '13.00.00.0002-Estudio y medición de la cultura',
     '13.00.00.0003-Fomento de la cultura en el exterior',
     '13.02.00.0002-Fortalecimiento técnico/profesional cultural',
@@ -160,6 +158,32 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
                         <Input id="assignedAmount" name="assignedAmount" type="number" defaultValue={project.assignedAmount} />
                         {state.errors?.assignedAmount && <p className="text-destructive text-sm mt-1">{state.errors.assignedAmount as string}</p>}
                     </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="igpProduct">Producto IGP</Label>
+                        <Select name="igpProduct" defaultValue={project.igpProduct}>
+                            <SelectTrigger id="igpProduct">
+                                <SelectValue placeholder="Seleccione un producto IGP" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {igpProducts.map((product) => (
+                                    <SelectItem key={product} value={product}>{product}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="budgetProgram">Programa Presupuestario</Label>
+                        <Select name="budgetProgram" defaultValue={project.budgetProgram}>
+                            <SelectTrigger id="budgetProgram">
+                                <SelectValue placeholder="Seleccione un programa" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {budgetPrograms.map((program) => (
+                                    <SelectItem key={program} value={program}>{program}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
                 </div>
 
                 {subProducts.length > 0 && (
@@ -172,8 +196,6 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Sub-Producto</TableHead>
-                                    <TableHead>Producto IGP</TableHead>
-                                    <TableHead>Programa Presupuestario</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -181,36 +203,6 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
                                     <TableRow key={sp.id}>
                                         <TableCell>
                                             <Input defaultValue={sp.name} onChange={(e) => handleSubProductChange(index, 'name', e.target.value)} />
-                                        </TableCell>
-                                        <TableCell>
-                                            <Select
-                                                defaultValue={sp.igpProduct}
-                                                onValueChange={(value) => handleSubProductChange(index, 'igpProduct', value)}
-                                            >
-                                                <SelectTrigger>
-                                                    <SelectValue placeholder="Seleccione un producto IGP" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {igpProducts.map((product) => (
-                                                        <SelectItem key={product} value={product}>{product}</SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                        </TableCell>
-                                        <TableCell>
-                                            <Select
-                                                defaultValue={sp.budgetProgram}
-                                                onValueChange={(value) => handleSubProductChange(index, 'budgetProgram', value)}
-                                            >
-                                                <SelectTrigger>
-                                                    <SelectValue placeholder="Seleccione un programa" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {budgetPrograms.map((program) => (
-                                                        <SelectItem key={program} value={program}>{program}</SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
                                         </TableCell>
                                     </TableRow>
                                 ))}
