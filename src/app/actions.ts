@@ -81,6 +81,8 @@ const updateRequestSchema = standardRequestSchema.merge(z.object({
 const SubProductUpdateSchema = z.object({
     id: z.string(),
     name: z.string(),
+    igpProduct: z.string().optional(),
+    budgetProgram: z.string().optional(),
 });
 
 const updateProjectSchema = z.object({
@@ -369,7 +371,11 @@ export async function updateProject(prevState: any, formData: FormData) {
             
             await Promise.all(
                 validatedSubProducts.data.map(sp => 
-                    updateSubProductData(sp.id, { name: sp.name })
+                    updateSubProductData(sp.id, { 
+                        name: sp.name,
+                        igpProduct: sp.igpProduct,
+                        budgetProgram: sp.budgetProgram
+                    })
                 )
             );
         }

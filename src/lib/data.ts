@@ -258,7 +258,7 @@ export const getMonthlyHistoricalData = async (areaName?: string): Promise<Histo
     }));
 };
 
-export const updateProject = async (id: string, data: Partial<Project>) => {
+export const updateProject = async (id: string, data: Partial<Omit<Project, 'id' | 'subProducts'>>) => {
     const projectRef = doc(db, 'projects', id);
     await updateDoc(projectRef, data);
 };
