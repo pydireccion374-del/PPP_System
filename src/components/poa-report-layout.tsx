@@ -345,6 +345,50 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
 };
 
 
+const OverallComplianceSummary = ({ quarterData }: { quarterData: QuarterData }) => {
+    const totalGoals = quarterData.allGoalsInQuarter;
+    const highCompliance = quarterData.mission.highComplianceCount + quarterData.transversal.highComplianceCount;
+    const mediumCompliance = quarterData.mission.mediumComplianceCount + quarterData.transversal.mediumComplianceCount;
+    const lowCompliance = quarterData.mission.lowComplianceCount + quarterData.transversal.lowComplianceCount;
+
+    return (
+        <Card className="report-section mb-6">
+            <CardHeader>
+                <CardTitle className="text-center">Resumen General de Cumplimiento</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Nivel de Cumplimiento</TableHead>
+                            <TableHead className="text-center">Cantidad de Metas</TableHead>
+                            <TableHead className="text-center">Porcentaje</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        <TableRow>
+                            <TableCell>Alto (85% - 100%)</TableCell>
+                            <TableCell className="text-center">{highCompliance}</TableCell>
+                            <TableCell className="text-center">{totalGoals > 0 ? (highCompliance / totalGoals * 100).toFixed(2) : 0}%</TableCell>
+                        </TableRow>
+                        <TableRow>
+                            <TableCell>Medio (60% - 84%)</TableCell>
+                            <TableCell className="text-center">{mediumCompliance}</TableCell>
+                            <TableCell className="text-center">{totalGoals > 0 ? (mediumCompliance / totalGoals * 100).toFixed(2) : 0}%</TableCell>
+                        </TableRow>
+                        <TableRow>
+                            <TableCell>Bajo (0% - 59%)</TableCell>
+                            <TableCell className="text-center">{lowCompliance}</TableCell>
+                            <TableCell className="text-center">{totalGoals > 0 ? (lowCompliance / totalGoals * 100).toFixed(2) : 0}%</TableCell>
+                        </TableRow>
+                    </TableBody>
+                </Table>
+            </CardContent>
+        </Card>
+    );
+};
+
+
 const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterData: QuarterData, projects: Project[], isPrinting?: boolean }) => {
     return (
         <Card className="report-section">
@@ -353,6 +397,7 @@ const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterD
                 <p className="text-sm italic text-muted-foreground font-normal text-center mt-2">Evaluación del desempeño de las áreas misionales y transversales.</p>
             </CardHeader>
             <CardContent className="pt-6">
+                <OverallComplianceSummary quarterData={quarterData} />
                 <div className="flex flex-col gap-6">
                     <AreaTypeAnalysis title="ÁREAS MISIONALES" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
                     <div className="page-break"></div>
