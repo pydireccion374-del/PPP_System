@@ -47,8 +47,6 @@ async function seedSubProducts() {
         projectId: projectId,
         name: subproducto || 'N/A',
         unitOfMeasure: unidadMedida || 'N/A',
-        igpProduct: 'N/A',
-        budgetProgram: 'N/A',
     };
 
     if (!isNaN(metaAnual)) {
@@ -65,10 +63,13 @@ async function seedSubProducts() {
 
   const batch = writeBatch(db);
   const subProductsCollection = collection(db, 'subproducts');
-  
+  let subProductCounter = 1;
+
   subProductsToSeed.forEach(sp => {
-      const subProductRef = doc(subProductsCollection);
+      const subProductId = `SUBP-${String(subProductCounter).padStart(3, '0')}`;
+      const subProductRef = doc(subProductsCollection, subProductId);
       batch.set(subProductRef, sp);
+      subProductCounter++;
   });
 
   console.log(`${subProductsToSeed.length} sub-products prepared for batch.`);
