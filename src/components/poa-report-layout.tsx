@@ -35,32 +35,25 @@ const CoverPage = ({ quarterData }: { quarterData: QuarterData }) => {
     return (
         <div className="cover-page-print-only flex flex-col justify-between" style={{ height: '25cm' }}>
             <div className="flex-grow flex flex-col items-center justify-center text-center">
-                <MinistryLogo className="h-24 w-24 mb-4" />
-                <p className="font-artifex font-medium text-[16px] tracking-[0.1em]">GOBIERNO DE LA</p>
-                <p className="font-artifex font-bold text-[22px] tracking-[0.1em]">REPÚBLICA</p>
-                <p className="font-artifex font-bold text-[22px] tracking-[0.1em]">DOMINICANA</p>
-
-                <hr className="w-20 my-6 border-red-600 border-t-2" />
-
-                <p className="font-artifex font-bold text-red-600 text-[18px] tracking-wider">MINISTERIO DE</p>
-                <p className="font-artifex font-bold text-red-600 text-[18px] tracking-wider">CULTURA</p>
-
-                <div className="mt-24 text-[12px] font-bold font-mono tracking-wide">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/Imagen1.png" alt="Logo Ministerio de Cultura" className="h-32 w-auto mb-16" />
+                
+                <div className="text-[12px] font-bold font-mono tracking-wide space-y-2">
                     <p>INFORME DE MONITOREO Y EVALUACIÓN DEL</p>
                     <p>PLAN OPERATIVO ANUAL (POA)</p>
-                    <p className="mt-8 capitalize">{getMonthRange(quarterData.quarter)} {quarterData.year}</p>
+                    <p className="mt-4 capitalize">{getMonthRange(quarterData.quarter)} {quarterData.year}</p>
                 </div>
             </div>
 
             <div className="flex-shrink-0 text-center text-[12px] font-sans">
-                <div className="mb-24">
+                <div className="mb-24 space-y-1">
                     <p className="font-bold">Elaborado por:</p>
                     <p>Dirección de Planificación y Desarrollo</p>
                     <p>Departamento Formulación, Monitoreo y Evaluación de</p>
                     <p>Planes, Programas y Proyectos</p>
                 </div>
 
-                <div className="mt-16">
+                <div className="mt-32">
                     <p>Santo Domingo, D. N.</p>
                     <p className="capitalize">{getElaborationMonth(quarterData.quarter)} {elaborationYear}</p>
                 </div>
@@ -302,7 +295,7 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
                 <div className="flex justify-center w-full mt-6">
                     <div className='w-full max-w-xl rounded-lg border overflow-hidden'>
                         <table className="analysis-table w-full text-center">
-                            <caption className="p-2 font-semibold bg-muted-foreground/10 text-xs">Metas programadas y no programadas con su porcentaje de ejecución</caption>
+                            <caption className="p-2 font-semibold bg-muted text-xs">Metas programadas y no programadas con su porcentaje de ejecución</caption>
                             <thead className='bg-muted text-sm'>
                                 <tr>
                                     <th className="p-2 font-semibold border-b" rowSpan={2}>Rango de puntuación</th>
@@ -319,19 +312,19 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
                                     <td className='p-2 border-b'>85% a 100%</td>
                                     <td className='p-2 border-b'>{data.highComplianceProgrammed}</td>
                                     <td className='p-2 border-b'>{data.highComplianceNonProgrammed}</td>
-                                    <td className="p-2 border-b bg-green-100 text-green-800 font-bold">{data.highCompliancePercentage.toFixed(2)}%</td>
+                                    <td className="p-2 border-b font-bold">{data.highCompliancePercentage.toFixed(2)}%</td>
                                 </tr>
                                 <tr>
                                     <td className='p-2 border-b'>60% a 84%</td>
                                     <td className='p-2 border-b'>{data.mediumComplianceProgrammed}</td>
                                     <td className='p-2 border-b'>0</td>
-                                    <td className="p-2 border-b bg-yellow-100 text-yellow-800 font-bold">{data.mediumCompliancePercentage.toFixed(2)}%</td>
+                                    <td className="p-2 border-b font-bold">{data.mediumCompliancePercentage.toFixed(2)}%</td>
                                 </tr>
                                 <tr>
                                     <td className='p-2 border-b'>0% a 59%</td>
                                     <td className='p-2 border-b'>{data.lowComplianceProgrammed}</td>
                                     <td className='p-2 border-b'>0</td>
-                                    <td className="p-2 border-b bg-red-100 text-red-800 font-bold">{data.lowCompliancePercentage.toFixed(2)}%</td>
+                                    <td className="p-2 border-b font-bold">{data.lowCompliancePercentage.toFixed(2)}%</td>
                                 </tr>
                             </tbody>
                             <tfoot className='bg-muted text-sm'>
@@ -572,7 +565,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                     <InstitutionalFrameworkSection />
                 </div>
                  <div className="page-break" />
-                <div>
+                 <div>
                     <h3 className="font-bold text-lg mb-1 text-center">Ejes Estratégicos</h3>
                     <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Alineación estratégica de los proyectos y metas.</p>
                     <StrategicAxesSection />
@@ -621,3 +614,5 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
     </div>
   );
 }
+
+    
