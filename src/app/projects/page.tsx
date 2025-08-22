@@ -219,9 +219,6 @@ export default function ProjectsPage() {
                                     <Fragment key={project.id}>
                                         <TableRow>
                                             <TableCell>
-                                                <Button variant="ghost" size="icon" onClick={() => toggleProjectExpansion(project.id)}>
-                                                    {expandedProjects[project.id] ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                                                </Button>
                                             </TableCell>
                                             <TableCell className="font-medium">{project.name}</TableCell>
                                             <TableCell>{project.area}</TableCell>
@@ -237,36 +234,6 @@ export default function ProjectsPage() {
                                                 <EditProjectForm project={project} areas={allAreas} onProjectUpdate={fetchProjects} />
                                             </TableCell>
                                         </TableRow>
-                                        {expandedProjects[project.id] && (
-                                            <TableRow>
-                                                <TableCell colSpan={7} className="p-0">
-                                                    <div className="p-4 bg-muted/50">
-                                                        {project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A') ? (
-                                                        <>
-                                                            <h4 className="font-semibold mb-2">Sub-Productos:</h4>
-                                                            <Table>
-                                                                <TableHeader>
-                                                                    <TableRow>
-                                                                        <TableHead>Nombre</TableHead>
-                                                                    </TableRow>
-                                                                </TableHeader>
-                                                                <TableBody>
-                                                                    {project.subProducts.map((sp, index) => (
-                                                                        sp.name !== 'N/A' &&
-                                                                        <TableRow key={index}>
-                                                                            <TableCell>{sp.name || 'N/A'}</TableCell>
-                                                                        </TableRow>
-                                                                    ))}
-                                                                </TableBody>
-                                                            </Table>
-                                                        </>
-                                                        ) : (
-                                                            <p className="text-sm text-muted-foreground">Este proyecto no tiene sub-productos definidos.</p>
-                                                        )}
-                                                    </div>
-                                                </TableCell>
-                                            </TableRow>
-                                        )}
                                     </Fragment>
                                 ))}
                                 {!isLoading && sortedProjects.length === 0 && (
