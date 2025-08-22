@@ -45,7 +45,7 @@ const CoverPage = ({ quarterData }: { quarterData: QuarterData }) => {
                 <p className="font-artifex font-bold text-red-600 text-[18px] tracking-wider">MINISTERIO DE</p>
                 <p className="font-artifex font-bold text-red-600 text-[18px] tracking-wider">CULTURA</p>
 
-                <div className="mt-32 text-[12px] font-bold font-mono tracking-wide">
+                <div className="mt-24 text-[12px] font-bold font-mono tracking-wide">
                     <p>INFORME DE MONITOREO Y EVALUACIÓN DEL</p>
                     <p>PLAN OPERATIVO ANUAL (POA)</p>
                     <p className="mt-2 capitalize">{getMonthRange(quarterData.quarter)} {quarterData.year}</p>
@@ -53,14 +53,14 @@ const CoverPage = ({ quarterData }: { quarterData: QuarterData }) => {
             </div>
 
             <div className="flex-shrink-0 text-center text-[12px] font-sans">
-                <div className="mb-16">
+                <div className="mb-24">
                     <p className="font-bold">Elaborado por:</p>
                     <p>Dirección de Planificación y Desarrollo</p>
                     <p>Departamento Formulación, Monitoreo y Evaluación de</p>
                     <p>Planes, Programas y Proyectos</p>
                 </div>
 
-                <div>
+                <div className="mt-8">
                     <p>Santo Domingo, D. N.</p>
                     <p className="capitalize">{getElaborationMonth(quarterData.quarter)} {elaborationYear}</p>
                 </div>
@@ -94,16 +94,16 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: QuarterData }) => {
     return (
         <Card className="report-section">
           <CardContent className="pt-6 space-y-4">
-            <p className="text-justify">
+            <p className="text-justify indent-8">
                 El presente informe de monitoreo del Plan Operativo Anual (POA) evalúa la ejecución de metas programadas por las áreas misionales y transversales del Ministerio de Cultura (MINC) durante el <strong>Trimestre {quarterData.quarter} de {quarterData.year}</strong>. 
                 En el POA, las áreas establecieron un total de <strong>{quarterData.totalProgrammedGoals}</strong> metas para este periodo ({totalMissionGoals} misionales + {totalTransversalGoals} transversales), ejecutándose además <strong>{quarterData.extraExecutedGoals}</strong> metas adicionales no previstas.
             </p>
-            <p className="text-justify">
+            <p className="text-justify indent-8">
                 Del total de <strong>{quarterData.totalProjects}</strong> proyectos programados, hasta la fecha <strong>{quarterData.completedProjectsCount}</strong> han sido completados y <strong>{quarterData.inProgressProjectsCount}</strong> se encuentran en ejecución.
                 A continuación, se destacan aquellos que han presentado un avance positivo:
             </p>
             {quarterData.positiveProgressProjects.length > 0 ? (
-                 <ul className="project-list list-disc pl-5 mt-2 space-y-1">
+                 <ul className="project-list list-disc pl-5 mt-2 space-y-1 text-sm">
                     {quarterData.positiveProgressProjects.map(name => <li key={name}>{name}</li>)}
                 </ul>
             ) : (
@@ -115,28 +115,25 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: QuarterData }) => {
 };
 
 const InstitutionalFrameworkSection = () => (
-    <Card className="report-section">
-        <CardHeader>
-            <CardTitle className="text-center">Marco Institucional</CardTitle>
-        </CardHeader>
+    <Card className="report-section h-full">
         <CardContent className="pt-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="space-y-6">
                 <div>
-                    <h4 className="font-bold text-sm mb-1">Misión</h4>
-                    <p className="text-justify my-4">
+                    <h4 className="font-bold text-sm mb-1 text-center">Misión</h4>
+                    <p className="text-justify my-1 text-sm">
                         Conducir el Sistema Nacional de Cultura, mediante la formulación y aplicación de políticas públicas, de manera eficiente, participativa, inclusiva y diversa, salvaguardando el patrimonio cultural, las manifestaciones creativas y los derechos culturales.
                     </p>
                 </div>
                 <div>
-                    <h4 className="font-bold text-sm mb-1">Visión</h4>
-                    <p className="text-justify my-4">
+                    <h4 className="font-bold text-sm mb-1 text-center">Visión</h4>
+                    <p className="text-justify my-1 text-sm">
                         Ser una institución cohesionada, fortalecida, moderna, y eficaz que responda a los desafíos del desarrollo cultural sostenible a través de la participación de todos los sectores con iniciativas innovadoras y creativas que propicien la cultura como un ente de desarrollo.
                     </p>
                 </div>
             </div>
-            <div className="mt-4">
+            <div className="mt-6">
                 <h4 className="font-bold text-sm mb-2 text-center">Valores</h4>
-                <ul className="grid grid-cols-2 md:grid-cols-4 gap-2 text-center">
+                <ul className="grid grid-cols-2 md:grid-cols-4 gap-2 text-center text-sm">
                     <li>Transparencia</li>
                     <li>Compromiso</li>
                     <li>Respeto</li>
@@ -159,7 +156,7 @@ const StrategicAxesSection = () => {
     ];
 
     return (
-      <Card className="report-section">
+      <Card className="report-section h-full">
         <CardHeader>
           <CardTitle className="text-center">Ejes Estratégicos Institucionales</CardTitle>
         </CardHeader>
@@ -171,7 +168,7 @@ const StrategicAxesSection = () => {
                   <span>{index + 1}</span>
                 </div>
                 <div className="strategic-axis-text">
-                  <p>{text}</p>
+                  <p className="text-sm">{text}</p>
                 </div>
               </div>
             ))}
@@ -187,14 +184,14 @@ const MethodologySection = () => (
       <CardHeader>
         <CardTitle className="text-center">Aspectos Metodológicos</CardTitle>
       </CardHeader>
-      <CardContent className="pt-6 space-y-4">
-         <p className="text-justify my-4">
+      <CardContent className="pt-6 space-y-6">
+         <p className="text-justify indent-8">
             Para evaluar el segundo trimestre del POA, la Dirección de Planificación y Desarrollo solicitó a
             todas las áreas responsables de los resultados institucionales que presentaran sus reportes de
             ejecución, tanto de actividades programadas como no programadas. Este insumo permitió valorar
             el cumplimiento de metas y los productos entregados.
         </p>
-        <p className="text-justify my-4">
+        <p className="text-justify indent-8">
             Los reportes consolidados en este informe fueron analizados comparando lo planificado frente a
             lo ejecutado, utilizando para el cálculo el monto trimestral programado y aplicando el método que
             se detalla a continuación:
@@ -207,10 +204,10 @@ const MethodologySection = () => (
             </div>
             <span className="formula text-sm italic">x 100</span>
         </div>
-        <p className="text-justify my-4">
+        <p className="text-justify indent-8">
            Un valor de cero (0) en 'Metas Programadas' indica que no hubo planificación para ese producto en el trimestre correspondiente.
         </p>
-         <div className="flex justify-center">
+         <div className="flex justify-center my-6">
              <table className="semaforo-table w-full max-w-md border rounded-lg overflow-hidden">
                 <caption className="font-bold mb-2 text-sm">Tabla 1: Rango de semaforización</caption>
                 <thead className="bg-muted">
@@ -251,9 +248,9 @@ const MethodologySection = () => (
 
 const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: { title: string, data: AreaComplianceData, allProjects: Project[], year: number, type: 'misional' | 'transversal', isPrinting?: boolean }) => {
     const chartData = [
-        { name: 'Alto', value: data.highCompliancePercentage, color: '#2ca02c' },
-        { name: 'Medio', value: data.mediumCompliancePercentage, color: '#ffdd57' },
-        { name: 'Bajo', value: data.lowCompliancePercentage, color: '#d62728' },
+        { name: 'Alto', value: data.highCompliancePercentage },
+        { name: 'Medio', value: data.mediumCompliancePercentage },
+        { name: 'Bajo', value: data.lowCompliancePercentage },
     ];
     
     const areaProjectsCount = allProjects.filter(p => data.areaNames.includes(p.area)).length;
@@ -263,23 +260,23 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
           <CardHeader>
             <CardTitle className="text-center">{title}</CardTitle>
           </CardHeader>
-          <CardContent className="pt-6 space-y-4">
-            <p className="text-justify my-4">
+          <CardContent className="pt-6 space-y-6">
+            <p className="text-justify indent-8">
                 Durante el año {year}, las áreas {type === 'misional' ? 'misionales' : 'transversales'} del Ministerio de Cultura incluyeron un total de
                 {' '}{areaProjectsCount} productos en el Plan Operativo Anual (POA). En este contexto, se
                 programaron {data.totalProgrammed} metas específicas para su ejecución en el segundo trimestre (abril a
                 junio). Además, se ejecutaron {data.totalExecutedNonProgrammed} metas adicionales no previstas inicialmente.
             </p>
             <h5 className="font-bold text-sm my-2">NIVEL DE CUMPLIMIENTO</h5>
-            <p className="text-justify my-4">El análisis del grado de avance de estas metas revela lo siguiente:</p>
-            <ul className="list-disc pl-5 space-y-2">
+            <p className="text-justify indent-8">El análisis del grado de avance de estas metas revela lo siguiente:</p>
+            <ul className="list-disc pl-5 space-y-2 text-sm">
                 <li><strong>Alto cumplimiento (85% - 100%):</strong> Un {data.highCompliancePercentage.toFixed(2)}% de las metas, tanto planificadas como no planificadas, alcanzaron un nivel de ejecución alto. Esto refleja un desempeño destacado en la implementación de las acciones previstas.</li>
                 <li><strong>Cumplimiento medio (60% - 84%):</strong> {data.mediumCompliancePercentage.toFixed(2)}% de las metas se encuentran en este rango, lo que indica que no hubo metas con un avance intermedio.</li>
                 <li><strong>Bajo cumplimiento (0% - 59%):</strong> El {data.lowCompliancePercentage.toFixed(2)}% restante de las metas muestra un nivel bajo de avance, lo cual representa un área de oportunidad significativa para mejorar la eficiencia y efectividad en la ejecución de las actividades.</li>
             </ul>
 
             <div className="flex flex-col gap-8 items-center mt-8">
-                <div className="h-80 w-full chart-container-print">
+                 <div className="h-80 w-full chart-container-print">
                     <p className="text-center font-bold text-xs mb-2">Porcentaje de metas por nivel de cumplimiento</p>
                     <ResponsiveContainer width="100%" height={isPrinting ? 240 : 320}>
                         <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
@@ -289,17 +286,17 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
                             <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
                             <Bar dataKey="value" barSize={80}>
                                 <LabelList dataKey="value" position="top" formatter={(value: number) => `${value.toFixed(2)}%`} />
-                                {chartData.map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={entry.color} />
-                                ))}
+                                <Cell fill="#2ca02c" name="Alto" />
+                                <Cell fill="#ffdd57" name="Medio" />
+                                <Cell fill="#d62728" name="Bajo" />
                             </Bar>
                         </BarChart>
                     </ResponsiveContainer>
                 </div>
-                <div className="flex justify-center w-full mt-4">
+                 <div className="flex justify-center w-full mt-6">
                     <div className='w-full max-w-xl rounded-lg border overflow-hidden'>
                         <table className="analysis-table w-full text-center">
-                            <caption className="p-2 font-semibold">Metas programadas y no programadas con su porcentaje de ejecución</caption>
+                            <caption className="p-2 font-semibold bg-muted-foreground/10">Metas programadas y no programadas con su porcentaje de ejecución</caption>
                             <thead className='bg-muted'>
                                 <tr>
                                     <th className="p-2 font-semibold border-b" rowSpan={2}>Rango de puntuación</th>
@@ -403,7 +400,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
         <Card className="mb-4 report-section">
             <CardHeader>
                 <CardTitle className="font-bold text-base mb-2 uppercase">{area.name}</CardTitle>
-                 <p className="text-sm text-justify text-muted-foreground my-4">
+                 <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
                     {getArticle(area.name)} {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage.toFixed(0)}%.
                 </p>
             </CardHeader>
@@ -495,13 +492,11 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
         <div>
             <h3 className="font-bold text-lg mb-1 text-center">Marco Institucional</h3>
             <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Misión, Visión y Valores que guían al Ministerio.</p>
-            <div className="space-y-6">
-                <InstitutionalFrameworkSection />
-            </div>
+            <InstitutionalFrameworkSection />
         </div>
         <div>
             <h3 className="font-bold text-lg mb-1 text-center">Ejes Estratégicos</h3>
-             <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Alineación estratégica de los proyectos y metas.</p>
+            <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Alineación estratégica de los proyectos y metas.</p>
             <StrategicAxesSection />
         </div>
       </div>
@@ -568,9 +563,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                 <div>
                     <h3 className="font-bold text-lg mb-1 text-center">Marco Institucional</h3>
                     <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Misión, Visión y Valores que guían al Ministerio.</p>
-                    <div className="space-y-6">
-                        <InstitutionalFrameworkSection />
-                    </div>
+                    <InstitutionalFrameworkSection />
                 </div>
                 <div>
                     <h3 className="font-bold text-lg mb-1 text-center">Ejes Estratégicos</h3>
