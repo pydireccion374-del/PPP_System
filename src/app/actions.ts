@@ -372,9 +372,7 @@ export async function updateProject(prevState: any, formData: FormData) {
             await Promise.all(
                 validatedSubProducts.data.map(sp => 
                     updateSubProductData(sp.id, { 
-                        name: sp.name,
-                        igpProduct: sp.igpProduct,
-                        budgetProgram: sp.budgetProgram
+                        name: sp.name
                     })
                 )
             );

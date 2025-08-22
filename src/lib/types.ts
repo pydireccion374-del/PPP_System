@@ -121,7 +121,7 @@ export type EditRequestData = Omit<BudgetRequest, 'id' | 'createdAt' | 'comments
   status?: 'En revisión' | 'Archived';
 };
 
-export type QuarterlyGoalData = {
+export type QuarterlyData = {
     programmed: number;
     executed: number;
     status: 'Completado' | 'En Ejecución' | 'Planificado' | 'Retrasado' | 'Sin Avance';
@@ -133,10 +133,10 @@ export type PoaMonitoringData = {
     subProductId: string;
     year: number;
     quarters: {
-        '1': QuarterlyGoalData;
-        '2': QuarterlyGoalData;
-        '3': QuarterlyGoalData;
-        '4': QuarterlyGoalData;
+        '1': QuarterlyData;
+        '2': QuarterlyData;
+        '3': QuarterlyData;
+        '4': QuarterlyData;
     };
 };
 
