@@ -161,8 +161,8 @@ async function seedDatabase() {
           name: meta.name,
           area: meta.area,
           assignedAmount: meta.assignedAmount ?? 0,
-          igpProduct: meta.igpProduct,
-          budgetProgram: meta.budgetProgram
+          igpProduct: meta.igpProduct || 'N/A',
+          budgetProgram: meta.budgetProgram || 'N/A'
       };
       
       batch.set(projectRef, projectData);
