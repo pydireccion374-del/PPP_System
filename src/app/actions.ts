@@ -331,10 +331,11 @@ export async function getAiSuggestion(justification: string, supportingDocumenta
     }
 }
 
-export async function updateProject(prevState: any, formData: FormData) {
-    // This is for useActionState, to allow resetting the form state
-    if (formData.get('type') === 'reset') {
-        return { errors: {}, success: false };
+export async function updateProject(prevState: any, formData: FormData | { type: string }) {
+    if (!(formData instanceof FormData)) {
+        if (formData.type === 'reset') {
+            return { errors: {}, success: false };
+        }
     }
 
     const currentUser = await getCurrentUser();
@@ -372,7 +373,9 @@ export async function updateProject(prevState: any, formData: FormData) {
             await Promise.all(
                 validatedSubProducts.data.map(sp => 
                     updateSubProductData(sp.id, { 
-                        name: sp.name
+                        name: sp.name,
+                        igpProduct: sp.igpProduct,
+                        budgetProgram: sp.budgetProgram
                     })
                 )
             );
