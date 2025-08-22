@@ -346,7 +346,9 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
 
 
 const OverallComplianceSummary = ({ quarterData }: { quarterData: QuarterData }) => {
-    const totalGoals = quarterData.allGoalsInQuarter;
+    const totalProgrammedGoals = quarterData.mission.totalProgrammed + quarterData.transversal.totalProgrammed;
+    const totalNonProgrammedGoals = quarterData.mission.totalExecutedNonProgrammed + quarterData.transversal.totalExecutedNonProgrammed;
+    const totalGoals = totalProgrammedGoals + totalNonProgrammedGoals;
 
     const highCompliance = quarterData.mission.highComplianceCount + quarterData.transversal.highComplianceCount;
     const highComplianceProgrammed = quarterData.mission.highComplianceProgrammed + quarterData.transversal.highComplianceProgrammed;
