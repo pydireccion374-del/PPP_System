@@ -205,7 +205,7 @@ const MethodologySection = () => (
             <span className="formula text-sm italic">x 100</span>
         </div>
         <p className="text-justify indent-8">
-           Un valor de cero (0) en 'Metas Programadas' indica que no hubo planificación para ese producto en el trimestre correspondiente.
+           Un valor de cero (0) o N/A en 'Metas Programadas' indica que no hubo planificación para ese producto en el trimestre correspondiente.
         </p>
          <div className="flex justify-center my-6">
              <table className="semaforo-table w-full max-w-md border rounded-lg overflow-hidden">
@@ -247,7 +247,7 @@ const MethodologySection = () => (
 );
 
 const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: { title: string, data: AreaComplianceData, allProjects: Project[], year: number, type: 'misional' | 'transversal', isPrinting?: boolean }) => {
-    const chartData = [
+     const chartData = [
         { name: 'Alto', value: data.highCompliancePercentage },
         { name: 'Medio', value: data.mediumCompliancePercentage },
         { name: 'Bajo', value: data.lowCompliancePercentage },
@@ -261,14 +261,14 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
             <CardTitle className="text-center">{title}</CardTitle>
           </CardHeader>
           <CardContent className="pt-6 space-y-6">
-            <p className="text-justify indent-8">
+            <p className="text-justify indent-8 space-y-2">
                 Durante el año {year}, las áreas {type === 'misional' ? 'misionales' : 'transversales'} del Ministerio de Cultura incluyeron un total de
                 {' '}{areaProjectsCount} productos en el Plan Operativo Anual (POA). En este contexto, se
                 programaron {data.totalProgrammed} metas específicas para su ejecución en el segundo trimestre (abril a
                 junio). Además, se ejecutaron {data.totalExecutedNonProgrammed} metas adicionales no previstas inicialmente.
             </p>
             <h5 className="font-bold text-sm my-2">NIVEL DE CUMPLIMIENTO</h5>
-            <p className="text-justify indent-8">El análisis del grado de avance de estas metas revela lo siguiente:</p>
+            <p className="text-justify indent-8 space-y-2">El análisis del grado de avance de estas metas revela lo siguiente:</p>
             <ul className="list-disc pl-5 space-y-2 text-sm">
                 <li><strong>Alto cumplimiento (85% - 100%):</strong> Un {data.highCompliancePercentage.toFixed(2)}% de las metas, tanto planificadas como no planificadas, alcanzaron un nivel de ejecución alto. Esto refleja un desempeño destacado en la implementación de las acciones previstas.</li>
                 <li><strong>Cumplimiento medio (60% - 84%):</strong> {data.mediumCompliancePercentage.toFixed(2)}% de las metas se encuentran en este rango, lo que indica que no hubo metas con un avance intermedio.</li>
@@ -279,16 +279,20 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
                  <div className="h-80 w-full chart-container-print">
                     <p className="text-center font-bold text-xs mb-2">Porcentaje de metas por nivel de cumplimiento</p>
                     <ResponsiveContainer width="100%" height={isPrinting ? 240 : 320}>
-                        <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                        <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }} barSize={80}>
                             <CartesianGrid strokeDasharray="3 3" />
                             <XAxis dataKey="name" />
                             <YAxis type="number" domain={[0, 100]} tickFormatter={(value) => `${value}%`}/>
                             <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
-                            <Bar dataKey="value" barSize={80}>
+                            <Bar dataKey="value">
                                 <LabelList dataKey="value" position="top" formatter={(value: number) => `${value.toFixed(2)}%`} />
-                                <Cell fill="#2ca02c" name="Alto" />
-                                <Cell fill="#ffdd57" name="Medio" />
-                                <Cell fill="#d62728" name="Bajo" />
+                                {chartData.map((entry, index) => {
+                                    let color;
+                                    if (entry.name === 'Alto') color = '#2ca02c';
+                                    else if (entry.name === 'Medio') color = '#ffdd57';
+                                    else color = '#d62728';
+                                    return <Cell key={`cell-${index}`} fill={color} />;
+                                })}
                             </Bar>
                         </BarChart>
                     </ResponsiveContainer>
@@ -385,8 +389,8 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
         }))
     );
     
-    const programmedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed >= 1).length;
-    const executedGoalsCount = subProductsForArea.filter(item => item.data && item.data.executed >= 1).length;
+    const programmedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed > 0).length;
+    const executedGoalsCount = subProductsForArea.filter(item => item.data && item.data.executed > 0).length;
 
     const completionPercentage = programmedGoalsCount > 0 ? (executedGoalsCount / programmedGoalsCount) * 100 : (executedGoalsCount > 0 ? 100 : 0);
     
@@ -436,7 +440,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
                                             <TableCell className="font-medium">{project.name}</TableCell>
                                             <TableCell>{sp.name || 'N/A'}</TableCell>
                                             <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
-                                            <TableCell className="text-center">{sp.annualGoal || 'N/A'}</TableCell>
+                                            <TableCell className="text-center">{sp.annualGoal ?? 'N/A'}</TableCell>
                                             <TableCell className="text-center">{quarterData?.programmed ?? 'N/A'}</TableCell>
                                             <TableCell className="text-center">{quarterData?.executed ?? 'N/A'}</TableCell>
                                             <TableCell className="text-center">
@@ -488,7 +492,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
 
       <Separator className="my-8" />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="space-y-8">
         <div>
             <h3 className="font-bold text-lg mb-1 text-center">Marco Institucional</h3>
             <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Misión, Visión y Valores que guían al Ministerio.</p>
@@ -559,7 +563,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                 <ExecutiveSummary quarterData={quarterData} />
               </div>
               <Separator />
-               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+               <div className="space-y-8">
                 <div>
                     <h3 className="font-bold text-lg mb-1 text-center">Marco Institucional</h3>
                     <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Misión, Visión y Valores que guían al Ministerio.</p>
