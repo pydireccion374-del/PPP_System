@@ -42,6 +42,16 @@ interface EditProjectFormProps {
   onProjectUpdate: () => void;
 }
 
+const igpProducts = [
+    '5849-Publicaciones y ediciones de obras literarias artísticas y culturales',
+    '5850 – Público en general disfrutando de las creaciones y expresiones humanas',
+    '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento',
+    '5851-Artistas e intelectuales reciben premios a la innovación y emprendimiento cultural',
+    '6530-Población nacional y extranjera accede a oferta literaria a través de eventos para el fomento de la lectura y la cultura',
+    '7726-Sector cultural recibe formación en arte y áreas del quehacer cultural',
+    'Acciones que no generan producción'
+];
+
 export function EditProjectForm({ project, areas, onProjectUpdate }: EditProjectFormProps) {
   const [state, dispatch] = useActionState(updateProject, initialState);
   const { toast } = useToast();
@@ -155,7 +165,19 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
                                             <Input defaultValue={sp.name} onChange={(e) => handleSubProductChange(index, 'name', e.target.value)} />
                                         </TableCell>
                                         <TableCell>
-                                            <Input defaultValue={sp.igpProduct} onChange={(e) => handleSubProductChange(index, 'igpProduct', e.target.value)} />
+                                            <Select
+                                                defaultValue={sp.igpProduct}
+                                                onValueChange={(value) => handleSubProductChange(index, 'igpProduct', value)}
+                                            >
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Seleccione un producto IGP" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {igpProducts.map((product) => (
+                                                        <SelectItem key={product} value={product}>{product}</SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
                                         </TableCell>
                                         <TableCell>
                                             <Input defaultValue={sp.budgetProgram} onChange={(e) => handleSubProductChange(index, 'budgetProgram', e.target.value)} />
