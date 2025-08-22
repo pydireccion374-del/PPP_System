@@ -2,11 +2,11 @@
 'use server';
 
 import { z } from 'zod';
-import { addRequest, getRequests, updateRequestStatus as updateStatus, getProjects, editRequest, deleteRequest as deleteDataRequest, getCurrentUser, updateProject as updateProjectData } from '@/lib/data';
+import { addRequest, getRequests, updateRequestStatus as updateStatus, getProjects, editRequest, deleteRequest as deleteDataRequest, getCurrentUser, updateProject as updateProjectData, updateSubProduct as updateSubProductData } from '@/lib/data';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
-import type { BudgetItem, BudgetRequest, MilestoneItem, User, Project } from '@/lib/types';
+import type { BudgetItem, BudgetRequest, MilestoneItem, User, Project, SubProduct } from '@/lib/types';
 import { areas as allAreasData } from '../../scripts/seed-firestore';
 import { users as allUsersData } from '@/lib/user-data';
 
@@ -78,11 +78,19 @@ const updateRequestSchema = standardRequestSchema.merge(z.object({
   status: z.enum(['En revisión', 'Archived']).optional(),
 }));
 
+const SubProductUpdateSchema = z.object({
+    id: z.string(),
+    name: z.string(),
+    igpProduct: z.string(),
+    budgetProgram: z.string(),
+});
+
 const updateProjectSchema = z.object({
     id: z.string(),
     name: z.string().min(1, "El nombre del proyecto es requerido."),
     area: z.string().min(1, "El área es requerida."),
     assignedAmount: z.coerce.number().optional(),
+    subProducts: z.string().optional(),
 });
 
 async function processFiles(formData: FormData) {
@@ -334,8 +342,35 @@ export async function updateProject(prevState: any, formData: FormData) {
         return { errors: validatedFields.error.flatten().fieldErrors };
     }
 
+    const { subProducts: subProductsJson, ...projectData } = validatedFields.data;
+
     try {
-        await updateProjectData(validatedFields.data.id, validatedFields.data);
+        // Update project data
+        await updateProjectData(projectData.id, {
+            name: projectData.name,
+            area: projectData.area,
+            assignedAmount: projectData.assignedAmount,
+        });
+
+        // Update sub-products if they exist
+        if (subProductsJson) {
+            const subProducts = JSON.parse(subProductsJson) as SubProduct[];
+            const validatedSubProducts = z.array(SubProductUpdateSchema).safeParse(subProducts);
+            if (!validatedSubProducts.success) {
+                return { errors: { subProducts: ["Formato de sub-productos inválido."] } };
+            }
+            
+            await Promise.all(
+                validatedSubProducts.data.map(sp => 
+                    updateSubProductData(sp.id, {
+                        name: sp.name,
+                        igpProduct: sp.igpProduct,
+                        budgetProgram: sp.budgetProgram
+                    })
+                )
+            );
+        }
+
         revalidatePath('/projects');
         return { success: true, errors: {} };
     } catch (error) {
@@ -343,5 +378,3 @@ export async function updateProject(prevState: any, formData: FormData) {
         return { errors: { form: ["No se pudo actualizar el proyecto."] } };
     }
 }
-
-    

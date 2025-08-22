@@ -263,6 +263,11 @@ export const updateProject = async (id: string, data: Partial<Project>) => {
     await updateDoc(projectRef, data);
 };
 
+export const updateSubProduct = async (id: string, data: Partial<SubProduct>) => {
+    const subProductRef = doc(db, 'subproducts', id);
+    await updateDoc(subProductRef, data);
+};
+
 const poaMonitoringCollection = collection(db, 'poa-monitoring');
 
 export async function getPoaMonitoringData(year: number): Promise<PoaMonitoringData[]> {

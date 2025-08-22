@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useActionState, useEffect, useRef } from 'react';
+import React, { useActionState, useEffect, useRef, useState } from 'react';
 import { updateProject } from '@/app/actions';
 import {
   Dialog,
@@ -24,9 +24,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import type { Project, AreaDetails } from '@/lib/types';
+import type { Project, AreaDetails, SubProduct } from '@/lib/types';
 import { Edit, Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
+import { Separator } from './ui/separator';
 
 const initialState = {
   errors: {},
@@ -46,6 +48,14 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
   const [isOpen, setIsOpen] = React.useState(false);
   const formRef = React.useRef<HTMLFormElement>(null);
   const isMounted = useRef(false);
+
+  const [subProducts, setSubProducts] = useState<SubProduct[]>(project.subProducts || []);
+
+  const handleSubProductChange = (index: number, field: keyof SubProduct, value: string) => {
+    const newSubProducts = [...subProducts];
+    (newSubProducts[index] as any)[field] = value;
+    setSubProducts(newSubProducts);
+  };
 
   useEffect(() => {
     // Evitar que se ejecute en el montaje inicial
@@ -68,13 +78,14 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
         });
       }
     }
-  }, [state]);
+  }, [state, toast, onProjectUpdate]);
 
   const onOpenChange = (open: boolean) => {
     if (!open) {
         // Resetear el estado cuando se cierra el diálogo
         isMounted.current = false;
         formRef.current?.reset();
+        setSubProducts(project.subProducts || []);
     }
     setIsOpen(open);
   }
@@ -87,7 +98,7 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
           <span className="sr-only">Editar Proyecto</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Editar Proyecto</DialogTitle>
           <DialogDescription>
@@ -96,29 +107,68 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
         </DialogHeader>
         <form ref={formRef} action={dispatch}>
             <input type="hidden" name="id" value={project.id} />
+            <input type="hidden" name="subProducts" value={JSON.stringify(subProducts)} />
             <div className="grid gap-4 py-4">
                 <div className="space-y-2">
                     <Label htmlFor="name">Nombre del Proyecto</Label>
                     <Textarea id="name" name="name" defaultValue={project.name} required />
                     {state.errors?.name && <p className="text-destructive text-sm mt-1">{state.errors.name as string}</p>}
                 </div>
-                <div className="space-y-2">
-                    <Label htmlFor="area">Área</Label>
-                    <Select name="area" defaultValue={project.area} required>
-                        <SelectTrigger id="area">
-                            <SelectValue placeholder="Seleccione un área" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {areas.map(area => <SelectItem key={area.id} value={area.name}>{area.name}</SelectItem>)}
-                        </SelectContent>
-                    </Select>
-                    {state.errors?.area && <p className="text-destructive text-sm mt-1">{state.errors.area as string}</p>}
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="area">Área</Label>
+                        <Select name="area" defaultValue={project.area} required>
+                            <SelectTrigger id="area">
+                                <SelectValue placeholder="Seleccione un área" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {areas.map(area => <SelectItem key={area.id} value={area.name}>{area.name}</SelectItem>)}
+                            </SelectContent>
+                        </Select>
+                        {state.errors?.area && <p className="text-destructive text-sm mt-1">{state.errors.area as string}</p>}
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="assignedAmount">Monto Asignado</Label>
+                        <Input id="assignedAmount" name="assignedAmount" type="number" defaultValue={project.assignedAmount} />
+                        {state.errors?.assignedAmount && <p className="text-destructive text-sm mt-1">{state.errors.assignedAmount as string}</p>}
+                    </div>
                 </div>
-                <div className="space-y-2">
-                    <Label htmlFor="assignedAmount">Monto Asignado</Label>
-                    <Input id="assignedAmount" name="assignedAmount" type="number" defaultValue={project.assignedAmount} />
-                    {state.errors?.assignedAmount && <p className="text-destructive text-sm mt-1">{state.errors.assignedAmount as string}</p>}
-                </div>
+
+                {subProducts.length > 0 && (
+                    <>
+                    <Separator className="my-4" />
+                    <div>
+                        <h4 className="font-medium text-lg mb-2">Sub-Productos</h4>
+                        <div className="rounded-lg border">
+                         <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Sub-Producto</TableHead>
+                                    <TableHead>Producto IGP</TableHead>
+                                    <TableHead>Programa Presupuestario</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {subProducts.map((sp, index) => (
+                                    <TableRow key={sp.id}>
+                                        <TableCell>
+                                            <Input defaultValue={sp.name} onChange={(e) => handleSubProductChange(index, 'name', e.target.value)} />
+                                        </TableCell>
+                                        <TableCell>
+                                            <Input defaultValue={sp.igpProduct} onChange={(e) => handleSubProductChange(index, 'igpProduct', e.target.value)} />
+                                        </TableCell>
+                                        <TableCell>
+                                            <Input defaultValue={sp.budgetProgram} onChange={(e) => handleSubProductChange(index, 'budgetProgram', e.target.value)} />
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                         </Table>
+                        </div>
+                    </div>
+                    </>
+                )}
+
             </div>
             <DialogFooter>
                 <DialogClose asChild>
