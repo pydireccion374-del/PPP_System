@@ -303,7 +303,7 @@ export default function PoaMonitoringPage() {
                         const key = `${project.id}-${sp.id}`;
                         const data = monitoringData[key]?.[quarter as keyof typeof monitoringData[typeof key]] || { programmed: 0, executed: 0, status: 'Sin Avance' };
                         
-                        let executionPercentage: number | string = 0;
+                        let executionPercentage: number | string = 'N/A';
                         if (data.programmed > 0) {
                             executionPercentage = ((data.executed / data.programmed) * 100).toFixed(2);
                         } else if (data.executed > 0) {
@@ -332,7 +332,7 @@ export default function PoaMonitoringPage() {
                                     className="w-20 text-center mx-auto"
                                 />
                             </TableCell>
-                            <TableCell className="text-center">{executionPercentage}%</TableCell>
+                            <TableCell className="text-center">{executionPercentage !== 'N/A' ? `${executionPercentage}%` : 'N/A'}</TableCell>
                             <TableCell>
                                 <Select
                                     defaultValue={data.status}
@@ -582,4 +582,3 @@ export default function PoaMonitoringPage() {
     );
 }
 
-    
