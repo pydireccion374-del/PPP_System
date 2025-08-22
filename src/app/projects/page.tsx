@@ -59,7 +59,9 @@ export default function ProjectsPage() {
             const areaMatch = areaFilter === 'all' || project.area === areaFilter;
             const searchMatch = !searchQuery ||
                 project.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                project.area.toLowerCase().includes(searchQuery.toLowerCase());
+                project.area.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                (project.igpProduct || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                (project.budgetProgram || '').toLowerCase().includes(searchQuery.toLowerCase());
             return areaMatch && searchMatch;
         });
     }, [allProjects, areaFilter, searchQuery]);
@@ -198,6 +200,8 @@ export default function ProjectsPage() {
                                     <TableHead className="w-[50px]"></TableHead>
                                     <TableHead><SortableHeader column="name" label="Proyecto" /></TableHead>
                                     <TableHead><SortableHeader column="area" label="Área" /></TableHead>
+                                    <TableHead><SortableHeader column="igpProduct" label="Producto IGP" /></TableHead>
+                                    <TableHead><SortableHeader column="budgetProgram" label="Programa Presupuestario" /></TableHead>
                                     <TableHead className="text-right"><SortableHeader column="assignedAmount" label="Monto Asignado" /></TableHead>
                                     <TableHead className="text-right w-[100px]">Acciones</TableHead>
                                 </TableRow>
@@ -206,7 +210,7 @@ export default function ProjectsPage() {
                                 {isLoading ? (
                                     [...Array(5)].map((_, i) => (
                                         <TableRow key={i}>
-                                            <TableCell colSpan={5} className="p-0">
+                                            <TableCell colSpan={7} className="p-0">
                                                 <div className="h-12 w-full bg-muted animate-pulse rounded-md" />
                                             </TableCell>
                                         </TableRow>
@@ -221,6 +225,8 @@ export default function ProjectsPage() {
                                             </TableCell>
                                             <TableCell className="font-medium">{project.name}</TableCell>
                                             <TableCell>{project.area}</TableCell>
+                                            <TableCell>{project.igpProduct || 'N/A'}</TableCell>
+                                            <TableCell>{project.budgetProgram || 'N/A'}</TableCell>
                                             <TableCell className="text-right font-medium">
                                                 {project.assignedAmount != null
                                                     ? new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(project.assignedAmount)
@@ -233,17 +239,11 @@ export default function ProjectsPage() {
                                         </TableRow>
                                         {expandedProjects[project.id] && (
                                             <TableRow>
-                                                <TableCell colSpan={5} className="p-0">
+                                                <TableCell colSpan={7} className="p-0">
                                                     <div className="p-4 bg-muted/50">
-                                                        <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                                                            <div className="font-semibold">Producto IGP:</div>
-                                                            <div>{project.igpProduct || 'N/A'}</div>
-                                                            <div className="font-semibold">Programa Presupuestario:</div>
-                                                            <div>{project.budgetProgram || 'N/A'}</div>
-                                                        </div>
-                                                        {project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A') && (
+                                                        {project.subProducts && project.subProducts.length > 0 && project.subProducts.some(sp => sp.name !== 'N/A') ? (
                                                         <>
-                                                            <h4 className="font-semibold mt-4 mb-2">Sub-Productos:</h4>
+                                                            <h4 className="font-semibold mb-2">Sub-Productos:</h4>
                                                             <Table>
                                                                 <TableHeader>
                                                                     <TableRow>
@@ -260,6 +260,8 @@ export default function ProjectsPage() {
                                                                 </TableBody>
                                                             </Table>
                                                         </>
+                                                        ) : (
+                                                            <p className="text-sm text-muted-foreground">Este proyecto no tiene sub-productos definidos.</p>
                                                         )}
                                                     </div>
                                                 </TableCell>
@@ -269,7 +271,7 @@ export default function ProjectsPage() {
                                 ))}
                                 {!isLoading && sortedProjects.length === 0 && (
                                     <TableRow>
-                                        <TableCell colSpan={5} className="text-center h-24">No se encontraron proyectos.</TableCell>
+                                        <TableCell colSpan={7} className="text-center h-24">No se encontraron proyectos.</TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>
