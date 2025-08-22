@@ -389,21 +389,21 @@ const OverallComplianceSummary = ({ quarterData }: { quarterData: QuarterData })
                             <TableCell className="text-center">{highComplianceProgrammed}</TableCell>
                             <TableCell className="text-center">{highComplianceNonProgrammed}</TableCell>
                             <TableCell className="text-center font-bold">{highCompliance}</TableCell>
-                            <TableCell className="text-center">{totalGoals > 0 ? (highCompliance / totalGoals * 100).toFixed(2) : 0}%</TableCell>
+                            <TableCell className="text-center">{(totalGoals > 0 ? (highCompliance / totalGoals * 100) : 0).toFixed(2)}%</TableCell>
                         </TableRow>
                         <TableRow>
                             <TableCell>Medio (60% - 84%)</TableCell>
                             <TableCell className="text-center">{mediumComplianceProgrammed}</TableCell>
                             <TableCell className="text-center">{mediumComplianceNonProgrammed}</TableCell>
                             <TableCell className="text-center font-bold">{mediumCompliance}</TableCell>
-                            <TableCell className="text-center">{totalGoals > 0 ? (mediumCompliance / totalGoals * 100).toFixed(2) : 0}%</TableCell>
+                            <TableCell className="text-center">{(totalGoals > 0 ? (mediumCompliance / totalGoals * 100) : 0).toFixed(2)}%</TableCell>
                         </TableRow>
                         <TableRow>
                             <TableCell>Bajo (0% - 59%)</TableCell>
                              <TableCell className="text-center">{lowComplianceProgrammed}</TableCell>
                             <TableCell className="text-center">{lowComplianceNonProgrammed}</TableCell>
                             <TableCell className="text-center font-bold">{lowCompliance}</TableCell>
-                            <TableCell className="text-center">{totalGoals > 0 ? (lowCompliance / totalGoals * 100).toFixed(2) : 0}%</TableCell>
+                            <TableCell className="text-center">{(totalGoals > 0 ? (lowCompliance / totalGoals * 100) : 0).toFixed(2)}%</TableCell>
                         </TableRow>
                     </TableBody>
                      <tfoot className="font-bold bg-muted/50">
