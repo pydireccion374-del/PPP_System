@@ -22,9 +22,7 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
   const areaFilter = typeof searchParams?.area === 'string' ? searchParams.area : 'all';
     
   const requests = allRequests.filter(r => r.status !== 'Archived');
-
-  const standardRequests = requests.filter(r => !r.offSchedule);
-  const offScheduleRequests = requests.filter(r => r.offSchedule);
+  const offScheduleRequestsExist = requests.some(r => r.offSchedule);
 
   const historicalData = await getMonthlyHistoricalData(areaFilter === 'all' ? undefined : areaFilter);
 
@@ -212,11 +210,11 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
               )}
             </CardHeader>
             <CardContent>
-                <RequestList requests={standardRequests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} />
+                <RequestList requests={requests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} type="standard" />
             </CardContent>
         </Card>
         
-        {offScheduleRequests.length > 0 && (
+        {offScheduleRequestsExist && (
           <Card>
               <CardHeader className="flex flex-row items-start justify-between">
                   <div>
@@ -233,7 +231,7 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
                  )}
               </CardHeader>
               <CardContent>
-                  <RequestList requests={offScheduleRequests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} />
+                  <RequestList requests={requests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} type="off-schedule" />
               </CardContent>
           </Card>
         )}

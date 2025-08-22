@@ -36,18 +36,18 @@ interface RequestListProps {
   currentUser: User | null;
   areas?: AreaDetails[];
   searchParams?: { [key: string]: string | string[] | undefined };
+  type: 'standard' | 'off-schedule';
   disableStatusFilter?: boolean;
   disableAreaFilter?: boolean;
 }
 
 const ITEMS_PER_PAGE = 7;
 
-export function RequestList({ requests, currentUser, areas, searchParams, disableStatusFilter = false, disableAreaFilter = false }: RequestListProps) {
+export function RequestList({ requests, currentUser, areas, searchParams, type, disableStatusFilter = false, disableAreaFilter = false }: RequestListProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const pageSearchParams = useSearchParams(); // Keep this for building the query string
+  const pageSearchParams = useSearchParams(); 
 
-  // Use props for filtering, not the hook
   const statusFilter = typeof searchParams?.status === 'string' ? searchParams.status : 'all';
   const areaFilter = disableAreaFilter ? 'all' : (typeof searchParams?.area === 'string' ? searchParams.area : 'all');
   const searchQuery = typeof searchParams?.q === 'string' ? searchParams.q : '';
@@ -70,8 +70,8 @@ export function RequestList({ requests, currentUser, areas, searchParams, disabl
     [pageSearchParams]
   );
   
-  const handleFilterChange = (type: 'status' | 'area', value: string) => {
-    const queryString = createQueryString({ [type]: value, page: '1' });
+  const handleFilterChange = (filterType: 'status' | 'area', value: string) => {
+    const queryString = createQueryString({ [filterType]: value, page: '1' });
     router.push(`${pathname}?${queryString}`, { scroll: false });
   };
   
@@ -91,10 +91,23 @@ export function RequestList({ requests, currentUser, areas, searchParams, disabl
     router.push(`${pathname}?${queryString}`, { scroll: false });
   };
 
+  const filteredRequests = React.useMemo(() => {
+    const typeFiltered = requests.filter(r => (type === 'standard' ? !r.offSchedule : r.offSchedule));
 
-  const sortedRequests = React.useMemo(() => {
-    const sortableRequests = [...requests];
-    sortableRequests.sort((a, b) => {
+    const searchFiltered = typeFiltered.filter(request => {
+        const statusMatch = disableStatusFilter || statusFilter === 'all' || request.status === statusFilter;
+        const areaMatch = disableAreaFilter || areaFilter === 'all' || request.area === areaFilter;
+        const searchMatch = !searchQuery || 
+            request.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            (request.proyecto && request.proyecto.toLowerCase().includes(searchQuery.toLowerCase())) ||
+            (request.projectName && request.projectName.toLowerCase().includes(searchQuery.toLowerCase())) ||
+            request.area.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            request.requester.name.toLowerCase().includes(searchQuery.toLowerCase());
+
+        return statusMatch && areaMatch && searchMatch;
+    });
+
+    const sorted = searchFiltered.sort((a, b) => {
       let valA: any;
       let valB: any;
 
@@ -135,21 +148,10 @@ export function RequestList({ requests, currentUser, areas, searchParams, disabl
       }
       return 0;
     });
-    return sortableRequests;
-  }, [requests, sort, order]);
+    
+    return sorted;
 
-  const filteredRequests = sortedRequests.filter(request => {
-    const statusMatch = disableStatusFilter || statusFilter === 'all' || request.status === statusFilter;
-    const areaMatch = disableAreaFilter || areaFilter === 'all' || request.area === areaFilter;
-    const searchMatch = !searchQuery || 
-        request.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (request.proyecto && request.proyecto.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (request.projectName && request.projectName.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        request.area.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        request.requester.name.toLowerCase().includes(searchQuery.toLowerCase());
-
-    return statusMatch && areaMatch && searchMatch;
-  });
+  }, [requests, type, disableStatusFilter, statusFilter, disableAreaFilter, areaFilter, searchQuery, sort, order]);
 
   const totalPages = Math.ceil(filteredRequests.length / ITEMS_PER_PAGE);
 
@@ -227,9 +229,9 @@ export function RequestList({ requests, currentUser, areas, searchParams, disabl
          <div className="grid sm:grid-cols-4 gap-2 w-full">
             {!disableAreaFilter && areas && (
                 <div className="sm:col-span-1">
-                    <Label htmlFor='area-filter' className="text-sm font-medium text-muted-foreground">Área:</Label>
+                    <Label htmlFor={`area-filter-${type}`} className="text-sm font-medium text-muted-foreground">Área:</Label>
                     <Select value={areaFilter} onValueChange={(value) => handleFilterChange('area', value)}>
-                        <SelectTrigger id='area-filter' className="w-full h-9">
+                        <SelectTrigger id={`area-filter-${type}`} className="w-full h-9">
                             <SelectValue placeholder="Filtrar por área" />
                         </SelectTrigger>
                         <SelectContent>
@@ -240,11 +242,11 @@ export function RequestList({ requests, currentUser, areas, searchParams, disabl
                 </div>
             )}
             <div className={cn(!disableAreaFilter && areas ? "sm:col-span-3" : "sm:col-span-4")}>
-                <Label htmlFor="search-filter" className="text-sm font-medium text-muted-foreground">Búsqueda Rápida:</Label>
+                <Label htmlFor={`search-filter-${type}`} className="text-sm font-medium text-muted-foreground">Búsqueda Rápida:</Label>
                 <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input 
-                        id="search-filter"
+                        id={`search-filter-${type}`}
                         type="search"
                         placeholder="Buscar por ID, proyecto, área, gestor..."
                         defaultValue={searchQuery}
@@ -369,5 +371,3 @@ export function RequestList({ requests, currentUser, areas, searchParams, disabl
     </div>
   );
 }
-
-    
