@@ -176,6 +176,7 @@ const StrategicAxesSection = () => {
 const MethodologySection = () => (
     <Card className="report-section">
       <CardHeader>
+          <CardTitle className="text-center">Aspectos Metodológicos</CardTitle>
       </CardHeader>
       <CardContent className="pt-6 space-y-6">
          <p className="text-justify indent-8">
@@ -386,7 +387,8 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
     const programmedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed > 0).length;
     const executedGoalsCount = subProductsForArea.filter(item => item.data && item.data.executed > 0).length;
 
-    const completionPercentage = programmedGoalsCount > 0 ? (executedGoalsCount / programmedGoalsCount) * 100 : (executedGoalsCount > 0 ? 100 : 0);
+    const hasActivity = programmedGoalsCount > 0 || executedGoalsCount > 0;
+    const completionPercentage = hasActivity ? (programmedGoalsCount > 0 ? (executedGoalsCount / programmedGoalsCount) * 100 : 100) : null;
     
     const getArticle = (areaName: string) => {
         if (areaName.startsWith("Dirección") || areaName.startsWith("Comisión") || areaName.startsWith("Oficina") || areaName.startsWith("Gobernación")) return "La";
@@ -399,7 +401,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
             <CardHeader>
                 <CardTitle className="font-bold text-base mb-2 uppercase">{area.name}</CardTitle>
                  <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
-                    {getArticle(area.name)} {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage.toFixed(0)}%.
+                    {getArticle(area.name)} {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage !== null ? `${completionPercentage.toFixed(0)}%` : 'N/A'}.
                 </p>
             </CardHeader>
             <CardContent className="pt-6">
@@ -569,7 +571,6 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
               </div>
               <Separator />
               <div>
-                <h3 className="font-bold text-lg mb-1 text-center">Aspectos Metodológicos</h3>
                 <MethodologySection />
               </div>
                <Separator />
