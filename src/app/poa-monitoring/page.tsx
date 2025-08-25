@@ -6,7 +6,7 @@ import { getProjects, getAreas, getPoaMonitoringData, updatePoaMonitoringData } 
 import type { Project, SubProduct, AreaDetails, PoaMonitoringData, QuarterlyData } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, Search, FilterX, FileText, ArrowUpDown } from 'lucide-react';
+import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, Search, FilterX, FileText, ArrowUpDown, Target, ListChecks } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -294,6 +294,59 @@ export default function PoaMonitoringPage() {
         return stats;
     }, [projectProgressData]);
     
+    const summaryGoals = useMemo(() => {
+        if (isLoading) return { programmed: 0, unprogrammed: 0 };
+
+        let programmedCount = 0;
+        let unprogrammedCount = 0;
+        const processedSubProducts = new Set<string>();
+
+        const projectsToProcess = filteredProjects;
+
+        projectsToProcess.forEach(project => {
+            const subProducts = (project.subProducts && project.subProducts.length > 0)
+                ? project.subProducts
+                : [{ id: 'default', name: 'N/A' } as SubProduct];
+
+            subProducts.forEach(sp => {
+                const key = `${project.id}-${sp.id}`;
+                const data = monitoringData[key];
+                if (!data) return;
+
+                if (activeTab === 'overview') {
+                    // In overview, a sub-product is counted if it has any programming or execution in any quarter
+                    let hasProgrammed = false;
+                    let hasExecuted = false;
+                    
+                    [1, 2, 3, 4].forEach(q => {
+                        const quarterData = data[q as keyof typeof data];
+                        if (quarterData) {
+                            if (quarterData.programmed > 0) hasProgrammed = true;
+                            if (quarterData.executed > 0) hasExecuted = true;
+                        }
+                    });
+
+                    if(hasProgrammed) programmedCount++;
+                    else if(hasExecuted) unprogrammedCount++;
+
+                } else {
+                    const quarter = parseInt(activeTab);
+                    const quarterData = data[quarter as keyof typeof data];
+                    
+                    if (quarterData) {
+                        if (quarterData.programmed > 0) {
+                            programmedCount++;
+                        } else if (quarterData.executed > 0) {
+                            unprogrammedCount++;
+                        }
+                    }
+                }
+            });
+        });
+
+        return { programmed: programmedCount, unprogrammed: unprogrammedCount };
+    }, [isLoading, filteredProjects, monitoringData, activeTab]);
+
     const filtersAreActive = areaFilter !== 'all' || searchQuery !== '' || typeFilter !== 'all';
 
 
@@ -491,6 +544,33 @@ export default function PoaMonitoringPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold text-red-500">{summaryStats.noProgressProjects}</div>
+                    </CardContent>
+                </Card>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Total de Metas Programadas</CardTitle>
+                        <Target className="h-6 w-6 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{summaryGoals.programmed}</div>
+                        <p className="text-xs text-muted-foreground">
+                            {activeTab === 'overview' ? 'Total anual de metas con programación.' : `Metas programadas para el Trimestre ${activeTab}.`}
+                        </p>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Total de Metas No Programadas</CardTitle>
+                        <ListChecks className="h-6 w-6 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                         <div className="text-2xl font-bold">{summaryGoals.unprogrammed}</div>
+                        <p className="text-xs text-muted-foreground">
+                            {activeTab === 'overview' ? 'Metas ejecutadas sin programación anual.' : `Metas ejecutadas sin programación en el Trimestre ${activeTab}.`}
+                        </p>
                     </CardContent>
                 </Card>
             </div>
