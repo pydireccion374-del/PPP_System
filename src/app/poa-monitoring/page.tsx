@@ -295,57 +295,48 @@ export default function PoaMonitoringPage() {
     }, [projectProgressData]);
     
     const summaryGoals = useMemo(() => {
-        if (isLoading) return { programmed: 0, unprogrammed: 0 };
+    if (isLoading) return { programmed: 0, unprogrammed: 0 };
 
-        let programmedCount = 0;
-        let unprogrammedCount = 0;
-        const processedSubProducts = new Set<string>();
+    let programmedCount = 0;
+    let unprogrammedCount = 0;
 
-        const projectsToProcess = filteredProjects;
+    filteredProjects.forEach(project => {
+        const subProducts = (project.subProducts && project.subProducts.length > 0)
+            ? project.subProducts
+            : [{ id: 'default', name: 'N/A' } as SubProduct];
 
-        projectsToProcess.forEach(project => {
-            const subProducts = (project.subProducts && project.subProducts.length > 0)
-                ? project.subProducts
-                : [{ id: 'default', name: 'N/A' } as SubProduct];
+        subProducts.forEach(sp => {
+            const key = `${project.id}-${sp.id}`;
+            const data = monitoringData[key];
+            if (!data) return;
 
-            subProducts.forEach(sp => {
-                const key = `${project.id}-${sp.id}`;
-                const data = monitoringData[key];
-                if (!data) return;
+            if (activeTab === 'overview') {
+                const hasProgramming = [1, 2, 3, 4].some(q => (data[q as keyof typeof data]?.programmed || 0) > 0);
+                const hasExecution = [1, 2, 3, 4].some(q => (data[q as keyof typeof data]?.executed || 0) > 0);
 
-                if (activeTab === 'overview') {
-                    // In overview, a sub-product is counted if it has any programming or execution in any quarter
-                    let hasProgrammed = false;
-                    let hasExecuted = false;
-                    
-                    [1, 2, 3, 4].forEach(q => {
-                        const quarterData = data[q as keyof typeof data];
-                        if (quarterData) {
-                            if (quarterData.programmed > 0) hasProgrammed = true;
-                            if (quarterData.executed > 0) hasExecuted = true;
-                        }
-                    });
-
-                    if(hasProgrammed) programmedCount++;
-                    else if(hasExecuted) unprogrammedCount++;
-
-                } else {
-                    const quarter = parseInt(activeTab);
-                    const quarterData = data[quarter as keyof typeof data];
-                    
-                    if (quarterData) {
-                        if (quarterData.programmed > 0) {
-                            programmedCount++;
-                        } else if (quarterData.executed > 0) {
-                            unprogrammedCount++;
-                        }
+                if (hasProgramming) {
+                    programmedCount++;
+                } else if (hasExecution) {
+                    unprogrammedCount++;
+                }
+            } else {
+                const quarter = parseInt(activeTab);
+                const quarterData = data[quarter as keyof typeof data];
+                
+                if (quarterData) {
+                    if (quarterData.programmed > 0) {
+                        programmedCount++;
+                    } else if (quarterData.executed > 0) {
+                        unprogrammedCount++;
                     }
                 }
-            });
+            }
         });
+    });
 
-        return { programmed: programmedCount, unprogrammed: unprogrammedCount };
-    }, [isLoading, filteredProjects, monitoringData, activeTab]);
+    return { programmed: programmedCount, unprogrammed: unprogrammedCount };
+}, [isLoading, filteredProjects, monitoringData, activeTab]);
+
 
     const filtersAreActive = areaFilter !== 'all' || searchQuery !== '' || typeFilter !== 'all';
 
@@ -633,7 +624,7 @@ export default function PoaMonitoringPage() {
                                         <TableHead>
                                             <SortableHeader column="name" label="Proyecto" />
                                         </TableHead>
-                                        <TableHead>
+                                        <TableHead className="text-right">
                                              <SortableHeader column="progress" label="% Avance" className="justify-end" />
                                         </TableHead>
                                     </TableRow>
