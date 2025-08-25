@@ -6,7 +6,7 @@ import { getProjects, getAreas, getPoaMonitoringData, updatePoaMonitoringData } 
 import type { Project, SubProduct, AreaDetails, PoaMonitoringData, QuarterlyData } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, Search, FilterX, FileText } from 'lucide-react';
+import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, Search, FilterX, FileText, ArrowUpDown } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -21,6 +21,12 @@ import Link from 'next/link';
 type MonitoringDataState = Record<string, PoaMonitoringData['quarters']>;
 type ActiveTab = 'overview' | '1' | '2' | '3' | '4';
 
+type SortConfig = {
+  key: 'name' | 'progress';
+  direction: 'ascending' | 'descending';
+};
+
+
 export default function PoaMonitoringPage() {
     const [projects, setProjects] = useState<Project[]>([]);
     const [areas, setAreas] = useState<AreaDetails[]>([]);
@@ -31,6 +37,7 @@ export default function PoaMonitoringPage() {
     const [areaFilter, setAreaFilter] = useState('all');
     const [typeFilter, setTypeFilter] = useState('all');
     const [activeTab, setActiveTab] = useState<ActiveTab>('overview');
+    const [sortConfig, setSortConfig] = useState<SortConfig>({ key: 'name', direction: 'ascending' });
     const currentYear = new Date().getFullYear();
 
     const missionAreas = useMemo(() => [
@@ -227,6 +234,30 @@ export default function PoaMonitoringPage() {
             };
         });
     }, [filteredProjects, monitoringData, activeTab]);
+    
+    const sortedProjectProgress = useMemo(() => {
+        let sortableItems = [...projectProgressData];
+        if (sortConfig !== null) {
+            sortableItems.sort((a, b) => {
+                if (a[sortConfig.key] < b[sortConfig.key]) {
+                    return sortConfig.direction === 'ascending' ? -1 : 1;
+                }
+                if (a[sortConfig.key] > b[sortConfig.key]) {
+                    return sortConfig.direction === 'ascending' ? 1 : -1;
+                }
+                return 0;
+            });
+        }
+        return sortableItems;
+    }, [projectProgressData, sortConfig]);
+
+    const requestSort = (key: SortConfig['key']) => {
+        let direction: 'ascending' | 'descending' = 'ascending';
+        if (sortConfig.key === key && sortConfig.direction === 'ascending') {
+            direction = 'descending';
+        }
+        setSortConfig({ key, direction });
+    };
 
     const summaryStats = useMemo(() => {
         const stats = {
@@ -278,6 +309,13 @@ export default function PoaMonitoringPage() {
             </div>
         );
     }
+    
+    const SortableHeader = ({ column, label, className }: { column: SortConfig['key'], label: string, className?: string }) => (
+        <Button variant="ghost" onClick={() => requestSort(column)} className={cn("px-1", className)}>
+            {label}
+            <ArrowUpDown className={cn("ml-2 h-4 w-4", sortConfig.key === column ? 'text-foreground' : 'text-muted-foreground/50')} />
+        </Button>
+    );
 
     const renderQuarterTable = (quarter: number) => (
          <Table>
@@ -512,12 +550,16 @@ export default function PoaMonitoringPage() {
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead className="w-[50px]"></TableHead>
-                                        <TableHead>Proyecto</TableHead>
-                                        <TableHead className="text-right">% Avance</TableHead>
+                                        <TableHead>
+                                            <SortableHeader column="name" label="Proyecto" />
+                                        </TableHead>
+                                        <TableHead>
+                                             <SortableHeader column="progress" label="% Avance" className="justify-end" />
+                                        </TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {projectProgressData.map(project => (
+                                    {sortedProjectProgress.map(project => (
                                         <Fragment key={project.id}>
                                             <TableRow>
                                                 <TableCell>
