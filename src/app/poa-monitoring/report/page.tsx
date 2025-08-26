@@ -13,7 +13,8 @@ import { q1Data, q2Data } from '@/lib/poa-data';
 import { PoaReportLayout } from '@/components/poa-report-layout';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
-import { saveAs } from 'html-to-docx';
+import { generateWordDocumentAction } from '@/app/actions';
+import { useToast } from '@/hooks/use-toast';
 
 type Quarter = '1' | '2' | '3' | '4';
 
@@ -23,6 +24,7 @@ export default function PoaReportPage() {
   const [areas, setAreas] = useState<AreaDetails[]>([]);
   const [monitoringData, setMonitoringData] = useState<Record<string, PoaMonitoringData['quarters']>>({});
   const [isLoading, setIsLoading] = useState(true);
+  const { toast } = useToast();
   const currentYear = new Date().getFullYear();
 
   useEffect(() => {
@@ -356,18 +358,35 @@ export default function PoaReportPage() {
     };
     
     const handleDownloadWord = async () => {
-        const header = `
-            <!DOCTYPE html>
-            <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-            <head><meta charset='utf-8'><title>Informe POA</title>
-            <style>${getPrintStyles()}</style>
-            </head><body>`;
-        const footer = "</body></html>";
-        const content = document.getElementById('print-content-wrapper')?.innerHTML || '';
-        const source = header + content + footer;
+        const printContent = document.getElementById('print-content-wrapper');
+        if (!printContent) return;
 
-        const fileBuffer = await saveAs(source, `informe_poa_trimestre_${activeTab}_${currentYear}.docx`);
+        toast({ title: 'Generando Documento', description: 'Por favor, espere mientras se crea el archivo de Word.' });
+
+        const result = await generateWordDocumentAction(printContent.innerHTML, getPrintStyles());
+
+        if (result.success && result.data) {
+            const blob = new Blob([Buffer.from(result.data, 'base64')], {
+                type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `informe_poa_trimestre_${activeTab}_${currentYear}.docx`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            a.remove();
+            toast({ title: 'Descarga Completa', description: 'El documento de Word se ha descargado correctamente.' });
+        } else {
+            toast({
+                variant: 'destructive',
+                title: 'Error en la Descarga',
+                description: result.error || 'No se pudo generar el documento de Word.',
+            });
+        }
     };
+
 
   if (isLoading || !quarterData) return (
       <div className="space-y-6">

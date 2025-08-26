@@ -9,6 +9,7 @@ import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
 import type { BudgetItem, BudgetRequest, MilestoneItem, User, Project, SubProduct } from '@/lib/types';
 import { areas as allAreasData } from '../../scripts/seed-firestore';
 import { users as allUsersData } from '@/lib/user-data';
+import { saveAs } from 'html-to-docx';
 
 const BudgetItemSchema = z.object({
   accountId: z.string().optional(),
@@ -386,5 +387,28 @@ export async function updateProject(prevState: any, formData: FormData | { type:
     } catch (error) {
         console.error("Error updating project:", error);
         return { errors: { form: ["No se pudo actualizar el proyecto."] } };
+    }
+}
+
+export async function generateWordDocumentAction(htmlContent: string, styles: string) {
+    try {
+        const fileBuffer = await saveAs({
+            html: `<!DOCTYPE html><html><head><style>${styles}</style></head><body>${htmlContent}</body></html>`,
+        });
+
+        if (fileBuffer instanceof Buffer) {
+            return { success: true, data: fileBuffer.toString('base64') };
+        }
+        
+        // Handle ArrayBuffer if necessary, though buffer is more common in Node
+        if (fileBuffer instanceof ArrayBuffer) {
+            return { success: true, data: Buffer.from(fileBuffer).toString('base64') };
+        }
+        
+        throw new Error("Generated file is not a Buffer or ArrayBuffer.");
+
+    } catch (error: any) {
+        console.error("Error generating Word document:", error);
+        return { success: false, error: error.message || "No se pudo generar el documento." };
     }
 }
