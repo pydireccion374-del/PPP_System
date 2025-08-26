@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -194,6 +193,9 @@ const StrategicAxesSection = ({ isPrinting }: { isPrinting?: boolean }) => {
 
 const MethodologySection = () => (
     <Card className="report-section">
+      <CardHeader>
+        <CardTitle className="text-center">Aspectos Metodológicos</CardTitle>
+      </CardHeader>
       <CardContent className="pt-6 space-y-6">
          <p className="text-justify indent-8">
             Para evaluar el segundo trimestre del POA, la Dirección de Planificación y Desarrollo solicitó a
@@ -354,6 +356,7 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
                         </table>
                     </div>
                 </div>
+            </div>
           </CardContent>
         </Card>
     );
@@ -518,14 +521,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
 
       <Separator className="my-8" />
       <div>
-        <Card className="report-section">
-            <CardHeader>
-                <CardTitle className="text-center">Aspectos Metodológicos</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-0">
-                <MethodologySection />
-            </CardContent>
-        </Card>
+        <MethodologySection />
       </div>
 
       <Separator className="my-8" />
@@ -591,14 +587,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
               </div>
               <Separator />
               <div>
-                <Card className="report-section">
-                    <CardHeader>
-                        <CardTitle className="text-center">Aspectos Metodológicos</CardTitle>
-                    </CardHeader>
-                    <CardContent className="pt-0">
-                        <MethodologySection />
-                    </CardContent>
-                </Card>
+                <MethodologySection />
               </div>
                <Separator />
               <div>
