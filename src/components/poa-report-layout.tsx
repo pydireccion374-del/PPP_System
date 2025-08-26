@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -98,8 +99,8 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: QuarterData }) => {
     const totalTransversalGoals = quarterData.transversal.totalProgrammed;
 
     return (
-        <Card className="report-section">
-          <CardContent className="pt-6 space-y-4">
+        <div className="report-section">
+          <div className="space-y-4">
             <p className="text-justify indent-8">
                 El presente informe de monitoreo del Plan Operativo Anual (POA) evalúa la ejecución de metas programadas por las áreas misionales y transversales del Ministerio de Cultura (MINC) durante el <strong>Trimestre {quarterData.quarter} de {quarterData.year}</strong>. 
                 En el POA, las áreas establecieron un total de <strong>{quarterData.totalProgrammedGoals}</strong> metas para este periodo ({totalMissionGoals} misionales + {totalTransversalGoals} transversales), ejecutándose además <strong>{quarterData.extraExecutedGoals}</strong> metas adicionales no previstas.
@@ -115,42 +116,40 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: QuarterData }) => {
             ) : (
                 <p className="text-center font-medium mt-4">No hay proyectos con avance positivo para destacar en este trimestre.</p>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
     );
 };
 
 const InstitutionalFrameworkSection = ({ isPrinting }: { isPrinting?: boolean }) => (
-    <Card className="report-section h-full">
-        <CardContent className="pt-6">
-            <div className="space-y-6">
-                <div>
-                    <h4 className="font-bold text-sm mb-1 text-center">Misión</h4>
-                    <p className="text-justify my-1 text-sm">
-                        Conducir el Sistema Nacional de Cultura, mediante la formulación y aplicación de políticas públicas, de manera eficiente, participativa, inclusiva y diversa, salvaguardando el patrimonio cultural, las manifestaciones creativas y los derechos culturales.
-                    </p>
-                </div>
-                <div>
-                    <h4 className="font-bold text-sm mb-1 text-center">Visión</h4>
-                    <p className="text-justify my-1 text-sm">
-                        Ser una institución cohesionada, fortalecida, moderna, y eficaz que responda a los desafíos del desarrollo cultural sostenible a través de la participación de todos los sectores con iniciativas innovadoras y creativas que propicien la cultura como un ente de desarrollo.
-                    </p>
-                </div>
+    <div className="report-section h-full">
+        <div className="space-y-6">
+            <div>
+                <h4 className="font-bold text-sm mb-1 text-center">Misión</h4>
+                <p className="text-justify my-1 text-sm">
+                    Conducir el Sistema Nacional de Cultura, mediante la formulación y aplicación de políticas públicas, de manera eficiente, participativa, inclusiva y diversa, salvaguardando el patrimonio cultural, las manifestaciones creativas y los derechos culturales.
+                </p>
             </div>
-            <div className="mt-6">
-                <h4 className="font-bold text-sm mb-2 text-center">Valores</h4>
-                <ul className="grid grid-cols-2 md:grid-cols-4 gap-2 text-center text-sm">
-                    <li>Transparencia</li>
-                    <li>Compromiso</li>
-                    <li>Respeto</li>
-                    <li>Ética</li>
-                    <li>Calidad en el servicio</li>
-                    <li>Resiliencia</li>
-                    <li>Innovación</li>
-                </ul>
+            <div>
+                <h4 className="font-bold text-sm mb-1 text-center">Visión</h4>
+                <p className="text-justify my-1 text-sm">
+                    Ser una institución cohesionada, fortalecida, moderna, y eficaz que responda a los desafíos del desarrollo cultural sostenible a través de la participación de todos los sectores con iniciativas innovadoras y creativas que propicien la cultura como un ente de desarrollo.
+                </p>
             </div>
-        </CardContent>
-    </Card>
+        </div>
+        <div className="mt-6">
+            <h4 className="font-bold text-sm mb-2 text-center">Valores</h4>
+            <ul className="grid grid-cols-2 md:grid-cols-4 gap-2 text-center text-sm">
+                <li>Transparencia</li>
+                <li>Compromiso</li>
+                <li>Respeto</li>
+                <li>Ética</li>
+                <li>Calidad en el servicio</li>
+                <li>Resiliencia</li>
+                <li>Innovación</li>
+            </ul>
+        </div>
+    </div>
 );
 
 const StrategicAxesSection = ({ isPrinting }: { isPrinting?: boolean }) => {
@@ -162,41 +161,35 @@ const StrategicAxesSection = ({ isPrinting }: { isPrinting?: boolean }) => {
     ];
 
     return (
-      <Card className="report-section h-full">
-        <CardHeader>
-          <CardTitle className="text-center">Ejes Estratégicos Institucionales</CardTitle>
-        </CardHeader>
-        <CardContent className="pt-6">
-          <div className="space-y-2">
-            {axes.map((text, index) => (
-                <div key={index} className="flex items-center">
-                    {!isPrinting ? (
-                        <>
-                            <div className="strategic-axis-arrow">
-                                <span>{index + 1}</span>
-                            </div>
-                            <div className="strategic-axis-text">
-                                <p className="text-sm">{text}</p>
-                            </div>
-                        </>
-                    ) : (
-                        <p className="text-sm"><strong>Eje {index + 1}:</strong> {text}</p>
-                    )}
-                </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+      <div className="report-section h-full">
+        <h3 className="font-bold text-lg text-center mb-4">Ejes Estratégicos Institucionales</h3>
+        <div className="space-y-2">
+          {axes.map((text, index) => (
+              <div key={index} className="flex items-center">
+                  {!isPrinting ? (
+                      <>
+                          <div className="strategic-axis-arrow">
+                              <span>{index + 1}</span>
+                          </div>
+                          <div className="strategic-axis-text">
+                              <p className="text-sm">{text}</p>
+                          </div>
+                      </>
+                  ) : (
+                      <p className="text-sm"><strong>Eje {index + 1}:</strong> {text}</p>
+                  )}
+              </div>
+          ))}
+        </div>
+      </div>
     );
 };
 
 
 const MethodologySection = () => (
-    <Card className="report-section">
-      <CardHeader>
-        <CardTitle className="text-center">Aspectos Metodológicos</CardTitle>
-      </CardHeader>
-      <CardContent className="pt-6 space-y-6">
+    <div className="report-section">
+      <h3 className="font-bold text-lg text-center mb-4">Aspectos Metodológicos</h3>
+      <div className="space-y-6">
          <p className="text-justify indent-8">
             Para evaluar el segundo trimestre del POA, la Dirección de Planificación y Desarrollo solicitó a
             todas las áreas responsables de los resultados institucionales que presentaran sus reportes de
@@ -254,8 +247,8 @@ const MethodologySection = () => (
                 </tbody>
             </table>
          </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
 );
 
 const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: { title: string, data: AreaComplianceData, allProjects: Project[], year: number, type: 'misional' | 'transversal', isPrinting?: boolean }) => {
@@ -268,11 +261,9 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
     const areaProjectsCount = allProjects.filter(p => data.areaNames.includes(p.area)).length;
 
     return (
-        <Card className="mt-4 report-section">
-          <CardHeader>
-            <CardTitle className="text-center">{title}</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-6 space-y-6">
+        <div className="mt-4 report-section">
+          <h4 className="font-bold text-lg text-center mb-4">{title}</h4>
+          <div className="space-y-6">
             <p className="text-justify indent-8 space-y-2">
                 Durante el año {year}, las áreas {type === 'misional' ? 'misionales' : 'transversales'} del Ministerio de Cultura incluyeron un total de
                 {' '}{areaProjectsCount} productos en el Plan Operativo Anual (POA). En este contexto, se
@@ -357,14 +348,15 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
                     </div>
                 </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
     );
 };
 
 const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterData: QuarterData, projects: Project[], isPrinting?: boolean }) => {
+    const Component = isPrinting ? 'div' : Card;
     return (
-        <Card className="report-section">
+        <Component className="report-section">
             <CardHeader>
                 <CardTitle className="text-center">Análisis General del Cumplimiento del POA</CardTitle>
                 <p className="text-sm italic text-muted-foreground font-normal text-center mt-2">Evaluación del desempeño de las áreas misionales y transversales.</p>
@@ -376,7 +368,7 @@ const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterD
                     <AreaTypeAnalysis title="ÁREAS TRANSVERSALES" data={quarterData.transversal} allProjects={projects} year={quarterData.year} type="transversal" isPrinting={isPrinting} />
                 </div>
             </CardContent>
-        </Card>
+        </Component>
     );
 };
 
@@ -415,14 +407,12 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
     };
 
     return (
-        <Card className="mb-4 report-section">
-            <CardHeader>
-                <CardTitle className="font-bold text-base mb-2 uppercase">{area.name}</CardTitle>
-                 <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
-                    {getArticle(area.name)} {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage !== null ? `${completionPercentage.toFixed(0)}%` : 'N/A'}.
-                </p>
-            </CardHeader>
-            <CardContent className="pt-6">
+        <div className="mb-4 report-section">
+            <h4 className="font-bold text-base mb-2 uppercase">{area.name}</h4>
+            <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
+                {getArticle(area.name)} {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage !== null ? `${completionPercentage.toFixed(0)}%` : 'N/A'}.
+            </p>
+            <div>
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -480,8 +470,8 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
                         )}
                     </TableBody>
                 </Table>
-            </CardContent>
-        </Card>
+            </div>
+        </div>
     );
 };
 
@@ -497,11 +487,11 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
     const transversalAreas = areas.filter(a => quarterData.transversal.areaNames.includes(a.name));
 
   const content = (
-    <>
+    <div className="space-y-8">
       <div>
         <h3 className="font-bold text-lg mb-1 text-center">Resumen Ejecutivo</h3>
         <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Un vistazo general al desempeño del trimestre.</p>
-        <ExecutiveSummary quarterData={quarterData} />
+        <Card className="report-section"><CardContent className="pt-6"><ExecutiveSummary quarterData={quarterData} /></CardContent></Card>
       </div>
 
       <Separator className="my-8" />
@@ -510,18 +500,18 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
             <div>
                 <h3 className="font-bold text-lg mb-1 text-center">Marco Institucional</h3>
                  <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Misión, Visión y Valores que guían al Ministerio.</p>
-                <InstitutionalFrameworkSection isPrinting={isPrinting} />
+                <Card className="report-section"><CardContent className="pt-6"><InstitutionalFrameworkSection isPrinting={isPrinting} /></CardContent></Card>
             </div>
             <div>
                 <h3 className="font-bold text-lg mb-1 text-center">Ejes Estratégicos</h3>
                 <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Alineación estratégica de los proyectos y metas.</p>
-                <StrategicAxesSection isPrinting={isPrinting}/>
+                <Card className="report-section"><CardContent className="pt-6"><StrategicAxesSection isPrinting={isPrinting}/></CardContent></Card>
             </div>
         </div>
 
       <Separator className="my-8" />
       <div>
-        <MethodologySection />
+        <Card className="report-section"><CardContent className="pt-6"><MethodologySection /></CardContent></Card>
       </div>
 
       <Separator className="my-8" />
@@ -556,7 +546,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
             </CardContent>
         </Card>
       </div>
-    </>
+    </div>
   );
 
   if (isPrinting) {
@@ -567,34 +557,32 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
 
             <CommonHeader quarter={quarterData.quarter} year={quarterData.year} isPrinting={isPrinting} />
             <main className="space-y-6">
-              <div>
+              <div className="mt-8">
                 <h3 className="font-bold text-lg mb-1 text-center">Resumen Ejecutivo</h3>
                 <ExecutiveSummary quarterData={quarterData} />
               </div>
-              <Separator />
-               <div className="space-y-8">
-                <div>
-                    <h3 className="font-bold text-lg mb-1 text-center">Marco Institucional</h3>
-                    <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Misión, Visión y Valores que guían al Ministerio.</p>
-                    <InstitutionalFrameworkSection isPrinting={isPrinting} />
-                </div>
-                 <div className="page-break" />
-                 <div>
-                    <h3 className="font-bold text-lg mb-1 text-center">Ejes Estratégicos</h3>
-                    <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Alineación estratégica de los proyectos y metas.</p>
-                    <StrategicAxesSection isPrinting={isPrinting}/>
-                </div>
+              <div className="page-break" />
+               <div className="space-y-8 mt-8">
+                  <div>
+                      <h3 className="font-bold text-lg mb-1 text-center">Marco Institucional</h3>
+                      <InstitutionalFrameworkSection isPrinting={isPrinting} />
+                  </div>
+                  <div className="page-break" />
+                  <div>
+                      <h3 className="font-bold text-lg mb-1 text-center">Ejes Estratégicos</h3>
+                      <StrategicAxesSection isPrinting={isPrinting}/>
+                  </div>
               </div>
-              <Separator />
-              <div>
+              <div className="page-break" />
+              <div className="mt-8">
                 <MethodologySection />
               </div>
-               <Separator />
-              <div>
+              <div className="page-break" />
+              <div className="mt-8">
                  <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
               </div>
-              <Separator />
-              <div>
+              <div className="page-break" />
+              <div className="mt-8">
                 <h3 className="font-bold text-lg mb-1 text-center">Matrices de Levantamiento de Actividades Trimestrales</h3>
                 <div className="mt-4">
                   <h4 className="font-semibold text-base mb-2 text-center">Áreas Misionales</h4>
@@ -620,9 +608,5 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
       )
   }
 
-  return (
-    <div className="space-y-8">
-        {content}
-    </div>
-  );
+  return content;
 }

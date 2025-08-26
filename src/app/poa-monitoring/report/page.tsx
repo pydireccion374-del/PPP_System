@@ -239,7 +239,6 @@ export default function PoaReportPage() {
       }
       .no-print { display: none; }
       .page-break { page-break-before: always; }
-      .report-section { border: 1px solid #eee; padding: 1rem; border-radius: 4px; background-color: #fcfcfc !important; }
       .report-section p, .report-section li { margin-bottom: 0.5rem; }
       .project-list { column-count: 2; column-gap: 2rem; list-style-position: inside; padding-left: 0; }
       .project-list li { margin-bottom: 0.25rem; }
@@ -267,7 +266,6 @@ export default function PoaReportPage() {
       .gap-4 { gap: 1rem; }
       .gap-8 { gap: 2rem; }
       .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
-      .recharts-responsive-container, .chart-container-print { display: none !important; }
       .strategic-axis-arrow { display: none !important; }
       .strategic-axis-text { border: none; padding: 0; }
       .strategic-axis-text p { margin: 0; }
@@ -315,6 +313,7 @@ export default function PoaReportPage() {
         input.style.position = 'absolute';
         input.style.left = '-9999px';
         input.style.top = '0';
+        input.style.width = '21.59cm'; // Letter width
         
         try {
             const canvas = await html2canvas(input, {
@@ -326,7 +325,7 @@ export default function PoaReportPage() {
                     document.head.appendChild(style);
                 }
             });
-
+            
             const imgData = canvas.toDataURL('image/png');
             if (!imgData || imgData === 'data:,') {
               throw new Error("Failed to generate image from canvas.");
@@ -334,14 +333,14 @@ export default function PoaReportPage() {
 
             const pdf = new jsPDF('p', 'mm', 'letter');
             const pdfWidth = pdf.internal.pageSize.getWidth();
-            const pdfHeight = pdf.internal.pageSize.getHeight();
             const canvasWidth = canvas.width;
             const canvasHeight = canvas.height;
             const ratio = pdfWidth / canvasWidth;
             const imgHeight = canvasHeight * ratio;
+            const pdfHeight = pdf.internal.pageSize.getHeight();
             let heightLeft = imgHeight;
             let position = 0;
-
+            
             pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
             heightLeft -= pdfHeight;
 
@@ -366,6 +365,7 @@ export default function PoaReportPage() {
             input.style.display = 'none';
             input.style.position = '';
             input.style.left = '';
+            input.style.width = '';
         }
     };
     
