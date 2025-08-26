@@ -176,7 +176,7 @@ const StrategicAxesSection = () => {
 const MethodologySection = () => (
     <Card className="report-section">
       <CardHeader>
-          <CardTitle className="text-center">Aspectos Metodológicos</CardTitle>
+        <CardTitle className="text-center">Aspectos Metodológicos</CardTitle>
       </CardHeader>
       <CardContent className="pt-6 space-y-6">
          <p className="text-justify indent-8">
@@ -502,7 +502,6 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
         </div>
 
       <Separator className="my-8" />
-
       <div>
         <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Cómo se recopiló y analizó la información para este informe.</p>
         <MethodologySection />

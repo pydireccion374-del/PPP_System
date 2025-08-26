@@ -4,13 +4,16 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, Printer } from 'lucide-react';
+import { ArrowLeft, Printer, FileText, FileDown } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getPoaMonitoringData, getProjects, getAreas } from '@/lib/data';
 import type { Project, SubProduct, PoaMonitoringData, QuarterData, AreaDetails } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { q1Data, q2Data } from '@/lib/poa-data';
 import { PoaReportLayout } from '@/components/poa-report-layout';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
+import { saveAs } from 'html-to-docx';
 
 type Quarter = '1' | '2' | '3' | '4';
 
@@ -182,6 +185,116 @@ export default function PoaReportPage() {
     };
   }, [activeTab, projects, monitoringData, isLoading, currentYear, areas]);
 
+    const getPrintStyles = () => `
+      @import url('https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+      @font-face {
+        font-family: 'Artifex-CF'; src: url('/fonts/Artifex-CF-Book-.otf') format('opentype'); font-weight: 400; font-style: normal;
+      }
+      @font-face {
+        font-family: 'Artifex-CF'; src: url('/fonts/fonnts.com-Artifex-CF-Demi-Bold.otf') format('opentype'); font-weight: 600; font-style: normal;
+      }
+      @page { size: letter; margin: 1cm; }
+      body { font-family: 'PT Sans', sans-serif; font-size: 9pt; line-height: 1.2; color: black !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .print-container { width: 100%; height: 100%; display: flex; flex-direction: column; }
+      header { top: 0; width: 100%; margin-bottom: 1rem; }
+      main { flex-grow: 1; }
+      table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 8pt; }
+      th, td { border: 1px solid #ccc; padding: 4px; text-align: left; vertical-align: top; }
+      th { background-color: #f2f2f2 !important; font-weight: bold; }
+      caption { caption-side: bottom; font-size: 8pt; color: #555; margin-top: 4px; text-align: center; }
+      h1, h2, h3, h4, p, div, span, th, td, strong, label, li { color: black !important; }
+      .font-artifex { font-family: 'Artifex-CF', serif; }
+      .font-bold { font-weight: bold; }
+      .font-extralight { font-weight: 200; }
+      .font-medium { font-weight: 500; }
+      .text-center { text-align: center; }
+      .text-right { text-align: right; }
+      .text-justify { text-align: justify; }
+      .text-lg { font-size: 1.25rem; }
+      .text-base { font-size: 1rem; }
+      .flex { display: flex; }
+      .flex-col { flex-direction: column; }
+      .items-center { align-items: center; }
+      .justify-center { justify-content: center; }
+      .justify-between { justify-content: space-between; }
+      .h-24 { height: 6rem; }
+      .w-24 { width: 6rem; }
+      .mt-2 { margin-top: 0.5rem; }
+      .mt-4 { margin-top: 1rem; }
+      .mt-8 { margin-top: 2rem; }
+      .mb-2 { margin-bottom: 0.5rem; }
+      .mb-4 { margin-bottom: 1rem; }
+      .my-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
+      .p-2 { padding: 0.5rem; }
+      .ministry-logo-print path { fill: #0D2D50; }
+      .ministry-logo-print hr { border-color: #8D1C3D; border-top-width: 2px; }
+      .ministry-logo-print p:last-child { color: #8D1C3D; }
+      .no-print { display: none; }
+      .page-break { page-break-before: always; }
+      .report-section { border: 1px solid #eee; padding: 1rem; border-radius: 4px; background-color: #fcfcfc !important; }
+      .report-section p, .report-section li { margin-bottom: 0.5rem; }
+      .project-list { column-count: 2; column-gap: 2rem; list-style-position: inside; padding-left: 0; }
+      .project-list li { margin-bottom: 0.25rem; }
+      .report-section ul { list-style-type: disc; padding-left: 1.5rem; }
+      .formula-container { display: flex; align-items: center; justify-content: center; margin: 1rem 0; gap: 0.5rem; }
+      .formula { font-style: italic; }
+      .formula-fraction { display: inline-flex; flex-direction: column; text-align: center; vertical-align: middle; }
+      .formula-numerator { padding: 0 0.5rem; }
+      .formula-denominator { border-top: 1px solid black; padding: 0 0.5rem; }
+      .semaforo-table { width: 60%; margin-left: auto; margin-right: auto; border-collapse: collapse; }
+      .semaforo-table th, .semaforo-table td { border: 1px solid black; text-align: center; padding: 0.25rem; }
+      .semaforo-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
+      .semaforo-legend { width: 2rem; height: 1rem; display: inline-block; border: 1px solid #ccc; margin: auto; }
+      .analysis-table { width: 100%; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1rem; }
+      .analysis-table th, .analysis-table td { border: 1px solid black; text-align: center; padding: 0.25rem; vertical-align: middle; }
+      .analysis-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
+      .analysis-table .bg-green-cell { background-color: #2ca02c !important; color: white !important; }
+      .analysis-table .bg-yellow-cell { background-color: #ffdd57 !important; color: black !important; }
+      .analysis-table .bg-red-cell { background-color: #d62728 !important; color: white !important; }
+      .grid { display: grid; }
+      .grid-cols-1 { grid-template-columns: repeat(1, 1fr); }
+      .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
+      .gap-2 { gap: 0.5rem; }
+      .gap-4 { gap: 1rem; }
+      .gap-8 { gap: 2rem; }
+      .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+      .recharts-responsive-container { display: block !important; width: 100% !important; height: 240px !important; }
+      .chart-container-print .recharts-surface, .chart-container-print .recharts-wrapper { overflow: visible !important; width: 100% !important; height: 100% !important; }
+      .chart-container-print { height: 240px; }
+      .strategic-axis-arrow {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          width: 40px;
+          height: 40px;
+          background-color: #0D2D50;
+          color: white;
+          font-weight: bold;
+          clip-path: polygon(0% 0%, 75% 0%, 100% 50%, 75% 100%, 0% 100%);
+      }
+      .strategic-axis-text {
+          background-color: #f8f9fa;
+          border: 1px solid #dee2e6;
+          border-left: none;
+          padding: 0.5rem 1rem;
+          flex-grow: 1;
+          border-radius: 0 0.25rem 0.25rem 0;
+      }
+      .strategic-axis-text p { margin: 0; }
+      .cover-page-print-only {
+        display: flex;
+      }
+      @media screen {
+        .cover-page-print-only {
+          display: none;
+        }
+      }
+      .page-break {
+        page-break-after: always;
+      }
+  `;
 
   const handlePrint = () => {
     const printContent = document.getElementById('print-content-wrapper');
@@ -191,118 +304,7 @@ export default function PoaReportPage() {
     if (!printWindow) return;
 
     printWindow.document.write('<html><head><title>Informe Trimestral de POA</title>');
-    printWindow.document.write(`
-      <style>
-        @import url('https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap');
-        @font-face {
-          font-family: 'Artifex-CF'; src: url('/fonts/Artifex-CF-Book-.otf') format('opentype'); font-weight: 400; font-style: normal;
-        }
-        @font-face {
-          font-family: 'Artifex-CF'; src: url('/fonts/fonnts.com-Artifex-CF-Demi-Bold.otf') format('opentype'); font-weight: 600; font-style: normal;
-        }
-        @page { size: letter; margin: 1cm; }
-        body { font-family: 'PT Sans', sans-serif; font-size: 9pt; line-height: 1.2; color: black !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        .print-container { width: 100%; height: 100%; display: flex; flex-direction: column; }
-        header { top: 0; width: 100%; margin-bottom: 1rem; }
-        main { flex-grow: 1; }
-        table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 8pt; }
-        th, td { border: 1px solid #ccc; padding: 4px; text-align: left; vertical-align: top; }
-        th { background-color: #f2f2f2 !important; font-weight: bold; }
-        caption { caption-side: bottom; font-size: 8pt; color: #555; margin-top: 4px; text-align: center; }
-        h1, h2, h3, h4, p, div, span, th, td, strong, label, li { color: black !important; }
-        .font-artifex { font-family: 'Artifex-CF', serif; }
-        .font-bold { font-weight: bold; }
-        .font-extralight { font-weight: 200; }
-        .font-medium { font-weight: 500; }
-        .text-center { text-align: center; }
-        .text-right { text-align: right; }
-        .text-justify { text-align: justify; }
-        .text-lg { font-size: 1.25rem; }
-        .text-base { font-size: 1rem; }
-        .flex { display: flex; }
-        .flex-col { flex-direction: column; }
-        .items-center { align-items: center; }
-        .justify-center { justify-content: center; }
-        .justify-between { justify-content: space-between; }
-        .h-24 { height: 6rem; }
-        .w-24 { width: 6rem; }
-        .mt-2 { margin-top: 0.5rem; }
-        .mt-4 { margin-top: 1rem; }
-        .mt-8 { margin-top: 2rem; }
-        .mb-2 { margin-bottom: 0.5rem; }
-        .mb-4 { margin-bottom: 1rem; }
-        .my-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
-        .p-2 { padding: 0.5rem; }
-        .ministry-logo-print path { fill: #0D2D50; }
-        .ministry-logo-print hr { border-color: #8D1C3D; border-top-width: 2px; }
-        .ministry-logo-print p:last-child { color: #8D1C3D; }
-        .no-print { display: none; }
-        .page-break { page-break-before: always; }
-        .report-section { border: 1px solid #eee; padding: 1rem; border-radius: 4px; background-color: #fcfcfc !important; }
-        .report-section p, .report-section li { margin-bottom: 0.5rem; }
-        .project-list { column-count: 2; column-gap: 2rem; list-style-position: inside; padding-left: 0; }
-        .project-list li { margin-bottom: 0.25rem; }
-        .report-section ul { list-style-type: disc; padding-left: 1.5rem; }
-        .formula-container { display: flex; align-items: center; justify-content: center; margin: 1rem 0; gap: 0.5rem; }
-        .formula { font-style: italic; }
-        .formula-fraction { display: inline-flex; flex-direction: column; text-align: center; vertical-align: middle; }
-        .formula-numerator { padding: 0 0.5rem; }
-        .formula-denominator { border-top: 1px solid black; padding: 0 0.5rem; }
-        .semaforo-table { width: 60%; margin-left: auto; margin-right: auto; border-collapse: collapse; }
-        .semaforo-table th, .semaforo-table td { border: 1px solid black; text-align: center; padding: 0.25rem; }
-        .semaforo-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
-        .semaforo-legend { width: 2rem; height: 1rem; display: inline-block; border: 1px solid #ccc; margin: auto; }
-        .analysis-table { width: 100%; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1rem; }
-        .analysis-table th, .analysis-table td { border: 1px solid black; text-align: center; padding: 0.25rem; vertical-align: middle; }
-        .analysis-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
-        .analysis-table .bg-green-cell { background-color: #2ca02c !important; color: white !important; }
-        .analysis-table .bg-yellow-cell { background-color: #ffdd57 !important; color: black !important; }
-        .analysis-table .bg-red-cell { background-color: #d62728 !important; color: white !important; }
-        .grid { display: grid; }
-        .grid-cols-1 { grid-template-columns: repeat(1, 1fr); }
-        .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
-        .grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
-        .gap-2 { gap: 0.5rem; }
-        .gap-4 { gap: 1rem; }
-        .gap-8 { gap: 2rem; }
-        .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
-        .recharts-responsive-container { display: block !important; width: 100% !important; height: 240px !important; }
-        .chart-container-print .recharts-surface, .chart-container-print .recharts-wrapper { overflow: visible !important; width: 100% !important; height: 100% !important; }
-        .chart-container-print { height: 240px; }
-        .strategic-axis-arrow {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            width: 40px;
-            height: 40px;
-            background-color: #0D2D50;
-            color: white;
-            font-weight: bold;
-            clip-path: polygon(0% 0%, 75% 0%, 100% 50%, 75% 100%, 0% 100%);
-        }
-        .strategic-axis-text {
-            background-color: #f8f9fa;
-            border: 1px solid #dee2e6;
-            border-left: none;
-            padding: 0.5rem 1rem;
-            flex-grow: 1;
-            border-radius: 0 0.25rem 0.25rem 0;
-        }
-        .strategic-axis-text p { margin: 0; }
-        .cover-page-print-only {
-          display: flex;
-        }
-        @media screen {
-          .cover-page-print-only {
-            display: none;
-          }
-        }
-        .page-break {
-          page-break-after: always;
-        }
-      </style>
-    `);
+    printWindow.document.write(`<style>${getPrintStyles()}</style>`);
     printWindow.document.write('</head><body>');
     printWindow.document.write(printContent.innerHTML);
     printWindow.document.write('</body></html>');
@@ -314,6 +316,59 @@ export default function PoaReportPage() {
     }, 250);
   };
   
+    const handleDownloadPdf = () => {
+        const input = document.getElementById('print-content-wrapper');
+        if (!input) return;
+
+        html2canvas(input, {
+            scale: 2,
+            useCORS: true,
+            onclone: (document) => {
+                 // Ensure styles are applied in the cloned document for canvas rendering
+                const style = document.createElement('style');
+                style.innerHTML = getPrintStyles();
+                document.head.appendChild(style);
+            }
+        }).then(canvas => {
+            const imgData = canvas.toDataURL('image/png');
+            const pdf = new jsPDF('p', 'mm', 'letter');
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = pdf.internal.pageSize.getHeight();
+            const canvasWidth = canvas.width;
+            const canvasHeight = canvas.height;
+            const ratio = canvasWidth / canvasHeight;
+            const height = pdfWidth / ratio;
+            
+            let position = 0;
+            let remainingHeight = canvasHeight * (pdfWidth / canvasWidth);
+
+            while (remainingHeight > 0) {
+                pdf.addImage(imgData, 'PNG', 0, -position, pdfWidth, canvasHeight * (pdfWidth / canvasWidth));
+                remainingHeight -= pdfHeight;
+                position += pdfHeight;
+                if (remainingHeight > 0) {
+                    pdf.addPage();
+                }
+            }
+
+            pdf.save(`informe_poa_trimestre_${activeTab}_${currentYear}.pdf`);
+        });
+    };
+    
+    const handleDownloadWord = async () => {
+        const header = `
+            <!DOCTYPE html>
+            <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+            <head><meta charset='utf-8'><title>Informe POA</title>
+            <style>${getPrintStyles()}</style>
+            </head><body>`;
+        const footer = "</body></html>";
+        const content = document.getElementById('print-content-wrapper')?.innerHTML || '';
+        const source = header + content + footer;
+
+        const fileBuffer = await saveAs(source, `informe_poa_trimestre_${activeTab}_${currentYear}.docx`);
+    };
+
   if (isLoading || !quarterData) return (
       <div className="space-y-6">
         <div className="flex items-center justify-between no-print">
@@ -341,10 +396,18 @@ export default function PoaReportPage() {
             <div>
                 <h1 className="text-2xl font-bold tracking-tight">Informe Trimestral de POA</h1>
                 <p className="text-muted-foreground">
-                    Seleccione un trimestre para ver y imprimir el informe de progreso.
+                    Seleccione un trimestre para ver y descargar el informe de progreso.
                 </p>
             </div>
             <div className="flex items-center gap-2">
+                <Button onClick={handleDownloadPdf} variant="outline" disabled={isLoading}>
+                    <FileDown className="mr-2 h-4 w-4" />
+                    Descargar PDF
+                </Button>
+                <Button onClick={handleDownloadWord} variant="outline" disabled={isLoading}>
+                    <FileText className="mr-2 h-4 w-4" />
+                    Descargar Word
+                </Button>
                 <Button onClick={handlePrint} variant="outline" disabled={isLoading}>
                     <Printer className="mr-2 h-4 w-4" />
                     Imprimir Informe
