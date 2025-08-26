@@ -267,8 +267,7 @@ export default function PoaReportPage() {
       .gap-4 { gap: 1rem; }
       .gap-8 { gap: 2rem; }
       .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
-      .recharts-responsive-container { display: none !important; }
-      .chart-container-print { display: none !important; }
+      .recharts-responsive-container, .chart-container-print { display: none !important; }
       .strategic-axis-arrow { display: none !important; }
       .strategic-axis-text { border: none; padding: 0; }
       .strategic-axis-text p { margin: 0; }
@@ -305,30 +304,34 @@ export default function PoaReportPage() {
     }, 250);
   };
   
-    const handleDownloadPdf = () => {
+    const handleDownloadPdf = async () => {
         const input = document.getElementById('print-content-wrapper');
         if (!input) return;
 
+        toast({ title: 'Generando PDF', description: 'Por favor, espere mientras se crea el documento.' });
+        
         // Temporarily make the element visible for capturing
         input.style.display = 'block';
         input.style.position = 'absolute';
         input.style.left = '-9999px';
+        input.style.top = '0';
         
-        html2canvas(input, {
-            scale: 2,
-            useCORS: true,
-            onclone: (document) => {
-                const style = document.createElement('style');
-                style.innerHTML = getPrintStyles();
-                document.head.appendChild(style);
-            }
-        }).then(canvas => {
-            // Hide the element again
-            input.style.display = 'none';
-            input.style.position = '';
-            input.style.left = '';
+        try {
+            const canvas = await html2canvas(input, {
+                scale: 2,
+                useCORS: true,
+                onclone: (document) => {
+                    const style = document.createElement('style');
+                    style.innerHTML = getPrintStyles();
+                    document.head.appendChild(style);
+                }
+            });
 
             const imgData = canvas.toDataURL('image/png');
+            if (!imgData || imgData === 'data:,') {
+              throw new Error("Failed to generate image from canvas.");
+            }
+
             const pdf = new jsPDF('p', 'mm', 'letter');
             const pdfWidth = pdf.internal.pageSize.getWidth();
             const pdfHeight = pdf.internal.pageSize.getHeight();
@@ -337,7 +340,6 @@ export default function PoaReportPage() {
             const ratio = pdfWidth / canvasWidth;
             const imgHeight = canvasHeight * ratio;
             let heightLeft = imgHeight;
-
             let position = 0;
 
             pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
@@ -351,7 +353,20 @@ export default function PoaReportPage() {
             }
 
             pdf.save(`informe_poa_trimestre_${activeTab}_${currentYear}.pdf`);
-        });
+            toast({ title: 'PDF Generado', description: 'El informe se ha descargado correctamente.' });
+        } catch (error: any) {
+            console.error("PDF generation failed:", error);
+            toast({
+                variant: 'destructive',
+                title: 'Error al generar PDF',
+                description: error.message || "No se pudo generar el documento PDF.",
+            });
+        } finally {
+             // Hide the element again
+            input.style.display = 'none';
+            input.style.position = '';
+            input.style.left = '';
+        }
     };
     
     const handleDownloadWord = async () => {
