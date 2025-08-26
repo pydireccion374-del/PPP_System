@@ -9,7 +9,7 @@ import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
 import type { BudgetItem, BudgetRequest, MilestoneItem, User, Project, SubProduct } from '@/lib/types';
 import { areas as allAreasData } from '../../scripts/seed-firestore';
 import { users as allUsersData } from '@/lib/user-data';
-import { saveAs } from 'html-to-docx';
+import htmlToDocx from 'html-to-docx';
 
 const BudgetItemSchema = z.object({
   accountId: z.string().optional(),
@@ -392,7 +392,7 @@ export async function updateProject(prevState: any, formData: FormData | { type:
 
 export async function generateWordDocumentAction(htmlContent: string, styles: string) {
     try {
-        const fileBuffer = await saveAs({
+        const fileBuffer = await htmlToDocx({
             html: `<!DOCTYPE html><html><head><style>${styles}</style></head><body>${htmlContent}</body></html>`,
         });
 
@@ -400,7 +400,6 @@ export async function generateWordDocumentAction(htmlContent: string, styles: st
             return { success: true, data: fileBuffer.toString('base64') };
         }
         
-        // Handle ArrayBuffer if necessary, though buffer is more common in Node
         if (fileBuffer instanceof ArrayBuffer) {
             return { success: true, data: Buffer.from(fileBuffer).toString('base64') };
         }
