@@ -63,15 +63,28 @@ const CoverPage = ({ quarterData }: { quarterData: QuarterData }) => {
 }
 
 
-const CommonHeader = ({ quarter, year }: { quarter: string, year: number }) => (
+const CommonHeader = ({ quarter, year, isPrinting }: { quarter: string, year: number, isPrinting?: boolean }) => (
     <header className="mb-4 print:mb-2">
        <div className="flex flex-col items-center justify-center p-2 text-center ministry-logo-print">
-        <MinistryLogo className="h-24 w-24" />
+        {isPrinting ? (
+            <div className="text-center">
+                <p style={{ fontFamily: 'Artifex-CF, serif', fontWeight: 200, fontSize: '10px', letterSpacing: '0.15em' }}>GOBIERNO DE LA</p>
+                <p style={{ fontFamily: 'Artifex-CF, serif', fontWeight: 500, fontSize: '12px', letterSpacing: '0.15em' }}>REPÚBLICA DOMINICANA</p>
+                <hr className="w-16 my-1" style={{ borderTopWidth: '2px', borderColor: '#8D1C3D' }} />
+                <p style={{ fontFamily: 'Artifex-CF, serif', fontWeight: 500, fontSize: '12px', letterSpacing: '0.1em', color: '#8D1C3D' }}>MINISTERIO DE CULTURA</p>
+            </div>
+        ) : (
+             <MinistryLogo className="h-24 w-24" />
+        )}
         <div className="flex flex-col items-center mt-2">
-            <p className="font-artifex font-extralight" style={{ fontSize: '10px', letterSpacing: '0.15em' }}>GOBIERNO DE LA</p>
-            <p className="font-artifex font-medium" style={{ fontSize: '12px', letterSpacing: '0.15em' }}>REPÚBLICA DOMINICANA</p>
-            <hr className="w-16 my-1" style={{ borderTopWidth: '2px' }} />
-            <p className="font-artifex font-medium" style={{ fontSize: '12px', letterSpacing: '0.1em' }}>MINISTERIO DE CULTURA</p>
+             {!isPrinting && (
+                <>
+                    <p className="font-artifex font-extralight" style={{ fontSize: '10px', letterSpacing: '0.15em' }}>GOBIERNO DE LA</p>
+                    <p className="font-artifex font-medium" style={{ fontSize: '12px', letterSpacing: '0.15em' }}>REPÚBLICA DOMINICANA</p>
+                    <hr className="w-16 my-1" style={{ borderTopWidth: '2px' }} />
+                    <p className="font-artifex font-medium" style={{ fontSize: '12px', letterSpacing: '0.1em' }}>MINISTERIO DE CULTURA</p>
+                </>
+             )}
         </div>
        </div>
         <div className="mt-4 print:mt-2">
@@ -141,7 +154,7 @@ const InstitutionalFrameworkSection = () => (
     </Card>
 );
 
-const StrategicAxesSection = () => {
+const StrategicAxesSection = ({ isPrinting }: { isPrinting?: boolean }) => {
     const axes = [
         "Optimización de la Gestión Operativa y Administrativa en el Ministerio de Cultura y sus dependencias",
         "Promoción y Valoración de la Cultura Nacional",
@@ -157,14 +170,20 @@ const StrategicAxesSection = () => {
         <CardContent className="pt-6">
           <div className="space-y-2">
             {axes.map((text, index) => (
-              <div key={index} className="flex items-center">
-                <div className="strategic-axis-arrow">
-                  <span>{index + 1}</span>
+                <div key={index} className="flex items-center">
+                    {!isPrinting ? (
+                        <>
+                            <div className="strategic-axis-arrow">
+                                <span>{index + 1}</span>
+                            </div>
+                            <div className="strategic-axis-text">
+                                <p className="text-sm">{text}</p>
+                            </div>
+                        </>
+                    ) : (
+                        <p className="text-sm"><strong>Eje {index + 1}:</strong> {text}</p>
+                    )}
                 </div>
-                <div className="strategic-axis-text">
-                  <p className="text-sm">{text}</p>
-                </div>
-              </div>
             ))}
           </div>
         </CardContent>
@@ -498,13 +517,12 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
             <div>
                 <h3 className="font-bold text-lg mb-1 text-center">Ejes Estratégicos</h3>
                 <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Alineación estratégica de los proyectos y metas.</p>
-                <StrategicAxesSection />
+                <StrategicAxesSection isPrinting={isPrinting}/>
             </div>
         </div>
 
       <Separator className="my-8" />
       <div>
-        <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Cómo se recopiló y analizó la información para este informe.</p>
         <MethodologySection />
       </div>
 
@@ -549,7 +567,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
             <CoverPage quarterData={quarterData} />
             <div className="page-break" />
 
-            <CommonHeader quarter={quarterData.quarter} year={quarterData.year} />
+            <CommonHeader quarter={quarterData.quarter} year={quarterData.year} isPrinting={isPrinting} />
             <main className="space-y-6">
               <div>
                 <h3 className="font-bold text-lg mb-1 text-center">Resumen Ejecutivo</h3>
@@ -566,7 +584,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                  <div>
                     <h3 className="font-bold text-lg mb-1 text-center">Ejes Estratégicos</h3>
                     <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Alineación estratégica de los proyectos y metas.</p>
-                    <StrategicAxesSection />
+                    <StrategicAxesSection isPrinting={isPrinting}/>
                 </div>
               </div>
               <Separator />
