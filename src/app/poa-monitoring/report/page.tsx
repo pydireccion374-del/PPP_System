@@ -228,9 +228,15 @@ export default function PoaReportPage() {
       .mb-4 { margin-bottom: 1rem; }
       .my-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
       .p-2 { padding: 0.5rem; }
-      .ministry-logo-print path { fill: #0D2D50; }
-      .ministry-logo-print hr { border-color: #8D1C3D; border-top-width: 2px; }
-      .ministry-logo-print p:last-child { color: #8D1C3D; }
+      .ministry-logo-print {
+        display: block !important;
+        text-align: center;
+        padding: 1rem;
+      }
+      .ministry-logo-print p, .ministry-logo-print hr {
+        color: black !important;
+        border-color: black !important;
+      }
       .no-print { display: none; }
       .page-break { page-break-before: always; }
       .report-section { border: 1px solid #eee; padding: 1rem; border-radius: 4px; background-color: #fcfcfc !important; }
@@ -261,29 +267,10 @@ export default function PoaReportPage() {
       .gap-4 { gap: 1rem; }
       .gap-8 { gap: 2rem; }
       .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
-      .recharts-responsive-container { display: block !important; width: 100% !important; height: 240px !important; }
-      .chart-container-print .recharts-surface, .chart-container-print .recharts-wrapper { overflow: visible !important; width: 100% !important; height: 100% !important; }
-      .chart-container-print { height: 240px; }
-      .strategic-axis-arrow {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-          width: 40px;
-          height: 40px;
-          background-color: #0D2D50;
-          color: white;
-          font-weight: bold;
-          clip-path: polygon(0% 0%, 75% 0%, 100% 50%, 75% 100%, 0% 100%);
-      }
-      .strategic-axis-text {
-          background-color: #f8f9fa;
-          border: 1px solid #dee2e6;
-          border-left: none;
-          padding: 0.5rem 1rem;
-          flex-grow: 1;
-          border-radius: 0 0.25rem 0.25rem 0;
-      }
+      .recharts-responsive-container { display: none !important; }
+      .chart-container-print { display: none !important; }
+      .strategic-axis-arrow { display: none !important; }
+      .strategic-axis-text { border: none; padding: 0; }
       .strategic-axis-text p { margin: 0; }
       .cover-page-print-only {
         display: flex;
@@ -322,35 +309,45 @@ export default function PoaReportPage() {
         const input = document.getElementById('print-content-wrapper');
         if (!input) return;
 
+        // Temporarily make the element visible for capturing
+        input.style.display = 'block';
+        input.style.position = 'absolute';
+        input.style.left = '-9999px';
+        
         html2canvas(input, {
             scale: 2,
             useCORS: true,
             onclone: (document) => {
-                 // Ensure styles are applied in the cloned document for canvas rendering
                 const style = document.createElement('style');
                 style.innerHTML = getPrintStyles();
                 document.head.appendChild(style);
             }
         }).then(canvas => {
+            // Hide the element again
+            input.style.display = 'none';
+            input.style.position = '';
+            input.style.left = '';
+
             const imgData = canvas.toDataURL('image/png');
             const pdf = new jsPDF('p', 'mm', 'letter');
             const pdfWidth = pdf.internal.pageSize.getWidth();
             const pdfHeight = pdf.internal.pageSize.getHeight();
             const canvasWidth = canvas.width;
             const canvasHeight = canvas.height;
-            const ratio = canvasWidth / canvasHeight;
-            const height = pdfWidth / ratio;
-            
-            let position = 0;
-            let remainingHeight = canvasHeight * (pdfWidth / canvasWidth);
+            const ratio = pdfWidth / canvasWidth;
+            const imgHeight = canvasHeight * ratio;
+            let heightLeft = imgHeight;
 
-            while (remainingHeight > 0) {
-                pdf.addImage(imgData, 'PNG', 0, -position, pdfWidth, canvasHeight * (pdfWidth / canvasWidth));
-                remainingHeight -= pdfHeight;
-                position += pdfHeight;
-                if (remainingHeight > 0) {
-                    pdf.addPage();
-                }
+            let position = 0;
+
+            pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+            heightLeft -= pdfHeight;
+
+            while (heightLeft > 0) {
+                position = heightLeft - imgHeight;
+                pdf.addPage();
+                pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+                heightLeft -= pdfHeight;
             }
 
             pdf.save(`informe_poa_trimestre_${activeTab}_${currentYear}.pdf`);
