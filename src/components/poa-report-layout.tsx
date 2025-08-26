@@ -176,7 +176,6 @@ const StrategicAxesSection = () => {
 const MethodologySection = () => (
     <Card className="report-section">
       <CardHeader>
-        <CardTitle className="text-center">Aspectos Metodológicos</CardTitle>
       </CardHeader>
       <CardContent className="pt-6 space-y-6">
          <p className="text-justify indent-8">
@@ -269,76 +268,78 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
                 <li><strong>Bajo cumplimiento (0% - 59%):</strong> El {data.lowCompliancePercentage.toFixed(2)}% restante de las metas muestra un nivel bajo de avance, lo cual representa un área de oportunidad significativa para mejorar la eficiencia y efectividad en la ejecución de las actividades.</li>
             </ul>
 
-            <div className="flex flex-col gap-8 items-center mt-8">
-                <div className="h-80 w-full chart-container-print">
-                    <p className="text-center font-bold text-xs mb-2">Porcentaje de metas por nivel de cumplimiento</p>
-                    <ResponsiveContainer width="100%" height={isPrinting ? 240 : 320}>
-                        <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }} barSize={80}>
-                            <CartesianGrid strokeDasharray="3 3" />
-                            <XAxis dataKey="name" />
-                            <YAxis type="number" domain={[0, 100]} tickFormatter={(value) => `${value}%`}/>
-                            <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
-                            <Bar dataKey="value">
-                                <LabelList dataKey="value" position="top" formatter={(value: number) => `${value.toFixed(2)}%`} />
-                                {chartData.map((entry, index) => {
-                                    let color;
-                                    if (entry.name === 'Alto') color = '#2ca02c';
-                                    else if (entry.name === 'Medio') color = '#ffdd57';
-                                    else color = '#d62728';
-                                    return <Cell key={`cell-${index}`} fill={color} />;
-                                })}
-                            </Bar>
-                        </BarChart>
-                    </ResponsiveContainer>
-                </div>
-
-                <div className="flex justify-center w-full mt-6">
-                    <div className='w-full max-w-xl rounded-lg border overflow-hidden'>
-                        <table className="analysis-table w-full text-center">
-                            <caption className="p-2 font-semibold bg-muted text-xs">Metas programadas y no programadas con su porcentaje de ejecución</caption>
-                            <thead className='bg-muted text-sm'>
-                                <tr>
-                                    <th className="p-2 font-semibold border-b" rowSpan={2}>Rango de puntuación</th>
-                                    <th className="p-2 font-semibold border-b" colSpan={2}>Metas</th>
-                                    <th className="p-2 font-semibold border-b" rowSpan={2}>% Ejecución</th>
-                                </tr>
-                                <tr>
-                                    <th className="p-2 font-semibold border-b">Programadas</th>
-                                    <th className="p-2 font-semibold border-b">No programadas</th>
-                                </tr>
-                            </thead>
-                            <tbody className="text-sm">
-                                <tr>
-                                    <td className='p-2 border-b'>85% a 100%</td>
-                                    <td className='p-2 border-b'>{data.highComplianceProgrammed}</td>
-                                    <td className='p-2 border-b'>{data.highComplianceNonProgrammed}</td>
-                                    <td className="p-2 border-b font-bold">{data.highCompliancePercentage.toFixed(2)}%</td>
-                                </tr>
-                                <tr>
-                                    <td className='p-2 border-b'>60% a 84%</td>
-                                    <td className='p-2 border-b'>{data.mediumComplianceProgrammed}</td>
-                                    <td className='p-2 border-b'>0</td>
-                                    <td className="p-2 border-b font-bold">{data.mediumCompliancePercentage.toFixed(2)}%</td>
-                                </tr>
-                                <tr>
-                                    <td className='p-2 border-b'>0% a 59%</td>
-                                    <td className='p-2 border-b'>{data.lowComplianceProgrammed}</td>
-                                    <td className='p-2 border-b'>0</td>
-                                    <td className="p-2 border-b font-bold">{data.lowCompliancePercentage.toFixed(2)}%</td>
-                                </tr>
-                            </tbody>
-                            <tfoot className='bg-muted text-sm'>
-                                <tr className="font-bold">
-                                    <td className='p-2'>Totales</td>
-                                    <td className='p-2'>{data.totalProgrammed}</td>
-                                    <td className='p-2'>{data.totalExecutedNonProgrammed}</td>
-                                    <td className='p-2'>100.00%</td>
-                                </tr>
-                            </tfoot>
-                        </table>
+             {!isPrinting && (
+                <div className="flex flex-col gap-8 items-center mt-8">
+                    <div className="h-80 w-full chart-container-print">
+                        <p className="text-center font-bold text-xs mb-2">Porcentaje de metas por nivel de cumplimiento</p>
+                        <ResponsiveContainer width="100%" height={isPrinting ? 240 : 320}>
+                            <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }} barSize={80}>
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis dataKey="name" />
+                                <YAxis type="number" domain={[0, 100]} tickFormatter={(value) => `${value}%`}/>
+                                <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
+                                <Bar dataKey="value">
+                                    <LabelList dataKey="value" position="top" formatter={(value: number) => `${value.toFixed(2)}%`} />
+                                    {chartData.map((entry, index) => {
+                                        let color;
+                                        if (entry.name === 'Alto') color = '#2ca02c';
+                                        else if (entry.name === 'Medio') color = '#ffdd57';
+                                        else color = '#d62728';
+                                        return <Cell key={`cell-${index}`} fill={color} />;
+                                    })}
+                                </Bar>
+                            </BarChart>
+                        </ResponsiveContainer>
                     </div>
-                 </div>
-            </div>
+
+                    <div className="flex justify-center w-full mt-6">
+                        <div className='w-full max-w-xl rounded-lg border overflow-hidden'>
+                            <table className="analysis-table w-full text-center">
+                                <caption className="p-2 font-semibold bg-muted text-xs">Metas programadas y no programadas con su porcentaje de ejecución</caption>
+                                <thead className='bg-muted text-sm'>
+                                    <tr>
+                                        <th className="p-2 font-semibold border-b" rowSpan={2}>Rango de puntuación</th>
+                                        <th className="p-2 font-semibold border-b" colSpan={2}>Metas</th>
+                                        <th className="p-2 font-semibold border-b" rowSpan={2}>% Ejecución</th>
+                                    </tr>
+                                    <tr>
+                                        <th className="p-2 font-semibold border-b">Programadas</th>
+                                        <th className="p-2 font-semibold border-b">No programadas</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="text-sm">
+                                    <tr>
+                                        <td className='p-2 border-b'>85% a 100%</td>
+                                        <td className='p-2 border-b'>{data.highComplianceProgrammed}</td>
+                                        <td className='p-2 border-b'>{data.highComplianceNonProgrammed}</td>
+                                        <td className="p-2 border-b font-bold">{data.highCompliancePercentage.toFixed(2)}%</td>
+                                    </tr>
+                                    <tr>
+                                        <td className='p-2 border-b'>60% a 84%</td>
+                                        <td className='p-2 border-b'>{data.mediumComplianceProgrammed}</td>
+                                        <td className='p-2 border-b'>0</td>
+                                        <td className="p-2 border-b font-bold">{data.mediumCompliancePercentage.toFixed(2)}%</td>
+                                    </tr>
+                                    <tr>
+                                        <td className='p-2 border-b'>0% a 59%</td>
+                                        <td className='p-2 border-b'>{data.lowComplianceProgrammed}</td>
+                                        <td className='p-2 border-b'>0</td>
+                                        <td className="p-2 border-b font-bold">{data.lowCompliancePercentage.toFixed(2)}%</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot className='bg-muted text-sm'>
+                                    <tr className="font-bold">
+                                        <td className='p-2'>Totales</td>
+                                        <td className='p-2'>{data.totalProgrammed}</td>
+                                        <td className='p-2'>{data.totalExecutedNonProgrammed}</td>
+                                        <td className='p-2'>100.00%</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+             )}
           </CardContent>
         </Card>
     );
@@ -376,11 +377,11 @@ const getStatusColor = (status: string) => {
 const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area: AreaDetails, quarter: '1'|'2'|'3'|'4', projects: Project[], monitoringData: Record<string, PoaMonitoringData['quarters']> }) => {
     const areaProjects = projects.filter(p => p.area === area.name);
     
-    const subProductsForArea = areaProjects.flatMap(project => 
-        (project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => ({
-            project,
+    const subProductsForArea = areaProjects.flatMap(p => 
+        (p.subProducts?.length ? p.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => ({
+            project: p,
             subProduct: sp,
-            data: monitoringData[`${project.id}-${sp.id}`]?.[quarter]
+            data: monitoringData[`${p.id}-${sp.id}`]?.[quarter]
         }))
     );
     
