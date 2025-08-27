@@ -144,46 +144,47 @@ export default function PoaReportPage() {
     const missionData = calculateCompliance(missionAreaNames);
     const transversalData = calculateCompliance(transversalAreaNames);
 
-    const projectStatusMap = new Map();
     const cumulativeProjectStatus = new Map<string, { completed: boolean, inProgress: boolean }>();
 
     projects.forEach(project => {
         const subProducts = project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct];
-        const statuses = subProducts
-            .map(sp => monitoringData[`${project.id}-${sp.id}`]?.[activeTab]?.status)
-            .filter((s) => !!s);
-
-        let projectStatus = 'Sin Avance';
-        if (statuses.length > 0) {
-            if (statuses.some(s => s === 'Retrasado')) projectStatus = 'Retrasado';
-            else if (statuses.some(s => s === 'En Ejecución')) projectStatus = 'En Ejecución';
-            else if (statuses.every(s => s === 'Completado')) projectStatus = 'Completado';
-            else if (statuses.some(s => s === 'Planificado')) projectStatus = 'Planificado';
-        }
-        projectStatusMap.set(project.id, projectStatus);
-        
-        let isCompleted = true;
+        let totalAnnualGoal = 0;
+        let totalExecutedToDate = 0;
         let isInProgress = false;
-        for (let q = 1; q <= parseInt(activeTab); q++) {
-            const quarterKey = q.toString() as Quarter;
-            subProducts.forEach(sp => {
+
+        subProducts.forEach(sp => {
+            totalAnnualGoal += sp.annualGoal || 0;
+            for (let q = 1; q <= parseInt(activeTab); q++) {
+                const quarterKey = q.toString() as Quarter;
                 const data = monitoringData[`${project.id}-${sp.id}`]?.[quarterKey];
-                if (data?.status !== 'Completado') {
-                    isCompleted = false;
+                if (data) {
+                    totalExecutedToDate += data.executed;
+                    if (data.status === 'En Ejecución' || data.status === 'Retrasado') {
+                        isInProgress = true;
+                    }
                 }
-                if (data?.status === 'En Ejecución' || data?.status === 'Retrasado') {
-                    isInProgress = true;
-                }
-            });
-        }
-        cumulativeProjectStatus.set(project.id, { completed: isCompleted, inProgress: !isCompleted && isInProgress });
+            }
+        });
+
+        const isCompleted = totalAnnualGoal > 0 && totalExecutedToDate >= totalAnnualGoal;
+        
+        cumulativeProjectStatus.set(project.id, { 
+            completed: isCompleted, 
+            inProgress: !isCompleted && isInProgress 
+        });
     });
 
     const completedProjectsCount = Array.from(cumulativeProjectStatus.values()).filter(s => s.completed).length;
     const inProgressProjectsCount = Array.from(cumulativeProjectStatus.values()).filter(s => s.inProgress).length;
-
+    
     const positiveProgressProjects = projects
-        .filter(p => cumulativeProjectStatus.get(p.id)?.completed || cumulativeProjectStatus.get(p.id)?.inProgress)
+        .filter(p => {
+            const subProducts = p.subProducts?.length ? p.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct];
+            return subProducts.some(sp => {
+                 const data = monitoringData[`${p.id}-${sp.id}`]?.[activeTab];
+                 return data && (data.status === 'Completado' || data.status === 'En Ejecución');
+            })
+        })
         .map(p => p.name);
 
     return {
