@@ -4,16 +4,13 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, Printer, FileText, FileDown } from 'lucide-react';
+import { ArrowLeft, Printer } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getPoaMonitoringData, getProjects, getAreas } from '@/lib/data';
 import type { Project, SubProduct, PoaMonitoringData, QuarterData, AreaDetails } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { q1Data, q2Data } from '@/lib/poa-data';
 import { PoaReportLayout } from '@/components/poa-report-layout';
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
-import { generateWordDocumentAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 
 type Quarter = '1' | '2' | '3' | '4';
@@ -302,103 +299,6 @@ export default function PoaReportPage() {
     }, 250);
   };
   
-    const handleDownloadPdf = async () => {
-        const input = document.getElementById('print-content-wrapper');
-        if (!input) return;
-
-        toast({ title: 'Generando PDF', description: 'Por favor, espere mientras se crea el documento.' });
-        
-        // Temporarily make the element visible for capturing
-        input.style.display = 'block';
-        input.style.position = 'absolute';
-        input.style.left = '-9999px';
-        input.style.top = '0';
-        input.style.width = '21.59cm'; // Letter width
-        
-        try {
-            const canvas = await html2canvas(input, {
-                scale: 2,
-                useCORS: true,
-                onclone: (document) => {
-                    const style = document.createElement('style');
-                    style.innerHTML = getPrintStyles();
-                    document.head.appendChild(style);
-                }
-            });
-            
-            const imgData = canvas.toDataURL('image/png');
-            if (!imgData || imgData === 'data:,') {
-              throw new Error("Fallo al generar la imagen desde el lienzo.");
-            }
-
-            const pdf = new jsPDF('p', 'mm', 'letter');
-            const pdfWidth = pdf.internal.pageSize.getWidth();
-            const pdfHeight = pdf.internal.pageSize.getHeight();
-            const canvasWidth = canvas.width;
-            const canvasHeight = canvas.height;
-            const ratio = pdfWidth / canvasWidth;
-            const imgHeight = canvasHeight * ratio;
-            let heightLeft = imgHeight;
-            let position = 0;
-            
-            pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
-            heightLeft -= pdfHeight;
-
-            while (heightLeft > 0) {
-                position = heightLeft - imgHeight;
-                pdf.addPage();
-                pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
-                heightLeft -= pdfHeight;
-            }
-
-            pdf.save(`informe_poa_trimestre_${activeTab}_${currentYear}.pdf`);
-            toast({ title: 'PDF Generado', description: 'El informe se ha descargado correctamente.' });
-        } catch (error: any) {
-            console.error("Fallo al generar el PDF:", error);
-            toast({
-                variant: 'destructive',
-                title: 'Error al generar PDF',
-                description: error.message || "No se pudo generar el documento PDF.",
-            });
-        } finally {
-             // Hide the element again
-            input.style.display = 'none';
-            input.style.position = '';
-            input.style.left = '';
-            input.style.width = '';
-        }
-    };
-    
-    const handleDownloadWord = async () => {
-        const printContent = document.getElementById('print-content-wrapper');
-        if (!printContent) return;
-
-        toast({ title: 'Generando Documento', description: 'Por favor, espere mientras se crea el archivo de Word.' });
-
-        const result = await generateWordDocumentAction(printContent.innerHTML, getPrintStyles());
-
-        if (result.success && result.data) {
-            const blob = new Blob([Buffer.from(result.data, 'base64')], {
-                type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `informe_poa_trimestre_${activeTab}_${currentYear}.docx`;
-            document.body.appendChild(a);
-            a.click();
-            window.URL.revokeObjectURL(url);
-            a.remove();
-            toast({ title: 'Descarga Completa', description: 'El documento de Word se ha descargado correctamente.' });
-        } else {
-            toast({
-                variant: 'destructive',
-                title: 'Error en la Descarga',
-                description: result.error || 'No se pudo generar el documento de Word.',
-            });
-        }
-    };
-
 
   if (isLoading || !quarterData) return (
       <div className="space-y-6">
@@ -431,14 +331,6 @@ export default function PoaReportPage() {
                 </p>
             </div>
             <div className="flex items-center gap-2">
-                <Button onClick={handleDownloadPdf} variant="outline" disabled={isLoading}>
-                    <FileDown className="mr-2 h-4 w-4" />
-                    Descargar PDF
-                </Button>
-                <Button onClick={handleDownloadWord} variant="outline" disabled={isLoading}>
-                    <FileText className="mr-2 h-4 w-4" />
-                    Descargar Word
-                </Button>
                 <Button onClick={handlePrint} variant="outline" disabled={isLoading}>
                     <Printer className="mr-2 h-4 w-4" />
                     Imprimir Informe
