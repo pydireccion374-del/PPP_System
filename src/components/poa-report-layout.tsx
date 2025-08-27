@@ -238,7 +238,7 @@ const MethodologySection = () => (
     </div>
 );
 
-const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: { title: string, data: AreaComplianceData, allProjects: Project[], year: number, type: 'misional' | 'transversal', isPrinting?: boolean }) => {
+const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting, sectionNumber }: { title: string, data: AreaComplianceData, allProjects: Project[], year: number, type: 'misional' | 'transversal', isPrinting?: boolean, sectionNumber: string }) => {
     const chartData = [
       { name: "Alto", value: data.highCompliancePercentage },
       { name: "Medio", value: data.mediumCompliancePercentage },
@@ -268,7 +268,7 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
 
     return (
         <div className="report-section">
-          <h4 className="font-bold text-lg text-left mb-4">{title}</h4>
+          <h4 className="font-bold text-lg text-left mb-4">{sectionNumber} {title}</h4>
           <div className="space-y-6">
             <p className="text-justify indent-8 space-y-2">
                 Durante el año {year}, las áreas {type === 'misional' ? 'misionales' : 'transversales'} del Ministerio de Cultura incluyeron un total de
@@ -357,9 +357,9 @@ const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterD
         <div className="report-section">
             <h3 className="font-bold text-lg text-left mb-4">5. Análisis General del Cumplimiento del POA</h3>
             <div className="flex flex-col gap-6">
-                <AreaTypeAnalysis title="ÁREAS MISIONALES" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
-                <div className="page-break-before"></div>
-                <AreaTypeAnalysis title="ÁREAS TRANSVERSALES" data={quarterData.transversal} allProjects={projects} year={quarterData.year} type="transversal" isPrinting={isPrinting} />
+                <AreaTypeAnalysis sectionNumber="5.1" title="ÁREAS MISIONALES" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
+                {/* <div className="page-break-before"></div> */}
+                <AreaTypeAnalysis sectionNumber="5.2" title="ÁREAS TRANSVERSALES" data={quarterData.transversal} allProjects={projects} year={quarterData.year} type="transversal" isPrinting={isPrinting} />
             </div>
         </div>
     );
