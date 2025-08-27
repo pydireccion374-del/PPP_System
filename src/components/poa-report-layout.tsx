@@ -471,6 +471,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
     
         const programmedSubProducts = subProductsForArea.filter(item => item.data && item.data.programmed > 0);
         const executedNonProgrammedCount = subProductsForArea.filter(item => item.data && item.data.executed > 0 && item.data.programmed === 0).length;
+        
         const programmedGoalsCount = programmedSubProducts.length;
         const executedProgrammedCount = programmedSubProducts.filter(item => item.data && item.data.executed > 0).length;
     
@@ -480,9 +481,10 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
             const compliancePercentage = Math.round((executedProgrammedCount / programmedGoalsCount) * 100);
             summary += ` Para el trimestre evaluado, se programaron ${programmedGoalsCount} ${programmedGoalsCount === 1 ? 'meta específica' : 'metas específicas'}, logrando un cumplimiento general de ${compliancePercentage}%.`;
             
-            if (executedNonProgrammedCount > 0) {
-                 summary += ` Adicionalmente, se ejecutaron ${executedNonProgrammedCount} ${executedNonProgrammedCount === 1 ? 'meta no prevista' : 'metas no previstas'}, demostrando iniciativa en la gestión.`
+             if (executedNonProgrammedCount > 0) {
+                 summary += ` Adicionalmente, se ejecutaron ${executedNonProgrammedCount} ${executedNonProgrammedCount === 1 ? 'meta no prevista' : 'metas no previstas'}, demostrando iniciativa en la gestión.`;
             }
+
         } else if (executedNonProgrammedCount > 0) {
             summary += ` Para el trimestre evaluado, no se programaron metas; sin embargo, se ejecutaron ${executedNonProgrammedCount} ${executedNonProgrammedCount === 1 ? 'meta no prevista' : 'metas no previstas'}, demostrando iniciativa en la gestión.`;
         } else {
@@ -621,6 +623,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                 </div>
             ))}
         </div>
+        <div className="page-break-before"></div>
         <div className="report-section mt-4">
             <h4 className="font-semibold text-base mb-2 text-left">7.2 Áreas Transversales</h4>
             {transversalAreas.map((area, index) => (
