@@ -376,11 +376,10 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
     const programmedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed > 0).length;
     const executedGoalsCount = subProductsForArea.filter(item => item.data && item.data.executed > 0).length;
     
-    const hasActivity = programmedGoalsCount > 0 || executedGoalsCount > 0;
-
-    const compliancePercentage = programmedGoalsCount > 0
-        ? Math.round((executedGoalsCount / programmedGoalsCount) * 100)
-        : (executedGoalsCount > 0 ? 100 : 0);
+    const hasProgrammedGoals = programmedGoalsCount > 0;
+    const hasExecutedGoals = executedGoalsCount > 0;
+    
+    const compliancePercentage = hasProgrammedGoals ? Math.round((executedGoalsCount / programmedGoalsCount) * 100) : 0;
 
     const getArticle = (areaName: string) => {
         if (areaName.startsWith("Dirección") || areaName.startsWith("Comisión") || areaName.startsWith("Oficina") || areaName.startsWith("Gobernación")) return "La";
@@ -388,16 +387,26 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
         return "";
     };
 
+    const getSummaryText = () => {
+        const article = getArticle(area.name);
+        const areaTitle = `${article} ${area.name}`;
+        const totalProjectsText = `posee un total de ${areaProjects.length} ${areaProjects.length === 1 ? 'producto' : 'productos'} institucionales.`;
+    
+        if (hasProgrammedGoals) {
+            return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, se programaron ${programmedGoalsCount} metas específicas y se ejecutaron ${executedGoalsCount}. El cumplimiento general de las metas programadas para el trimestre fue de ${compliancePercentage}%.`;
+        }
+        if (hasExecutedGoals) {
+            return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas, sin embargo, se ejecutaron ${executedGoalsCount} metas no previstas.`;
+        }
+        return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas. En consecuencia, no se reporta ejecución, lo que indica que las actividades permanecen sin seguimiento formal en el sistema para ese período.`;
+    };
+
     return (
         <div className="mb-4 report-section">
             <h4 className="font-bold text-base mb-2 uppercase">{sectionNumber} {area.name}</h4>
             
             <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
-            {hasActivity ? (
-                `${getArticle(area.name)} ${area.name} posee un total de ${areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron ${programmedGoalsCount} metas específicas y se ejecutaron ${executedGoalsCount}. El cumplimiento general de las metas programadas para el trimestre fue de ${compliancePercentage}%.`
-            ) : (
-                `${getArticle(area.name)} ${area.name} posee un total de ${areaProjects.length} iniciativas institucionales. Para el trimestre evaluado, no se programaron metas. En consecuencia, no se reporta ejecución ni porcentaje de cumplimiento, lo que indica que las actividades permanecen sin seguimiento formal en el sistema para ese período.`
-            )}
+                {getSummaryText()}
             </p>
 
             <div>
