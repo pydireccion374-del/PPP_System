@@ -371,28 +371,28 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
         const areaProjects = projects.filter(p => p.area === areaName);
         let totalProgrammed = 0;
         let totalExecuted = 0;
+        let hasAnyActivity = false;
 
         areaProjects.forEach(project => {
             const subProducts = project.subProducts?.length ? project.subProducts : [{ id: 'default' } as SubProduct];
             subProducts.forEach(sp => {
                 const data = monitoringData[`${project.id}-${sp.id}`]?.[quarterData.quarter];
                 if (data) {
+                    if(data.programmed > 0 || data.executed > 0) hasAnyActivity = true;
                     totalProgrammed += data.programmed;
                     totalExecuted += data.executed;
                 }
             });
         });
         
+        if (!hasAnyActivity) return null;
+
         if (totalProgrammed > 0) {
             return Math.round((totalExecuted / totalProgrammed) * 100);
         }
+
         if (totalExecuted > 0) {
             return 100;
-        }
-        
-        // If neither programmed nor executed, return null to indicate N/A
-        if (totalProgrammed === 0 && totalExecuted === 0) {
-            return null;
         }
 
         return 0;
@@ -454,11 +454,11 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
         }))
     );
     
-    const programmedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed > 0).length;
-    const executedGoalsCount = subProductsForArea.filter(item => item.data && item.data.executed > 0).length;
+    const programmedGoalsCount = subProductsForArea.reduce((acc, item) => acc + (item.data?.programmed || 0), 0);
+    const executedGoalsCount = subProductsForArea.reduce((acc, item) => acc + (item.data?.executed || 0), 0);
     
-    const hasProgrammedGoals = programmedGoalsCount > 0;
-    const hasExecutedGoals = executedGoalsCount > 0;
+    const hasProgrammedGoals = subProductsForArea.some(item => item.data && item.data.programmed > 0);
+    const hasExecutedGoals = subProductsForArea.some(item => item.data && item.data.executed > 0);
     
     const getArticle = (areaName: string) => {
         if (areaName.startsWith("Dirección") || areaName.startsWith("Comisión") || areaName.startsWith("Oficina") || areaName.startsWith("Gobernación")) return "La";
@@ -477,7 +477,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
         } else if (hasExecutedGoals) {
              return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas, sin embargo, se ejecutaron ${executedGoalsCount} metas no previstas.`;
         } else {
-            return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas. En consecuencia, no se reporta ejecución, lo que indica que las actividades permanecen sin seguimiento formal en el sistema para ese período.`;
+            return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas ni se reportaron ejecuciones, lo que indica que las actividades permanecen sin seguimiento formal en el sistema para ese período.`;
         }
     };
 
@@ -626,6 +626,13 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
   if (isPrinting) {
       return (
           <div className="print-container">
+            <style>
+              {`
+                .bg-green-cell { background-color: #2ca02c !important; color: white !important; }
+                .bg-yellow-cell { background-color: #ffdd57 !important; color: black !important; }
+                .bg-red-cell { background-color: #d62728 !important; color: white !important; }
+              `}
+            </style>
             <CoverPage quarterData={quarterData} isPrinting={isPrinting} />
             <div className="page-break-after" />
             
