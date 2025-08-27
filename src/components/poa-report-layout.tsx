@@ -466,14 +466,16 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
         const areaTitle = `${article} ${area.name}`;
         const totalProjectsText = `posee un total de ${areaProjects.length} ${areaProjects.length === 1 ? 'producto' : 'productos'} institucionales.`;
     
-        const programmedGoalsCount = subProductsForArea.reduce((acc, item) => acc + (item.data?.programmed || 0), 0);
-        const executedGoalsCount = subProductsForArea.reduce((acc, item) => acc + (item.data?.executed || 0), 0);
-    
+        const programmedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed > 0).length;
+        const executedGoalsCount = subProductsForArea.filter(item => item.data && item.data.executed > 0).length;
+        const executedProgrammedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed > 0 && item.data.executed > 0).length;
+        const executedNonProgrammedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed === 0 && item.data.executed > 0).length;
+
         if (programmedGoalsCount > 0) {
-            const compliancePercentage = Math.round((executedGoalsCount / programmedGoalsCount) * 100);
-            return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, se programaron ${programmedGoalsCount} metas específicas y se ejecutaron ${executedGoalsCount}. El cumplimiento general de las metas programadas para el trimestre fue de ${compliancePercentage}%.`;
-        } else if (executedGoalsCount > 0) {
-            return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas, sin embargo, se ejecutaron ${executedGoalsCount} metas no previstas.`;
+            const compliancePercentage = Math.round((executedProgrammedGoalsCount / programmedGoalsCount) * 100);
+            return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, se programaron ${programmedGoalsCount} metas específicas y se ejecutaron ${executedProgrammedGoalsCount}. El cumplimiento general de las metas programadas para el trimestre fue de ${compliancePercentage}%.`;
+        } else if (executedNonProgrammedGoalsCount > 0) {
+            return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas; sin embargo, se ejecutaron ${executedNonProgrammedGoalsCount} metas no previstas, demostrando iniciativa en la gestión.`;
         } else {
             return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas ni se reportaron ejecuciones, lo que indica que las actividades permanecen sin seguimiento formal en el sistema para ese período.`;
         }
