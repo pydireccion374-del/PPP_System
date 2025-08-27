@@ -162,7 +162,7 @@ export function RequestList({ requests, currentUser, areas, searchParams, type, 
     currentPage * ITEMS_PER_PAGE
   );
 
-  if (typeFilteredRequests.length === 0) {
+  if (typeFilteredRequests.length === 0 && !searchQuery && statusFilter === 'all' && areaFilter === 'all') {
     return null;
   }
 
