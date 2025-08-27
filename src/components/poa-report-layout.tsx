@@ -149,7 +149,7 @@ const StrategicAxesSection = ({ isPrinting }: { isPrinting?: boolean }) => {
 
     return (
         <div className="report-section h-full">
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-4">
                 {axes.map((text, index) => (
                     <div key={index} className="flex items-center gap-0">
                         <div className="strategic-axis-arrow">
@@ -625,6 +625,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                 <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.1.${index + 1}`} />
             ))}
         </div>
+        
         <div className="report-section mt-4">
             <h4 className="font-semibold text-base mb-2 text-left">7.2 Áreas Transversales</h4>
             {transversalAreas.map((area, index) => (
@@ -666,6 +667,9 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                 .strategic-axis-text p {
                     margin: 0;
                 }
+                .page-break-inside-avoid {
+                  page-break-inside: avoid;
+                }
               `}
             </style>
             <CoverPage quarterData={quarterData} isPrinting={isPrinting} />
@@ -689,3 +693,5 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
     </div>
 );
 }
+
+    
