@@ -64,7 +64,7 @@ const CoverPage = ({ quarterData }: { quarterData: QuarterData }) => {
 
 const TableOfContents = () => (
     <div className="report-section">
-        <h3 className="font-bold text-lg mb-4 text-center">Índice</h3>
+        <h3 className="font-bold text-lg mb-4 text-left">Índice</h3>
         <ul className="space-y-2 text-sm list-none p-0">
             <li className="flex justify-between"><span>1. Resumen Ejecutivo</span><span></span></li>
             <li className="flex justify-between"><span>2. Marco Institucional</span><span></span></li>
@@ -79,7 +79,7 @@ const TableOfContents = () => (
 
 const CommonHeader = ({ quarter, year, isPrinting }: { quarter: string, year: number, isPrinting?: boolean }) => (
     <header className="mb-4 print:mb-2">
-       <div className="flex flex-col items-center justify-center p-2 text-center">
+       <div className="flex flex-col items-center justify-center p-2 text-center ministry-logo-print">
         <div className="text-center ministry-logo-print">
             <p className="font-artifex font-extralight" style={{ fontSize: '10px', letterSpacing: '0.15em' }}>GOBIERNO DE LA</p>
             <p className="font-artifex font-medium" style={{ fontSize: '12px', letterSpacing: '0.15em' }}>REPÚBLICA DOMINICANA</p>
@@ -88,8 +88,8 @@ const CommonHeader = ({ quarter, year, isPrinting }: { quarter: string, year: nu
         </div>
        </div>
         <div className="mt-4 print:mt-2">
-            <h1 className="font-bold text-lg text-center">Informe de Seguimiento del Plan Operativo Anual (POA)</h1>
-            <h2 className="text-center font-bold">Trimestre {quarter}, {year}</h2>
+            <h1 className="font-bold text-lg text-left">Informe de Seguimiento del Plan Operativo Anual (POA)</h1>
+            <h2 className="text-left font-bold">Trimestre {quarter}, {year}</h2>
         </div>
     </header>
 );
@@ -125,21 +125,21 @@ const InstitutionalFrameworkSection = ({ isPrinting }: { isPrinting?: boolean })
     <div className="report-section h-full">
         <div className="space-y-6">
             <div>
-                <h4 className="font-bold text-sm mb-1 text-center">Misión</h4>
+                <h4 className="font-bold text-sm mb-1 text-left">Misión</h4>
                 <p className="text-justify my-1 text-sm">
                     Conducir el Sistema Nacional de Cultura, mediante la formulación y aplicación de políticas públicas, de manera eficiente, participativa, inclusiva y diversa, salvaguardando el patrimonio cultural, las manifestaciones creativas y los derechos culturales.
                 </p>
             </div>
             <div>
-                <h4 className="font-bold text-sm mb-1 text-center">Visión</h4>
+                <h4 className="font-bold text-sm mb-1 text-left">Visión</h4>
                 <p className="text-justify my-1 text-sm">
                     Ser una institución cohesionada, fortalecida, moderna, y eficaz que responda a los desafíos del desarrollo cultural sostenible a través de la participación de todos los sectores con iniciativas innovadoras y creativas que propicien la cultura como un ente de desarrollo.
                 </p>
             </div>
         </div>
         <div className="mt-6">
-            <h4 className="font-bold text-sm mb-2 text-center">Valores</h4>
-            <ul className="grid grid-cols-2 md:grid-cols-4 gap-2 text-center text-sm">
+            <h4 className="font-bold text-sm mb-2 text-left">Valores</h4>
+            <ul className="grid grid-cols-2 md:grid-cols-4 gap-2 text-left text-sm">
                 <li>Transparencia</li>
                 <li>Compromiso</li>
                 <li>Respeto</li>
@@ -211,21 +211,21 @@ const MethodologySection = () => (
                 </thead>
                 <tbody>
                     <tr>
-                        <td className="border p-2 text-center">85% a 100%</td>
+                        <td className="border p-2 text-center">85% - 100%</td>
                         <td className="border p-2 text-center">Alto</td>
                         <td className="border p-2 text-center">
                           <div className="semaforo-legend mx-auto" style={{ backgroundColor: '#2ca02c' }}></div>
                         </td>
                     </tr>
                      <tr>
-                        <td className="border p-2 text-center">60% a 84%</td>
+                        <td className="border p-2 text-center">60% - 84%</td>
                         <td className="border p-2 text-center">Medio</td>
                         <td className="border p-2 text-center">
                           <div className="semaforo-legend mx-auto" style={{ backgroundColor: '#ffdd57' }}></div>
                         </td>
                     </tr>
                      <tr>
-                        <td className="border p-2 text-center">0% a 59%</td>
+                        <td className="border p-2 text-center">0% - 59%</td>
                         <td className="border p-2 text-center">Bajo</td>
                         <td className="border p-2 text-center">
                           <div className="semaforo-legend mx-auto" style={{ backgroundColor: '#d62728' }}></div>
@@ -246,6 +246,25 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
     ];
     
     const areaProjectsCount = allProjects.filter(p => data.areaNames.includes(p.area)).length;
+
+    const chartComponent = (
+        <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }} barSize={80}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="name" />
+            <YAxis type="number" domain={[0, 100]} tickFormatter={(value) => `${value}%`}/>
+            <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
+            <Bar dataKey="value">
+                <LabelList dataKey="value" position="top" formatter={(value: number) => `${value.toFixed(2)}%`} />
+                {chartData.map((entry, index) => {
+                    let color;
+                    if (entry.name === 'Alto') color = '#2ca02c';
+                    else if (entry.name === 'Medio') color = '#ffdd57';
+                    else color = '#d62728';
+                    return <Cell key={`cell-${index}`} fill={color} />;
+                })}
+            </Bar>
+        </BarChart>
+    );
 
     return (
         <div className="report-section">
@@ -268,24 +287,15 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
              <div className={cn("flex flex-col gap-8 items-center mt-8 chart-container-print")}>
                 <div className="h-80 w-full">
                     <p className="text-center font-bold text-xs mb-2">Porcentaje de metas por nivel de cumplimiento</p>
-                    <ResponsiveContainer width="100%" height={isPrinting ? 240 : 320}>
-                        <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }} barSize={80}>
-                            <CartesianGrid strokeDasharray="3 3" />
-                            <XAxis dataKey="name" />
-                            <YAxis type="number" domain={[0, 100]} tickFormatter={(value) => `${value}%`}/>
-                            <Tooltip formatter={(value: number) => `${value.toFixed(2)}%`} />
-                            <Bar dataKey="value">
-                                <LabelList dataKey="value" position="top" formatter={(value: number) => `${value.toFixed(2)}%`} />
-                                {chartData.map((entry, index) => {
-                                    let color;
-                                    if (entry.name === 'Alto') color = '#2ca02c';
-                                    else if (entry.name === 'Medio') color = '#ffdd57';
-                                    else color = '#d62728';
-                                    return <Cell key={`cell-${index}`} fill={color} />;
-                                })}
-                            </Bar>
+                     {isPrinting ? (
+                        <BarChart width={500} height={240} data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }} barSize={80}>
+                           {chartComponent.props.children}
                         </BarChart>
-                    </ResponsiveContainer>
+                     ) : (
+                        <ResponsiveContainer width="100%" height={320}>
+                           {chartComponent}
+                        </ResponsiveContainer>
+                     )}
                 </div>
 
                 <div className="flex justify-center w-full mt-6">
@@ -473,21 +483,26 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
             <h3 className="font-bold text-lg mb-1 text-left">1. Resumen Ejecutivo</h3>
             <ExecutiveSummary quarterData={quarterData} />
         </div>
+        <div className="page-break-before"></div>
         <div>
             <h3 className="font-bold text-lg mb-1 text-left">2. Marco Institucional</h3>
             <InstitutionalFrameworkSection isPrinting={isPrinting} />
         </div>
+        <div className="page-break-before"></div>
         <div>
             <h3 className="font-bold text-lg mb-1 text-left">3. Ejes Estratégicos</h3>
             <StrategicAxesSection isPrinting={isPrinting}/>
         </div>
+        <div className="page-break-before"></div>
         <div>
             <h3 className="font-bold text-lg mb-1 text-left">4. Aspectos Metodológicos</h3>
             <MethodologySection />
         </div>
+        <div className="page-break-before"></div>
         <div>
             <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
         </div>
+        <div className="page-break-before"></div>
         <div>
             <h3 className="font-bold text-lg mb-1 text-left">6. Matrices de Levantamiento de Actividades Trimestrales</h3>
             <div className="report-section mt-4">
@@ -496,6 +511,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                     <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} />
                 ))}
             </div>
+            <div className="page-break-before"></div>
             <div className="report-section mt-4">
                 <h4 className="font-semibold text-base mb-2 text-left">Áreas Transversales</h4>
                 {transversalAreas.map(area => (
