@@ -65,26 +65,12 @@ const CoverPage = ({ quarterData }: { quarterData: QuarterData }) => {
 
 const CommonHeader = ({ quarter, year, isPrinting }: { quarter: string, year: number, isPrinting?: boolean }) => (
     <header className="mb-4 print:mb-2">
-       <div className="flex flex-col items-center justify-center p-2 text-center ministry-logo-print">
-        {isPrinting ? (
-            <div className="text-center">
-                <p style={{ fontFamily: 'Artifex-CF, serif', fontWeight: 200, fontSize: '10px', letterSpacing: '0.15em' }}>GOBIERNO DE LA</p>
-                <p style={{ fontFamily: 'Artifex-CF, serif', fontWeight: 500, fontSize: '12px', letterSpacing: '0.15em' }}>REPÚBLICA DOMINICANA</p>
-                <hr className="w-16 my-1" style={{ borderTopWidth: '2px', borderColor: '#8D1C3D' }} />
-                <p style={{ fontFamily: 'Artifex-CF, serif', fontWeight: 500, fontSize: '12px', letterSpacing: '0.1em', color: '#8D1C3D' }}>MINISTERIO DE CULTURA</p>
-            </div>
-        ) : (
-             <MinistryLogo className="h-24 w-24" />
-        )}
-        <div className="flex flex-col items-center mt-2">
-             {!isPrinting && (
-                <>
-                    <p className="font-artifex font-extralight" style={{ fontSize: '10px', letterSpacing: '0.15em' }}>GOBIERNO DE LA</p>
-                    <p className="font-artifex font-medium" style={{ fontSize: '12px', letterSpacing: '0.15em' }}>REPÚBLICA DOMINICANA</p>
-                    <hr className="w-16 my-1" style={{ borderTopWidth: '2px' }} />
-                    <p className="font-artifex font-medium" style={{ fontSize: '12px', letterSpacing: '0.1em' }}>MINISTERIO DE CULTURA</p>
-                </>
-             )}
+       <div className="flex flex-col items-center justify-center p-2 text-center">
+        <div className="text-center ministry-logo-print">
+            <p style={{ fontFamily: 'Artifex-CF, serif', fontWeight: 200, fontSize: '10px', letterSpacing: '0.15em' }}>GOBIERNO DE LA</p>
+            <p style={{ fontFamily: 'Artifex-CF, serif', fontWeight: 500, fontSize: '12px', letterSpacing: '0.15em' }}>REPÚBLICA DOMINICANA</p>
+            <hr className="w-16 my-1" style={{ borderTopWidth: '2px', borderColor: '#8D1C3D' }} />
+            <p style={{ fontFamily: 'Artifex-CF, serif', fontWeight: 500, fontSize: '12px', letterSpacing: '0.1em', color: '#8D1C3D' }}>MINISTERIO DE CULTURA</p>
         </div>
        </div>
         <div className="mt-4 print:mt-2">
@@ -166,18 +152,7 @@ const StrategicAxesSection = ({ isPrinting }: { isPrinting?: boolean }) => {
         <div className="space-y-2">
           {axes.map((text, index) => (
               <div key={index} className="flex items-center">
-                  {!isPrinting ? (
-                      <>
-                          <div className="strategic-axis-arrow">
-                              <span>{index + 1}</span>
-                          </div>
-                          <div className="strategic-axis-text">
-                              <p className="text-sm">{text}</p>
-                          </div>
-                      </>
-                  ) : (
-                      <p className="text-sm"><strong>Eje {index + 1}:</strong> {text}</p>
-                  )}
+                <p className="text-sm"><strong>Eje {index + 1}:</strong> {text}</p>
               </div>
           ))}
         </div>
@@ -354,21 +329,16 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
 };
 
 const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterData: QuarterData, projects: Project[], isPrinting?: boolean }) => {
-    const Component = isPrinting ? 'div' : Card;
     return (
-        <Component className="report-section">
-            <CardHeader>
-                <CardTitle className="text-center">Análisis General del Cumplimiento del POA</CardTitle>
-                <p className="text-sm italic text-muted-foreground font-normal text-center mt-2">Evaluación del desempeño de las áreas misionales y transversales.</p>
-            </CardHeader>
-            <CardContent className="pt-6">
-                <div className="flex flex-col gap-6">
-                    <AreaTypeAnalysis title="ÁREAS MISIONALES" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
-                    <div className="page-break"></div>
-                    <AreaTypeAnalysis title="ÁREAS TRANSVERSALES" data={quarterData.transversal} allProjects={projects} year={quarterData.year} type="transversal" isPrinting={isPrinting} />
-                </div>
-            </CardContent>
-        </Component>
+        <div className="report-section">
+            <h3 className="font-bold text-lg text-center mb-4">Análisis General del Cumplimiento del POA</h3>
+            <p className="text-sm italic text-muted-foreground font-normal text-center mb-6">Evaluación del desempeño de las áreas misionales y transversales.</p>
+            <div className="flex flex-col gap-6">
+                <AreaTypeAnalysis title="ÁREAS MISIONALES" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
+                <div className="page-break-before"></div>
+                <AreaTypeAnalysis title="ÁREAS TRANSVERSALES" data={quarterData.transversal} allProjects={projects} year={quarterData.year} type="transversal" isPrinting={isPrinting} />
+            </div>
+        </div>
     );
 };
 
@@ -407,7 +377,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
     };
 
     return (
-        <div className="mb-4 report-section">
+        <div className="mb-4 report-section page-break-before">
             <h4 className="font-bold text-base mb-2 uppercase">{area.name}</h4>
             <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
                 {getArticle(area.name)} {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage !== null ? `${completionPercentage.toFixed(0)}%` : 'N/A'}.
@@ -491,60 +461,45 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
       <div>
         <h3 className="font-bold text-lg mb-1 text-center">Resumen Ejecutivo</h3>
         <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Un vistazo general al desempeño del trimestre.</p>
-        <Card className="report-section"><CardContent className="pt-6"><ExecutiveSummary quarterData={quarterData} /></CardContent></Card>
+        <ExecutiveSummary quarterData={quarterData} />
       </div>
-
-      <Separator className="my-8" />
       
        <div className="space-y-8">
             <div>
                 <h3 className="font-bold text-lg mb-1 text-center">Marco Institucional</h3>
                  <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Misión, Visión y Valores que guían al Ministerio.</p>
-                <Card className="report-section"><CardContent className="pt-6"><InstitutionalFrameworkSection isPrinting={isPrinting} /></CardContent></Card>
+                <InstitutionalFrameworkSection isPrinting={isPrinting} />
             </div>
             <div>
                 <h3 className="font-bold text-lg mb-1 text-center">Ejes Estratégicos</h3>
                 <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Alineación estratégica de los proyectos y metas.</p>
-                <Card className="report-section"><CardContent className="pt-6"><StrategicAxesSection isPrinting={isPrinting}/></CardContent></Card>
+                <StrategicAxesSection isPrinting={isPrinting}/>
             </div>
         </div>
 
-      <Separator className="my-8" />
       <div>
-        <Card className="report-section"><CardContent className="pt-6"><MethodologySection /></CardContent></Card>
+        <MethodologySection />
       </div>
-
-      <Separator className="my-8" />
 
       <div>
         <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
       </div>
-            
-      <Separator className="my-8" />
 
       <div>
         <h3 className="font-bold text-lg mb-1 text-center">Matrices de Levantamiento de Actividades Trimestrales</h3>
         <p className="text-sm italic text-muted-foreground font-normal text-center mb-4">Detalle de las actividades y metas por cada área.</p>
-        <Card className="report-section mt-4">
-            <CardHeader>
-                <CardTitle className="text-center">Áreas Misionales</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-6">
-                {misionalAreas.map(area => (
-                    <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} />
-                ))}
-            </CardContent>
-        </Card>
-         <Card className="report-section mt-4">
-            <CardHeader>
-                <CardTitle className="text-center">Áreas Transversales</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-6">
-                {transversalAreas.map(area => (
-                    <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} />
-                ))}
-            </CardContent>
-        </Card>
+        <div className="report-section mt-4">
+            <h4 className="font-semibold text-base mb-2 text-center">Áreas Misionales</h4>
+            {misionalAreas.map(area => (
+                <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} />
+            ))}
+        </div>
+         <div className="report-section mt-4">
+            <h4 className="font-semibold text-base mb-2 text-center">Áreas Transversales</h4>
+            {transversalAreas.map(area => (
+                <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} />
+            ))}
+        </div>
       </div>
     </div>
   );
@@ -553,52 +508,46 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
       return (
           <div className="print-container">
             <CoverPage quarterData={quarterData} />
-            <div className="page-break" />
+            <div className="page-break-after" />
 
             <CommonHeader quarter={quarterData.quarter} year={quarterData.year} isPrinting={isPrinting} />
             <main className="space-y-6">
-              <div className="mt-8">
+              <div className="mt-8 page-break-after">
                 <h3 className="font-bold text-lg mb-1 text-center">Resumen Ejecutivo</h3>
                 <ExecutiveSummary quarterData={quarterData} />
               </div>
-              <div className="page-break" />
-               <div className="space-y-8 mt-8">
+               <div className="space-y-8 mt-8 page-break-after">
                   <div>
                       <h3 className="font-bold text-lg mb-1 text-center">Marco Institucional</h3>
                       <InstitutionalFrameworkSection isPrinting={isPrinting} />
                   </div>
-                  <div className="page-break" />
+                  <div className="page-break-before" />
                   <div>
                       <h3 className="font-bold text-lg mb-1 text-center">Ejes Estratégicos</h3>
                       <StrategicAxesSection isPrinting={isPrinting}/>
                   </div>
               </div>
-              <div className="page-break" />
-              <div className="mt-8">
+              <div className="mt-8 page-break-after">
                 <MethodologySection />
               </div>
-              <div className="page-break" />
-              <div className="mt-8">
+              <div className="mt-8 page-break-after">
                  <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
               </div>
-              <div className="page-break" />
               <div className="mt-8">
                 <h3 className="font-bold text-lg mb-1 text-center">Matrices de Levantamiento de Actividades Trimestrales</h3>
                 <div className="mt-4">
-                  <h4 className="font-semibold text-base mb-2 text-center">Áreas Misionales</h4>
+                  <h4 className="font-semibold text-base mb-2 text-center page-break-before">Áreas Misionales</h4>
                   {misionalAreas.map(area => (
                     <React.Fragment key={area.id}>
                         <AreaActivityMatrix area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} />
-                        <div className="page-break" />
                     </React.Fragment>
                   ))}
                 </div>
                 <div className="mt-4">
-                  <h4 className="font-semibold text-base mb-2 text-center">Áreas Transversales</h4>
+                  <h4 className="font-semibold text-base mb-2 text-center page-break-before">Áreas Transversales</h4>
                   {transversalAreas.map(area => (
                      <React.Fragment key={area.id}>
                         <AreaActivityMatrix area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} />
-                        <div className="page-break" />
                     </React.Fragment>
                   ))}
                 </div>
@@ -608,5 +557,5 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
       )
   }
 
-  return content;
+  return <div className="p-4 sm:p-6">{content}</div>;
 }
