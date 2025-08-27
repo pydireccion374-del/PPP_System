@@ -35,7 +35,7 @@ const CoverPage = ({ quarterData, isPrinting }: { quarterData: ReportQuarterData
     return (
         <div className="cover-page-print-only flex flex-col justify-between" style={{ height: '25cm' }}>
             <div className="flex-grow flex flex-col items-center justify-center text-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                
                 <img src="/logo/thumbnail_image001.png" alt="Logo Ministerio de Cultura" className="h-32 w-auto mb-16" />
                 
                 <div className="text-[12px] font-bold font-mono tracking-wide space-y-2">
@@ -377,8 +377,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
     const executedGoalsCount = subProductsForArea.filter(item => item.data && item.data.executed > 0).length;
 
     const hasActivity = programmedGoalsCount > 0 || executedGoalsCount > 0;
-    const completionPercentage = hasActivity ? (programmedGoalsCount > 0 ? (executedGoalsCount / programmedGoalsCount) * 100 : 100) : null;
-    
+
     const getArticle = (areaName: string) => {
         if (areaName.startsWith("Dirección") || areaName.startsWith("Comisión") || areaName.startsWith("Oficina") || areaName.startsWith("Gobernación")) return "La";
         if (areaName.startsWith("Viceministerio")) return "El";
@@ -388,68 +387,77 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
     return (
         <div className="mb-4 report-section">
             <h4 className="font-bold text-base mb-2 uppercase">{sectionNumber} {area.name}</h4>
-            <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
-                {getArticle(area.name)} {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage !== null ? `${completionPercentage.toFixed(0)}%` : 'N/A'}.
-            </p>
-            <div>
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Producto POA / Nombre de la actividad</TableHead>
-                            <TableHead>Sub-Producto</TableHead>
-                            <TableHead>Unidad de Medida</TableHead>
-                            <TableHead className="text-center">Meta Anual</TableHead>
-                            <TableHead className="text-center">Metas Programadas</TableHead>
-                            <TableHead className="text-center">Metas Ejecutadas</TableHead>
-                            <TableHead className="text-center">% Ejecución</TableHead>
-                            <TableHead>Estado</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {areaProjects.map(project => (
-                            <React.Fragment key={project.id}>
-                                {(project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => {
-                                    const quarterData = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
-                                    
-                                    let executionPercentage: number | string = 'N/A';
-                                    if (quarterData && quarterData.programmed > 0) {
-                                        executionPercentage = Math.round((quarterData.executed / quarterData.programmed) * 100);
-                                    } else if (quarterData && quarterData.executed > 0) {
-                                        executionPercentage = 100;
-                                    }
-
-                                    return (
-                                        <TableRow key={`${project.id}-${sp.id}`}>
-                                            <TableCell className="font-medium">{project.name}</TableCell>
-                                            <TableCell>{sp.name || 'N/A'}</TableCell>
-                                            <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
-                                            <TableCell className="text-center">{sp.annualGoal ?? 'N/A'}</TableCell>
-                                            <TableCell className="text-center">{quarterData?.programmed ?? 'N/A'}</TableCell>
-                                            <TableCell className="text-center">{quarterData?.executed ?? 'N/A'}</TableCell>
-                                            <TableCell className="text-center">
-                                                {executionPercentage !== 'N/A' ? (
-                                                <div className="flex items-center justify-center gap-2">
-                                                    <span>{executionPercentage}%</span>
-                                                    <Progress value={Number(executionPercentage)} className="w-20" />
-                                                </div>
-                                                ) : 'N/A'}
-                                            </TableCell>
-                                            <TableCell className={cn("text-center", quarterData ? getStatusColor(quarterData.status) : '')}>{quarterData?.status || 'N/A'}</TableCell>
-                                        </TableRow>
-                                    );
-                                })}
-                            </React.Fragment>
-                        ))}
-                         {areaProjects.length === 0 && (
+            
+            {!hasActivity ? (
+                 <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
+                    {getArticle(area.name)} {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, no se programaron metas. En consecuencia, no se reporta ejecución ni porcentaje de cumplimiento, lo que indica que las actividades permanecen sin seguimiento formal en el sistema para ese período.
+                 </p>
+            ) : (
+                <>
+                <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
+                    {getArticle(area.name)} {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {programmedGoalsCount > 0 ? `${Math.round((executedGoalsCount / programmedGoalsCount) * 100)}%` : 'N/A'}.
+                </p>
+                <div>
+                    <Table>
+                        <TableHeader>
                             <TableRow>
-                                <TableCell colSpan={8} className="text-center h-24">
-                                    No hay proyectos asignados a esta área.
-                                </TableCell>
+                                <TableHead>Producto POA / Nombre de la actividad</TableHead>
+                                <TableHead>Sub-Producto</TableHead>
+                                <TableHead>Unidad de Medida</TableHead>
+                                <TableHead className="text-center">Meta Anual</TableHead>
+                                <TableHead className="text-center">Metas Programadas</TableHead>
+                                <TableHead className="text-center">Metas Ejecutadas</TableHead>
+                                <TableHead className="text-center">% Ejecución</TableHead>
+                                <TableHead>Estado</TableHead>
                             </TableRow>
-                        )}
-                    </TableBody>
-                </Table>
-            </div>
+                        </TableHeader>
+                        <TableBody>
+                            {areaProjects.map(project => (
+                                <React.Fragment key={project.id}>
+                                    {(project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => {
+                                        const quarterData = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
+                                        
+                                        let executionPercentage: number | string = 'N/A';
+                                        if (quarterData && quarterData.programmed > 0) {
+                                            executionPercentage = Math.round((quarterData.executed / quarterData.programmed) * 100);
+                                        } else if (quarterData && quarterData.executed > 0) {
+                                            executionPercentage = 100;
+                                        }
+
+                                        return (
+                                            <TableRow key={`${project.id}-${sp.id}`}>
+                                                <TableCell className="font-medium">{project.name}</TableCell>
+                                                <TableCell>{sp.name || 'N/A'}</TableCell>
+                                                <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
+                                                <TableCell className="text-center">{sp.annualGoal ?? 'N/A'}</TableCell>
+                                                <TableCell className="text-center">{quarterData?.programmed ?? 'N/A'}</TableCell>
+                                                <TableCell className="text-center">{quarterData?.executed ?? 'N/A'}</TableCell>
+                                                <TableCell className="text-center">
+                                                    {executionPercentage !== 'N/A' ? (
+                                                    <div className="flex items-center justify-center gap-2">
+                                                        <span>{executionPercentage}%</span>
+                                                        <Progress value={Number(executionPercentage)} className="w-20" />
+                                                    </div>
+                                                    ) : 'N/A'}
+                                                </TableCell>
+                                                <TableCell className={cn("text-center", quarterData ? getStatusColor(quarterData.status) : '')}>{quarterData?.status || 'N/A'}</TableCell>
+                                            </TableRow>
+                                        );
+                                    })}
+                                </React.Fragment>
+                            ))}
+                             {areaProjects.length === 0 && (
+                                <TableRow>
+                                    <TableCell colSpan={8} className="text-center h-24">
+                                        No hay proyectos asignados a esta área.
+                                    </TableCell>
+                                </TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
+                </div>
+                </>
+            )}
         </div>
     );
 };
@@ -532,5 +540,3 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
     </div>
 );
 }
-
-    
