@@ -202,9 +202,9 @@ export default function PoaReportPage() {
       main { flex-grow: 1; }
       table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 8pt; }
       th, td { border: 1px solid #ccc; padding: 4px; text-align: left; vertical-align: top; }
-      th { background-color: #f2f2f2 !important; font-weight: bold; }
+      th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
       caption { caption-side: bottom; font-size: 8pt; color: #555; margin-top: 4px; text-align: center; }
-      h1, h2, h3, h4, p, div, span, th, td, strong, label, li { color: black !important; }
+      h1, h2, h3, h4, p, div, span, td, strong, label, li { color: black !important; }
       .font-artifex { font-family: 'Artifex-CF', serif; }
       .font-bold { font-weight: bold; }
       .font-extralight { font-weight: 200; }
@@ -277,6 +277,9 @@ export default function PoaReportPage() {
         }
       }
       .chart-container-print { display: flex !important; justify-content: center !important; }
+      .chart-container-print > div {
+        display: block !important;
+      }
   `;
 
   const handlePrint = () => {
