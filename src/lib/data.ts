@@ -1,6 +1,6 @@
 
 
-import { collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, where, getCountFromServer, Timestamp } from 'firebase/firestore';
+import { collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, where, getCountFromServer, Timestamp, addDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Comment, EditRequestData, Project, SubProduct, PoaMonitoringData } from '@/lib/types';
 import { accountingAccounts } from '@/lib/accounting-data';
@@ -126,31 +126,22 @@ export const getProjectsByArea = (area: Area, allProjects: Project[]) => {
 }
 
 export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'status' | 'comments' | 'requester'>, requester: User): Promise<BudgetRequest> => {
-    const acronym = areaAcronyms[request.area] || 'DPD';
-    
-    const q = query(requestsCollection, where('area', '==', request.area));
-    const areaRequestsSnapshot = await getCountFromServer(q);
-    const currentCount = areaRequestsSnapshot.data().count;
-    
-    const newNumericId = currentCount + 1;
-    const newId = `${acronym}-${String(newNumericId).padStart(3, '0')}`;
-    const docRef = doc(db, 'requests', newId);
-
     const newRequestData = {
         ...request,
-        id: newId,
         createdAt: new Date(),
-        status: 'Pending',
+        status: 'Pending' as const,
         comments: [],
         requester: requester,
     };
     
-    await setDoc(docRef, newRequestData);
+    const docRef = await addDoc(requestsCollection, newRequestData);
+    
+    await updateDoc(docRef, { id: docRef.id });
 
     const docSnap = await getDoc(docRef);
     const data = docSnap.data();
     const convertedData = convertFirestoreTimestamps(data);
-    return { ...convertedData, id: newId } as BudgetRequest;
+    return { ...convertedData, id: docRef.id } as BudgetRequest;
 };
 
 
