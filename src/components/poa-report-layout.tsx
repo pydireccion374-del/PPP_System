@@ -85,10 +85,6 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: ReportQuarterData }) =
     const totalMissionGoals = quarterData.mission.totalProgrammed;
     const totalTransversalGoals = quarterData.transversal.totalProgrammed;
 
-    const midPoint = Math.ceil(quarterData.positiveProgressProjects.length / 2);
-    const firstHalf = quarterData.positiveProgressProjects.slice(0, midPoint);
-    const secondHalf = quarterData.positiveProgressProjects.slice(midPoint);
-
     return (
         <div className="report-section">
           <div className="space-y-4">
@@ -101,22 +97,9 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: ReportQuarterData }) =
                 A continuación, se destacan aquellos que han presentado un avance positivo:
             </p>
              {quarterData.positiveProgressProjects.length > 0 ? (
-                <table className="w-full">
-                    <tbody>
-                        <tr>
-                            <td className="w-1/2 align-top pr-4">
-                                <ul className="list-disc pl-5 space-y-1 text-sm">
-                                    {firstHalf.map(name => <li key={name}>{name}</li>)}
-                                </ul>
-                            </td>
-                            <td className="w-1/2 align-top pl-4">
-                                <ul className="list-disc pl-5 space-y-1 text-sm">
-                                    {secondHalf.map(name => <li key={name}>{name}</li>)}
-                                </ul>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                 <ul className="list-disc pl-10 space-y-1 text-sm">
+                    {quarterData.positiveProgressProjects.map(name => <li key={name}>{name}</li>)}
+                </ul>
             ) : (
                 <p className="text-center font-medium mt-4">No hay proyectos con avance positivo para destacar en este trimestre.</p>
             )}
@@ -481,20 +464,22 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
     const getSummaryText = () => {
         const article = getArticle(area.name);
         const areaTitle = `${article} ${area.name}`;
-        const totalProjectsText = `posee un total de ${areaProjects.length} ${areaProjects.length === 1 ? 'producto' : 'productos'} institucionales.`;
+        const totalProductsCount = areaProjects.length;
 
         const programmedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed > 0).length;
         const executedProgrammedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed > 0 && item.data.executed > 0).length;
         const executedNonProgrammedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed === 0 && item.data.executed > 0).length;
-
-        let summary = `${areaTitle} ${totalProjectsText}`;
+        
+        let summary = `${areaTitle} posee un total de ${totalProductsCount} ${totalProductsCount === 1 ? 'producto' : 'productos'} institucionales.`;
 
         if (programmedGoalsCount > 0) {
             const compliancePercentage = Math.round((executedProgrammedGoalsCount / programmedGoalsCount) * 100);
             summary += ` Para el trimestre evaluado, se programaron ${programmedGoalsCount} ${programmedGoalsCount === 1 ? 'meta específica' : 'metas específicas'}, logrando un cumplimiento general de ${compliancePercentage}%.`;
+            
             if (executedNonProgrammedGoalsCount > 0) {
-                summary += ` Adicionalmente, se ejecutaron ${executedNonProgrammedGoalsCount} ${executedNonProgrammedGoalsCount === 1 ? 'meta no prevista' : 'metas no previstas'}, demostrando iniciativa en la gestión.`
+                 summary += ` Adicionalmente, se ejecutaron ${executedNonProgrammedGoalsCount} ${executedNonProgrammedGoalsCount === 1 ? 'meta no prevista' : 'metas no previstas'}, demostrando iniciativa en la gestión.`
             }
+
         } else if (executedNonProgrammedGoalsCount > 0) {
             summary += ` Para el trimestre evaluado, no se programaron metas; sin embargo, se ejecutaron ${executedNonProgrammedGoalsCount} ${executedNonProgrammedGoalsCount === 1 ? 'meta no prevista' : 'metas no previstas'}, demostrando iniciativa en la gestión.`;
         } else {
