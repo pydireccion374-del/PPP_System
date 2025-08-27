@@ -217,22 +217,6 @@ export function RequestDetailsSheet({ request, isPage = false, currentUser }: { 
   const TitleComponent = isPage ? CardTitle : SheetTitle;
   const DescriptionComponent = isPage ? CardDescription : SheetDescription;
 
-  if (!currentUser && showAdminActions) {
-    return (
-        <div className="flex flex-col gap-6 p-1">
-             <Card>
-                <CardHeader>
-                    <Skeleton className="h-8 w-1/2" />
-                    <Skeleton className="h-4 w-3/4" />
-                </CardHeader>
-                <CardContent>
-                    <Skeleton className="h-96 w-full" />
-                </CardContent>
-            </Card>
-        </div>
-    )
-  }
-
   return (
     <div className="flex flex-col gap-6 p-1">
       
