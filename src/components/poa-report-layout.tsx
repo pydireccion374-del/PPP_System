@@ -151,12 +151,12 @@ const StrategicAxesSection = ({ isPrinting }: { isPrinting?: boolean }) => {
         <div className="report-section h-full">
             <div className="grid grid-cols-1 gap-4">
                 {axes.map((text, index) => (
-                    <div key={index} className="flex items-center gap-0">
+                    <div key={index} className="flex flex-col items-center gap-0">
                         <div className="strategic-axis-arrow">
                             {index + 1}
                         </div>
-                        <div className="strategic-axis-text">
-                            <p className="text-sm">{text}</p>
+                        <div className="bg-muted border border-t-0 border-border p-2 flex-grow w-full rounded-b-md">
+                            <p className="text-sm text-center">{text}</p>
                         </div>
                     </div>
                 ))}
@@ -271,7 +271,7 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting, se
             <h5 className="font-bold text-sm my-2">NIVEL DE CUMPLIMIENTO</h5>
             <p className="text-justify indent-8 space-y-2">El análisis del grado de avance de estas metas revela lo siguiente:</p>
             <ul className="list-disc pl-5 space-y-2 text-sm">
-                <li><strong>Alto cumplimiento (85% - 100%):</strong> Un {data.highCompliancePercentage.toFixed(2)}% de las metas, tanto planificadas como no planificadas, alcanzaron un nivel de ejecución alto. Esto refleja un desempeño destacado en la implementación de las acciones previstas.</li>
+                <li><strong>Alto cumplimiento (85% - 100%):</strong> Un {data.highCompliancePercentage.toFixed(2)}% de las metas, tanto planificadas como no programadas, alcanzaron un nivel de ejecución alto. Esto refleja un desempeño destacado en la implementación de las acciones previstas.</li>
                 <li><strong>Cumplimiento medio (60% - 84%):</strong> {data.mediumCompliancePercentage.toFixed(2)}% de las metas se encuentran en este rango, lo que indica que no hubo metas con un avance intermedio.</li>
                 <li><strong>Bajo cumplimiento (0% - 59%):</strong> El {data.lowCompliancePercentage.toFixed(2)}% restante de las metas muestra un nivel bajo de avance, lo cual representa un área de oportunidad significativa para mejorar la eficiencia y efectividad en la ejecución de las actividades.</li>
             </ul>
@@ -622,14 +622,18 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
         <div className="report-section mt-4">
             <h4 className="font-semibold text-base mb-2 text-left">7.1 Áreas Misionales</h4>
             {misionalAreas.map((area, index) => (
-                <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.1.${index + 1}`} />
+                <div key={area.id} className="page-break-inside-avoid">
+                    <AreaActivityMatrix area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.1.${index + 1}`} />
+                </div>
             ))}
         </div>
         
         <div className="report-section mt-4">
             <h4 className="font-semibold text-base mb-2 text-left">7.2 Áreas Transversales</h4>
             {transversalAreas.map((area, index) => (
-                 <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.2.${index + 1}`} />
+                 <div key={area.id} className="page-break-inside-avoid">
+                    <AreaActivityMatrix area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.2.${index + 1}`} />
+                </div>
             ))}
         </div>
     </div>
@@ -653,7 +657,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                     background-color: #0D2D50 !important;
                     color: white !important;
                     font-weight: bold;
-                    clip-path: polygon(0% 0%, 75% 0%, 100% 50%, 75% 100%, 0% 100%);
+                    clip-path: polygon(0% 0%, 100% 0%, 100% 75%, 50% 100%, 0% 75%);
                 }
                 .strategic-axis-text {
                     background-color: #f2f2f2 !important;
