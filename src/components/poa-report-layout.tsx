@@ -36,7 +36,7 @@ const CoverPage = ({ quarterData }: { quarterData: ReportQuarterData }) => {
         <div className="cover-page-print-only flex flex-col justify-between" style={{ height: '25cm' }}>
             <div className="flex-grow flex flex-col items-center justify-center text-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/Imagen1.png" alt="Logo Ministerio de Cultura" className="h-32 w-auto mb-16" />
+                <img src="/logo/thumbnail_image001.png" alt="Logo Ministerio de Cultura" className="h-32 w-auto mb-16" />
                 
                 <div className="text-[12px] font-bold font-mono tracking-wide space-y-2">
                     <p>INFORME DE MONITOREO Y EVALUACIÓN DEL</p>
@@ -404,7 +404,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
     };
 
     return (
-        <div className="mb-4 report-section page-break-before">
+        <div className="mb-4 report-section">
             <h4 className="font-bold text-base mb-2 uppercase">{sectionNumber} {area.name}</h4>
             <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
                 {getArticle(area.name)} {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage !== null ? `${completionPercentage.toFixed(0)}%` : 'N/A'}.
