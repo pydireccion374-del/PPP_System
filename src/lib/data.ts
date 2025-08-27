@@ -71,17 +71,29 @@ export const getProjects = async (): Promise<Project[]> => {
 
 const requestsCollection = collection(db, 'requests');
 
-const convertFirestoreTimestamps = (data: any) => {
+const convertFirestoreTimestamps = (data: any): any => {
+    if (!data) return data;
+    const newData: { [key: string]: any } = {};
     for (const key in data) {
-        if (data[key] instanceof Timestamp) {
-            data[key] = data[key].toDate().toISOString();
-        }
-        if (key === 'comments' && Array.isArray(data[key])) {
-            data[key] = data[key].map(comment => convertFirestoreTimestamps(comment));
+        if (Object.prototype.hasOwnProperty.call(data, key)) {
+            const value = data[key];
+            if (value instanceof Timestamp) {
+                newData[key] = value.toDate().toISOString();
+            } else if (value && typeof value === 'object' && !Array.isArray(value)) {
+                newData[key] = convertFirestoreTimestamps(value);
+            } else if (Array.isArray(value)) {
+                newData[key] = value.map(item => 
+                    (item instanceof Timestamp) ? item.toDate().toISOString() : 
+                    (item && typeof item === 'object') ? convertFirestoreTimestamps(item) : item
+                );
+            } else {
+                newData[key] = value;
+            }
         }
     }
-    return data;
-}
+    return newData;
+};
+
 
 export const getRequests = async (): Promise<BudgetRequest[]> => {
     const q = query(requestsCollection, orderBy('createdAt', 'desc'));

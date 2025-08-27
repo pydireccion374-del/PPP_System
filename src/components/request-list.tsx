@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import * as React from 'react';
@@ -90,11 +91,13 @@ export function RequestList({ requests, currentUser, areas, searchParams, type, 
     const queryString = createQueryString({ page: String(page) });
     router.push(`${pathname}?${queryString}`, { scroll: false });
   };
+  
+  const typeFilteredRequests = React.useMemo(() => {
+    return requests.filter(r => (type === 'standard' ? !r.offSchedule : r.offSchedule));
+  }, [requests, type]);
 
   const filteredRequests = React.useMemo(() => {
-    const typeFiltered = requests.filter(r => (type === 'standard' ? !r.offSchedule : r.offSchedule));
-
-    const searchFiltered = typeFiltered.filter(request => {
+    const searchFiltered = typeFilteredRequests.filter(request => {
         const statusMatch = disableStatusFilter || statusFilter === 'all' || request.status === statusFilter;
         const areaMatch = disableAreaFilter || areaFilter === 'all' || request.area === areaFilter;
         const searchMatch = !searchQuery || 
@@ -151,13 +154,17 @@ export function RequestList({ requests, currentUser, areas, searchParams, type, 
     
     return sorted;
 
-  }, [requests, type, disableStatusFilter, statusFilter, disableAreaFilter, areaFilter, searchQuery, sort, order]);
+  }, [typeFilteredRequests, disableStatusFilter, statusFilter, disableAreaFilter, areaFilter, searchQuery, sort, order]);
 
   const totalPages = Math.ceil(filteredRequests.length / ITEMS_PER_PAGE);
   const paginatedRequests = filteredRequests.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
     currentPage * ITEMS_PER_PAGE
   );
+
+  if (typeFilteredRequests.length === 0) {
+    return null;
+  }
 
 
   const getStatusVariant = (status: BudgetRequest['status']): "success" | "destructive" | "warning" | "pending" | "in-review" | "archived" => {
