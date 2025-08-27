@@ -390,7 +390,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
             
             <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
             {hasActivity ? (
-                `${getArticle(area.name)} ${area.name} posee un total de ${areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron ${programmedGoalsCount} metas específicas y se ejecutaron ${executedGoalsCount}. El cumplimiento general de las metas programadas para el trimestre fue de ${Math.round((executedGoalsCount / programmedGoalsCount) * 100)}%.`
+                `${getArticle(area.name)} ${area.name} posee un total de ${areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron ${programmedGoalsCount} metas específicas y se ejecutaron ${executedGoalsCount}. El cumplimiento general de las metas programadas para el trimestre fue de ${programmedGoalsCount > 0 ? Math.round((executedGoalsCount / programmedGoalsCount) * 100) : 0}%.`
             ) : (
                 `El área de ${area.name} posee un total de ${areaProjects.length} iniciativas institucionales. Para el trimestre evaluado, no se programaron metas. En consecuencia, no se reporta ejecución ni porcentaje de cumplimiento, lo que indica que las actividades permanecen sin seguimiento formal en el sistema para ese período.`
             )}
@@ -411,46 +411,49 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {areaProjects.length > 0 ? areaProjects.map(project => (
-                            <React.Fragment key={project.id}>
-                                {(project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => {
-                                    const quarterData = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
-                                    const programmed = quarterData?.programmed ?? 0;
-                                    const executed = quarterData?.executed ?? 0;
-                                    
-                                    const noActivity = programmed === 0 && executed === 0;
+                        {areaProjects.length > 0 ? areaProjects.map(project => {
+                            const subProducts = project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct];
+                            return subProducts.map((sp, index) => {
+                                const quarterData = monitoringData[`${project.id}-${sp.id}`]?.[quarter];
+                                const programmed = quarterData?.programmed ?? 0;
+                                const executed = quarterData?.executed ?? 0;
+                                
+                                const noActivity = programmed === 0 && executed === 0;
 
-                                    let executionPercentage: number | string = 'N/A';
-                                    if (programmed > 0) {
-                                        executionPercentage = Math.round((executed / programmed) * 100);
-                                    } else if (executed > 0) {
-                                        executionPercentage = 100;
-                                    }
+                                let executionPercentage: number | string = 'N/A';
+                                if (programmed > 0) {
+                                    executionPercentage = Math.round((executed / programmed) * 100);
+                                } else if (executed > 0) {
+                                    executionPercentage = 100;
+                                }
 
-                                    return (
-                                        <TableRow key={`${project.id}-${sp.id}`}>
-                                            <TableCell className="font-medium">{project.name}</TableCell>
-                                            <TableCell>{sp.name || 'N/A'}</TableCell>
-                                            <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
-                                            <TableCell className="text-center">{sp.annualGoal ?? 'N/A'}</TableCell>
-                                            <TableCell className="text-center">{noActivity ? 'N/A' : programmed}</TableCell>
-                                            <TableCell className="text-center">{noActivity ? 'N/A' : executed}</TableCell>
-                                            <TableCell className="text-center">
-                                                {noActivity ? 'N/A' : (
-                                                    executionPercentage !== 'N/A' ? (
-                                                        <div className="flex items-center justify-center gap-2">
-                                                            <span>{executionPercentage}%</span>
-                                                            <Progress value={Number(executionPercentage)} className="w-20" />
-                                                        </div>
-                                                    ) : 'N/A'
-                                                )}
+                                return (
+                                    <TableRow key={`${project.id}-${sp.id}`}>
+                                        {index === 0 && (
+                                            <TableCell className="font-medium align-top" rowSpan={subProducts.length}>
+                                                {project.name}
                                             </TableCell>
-                                            <TableCell className={cn("text-center", quarterData ? getStatusColor(quarterData.status) : '')}>{quarterData?.status || 'N/A'}</TableCell>
-                                        </TableRow>
-                                    );
-                                })}
-                            </React.Fragment>
-                        )) : (
+                                        )}
+                                        <TableCell>{sp.name || 'N/A'}</TableCell>
+                                        <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
+                                        <TableCell className="text-center">{sp.annualGoal ?? 'N/A'}</TableCell>
+                                        <TableCell className="text-center">{noActivity ? 'N/A' : programmed}</TableCell>
+                                        <TableCell className="text-center">{noActivity ? 'N/A' : executed}</TableCell>
+                                        <TableCell className="text-center">
+                                            {noActivity ? 'N/A' : (
+                                                executionPercentage !== 'N/A' ? (
+                                                    <div className="flex items-center justify-center gap-2">
+                                                        <span>{executionPercentage}%</span>
+                                                        <Progress value={Number(executionPercentage)} className="w-20" />
+                                                    </div>
+                                                ) : 'N/A'
+                                            )}
+                                        </TableCell>
+                                        <TableCell className={cn("text-center", quarterData ? getStatusColor(quarterData.status) : '')}>{quarterData?.status || 'N/A'}</TableCell>
+                                    </TableRow>
+                                );
+                            });
+                        }) : (
                             <TableRow>
                                 <TableCell colSpan={8} className="text-center h-24">
                                     No hay proyectos asignados a esta área.
