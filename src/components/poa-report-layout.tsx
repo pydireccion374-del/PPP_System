@@ -388,7 +388,8 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
         if (!hasAnyActivity) return null;
 
         if (totalProgrammed > 0) {
-            return Math.round((totalExecuted / totalProgrammed) * 100);
+            const percentage = (totalExecuted / totalProgrammed) * 100;
+            return Math.min(Math.round(percentage), 100);
         }
 
         if (totalExecuted > 0) {
@@ -454,12 +455,6 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
         }))
     );
     
-    const programmedGoalsCount = subProductsForArea.reduce((acc, item) => acc + (item.data?.programmed || 0), 0);
-    const executedGoalsCount = subProductsForArea.reduce((acc, item) => acc + (item.data?.executed || 0), 0);
-    
-    const hasProgrammedGoals = subProductsForArea.some(item => item.data && item.data.programmed > 0);
-    const hasExecutedGoals = subProductsForArea.some(item => item.data && item.data.executed > 0);
-    
     const getArticle = (areaName: string) => {
         if (areaName.startsWith("Dirección") || areaName.startsWith("Comisión") || areaName.startsWith("Oficina") || areaName.startsWith("Gobernación")) return "La";
         if (areaName.startsWith("Viceministerio")) return "El";
@@ -470,12 +465,15 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
         const article = getArticle(area.name);
         const areaTitle = `${article} ${area.name}`;
         const totalProjectsText = `posee un total de ${areaProjects.length} ${areaProjects.length === 1 ? 'producto' : 'productos'} institucionales.`;
-
-        if (hasProgrammedGoals) {
+    
+        const programmedGoalsCount = subProductsForArea.reduce((acc, item) => acc + (item.data?.programmed || 0), 0);
+        const executedGoalsCount = subProductsForArea.reduce((acc, item) => acc + (item.data?.executed || 0), 0);
+    
+        if (programmedGoalsCount > 0) {
             const compliancePercentage = Math.round((executedGoalsCount / programmedGoalsCount) * 100);
             return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, se programaron ${programmedGoalsCount} metas específicas y se ejecutaron ${executedGoalsCount}. El cumplimiento general de las metas programadas para el trimestre fue de ${compliancePercentage}%.`;
-        } else if (hasExecutedGoals) {
-             return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas, sin embargo, se ejecutaron ${executedGoalsCount} metas no previstas.`;
+        } else if (executedGoalsCount > 0) {
+            return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas, sin embargo, se ejecutaron ${executedGoalsCount} metas no previstas.`;
         } else {
             return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas ni se reportaron ejecuciones, lo que indica que las actividades permanecen sin seguimiento formal en el sistema para ese período.`;
         }
