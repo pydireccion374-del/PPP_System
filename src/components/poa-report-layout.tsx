@@ -66,16 +66,16 @@ const TableOfContents = () => (
     <div className="report-section">
         <h3 className="font-bold text-lg mb-4 text-left">Índice</h3>
         <ul className="space-y-2 text-sm list-none p-0">
-            <li className="flex justify-between"><span>1. Resumen Ejecutivo</span><span></span></li>
-            <li className="flex justify-between"><span>2. Marco Institucional</span><span></span></li>
-            <li className="flex justify-between"><span>3. Ejes Estratégicos</span><span></span></li>
-            <li className="flex justify-between"><span>4. Aspectos Metodológicos</span><span></span></li>
-            <li className="flex justify-between"><span>5. Análisis General del Cumplimiento del POA</span><span></span></li>
-            <li className="flex justify-between"><span className="pl-4">5.1 Áreas Misionales</span><span></span></li>
-            <li className="flex justify-between"><span className="pl-4">5.2 Áreas Transversales</span><span></span></li>
-            <li className="flex justify-between"><span>6. Desempeño por Área</span><span></span></li>
-            <li className="flex justify-between"><span>7. Matrices de Levantamiento de Actividades Trimestrales</span><span></span></li>
-             <li className="flex justify-between"><span className="pl-4">7.1 Áreas Misionales</span><span></span></li>
+            <li className="flex justify-between"><span>1. Resumen Ejecutivo</span><span>1</span></li>
+            <li className="flex justify-between"><span>2. Marco Institucional</span><span>2</span></li>
+            <li className="flex justify-between"><span>3. Ejes Estratégicos</span><span>3</span></li>
+            <li className="flex justify-between"><span>4. Aspectos Metodológicos</span><span>4</span></li>
+            <li className="flex justify-between"><span>5. Análisis General del Cumplimiento del POA</span><span>5</span></li>
+            <li className="flex justify-between"><span className="pl-4">5.1 Áreas Misionales</span><span>5</span></li>
+            <li className="flex justify-between"><span className="pl-4">5.2 Áreas Transversales</span><span>6</span></li>
+            <li className="flex justify-between"><span>6. Desempeño por Área</span><span>7</span></li>
+            <li className="flex justify-between"><span>7. Matrices de Levantamiento de Actividades Trimestrales</span><span>8</span></li>
+             <li className="flex justify-between"><span className="pl-4">7.1 Áreas Misionales</span><span>8</span></li>
             <li className="flex justify-between"><span className="pl-4">7.2 Áreas Transversales</span><span></span></li>
         </ul>
     </div>
@@ -97,7 +97,7 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: ReportQuarterData }) =
                 A continuación, se destacan aquellos que han presentado un avance positivo:
             </p>
              {quarterData.positiveProgressProjects.length > 0 ? (
-                 <ul className="list-disc pl-10 space-y-1 text-sm">
+                 <ul className="list-disc pl-10 space-y-1 text-sm project-list">
                     {quarterData.positiveProgressProjects.map(name => <li key={name}>{name}</li>)}
                 </ul>
             ) : (
@@ -471,7 +471,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
         const executedNonProgrammedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed === 0 && item.data.executed > 0).length;
         
         let summary = `${areaTitle} posee un total de ${totalProductsCount} ${totalProductsCount === 1 ? 'producto' : 'productos'} institucionales.`;
-
+        
         if (programmedGoalsCount > 0) {
             const compliancePercentage = Math.round((executedProgrammedGoalsCount / programmedGoalsCount) * 100);
             summary += ` Para el trimestre evaluado, se programaron ${programmedGoalsCount} ${programmedGoalsCount === 1 ? 'meta específica' : 'metas específicas'}, logrando un cumplimiento general de ${compliancePercentage}%.`;
@@ -523,7 +523,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
 
                                 let executionPercentage: number | string = 'N/A';
                                 if (programmed > 0) {
-                                    executionPercentage = Math.round((executed / programmed) * 100);
+                                    executionPercentage = Math.min(Math.round((executed / programmed) * 100), 100);
                                 } else if (executed > 0) {
                                     executionPercentage = 100;
                                 }
@@ -662,3 +662,4 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
     </div>
 );
 }
+
