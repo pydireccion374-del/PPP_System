@@ -265,7 +265,7 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
                 <li><strong>Bajo cumplimiento (0% - 59%):</strong> El {data.lowCompliancePercentage.toFixed(2)}% restante de las metas muestra un nivel bajo de avance, lo cual representa un área de oportunidad significativa para mejorar la eficiencia y efectividad en la ejecución de las actividades.</li>
             </ul>
 
-             <div className={cn("flex flex-col gap-8 items-center mt-8", isPrinting && 'chart-container-print')}>
+             <div className={cn("flex flex-col gap-8 items-center mt-8 chart-container-print")}>
                 <div className="h-80 w-full">
                     <p className="text-center font-bold text-xs mb-2">Porcentaje de metas por nivel de cumplimiento</p>
                     <ResponsiveContainer width="100%" height={isPrinting ? 240 : 320}>
@@ -523,5 +523,12 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
       )
   }
 
-  return <div className="p-4 sm:p-6">{content}</div>;
+  return (
+    <div className="p-4 sm:p-6 bg-background rounded-lg shadow-md">
+        <CommonHeader quarter={quarterData.quarter} year={quarterData.year} />
+        <main className="mt-6 space-y-8">
+            {content}
+        </main>
+    </div>
+);
 }

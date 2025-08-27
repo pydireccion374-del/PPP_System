@@ -238,7 +238,9 @@ export default function PoaReportPage() {
         border-color: black !important;
       }
       .no-print { display: none; }
-      .page-break { page-break-before: always; }
+      .page-break-after { page-break-after: always; }
+      .page-break-before { page-break-before: always; }
+      .report-section { border: none !important; box-shadow: none !important; padding: 0 !important; }
       .report-section p, .report-section li { margin-bottom: 0.5rem; }
       .project-list { column-count: 2; column-gap: 2rem; list-style-position: inside; padding-left: 0; }
       .project-list li { margin-bottom: 0.25rem; }
@@ -266,9 +268,6 @@ export default function PoaReportPage() {
       .gap-4 { gap: 1rem; }
       .gap-8 { gap: 2rem; }
       .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
-      .strategic-axis-arrow { display: none !important; }
-      .strategic-axis-text { border: none; padding: 0; }
-      .strategic-axis-text p { margin: 0; }
       .cover-page-print-only {
         display: flex;
       }
@@ -277,9 +276,7 @@ export default function PoaReportPage() {
           display: none;
         }
       }
-      .page-break {
-        page-break-after: always;
-      }
+      .chart-container-print { display: block !important; }
   `;
 
   const handlePrint = () => {
@@ -328,16 +325,16 @@ export default function PoaReportPage() {
             
             const imgData = canvas.toDataURL('image/png');
             if (!imgData || imgData === 'data:,') {
-              throw new Error("Failed to generate image from canvas.");
+              throw new Error("Fallo al generar la imagen desde el lienzo.");
             }
 
             const pdf = new jsPDF('p', 'mm', 'letter');
             const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = pdf.internal.pageSize.getHeight();
             const canvasWidth = canvas.width;
             const canvasHeight = canvas.height;
             const ratio = pdfWidth / canvasWidth;
             const imgHeight = canvasHeight * ratio;
-            const pdfHeight = pdf.internal.pageSize.getHeight();
             let heightLeft = imgHeight;
             let position = 0;
             
@@ -354,7 +351,7 @@ export default function PoaReportPage() {
             pdf.save(`informe_poa_trimestre_${activeTab}_${currentYear}.pdf`);
             toast({ title: 'PDF Generado', description: 'El informe se ha descargado correctamente.' });
         } catch (error: any) {
-            console.error("PDF generation failed:", error);
+            console.error("Fallo al generar el PDF:", error);
             toast({
                 variant: 'destructive',
                 title: 'Error al generar PDF',
