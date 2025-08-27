@@ -481,7 +481,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
             const compliancePercentage = Math.round((executedProgrammedCount / programmedGoalsCount) * 100);
             summary += ` Para el trimestre evaluado, se programaron ${programmedGoalsCount} ${programmedGoalsCount === 1 ? 'meta específica' : 'metas específicas'}, logrando un cumplimiento general de ${compliancePercentage}%.`;
             
-             if (executedNonProgrammedCount > 0) {
+            if (executedNonProgrammedCount > 0) {
                  summary += ` Adicionalmente, se ejecutaron ${executedNonProgrammedCount} ${executedNonProgrammedCount === 1 ? 'meta no prevista' : 'metas no previstas'}, demostrando iniciativa en la gestión.`;
             }
 
@@ -621,7 +621,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                 <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.1.${index + 1}`} />
             ))}
         </div>
-        <div className="page-break-before"></div>
+        
         <div className="report-section mt-4">
             <h4 className="font-semibold text-base mb-2 text-left">7.2 Áreas Transversales</h4>
             {transversalAreas.map((area, index) => (
