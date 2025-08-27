@@ -367,7 +367,7 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
     const misionalAreas = areas.filter(a => quarterData.mission.areaNames.includes(a.name));
     const transversalAreas = areas.filter(a => quarterData.transversal.areaNames.includes(a.name));
 
-    const calculatePerformance = (areaName: string) => {
+    const calculatePerformance = (areaName: string): number | null => {
         const areaProjects = projects.filter(p => p.area === areaName);
         let totalProgrammed = 0;
         let totalExecuted = 0;
@@ -386,10 +386,20 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
         if (totalProgrammed > 0) {
             return Math.round((totalExecuted / totalProgrammed) * 100);
         }
-        return totalExecuted > 0 ? 100 : 0; // Si no hay programado pero sí ejecutado, es 100%
+        if (totalExecuted > 0) {
+            return 100;
+        }
+        
+        // If neither programmed nor executed, return null to indicate N/A
+        if (totalProgrammed === 0 && totalExecuted === 0) {
+            return null;
+        }
+
+        return 0;
     };
 
-    const getPerformanceLevel = (percentage: number) => {
+    const getPerformanceLevel = (percentage: number | null) => {
+        if (percentage === null) return { level: 'N/A', color: '' };
         if (percentage >= 85) return { level: 'Alto', color: 'bg-green-cell' };
         if (percentage >= 60) return { level: 'Medio', color: 'bg-yellow-cell' };
         return { level: 'Bajo', color: 'bg-red-cell' };
@@ -413,7 +423,7 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
                         return (
                             <TableRow key={area.id}>
                                 <TableCell className="font-medium">{area.name}</TableCell>
-                                <TableCell className="text-center">{performance}%</TableCell>
+                                <TableCell className="text-center">{performance !== null ? `${performance}%` : 'N/A'}</TableCell>
                                 <TableCell className={cn("text-center font-bold", color)}>{level}</TableCell>
                             </TableRow>
                         );
@@ -460,15 +470,15 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
         const article = getArticle(area.name);
         const areaTitle = `${article} ${area.name}`;
         const totalProjectsText = `posee un total de ${areaProjects.length} ${areaProjects.length === 1 ? 'producto' : 'productos'} institucionales.`;
-    
+
         if (hasProgrammedGoals) {
             const compliancePercentage = Math.round((executedGoalsCount / programmedGoalsCount) * 100);
             return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, se programaron ${programmedGoalsCount} metas específicas y se ejecutaron ${executedGoalsCount}. El cumplimiento general de las metas programadas para el trimestre fue de ${compliancePercentage}%.`;
-        }
-        if (hasExecutedGoals) {
+        } else if (hasExecutedGoals) {
              return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas, sin embargo, se ejecutaron ${executedGoalsCount} metas no previstas.`;
+        } else {
+            return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas. En consecuencia, no se reporta ejecución, lo que indica que las actividades permanecen sin seguimiento formal en el sistema para ese período.`;
         }
-        return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas. En consecuencia, no se reporta ejecución, lo que indica que las actividades permanecen sin seguimiento formal en el sistema para ese período.`;
     };
 
     return (
