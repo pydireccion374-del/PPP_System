@@ -97,7 +97,7 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: ReportQuarterData }) =
                 A continuación, se destacan aquellos que han presentado un avance positivo:
             </p>
              {quarterData.positiveProgressProjects.length > 0 ? (
-                 <ul className="list-disc pl-10 space-y-1 text-sm project-list">
+                <ul className="list-disc pl-10 space-y-1 text-sm">
                     {quarterData.positiveProgressProjects.map(name => <li key={name}>{name}</li>)}
                 </ul>
             ) : (
@@ -490,7 +490,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
 
 
     return (
-        <div className="mb-4 report-section">
+        <div className="mb-4 report-section continuous-table">
             <h4 className="font-bold text-base mb-2 uppercase">{sectionNumber} {area.name}</h4>
             
             <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
@@ -613,19 +613,13 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
         <div className="report-section mt-4">
             <h4 className="font-semibold text-base mb-2 text-left">7.1 Áreas Misionales</h4>
             {misionalAreas.map((area, index) => (
-                <React.Fragment key={area.id}>
-                    <AreaActivityMatrix area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.1.${index + 1}`} />
-                    <div className="page-break-after"></div>
-                </React.Fragment>
+                <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.1.${index + 1}`} />
             ))}
         </div>
         <div className="report-section mt-4">
             <h4 className="font-semibold text-base mb-2 text-left">7.2 Áreas Transversales</h4>
             {transversalAreas.map((area, index) => (
-                <React.Fragment key={area.id}>
-                    <AreaActivityMatrix area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.2.${index + 1}`} />
-                    <div className="page-break-after"></div>
-                </React.Fragment>
+                <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.2.${index + 1}`} />
             ))}
         </div>
     </div>
@@ -662,4 +656,3 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
     </div>
 );
 }
-
