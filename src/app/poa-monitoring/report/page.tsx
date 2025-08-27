@@ -276,7 +276,7 @@ export default function PoaReportPage() {
           display: none;
         }
       }
-      .chart-container-print { display: block !important; }
+      .chart-container-print { display: flex !important; justify-content: center !important; }
   `;
 
   const handlePrint = () => {

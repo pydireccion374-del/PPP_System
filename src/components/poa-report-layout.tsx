@@ -288,9 +288,11 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting }: 
                 <div className="h-80 w-full">
                     <p className="text-center font-bold text-xs mb-2">Porcentaje de metas por nivel de cumplimiento</p>
                      {isPrinting ? (
-                        <BarChart width={500} height={240} data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }} barSize={80}>
-                           {chartComponent.props.children}
-                        </BarChart>
+                        <div className="flex justify-center">
+                            <BarChart width={500} height={240} data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }} barSize={80}>
+                               {chartComponent.props.children}
+                            </BarChart>
+                        </div>
                      ) : (
                         <ResponsiveContainer width="100%" height={320}>
                            {chartComponent}
@@ -398,7 +400,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
     };
 
     return (
-        <div className="mb-4 report-section page-break-before">
+        <div className="mb-4 report-section">
             <h4 className="font-bold text-base mb-2 uppercase">{area.name}</h4>
             <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
                 {getArticle(area.name)} {area.name} posee un total de {areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron {programmedGoalsCount} metas específicas. Se ejecutaron {executedGoalsCount} metas, lo que implica que el cumplimiento general de las metas programadas para el trimestre fue de {completionPercentage !== null ? `${completionPercentage.toFixed(0)}%` : 'N/A'}.
@@ -511,7 +513,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                     <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} />
                 ))}
             </div>
-            <div className="page-break-before"></div>
+            {/* Remove page break between area types for continuous flow */}
             <div className="report-section mt-4">
                 <h4 className="font-semibold text-base mb-2 text-left">Áreas Transversales</h4>
                 {transversalAreas.map(area => (
