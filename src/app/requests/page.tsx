@@ -10,6 +10,7 @@ import type { BudgetRequest } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { HistoricalChart } from '@/components/historical-chart';
 import { StatusDistributionChart } from '@/components/status-distribution-chart';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export default async function RequestsPage({ searchParams }: { searchParams?: { [key: string]: string | string[] | undefined } }) {
   const [allRequests, currentUser, allProjects, allAreas] = await Promise.all([
@@ -22,9 +23,7 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
   const areaFilter = typeof searchParams?.area === 'string' ? searchParams.area : 'all';
     
   const activeRequests = allRequests.filter(r => r.status !== 'Archived');
-  const offScheduleRequestsExist = activeRequests.some(r => r.offSchedule);
-  const standardRequestsExist = activeRequests.some(r => !r.offSchedule);
-
+  
   const historicalData = await getMonthlyHistoricalData(areaFilter === 'all' ? undefined : areaFilter);
 
   const totalRequests = activeRequests.length;
@@ -206,50 +205,65 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
         </Link>
       </div>
       
-      <div className="grid grid-cols-1 gap-6">
-        
-        {offScheduleRequestsExist && (
-          <Card>
-              <CardHeader className="flex flex-row items-start justify-between">
-                  <div>
-                    <CardTitle>Solicitudes de Proyectos Fuera de POA</CardTitle>
-                    <CardDescription>Filtre y ordene todas las solicitudes para proyectos no incluidos en la programación financiera inicial.</CardDescription>
-                  </div>
-                  {filtersAreActive && (
-                    <Button asChild variant="outline" size="sm">
-                        <Link href="/requests" scroll={false}>
-                            <FilterX className="mr-2 h-4 w-4" />
-                            Borrar Filtros
-                        </Link>
-                    </Button>
-                 )}
-              </CardHeader>
-              <CardContent>
-                  <RequestList requests={activeRequests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} type="off-schedule" />
-              </CardContent>
-          </Card>
-        )}
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-             <Card>
-                <CardHeader>
-                    <CardTitle>Distribución de Presupuesto por Estado</CardTitle>
-                    <CardDescription>Comparación de los montos totales por estado de solicitud.</CardDescription>
-                </CardHeader>
-                <CardContent className="h-[300px]">
-                    <StatusDistributionChart data={statusDistributionData} />
-                </CardContent>
-            </Card>
+      <Tabs defaultValue="standard" className="w-full">
+        <div className="flex items-center justify-between flex-wrap gap-4">
+            <TabsList>
+                <TabsTrigger value="standard">Solicitudes de POA</TabsTrigger>
+                <TabsTrigger value="off-schedule">Fuera de POA</TabsTrigger>
+            </TabsList>
+            {filtersAreActive && (
+                <Button asChild variant="outline" size="sm">
+                    <Link href="/requests" scroll={false}>
+                        <FilterX className="mr-2 h-4 w-4" />
+                        Borrar Filtros
+                    </Link>
+                </Button>
+            )}
+        </div>
+        <TabsContent value="standard" className="mt-4">
             <Card>
                 <CardHeader>
-                    <CardTitle>Datos Históricos Generales (Mensual)</CardTitle>
-                    <CardDescription>Montos solicitados vs. aprobados en los últimos meses.</CardDescription>
+                    <CardTitle>Solicitudes de POA</CardTitle>
+                    <CardDescription>Filtre y ordene todas las solicitudes enviadas dentro de la programación financiera.</CardDescription>
                 </CardHeader>
-                <CardContent className="h-[300px]">
-                    <HistoricalChart data={historicalData} />
+                <CardContent>
+                    <RequestList requests={activeRequests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} type="standard" />
                 </CardContent>
             </Card>
-        </div>
+        </TabsContent>
+        <TabsContent value="off-schedule" className="mt-4">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Solicitudes de Proyectos Fuera de POA</CardTitle>
+                    <CardDescription>Filtre y ordene todas las solicitudes para proyectos no incluidos en la programación financiera inicial.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <RequestList requests={activeRequests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} type="off-schedule" />
+                </CardContent>
+            </Card>
+        </TabsContent>
+      </Tabs>
+
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+            <CardHeader>
+                <CardTitle>Distribución de Presupuesto por Estado</CardTitle>
+                <CardDescription>Comparación de los montos totales por estado de solicitud.</CardDescription>
+            </CardHeader>
+            <CardContent className="h-[300px]">
+                <StatusDistributionChart data={statusDistributionData} />
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader>
+                <CardTitle>Datos Históricos Generales (Mensual)</CardTitle>
+                <CardDescription>Montos solicitados vs. aprobados en los últimos meses.</CardDescription>
+            </CardHeader>
+            <CardContent className="h-[300px]">
+                <HistoricalChart data={historicalData} />
+            </CardContent>
+        </Card>
       </div>
     </div>
   );

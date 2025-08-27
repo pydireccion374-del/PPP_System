@@ -162,11 +162,6 @@ export function RequestList({ requests, currentUser, areas, searchParams, type, 
     currentPage * ITEMS_PER_PAGE
   );
 
-  if (typeFilteredRequests.length === 0 && !searchQuery && statusFilter === 'all' && areaFilter === 'all') {
-    return null;
-  }
-
-
   const getStatusVariant = (status: BudgetRequest['status']): "success" | "destructive" | "warning" | "pending" | "in-review" | "archived" => {
     switch (status) {
       case 'Approved':
