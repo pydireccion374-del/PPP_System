@@ -7,9 +7,9 @@ import { Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, Cartes
 import type { QuarterData as ReportQuarterData, AreaComplianceData, Project, AreaDetails, SubProduct, PoaMonitoringData } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Progress } from './ui/progress';
-import { Card, CardHeader, CardTitle, CardContent } from './ui/card';
 import { cn } from '@/lib/utils';
-import { Separator } from './ui/separator';
+import Image from 'next/image';
+
 
 const CoverPage = ({ quarterData }: { quarterData: ReportQuarterData }) => {
     const getMonthRange = (quarter: '1' | '2' | '3' | '4') => {
@@ -35,8 +35,7 @@ const CoverPage = ({ quarterData }: { quarterData: ReportQuarterData }) => {
     return (
         <div className="cover-page-print-only flex flex-col justify-between" style={{ height: '25cm' }}>
             <div className="flex-grow flex flex-col items-center justify-center text-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo/thumbnail_image001.png" alt="Logo Ministerio de Cultura" className="h-32 w-auto mb-16" />
+                 <Image src="/logo/thumbnail_image001.png" alt="Logo Ministerio de Cultura" width={150} height={150} className="h-32 w-auto mb-16" priority />
                 
                 <div className="text-[12px] font-bold font-mono tracking-wide space-y-2">
                     <p>INFORME DE MONITOREO Y EVALUACIÓN DEL</p>
@@ -78,16 +77,6 @@ const TableOfContents = () => (
             <li className="flex justify-between"><span className="pl-4">6.2 Áreas Transversales</span><span></span></li>
         </ul>
     </div>
-);
-
-
-const CommonHeader = ({ quarter, year, isPrinting }: { quarter: string, year: number, isPrinting?: boolean }) => (
-    <header className="mb-4 print:mb-2">
-        <div className="mt-4 print:mt-2">
-            <h1 className="font-bold text-lg text-left">Informe de Seguimiento del Plan Operativo Anual (POA)</h1>
-            <h2 className="text-left font-bold">Trimestre {quarter}, {year}</h2>
-        </div>
-    </header>
 );
 
 const ExecutiveSummary = ({ quarterData }: { quarterData: ReportQuarterData }) => {
@@ -534,6 +523,15 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
           </div>
       )
   }
+  
+  const CommonHeader = ({ quarter, year }: { quarter: string, year: number }) => (
+    <header className="mb-4 print:mb-2 no-print">
+        <div className="mt-4 print:mt-2">
+            <h1 className="font-bold text-lg text-left">Informe de Seguimiento del Plan Operativo Anual (POA)</h1>
+            <h2 className="text-left font-bold">Trimestre {quarter}, {year}</h2>
+        </div>
+    </header>
+  );
 
   return (
     <div className="p-4 sm:p-6 bg-background rounded-lg shadow-md">
