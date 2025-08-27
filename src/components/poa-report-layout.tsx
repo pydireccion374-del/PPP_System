@@ -467,15 +467,18 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
         const totalProjectsText = `posee un total de ${areaProjects.length} ${areaProjects.length === 1 ? 'producto' : 'productos'} institucionales.`;
     
         const programmedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed > 0).length;
-        const executedGoalsCount = subProductsForArea.filter(item => item.data && item.data.executed > 0).length;
         const executedProgrammedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed > 0 && item.data.executed > 0).length;
         const executedNonProgrammedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed === 0 && item.data.executed > 0).length;
 
         if (programmedGoalsCount > 0) {
             const compliancePercentage = Math.round((executedProgrammedGoalsCount / programmedGoalsCount) * 100);
-            return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, se programaron ${programmedGoalsCount} metas específicas y se ejecutaron ${executedProgrammedGoalsCount}. El cumplimiento general de las metas programadas para el trimestre fue de ${compliancePercentage}%.`;
+            let summary = `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, se programaron ${programmedGoalsCount} ${programmedGoalsCount === 1 ? 'meta específica' : 'metas específicas'}, logrando un cumplimiento general de ${compliancePercentage}%.`;
+            if (executedNonProgrammedGoalsCount > 0) {
+                summary += ` Adicionalmente, se ejecutaron ${executedNonProgrammedGoalsCount} ${executedNonProgrammedGoalsCount === 1 ? 'meta no prevista' : 'metas no previstas'}, demostrando iniciativa en la gestión.`
+            }
+            return summary;
         } else if (executedNonProgrammedGoalsCount > 0) {
-            return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas; sin embargo, se ejecutaron ${executedNonProgrammedGoalsCount} metas no previstas, demostrando iniciativa en la gestión.`;
+            return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas; sin embargo, se ejecutaron ${executedNonProgrammedGoalsCount} ${executedNonProgrammedGoalsCount === 1 ? 'meta no prevista' : 'metas no previstas'}, demostrando iniciativa en la gestión.`;
         } else {
             return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas ni se reportaron ejecuciones, lo que indica que las actividades permanecen sin seguimiento formal en el sistema para ese período.`;
         }
