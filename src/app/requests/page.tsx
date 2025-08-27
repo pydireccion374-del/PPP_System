@@ -138,60 +138,72 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
        </div>
        
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
-        <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Solicitudes</CardTitle>
-                <Files className="h-6 w-6 text-primary" />
-            </CardHeader>
-            <CardContent>
-                <div className="text-2xl font-bold text-primary">{totalRequests}</div>
-            </CardContent>
-        </Card>
-        <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Aprobadas</CardTitle>
-                <CheckCircle className="h-6 w-6 text-green-500" />
-            </CardHeader>
-            <CardContent>
-                <div className="text-2xl font-bold text-green-500">{approvedRequestsCount}</div>
-            </CardContent>
-        </Card>
-         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">En Revisión</CardTitle>
-                <FileSearch className="h-6 w-6 text-yellow-500" />
-            </CardHeader>
-            <CardContent>
-                <div className="text-2xl font-bold text-yellow-500">{inReviewRequestsCount}</div>
-            </CardContent>
-        </Card>
-        <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Pendientes</CardTitle>
-                <Hourglass className="h-6 w-6 text-gray-500" />
-            </CardHeader>
-            <CardContent>
-                <div className="text-2xl font-bold text-gray-500">{pendingRequestsCount}</div>
-            </CardContent>
-        </Card>
-         <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Modificación</CardTitle>
-                <Wrench className="h-6 w-6 text-orange-500" />
-            </CardHeader>
-            <CardContent>
-                <div className="text-2xl font-bold text-orange-500">{modificationRequestsCount}</div>
-            </CardContent>
-        </Card>
-        <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Rechazadas</CardTitle>
-                <XCircle className="h-6 w-6 text-red-500" />
-            </CardHeader>
-            <CardContent>
-                <div className="text-2xl font-bold text-red-500">{rejectedRequestsCount}</div>
-            </CardContent>
-        </Card>
+        <Link href="/requests" scroll={false} className="block">
+          <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Total Solicitudes</CardTitle>
+                  <Files className="h-6 w-6 text-primary" />
+              </CardHeader>
+              <CardContent>
+                  <div className="text-2xl font-bold text-primary">{totalRequests}</div>
+              </CardContent>
+          </Card>
+        </Link>
+        <Link href="/requests?status=Approved" scroll={false} className="block">
+          <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Aprobadas</CardTitle>
+                  <CheckCircle className="h-6 w-6 text-green-500" />
+              </CardHeader>
+              <CardContent>
+                  <div className="text-2xl font-bold text-green-500">{approvedRequestsCount}</div>
+              </CardContent>
+          </Card>
+        </Link>
+        <Link href="/requests?status=En+revisión" scroll={false} className="block">
+          <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">En Revisión</CardTitle>
+                  <FileSearch className="h-6 w-6 text-yellow-500" />
+              </CardHeader>
+              <CardContent>
+                  <div className="text-2xl font-bold text-yellow-500">{inReviewRequestsCount}</div>
+              </CardContent>
+          </Card>
+        </Link>
+        <Link href="/requests?status=Pending" scroll={false} className="block">
+          <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Pendientes</CardTitle>
+                  <Hourglass className="h-6 w-6 text-gray-500" />
+              </CardHeader>
+              <CardContent>
+                  <div className="text-2xl font-bold text-gray-500">{pendingRequestsCount}</div>
+              </CardContent>
+          </Card>
+        </Link>
+        <Link href="/requests?status=Modificación" scroll={false} className="block">
+          <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Modificación</CardTitle>
+                  <Wrench className="h-6 w-6 text-orange-500" />
+              </CardHeader>
+              <CardContent>
+                  <div className="text-2xl font-bold text-orange-500">{modificationRequestsCount}</div>
+              </CardContent>
+          </Card>
+        </Link>
+        <Link href="/requests?status=Rejected" scroll={false} className="block">
+          <Card className="transition-all hover:shadow-lg hover:-translate-y-1">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Rechazadas</CardTitle>
+                  <XCircle className="h-6 w-6 text-red-500" />
+              </CardHeader>
+              <CardContent>
+                  <div className="text-2xl font-bold text-red-500">{rejectedRequestsCount}</div>
+              </CardContent>
+          </Card>
+        </Link>
       </div>
       
       <div className="grid grid-cols-1 gap-6">
