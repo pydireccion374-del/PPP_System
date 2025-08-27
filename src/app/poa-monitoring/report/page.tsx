@@ -145,6 +145,8 @@ export default function PoaReportPage() {
     const transversalData = calculateCompliance(transversalAreaNames);
 
     const projectStatusMap = new Map();
+    const cumulativeProjectStatus = new Map<string, { completed: boolean, inProgress: boolean }>();
+
     projects.forEach(project => {
         const subProducts = project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct];
         const statuses = subProducts
@@ -159,13 +161,29 @@ export default function PoaReportPage() {
             else if (statuses.some(s => s === 'Planificado')) projectStatus = 'Planificado';
         }
         projectStatusMap.set(project.id, projectStatus);
+        
+        let isCompleted = true;
+        let isInProgress = false;
+        for (let q = 1; q <= parseInt(activeTab); q++) {
+            const quarterKey = q.toString() as Quarter;
+            subProducts.forEach(sp => {
+                const data = monitoringData[`${project.id}-${sp.id}`]?.[quarterKey];
+                if (data?.status !== 'Completado') {
+                    isCompleted = false;
+                }
+                if (data?.status === 'En Ejecución' || data?.status === 'Retrasado') {
+                    isInProgress = true;
+                }
+            });
+        }
+        cumulativeProjectStatus.set(project.id, { completed: isCompleted, inProgress: !isCompleted && isInProgress });
     });
 
-    const completedProjectsCount = Array.from(projectStatusMap.values()).filter(s => s === 'Completado').length;
-    const inProgressProjectsCount = Array.from(projectStatusMap.values()).filter(s => s === 'En Ejecución').length;
+    const completedProjectsCount = Array.from(cumulativeProjectStatus.values()).filter(s => s.completed).length;
+    const inProgressProjectsCount = Array.from(cumulativeProjectStatus.values()).filter(s => s.inProgress).length;
 
     const positiveProgressProjects = projects
-        .filter(p => ['Completado', 'En Ejecución'].includes(projectStatusMap.get(p.id) || ''))
+        .filter(p => cumulativeProjectStatus.get(p.id)?.completed || cumulativeProjectStatus.get(p.id)?.inProgress)
         .map(p => p.name);
 
     return {
@@ -239,7 +257,7 @@ export default function PoaReportPage() {
       .page-break-before { page-break-before: always; }
       .report-section { border: none !important; box-shadow: none !important; padding: 0 !important; }
       .report-section p, .report-section li { margin-bottom: 0.5rem; }
-      .project-list { column-count: 2; column-gap: 2rem; list-style-position: inside; padding-left: 0; }
+      .project-list { padding-left: 1.5rem; list-style-position: outside; }
       .project-list li { margin-bottom: 0.25rem; }
       .report-section ul { list-style-type: disc; padding-left: 1.5rem; }
       .formula-container { display: flex; align-items: center; justify-content: center; margin: 1rem 0; gap: 0.5rem; }
@@ -277,6 +295,7 @@ export default function PoaReportPage() {
       .chart-container-print > div {
         display: block !important;
       }
+      .continuous-table { page-break-inside: avoid; }
   `;
 
   const handlePrint = () => {
