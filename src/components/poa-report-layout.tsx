@@ -83,14 +83,6 @@ const TableOfContents = () => (
 
 const CommonHeader = ({ quarter, year, isPrinting }: { quarter: string, year: number, isPrinting?: boolean }) => (
     <header className="mb-4 print:mb-2">
-       <div className="flex flex-col items-center justify-center p-2 text-center ministry-logo-print">
-        <div className="text-center ministry-logo-print">
-            <p className="font-artifex font-extralight" style={{ fontSize: '10px', letterSpacing: '0.15em' }}>GOBIERNO DE LA</p>
-            <p className="font-artifex font-medium" style={{ fontSize: '12px', letterSpacing: '0.15em' }}>REPÚBLICA DOMINICANA</p>
-            <hr className="w-16 my-1" style={{ borderTopWidth: '2px', borderColor: '#8D1C3D' }} />
-            <p className="font-artifex font-medium" style={{ fontSize: '12px', letterSpacing: '0.1em', color: '#8D1C3D' }}>MINISTERIO DE CULTURA</p>
-        </div>
-       </div>
         <div className="mt-4 print:mt-2">
             <h1 className="font-bold text-lg text-left">Informe de Seguimiento del Plan Operativo Anual (POA)</h1>
             <h2 className="text-left font-bold">Trimestre {quarter}, {year}</h2>
@@ -536,7 +528,6 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
             <TableOfContents />
             <div className="page-break-after" />
 
-            <CommonHeader quarter={quarterData.quarter} year={quarterData.year} isPrinting={isPrinting} />
             <main className="space-y-6">
               {content}
             </main>
