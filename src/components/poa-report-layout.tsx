@@ -94,7 +94,7 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: ReportQuarterData }) =
             </p>
             <p className="text-justify indent-8">
                 Del total de <strong>{quarterData.totalProjects}</strong> proyectos programados, hasta la fecha <strong>{quarterData.completedProjectsCount}</strong> han sido completados y <strong>{quarterData.inProgressProjectsCount}</strong> se encuentran en ejecución.
-                A continuación, se destacan aquellos que han presentado un avance positivo:
+                A continuación, se destacan aquellos que han presentado un avance positivo en este trimestre:
             </p>
              {quarterData.positiveProgressProjects.length > 0 ? (
                 <ul className="project-list list-disc pl-10 space-y-1 text-sm">
@@ -439,6 +439,9 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
             <h3 className="font-bold text-lg text-left mb-4">6. Desempeño por Área</h3>
             {renderTable(misionalAreas, "Áreas Misionales")}
             {renderTable(transversalAreas, "Áreas Transversales")}
+            <p className="text-xs italic mt-4">
+                Nota: Un valor de N/A en '% Ejecución' indica que no hubo programación de metas para el trimestre correspondiente.
+            </p>
         </div>
     )
 };
@@ -465,16 +468,14 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
         const article = getArticle(area.name);
         const areaTitle = `${article} ${area.name}`;
         const totalProductsCount = areaProjects.length;
-
+    
         const programmedSubProducts = subProductsForArea.filter(item => item.data && item.data.programmed > 0);
-        const executedSubProducts = subProductsForArea.filter(item => item.data && item.data.executed > 0);
-        const executedProgrammedCount = programmedSubProducts.filter(item => item.data && item.data.executed > 0).length;
-        const executedNonProgrammedCount = executedSubProducts.filter(item => item.data && item.data.programmed === 0).length;
+        const executedNonProgrammedCount = subProductsForArea.filter(item => item.data && item.data.executed > 0 && item.data.programmed === 0).length;
         const programmedGoalsCount = programmedSubProducts.length;
-
-
-        let summary = `${areaTitle} posee un total de ${totalProductsCount} ${totalProductsCount === 1 ? 'producto' : 'productos'} institucionales.`;
-        
+        const executedProgrammedCount = programmedSubProducts.filter(item => item.data && item.data.executed > 0).length;
+    
+        let summary = `${areaTitle} posee un total de ${totalProductsCount} ${totalProductsCount === 1 ? 'producto institucional' : 'productos institucionales'}.`;
+    
         if (programmedGoalsCount > 0) {
             const compliancePercentage = Math.round((executedProgrammedCount / programmedGoalsCount) * 100);
             summary += ` Para el trimestre evaluado, se programaron ${programmedGoalsCount} ${programmedGoalsCount === 1 ? 'meta específica' : 'metas específicas'}, logrando un cumplimiento general de ${compliancePercentage}%.`;
@@ -482,7 +483,6 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
             if (executedNonProgrammedCount > 0) {
                  summary += ` Adicionalmente, se ejecutaron ${executedNonProgrammedCount} ${executedNonProgrammedCount === 1 ? 'meta no prevista' : 'metas no previstas'}, demostrando iniciativa en la gestión.`
             }
-
         } else if (executedNonProgrammedCount > 0) {
             summary += ` Para el trimestre evaluado, no se programaron metas; sin embargo, se ejecutaron ${executedNonProgrammedCount} ${executedNonProgrammedCount === 1 ? 'meta no prevista' : 'metas no previstas'}, demostrando iniciativa en la gestión.`;
         } else {
