@@ -207,27 +207,6 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
       </div>
       
       <div className="grid grid-cols-1 gap-6">
-        {standardRequestsExist && (
-          <Card>
-              <CardHeader className="flex flex-row items-start justify-between">
-                <div>
-                  <CardTitle>Solicitudes Dentro de Programación</CardTitle>
-                  <CardDescription>Filtre y ordene todas las solicitudes enviadas dentro de la programación financiera.</CardDescription>
-                </div>
-                {filtersAreActive && (
-                   <Button asChild variant="outline" size="sm">
-                      <Link href="/requests" scroll={false}>
-                          <FilterX className="mr-2 h-4 w-4" />
-                          Borrar Filtros
-                      </Link>
-                  </Button>
-                )}
-              </CardHeader>
-              <CardContent>
-                  <RequestList requests={activeRequests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} type="standard" />
-              </CardContent>
-          </Card>
-        )}
         
         {offScheduleRequestsExist && (
           <Card>
