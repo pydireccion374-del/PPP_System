@@ -432,7 +432,7 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
                 </TableBody>
             </Table>
         </div>
-    );
+    )
     
     return (
         <div className="report-section">
@@ -440,7 +440,7 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
             {renderTable(misionalAreas, "Áreas Misionales")}
             {renderTable(transversalAreas, "Áreas Transversales")}
             <p className="text-xs italic mt-4">
-                Nota: Un valor de N/A en '% Ejecución' indica que no hubo programación de metas para el trimestre correspondiente.
+                Un valor de N/A en '% Ejecución' indica que no hubo programación de metas para el trimestre correspondiente.
             </p>
         </div>
     )
@@ -495,7 +495,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
 
 
     return (
-        <div className="mb-4 report-section continuous-table">
+        <div className="mb-4 report-section page-break-inside-avoid">
             <h4 className="font-bold text-base mb-2 uppercase">{sectionNumber} {area.name}</h4>
             
             <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
@@ -618,18 +618,14 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
         <div className="report-section mt-4">
             <h4 className="font-semibold text-base mb-2 text-left">7.1 Áreas Misionales</h4>
             {misionalAreas.map((area, index) => (
-                <div key={area.id} className="continuous-table">
-                  <AreaActivityMatrix area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.1.${index + 1}`} />
-                </div>
+                <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.1.${index + 1}`} />
             ))}
         </div>
         <div className="page-break-before"></div>
         <div className="report-section mt-4">
             <h4 className="font-semibold text-base mb-2 text-left">7.2 Áreas Transversales</h4>
             {transversalAreas.map((area, index) => (
-                 <div key={area.id} className="continuous-table">
-                    <AreaActivityMatrix area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.2.${index + 1}`} />
-                </div>
+                 <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.2.${index + 1}`} />
             ))}
         </div>
     </div>
