@@ -85,6 +85,10 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: ReportQuarterData }) =
     const totalMissionGoals = quarterData.mission.totalProgrammed;
     const totalTransversalGoals = quarterData.transversal.totalProgrammed;
 
+    const midPoint = Math.ceil(quarterData.positiveProgressProjects.length / 2);
+    const firstHalf = quarterData.positiveProgressProjects.slice(0, midPoint);
+    const secondHalf = quarterData.positiveProgressProjects.slice(midPoint);
+
     return (
         <div className="report-section">
           <div className="space-y-4">
@@ -96,10 +100,23 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: ReportQuarterData }) =
                 Del total de <strong>{quarterData.totalProjects}</strong> proyectos programados, hasta la fecha <strong>{quarterData.completedProjectsCount}</strong> han sido completados y <strong>{quarterData.inProgressProjectsCount}</strong> se encuentran en ejecución.
                 A continuación, se destacan aquellos que han presentado un avance positivo:
             </p>
-            {quarterData.positiveProgressProjects.length > 0 ? (
-                 <ul className="project-list list-disc pl-5 mt-2 space-y-1 text-sm">
-                    {quarterData.positiveProgressProjects.map(name => <li key={name}>{name}</li>)}
-                </ul>
+             {quarterData.positiveProgressProjects.length > 0 ? (
+                <table className="w-full">
+                    <tbody>
+                        <tr>
+                            <td className="w-1/2 align-top pr-4">
+                                <ul className="list-disc pl-5 space-y-1 text-sm">
+                                    {firstHalf.map(name => <li key={name}>{name}</li>)}
+                                </ul>
+                            </td>
+                            <td className="w-1/2 align-top pl-4">
+                                <ul className="list-disc pl-5 space-y-1 text-sm">
+                                    {secondHalf.map(name => <li key={name}>{name}</li>)}
+                                </ul>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             ) : (
                 <p className="text-center font-medium mt-4">No hay proyectos con avance positivo para destacar en este trimestre.</p>
             )}
@@ -465,7 +482,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
         const article = getArticle(area.name);
         const areaTitle = `${article} ${area.name}`;
         const totalProjectsText = `posee un total de ${areaProjects.length} ${areaProjects.length === 1 ? 'producto' : 'productos'} institucionales.`;
-    
+
         const programmedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed > 0).length;
         const executedProgrammedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed > 0 && item.data.executed > 0).length;
         const executedNonProgrammedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed === 0 && item.data.executed > 0).length;
