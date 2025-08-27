@@ -35,12 +35,8 @@ const CoverPage = ({ quarterData, isPrinting }: { quarterData: ReportQuarterData
     return (
         <div className="cover-page-print-only flex flex-col justify-between" style={{ height: '25cm' }}>
             <div className="flex-grow flex flex-col items-center justify-center text-center">
-                {isPrinting ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src="/logo/thumbnail_image001.png" alt="Logo Ministerio de Cultura" className="h-32 w-auto mb-16" />
-                ) : (
-                    <Image src="/logo/thumbnail_image001.png" alt="Logo Ministerio de Cultura" width={150} height={150} className="h-32 w-auto mb-16" priority />
-                )}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/logo/thumbnail_image001.png" alt="Logo Ministerio de Cultura" className="h-32 w-auto mb-16" />
                 
                 <div className="text-[12px] font-bold font-mono tracking-wide space-y-2">
                     <p>INFORME DE MONITOREO Y EVALUACIÓN DEL</p>
@@ -528,15 +524,6 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
       )
   }
   
-  const CommonHeader = ({ quarter, year }: { quarter: string, year: number }) => (
-    <header className="mb-4 print:mb-2 no-print">
-        <div className="mt-4 print:mt-2">
-            <h1 className="font-bold text-lg text-left">Informe de Seguimiento del Plan Operativo Anual (POA)</h1>
-            <h2 className="text-left font-bold">Trimestre {quarter}, {year}</h2>
-        </div>
-    </header>
-  );
-
   return (
     <div className="p-4 sm:p-6 bg-background rounded-lg shadow-md">
         <main className="mt-6 space-y-8">
