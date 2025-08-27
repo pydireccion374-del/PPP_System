@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import Image from 'next/image';
 
 
-const CoverPage = ({ quarterData }: { quarterData: ReportQuarterData }) => {
+const CoverPage = ({ quarterData, isPrinting }: { quarterData: ReportQuarterData, isPrinting?: boolean }) => {
     const getMonthRange = (quarter: '1' | '2' | '3' | '4') => {
         switch (quarter) {
             case '1': return 'enero - marzo';
@@ -35,7 +35,12 @@ const CoverPage = ({ quarterData }: { quarterData: ReportQuarterData }) => {
     return (
         <div className="cover-page-print-only flex flex-col justify-between" style={{ height: '25cm' }}>
             <div className="flex-grow flex flex-col items-center justify-center text-center">
-                 <Image src="/logo/thumbnail_image001.png" alt="Logo Ministerio de Cultura" width={150} height={150} className="h-32 w-auto mb-16" priority />
+                {isPrinting ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src="/logo/thumbnail_image001.png" alt="Logo Ministerio de Cultura" className="h-32 w-auto mb-16" />
+                ) : (
+                    <Image src="/logo/thumbnail_image001.png" alt="Logo Ministerio de Cultura" width={150} height={150} className="h-32 w-auto mb-16" priority />
+                )}
                 
                 <div className="text-[12px] font-bold font-mono tracking-wide space-y-2">
                     <p>INFORME DE MONITOREO Y EVALUACIÓN DEL</p>
@@ -489,29 +494,28 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
         <div>
             <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
         </div>
+        
         <div className="page-break-before"></div>
-        <div>
-            <h3 className="font-bold text-lg mb-1 text-left">6. Matrices de Levantamiento de Actividades Trimestrales</h3>
-            <div className="report-section mt-4">
-                <h4 className="font-semibold text-base mb-2 text-left">6.1 Áreas Misionales</h4>
-                {misionalAreas.map((area, index) => (
-                    <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`6.1.${index + 1}`} />
-                ))}
-            </div>
-            <div className="report-section mt-4">
-                <h4 className="font-semibold text-base mb-2 text-left">6.2 Áreas Transversales</h4>
-                {transversalAreas.map((area, index) => (
-                    <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`6.2.${index + 1}`} />
-                ))}
-            </div>
-      </div>
+        <h3 className="font-bold text-lg mb-1 text-left">6. Matrices de Levantamiento de Actividades Trimestrales</h3>
+        <div className="report-section mt-4">
+            <h4 className="font-semibold text-base mb-2 text-left">6.1 Áreas Misionales</h4>
+            {misionalAreas.map((area, index) => (
+                <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`6.1.${index + 1}`} />
+            ))}
+        </div>
+        <div className="report-section mt-4">
+            <h4 className="font-semibold text-base mb-2 text-left">6.2 Áreas Transversales</h4>
+            {transversalAreas.map((area, index) => (
+                <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`6.2.${index + 1}`} />
+            ))}
+        </div>
     </div>
   );
 
   if (isPrinting) {
       return (
           <div className="print-container">
-            <CoverPage quarterData={quarterData} />
+            <CoverPage quarterData={quarterData} isPrinting={isPrinting} />
             <div className="page-break-after" />
             
             <TableOfContents />
@@ -535,10 +539,11 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
 
   return (
     <div className="p-4 sm:p-6 bg-background rounded-lg shadow-md">
-        <CommonHeader quarter={quarterData.quarter} year={quarterData.year} />
         <main className="mt-6 space-y-8">
             {content}
         </main>
     </div>
 );
 }
+
+    
