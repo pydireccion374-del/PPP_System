@@ -470,19 +470,22 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
         const executedProgrammedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed > 0 && item.data.executed > 0).length;
         const executedNonProgrammedGoalsCount = subProductsForArea.filter(item => item.data && item.data.programmed === 0 && item.data.executed > 0).length;
 
+        let summary = `${areaTitle} ${totalProjectsText}`;
+
         if (programmedGoalsCount > 0) {
             const compliancePercentage = Math.round((executedProgrammedGoalsCount / programmedGoalsCount) * 100);
-            let summary = `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, se programaron ${programmedGoalsCount} ${programmedGoalsCount === 1 ? 'meta específica' : 'metas específicas'}, logrando un cumplimiento general de ${compliancePercentage}%.`;
+            summary += ` Para el trimestre evaluado, se programaron ${programmedGoalsCount} ${programmedGoalsCount === 1 ? 'meta específica' : 'metas específicas'}, logrando un cumplimiento general de ${compliancePercentage}%.`;
             if (executedNonProgrammedGoalsCount > 0) {
                 summary += ` Adicionalmente, se ejecutaron ${executedNonProgrammedGoalsCount} ${executedNonProgrammedGoalsCount === 1 ? 'meta no prevista' : 'metas no previstas'}, demostrando iniciativa en la gestión.`
             }
-            return summary;
         } else if (executedNonProgrammedGoalsCount > 0) {
-            return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas; sin embargo, se ejecutaron ${executedNonProgrammedGoalsCount} ${executedNonProgrammedGoalsCount === 1 ? 'meta no prevista' : 'metas no previstas'}, demostrando iniciativa en la gestión.`;
+            summary += ` Para el trimestre evaluado, no se programaron metas; sin embargo, se ejecutaron ${executedNonProgrammedGoalsCount} ${executedNonProgrammedGoalsCount === 1 ? 'meta no prevista' : 'metas no previstas'}, demostrando iniciativa en la gestión.`;
         } else {
-            return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas ni se reportaron ejecuciones, lo que indica que las actividades permanecen sin seguimiento formal en el sistema para ese período.`;
+            summary += ` Para el trimestre evaluado, no se programaron metas ni se reportaron ejecuciones, lo que indica que las actividades permanecen sin seguimiento formal en el sistema para ese período.`;
         }
+        return summary;
     };
+
 
     return (
         <div className="mb-4 report-section">
@@ -539,8 +542,8 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
                                             {noActivity ? 'N/A' : (
                                                 executionPercentage !== 'N/A' ? (
                                                     <div className="flex items-center justify-center gap-2">
-                                                        <span>{executionPercentage}%</span>
-                                                        <Progress value={Number(executionPercentage)} className="w-20" />
+                                                        <span>{Math.min(Number(executionPercentage), 100)}%</span>
+                                                        <Progress value={Math.min(Number(executionPercentage), 100)} className="w-20" />
                                                     </div>
                                                 ) : 'N/A'
                                             )}
