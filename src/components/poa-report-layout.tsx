@@ -97,7 +97,7 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: ReportQuarterData }) =
                 A continuación, se destacan aquellos que han presentado un avance positivo en este trimestre:
             </p>
              {quarterData.positiveProgressProjects.length > 0 ? (
-                <ul className="project-list list-disc pl-10 space-y-1 text-sm">
+                 <ul className="project-list list-disc pl-10 space-y-1 text-sm">
                     {quarterData.positiveProgressProjects.map(name => <li key={name}>{name}</li>)}
                 </ul>
             ) : (
@@ -473,12 +473,11 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
         const article = getArticle(area.name);
         const areaTitle = `${article} ${area.name}`;
         const totalProductsCount = areaProjects.length;
-    
+
         const programmedSubProducts = subProductsForArea.filter(item => item.data && item.data.programmed > 0);
         const executedNonProgrammedCount = subProductsForArea.filter(item => item.data && item.data.executed > 0 && item.data.programmed === 0).length;
-        
-        const programmedGoalsCount = programmedSubProducts.length;
         const executedProgrammedCount = programmedSubProducts.filter(item => item.data && item.data.executed > 0).length;
+        const programmedGoalsCount = programmedSubProducts.length;
     
         let summary = `${areaTitle} posee un total de ${totalProductsCount} ${totalProductsCount === 1 ? 'producto institucional' : 'productos institucionales'}.`;
     
@@ -643,6 +642,30 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                 .bg-green-cell { background-color: #2ca02c !important; color: white !important; }
                 .bg-yellow-cell { background-color: #ffdd57 !important; color: black !important; }
                 .bg-red-cell { background-color: #d62728 !important; color: white !important; }
+                .strategic-axis-arrow {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                    width: 2.5rem;
+                    height: 2.5rem;
+                    background-color: #0D2D50 !important;
+                    color: white !important;
+                    font-weight: bold;
+                    clip-path: polygon(0% 0%, 75% 0%, 100% 50%, 75% 100%, 0% 100%);
+                }
+                .strategic-axis-text {
+                    background-color: #f2f2f2 !important;
+                    border: 1px solid #ccc !important;
+                    border-left: 0 !important;
+                    padding: 0.5rem;
+                    flex-grow: 1;
+                    border-top-right-radius: 0.375rem;
+                    border-bottom-right-radius: 0.375rem;
+                }
+                .strategic-axis-text p {
+                    margin: 0;
+                }
               `}
             </style>
             <CoverPage quarterData={quarterData} isPrinting={isPrinting} />
@@ -666,5 +689,3 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
     </div>
 );
 }
-
-    
