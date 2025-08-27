@@ -97,7 +97,7 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: ReportQuarterData }) =
                 A continuación, se destacan aquellos que han presentado un avance positivo en este trimestre:
             </p>
              {quarterData.positiveProgressProjects.length > 0 ? (
-                 <ul className="project-list list-disc pl-10 space-y-1 text-sm">
+                <ul className="project-list list-disc pl-10 space-y-1 text-sm">
                     {quarterData.positiveProgressProjects.map(name => <li key={name}>{name}</li>)}
                 </ul>
             ) : (
@@ -670,6 +670,9 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                 .page-break-inside-avoid {
                   page-break-inside: avoid;
                 }
+                .grid { display: grid; }
+                .grid-cols-1 { grid-template-columns: repeat(1, 1fr); }
+                .gap-4 { gap: 1rem; }
               `}
             </style>
             <CoverPage quarterData={quarterData} isPrinting={isPrinting} />
@@ -693,5 +696,3 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
     </div>
 );
 }
-
-    
