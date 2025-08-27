@@ -75,7 +75,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
 
         body { 
           font-family: 'PT Sans', sans-serif;
-          font-size: 11pt; 
+          font-size: 11pt !important; 
           line-height: 1.2;
           background-color: white !important;
           color: black !important;
@@ -111,21 +111,21 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             border-collapse: collapse;
             margin-top: 0.5rem;
             margin-bottom: 0.5rem;
-            font-size: 11pt;
+            font-size: 11pt !important;
         }
         th, td {
             border: 1px solid #ccc;
             padding: 4px; 
             text-align: left;
             vertical-align: top;
-            font-size: 11pt;
+            font-size: 11pt !important;
         }
         th {
             background-color: #f2f2f2 !important;
         }
-        h1, h2, p, div, span, th, td, strong, label {
+        h1, h2, p, div, span, strong, label {
             color: black !important;
-            font-size: 11pt;
+            font-size: 11pt !important;
         }
         .grid { display: grid; }
         .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -149,9 +149,9 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         .font-normal { font-weight: 400; }
         .font-artifex { font-family: 'Artifex-CF', serif; }
         .tracking-wider { letter-spacing: 0.05em; }
-        .text-lg { font-size: 11pt; }
-        .text-sm { font-size: 11pt; }
-        .text-xs { font-size: 11pt; }
+        .text-lg { font-size: 11pt !important; }
+        .text-sm { font-size: 11pt !important; }
+        .text-xs { font-size: 11pt !important; }
         .text-right { text-align: right; }
         .text-center { text-align: center; }
         .mx-auto { margin-left: auto; margin-right: auto; }
@@ -185,7 +185,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             margin-bottom: 0.25rem;
         }
         .field-label {
-            font-size: 11pt;
+            font-size: 11pt !important;
             font-weight: 600;
             margin-bottom: 2px;
             color: #333 !important;
@@ -207,7 +207,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
             border-radius: 4px;
         }
         .summary-content {
-            font-size: 11pt;
+            font-size: 11pt !important;
             min-height: 20px;
             white-space: pre-wrap;
             word-wrap: break-word;
