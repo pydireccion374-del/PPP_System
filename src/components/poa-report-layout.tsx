@@ -378,6 +378,10 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
     
     const hasActivity = programmedGoalsCount > 0 || executedGoalsCount > 0;
 
+    const compliancePercentage = programmedGoalsCount > 0
+        ? Math.round((executedGoalsCount / programmedGoalsCount) * 100)
+        : (executedGoalsCount > 0 ? 100 : 0);
+
     const getArticle = (areaName: string) => {
         if (areaName.startsWith("Dirección") || areaName.startsWith("Comisión") || areaName.startsWith("Oficina") || areaName.startsWith("Gobernación")) return "La";
         if (areaName.startsWith("Viceministerio")) return "El";
@@ -390,9 +394,9 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
             
             <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
             {hasActivity ? (
-                `${getArticle(area.name)} ${area.name} posee un total de ${areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron ${programmedGoalsCount} metas específicas y se ejecutaron ${executedGoalsCount}. El cumplimiento general de las metas programadas para el trimestre fue de ${programmedGoalsCount > 0 ? Math.round((executedGoalsCount / programmedGoalsCount) * 100) : 0}%.`
+                `${getArticle(area.name)} ${area.name} posee un total de ${areaProjects.length} productos institucionales. Para el trimestre evaluado, se programaron ${programmedGoalsCount} metas específicas y se ejecutaron ${executedGoalsCount}. El cumplimiento general de las metas programadas para el trimestre fue de ${compliancePercentage}%.`
             ) : (
-                `El área de ${area.name} posee un total de ${areaProjects.length} iniciativas institucionales. Para el trimestre evaluado, no se programaron metas. En consecuencia, no se reporta ejecución ni porcentaje de cumplimiento, lo que indica que las actividades permanecen sin seguimiento formal en el sistema para ese período.`
+                `${getArticle(area.name)} ${area.name} posee un total de ${areaProjects.length} iniciativas institucionales. Para el trimestre evaluado, no se programaron metas. En consecuencia, no se reporta ejecución ni porcentaje de cumplimiento, lo que indica que las actividades permanecen sin seguimiento formal en el sistema para ese período.`
             )}
             </p>
 
@@ -545,3 +549,5 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
     </div>
 );
 }
+
+    
