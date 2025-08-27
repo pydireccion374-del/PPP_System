@@ -73,9 +73,10 @@ const TableOfContents = () => (
             <li className="flex justify-between"><span>5. Análisis General del Cumplimiento del POA</span><span></span></li>
             <li className="flex justify-between"><span className="pl-4">5.1 Áreas Misionales</span><span></span></li>
             <li className="flex justify-between"><span className="pl-4">5.2 Áreas Transversales</span><span></span></li>
-            <li className="flex justify-between"><span>6. Matrices de Levantamiento de Actividades Trimestrales</span><span></span></li>
-             <li className="flex justify-between"><span className="pl-4">6.1 Áreas Misionales</span><span></span></li>
-            <li className="flex justify-between"><span className="pl-4">6.2 Áreas Transversales</span><span></span></li>
+            <li className="flex justify-between"><span>6. Desempeño por Área</span><span></span></li>
+            <li className="flex justify-between"><span>7. Matrices de Levantamiento de Actividades Trimestrales</span><span></span></li>
+             <li className="flex justify-between"><span className="pl-4">7.1 Áreas Misionales</span><span></span></li>
+            <li className="flex justify-between"><span className="pl-4">7.2 Áreas Transversales</span><span></span></li>
         </ul>
     </div>
 );
@@ -362,6 +363,76 @@ const getStatusColor = (status: string) => {
     }
 };
 
+const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }: { areas: AreaDetails[], projects: Project[], monitoringData: Record<string, PoaMonitoringData['quarters']>, quarterData: ReportQuarterData }) => {
+    const misionalAreas = areas.filter(a => quarterData.mission.areaNames.includes(a.name));
+    const transversalAreas = areas.filter(a => quarterData.transversal.areaNames.includes(a.name));
+
+    const calculatePerformance = (areaName: string) => {
+        const areaProjects = projects.filter(p => p.area === areaName);
+        let totalProgrammed = 0;
+        let totalExecuted = 0;
+
+        areaProjects.forEach(project => {
+            const subProducts = project.subProducts?.length ? project.subProducts : [{ id: 'default' } as SubProduct];
+            subProducts.forEach(sp => {
+                const data = monitoringData[`${project.id}-${sp.id}`]?.[quarterData.quarter];
+                if (data) {
+                    totalProgrammed += data.programmed;
+                    totalExecuted += data.executed;
+                }
+            });
+        });
+        
+        if (totalProgrammed > 0) {
+            return Math.round((totalExecuted / totalProgrammed) * 100);
+        }
+        return totalExecuted > 0 ? 100 : 0; // Si no hay programado pero sí ejecutado, es 100%
+    };
+
+    const getPerformanceLevel = (percentage: number) => {
+        if (percentage >= 85) return { level: 'Alto', color: 'bg-green-cell' };
+        if (percentage >= 60) return { level: 'Medio', color: 'bg-yellow-cell' };
+        return { level: 'Bajo', color: 'bg-red-cell' };
+    };
+
+    const renderTable = (areaList: AreaDetails[], title: string) => (
+        <div className="mb-6">
+            <h4 className="font-bold text-base mb-2">{title}</h4>
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>Área</TableHead>
+                        <TableHead className="text-center w-[150px]">% Ejecución</TableHead>
+                        <TableHead className="text-center w-[150px]">Desempeño</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {areaList.map(area => {
+                        const performance = calculatePerformance(area.name);
+                        const { level, color } = getPerformanceLevel(performance);
+                        return (
+                            <TableRow key={area.id}>
+                                <TableCell className="font-medium">{area.name}</TableCell>
+                                <TableCell className="text-center">{performance}%</TableCell>
+                                <TableCell className={cn("text-center font-bold", color)}>{level}</TableCell>
+                            </TableRow>
+                        );
+                    })}
+                </TableBody>
+            </Table>
+        </div>
+    );
+    
+    return (
+        <div className="report-section">
+            <h3 className="font-bold text-lg text-left mb-4">6. Desempeño por Área</h3>
+            {renderTable(misionalAreas, "Áreas Misionales")}
+            {renderTable(transversalAreas, "Áreas Transversales")}
+        </div>
+    )
+};
+
+
 const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNumber }: { area: AreaDetails, quarter: '1'|'2'|'3'|'4', projects: Project[], monitoringData: Record<string, PoaMonitoringData['quarters']>, sectionNumber: string }) => {
     const areaProjects = projects.filter(p => p.area === area.name);
     
@@ -379,8 +450,6 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
     const hasProgrammedGoals = programmedGoalsCount > 0;
     const hasExecutedGoals = executedGoalsCount > 0;
     
-    const compliancePercentage = hasProgrammedGoals ? Math.round((executedGoalsCount / programmedGoalsCount) * 100) : 0;
-
     const getArticle = (areaName: string) => {
         if (areaName.startsWith("Dirección") || areaName.startsWith("Comisión") || areaName.startsWith("Oficina") || areaName.startsWith("Gobernación")) return "La";
         if (areaName.startsWith("Viceministerio")) return "El";
@@ -393,10 +462,11 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
         const totalProjectsText = `posee un total de ${areaProjects.length} ${areaProjects.length === 1 ? 'producto' : 'productos'} institucionales.`;
     
         if (hasProgrammedGoals) {
+            const compliancePercentage = Math.round((executedGoalsCount / programmedGoalsCount) * 100);
             return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, se programaron ${programmedGoalsCount} metas específicas y se ejecutaron ${executedGoalsCount}. El cumplimiento general de las metas programadas para el trimestre fue de ${compliancePercentage}%.`;
         }
         if (hasExecutedGoals) {
-            return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas, sin embargo, se ejecutaron ${executedGoalsCount} metas no previstas.`;
+             return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas, sin embargo, se ejecutaron ${executedGoalsCount} metas no previstas.`;
         }
         return `${areaTitle} ${totalProjectsText} Para el trimestre evaluado, no se programaron metas. En consecuencia, no se reporta ejecución, lo que indica que las actividades permanecen sin seguimiento formal en el sistema para ese período.`;
     };
@@ -518,17 +588,26 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
         </div>
         
         <div className="page-break-before"></div>
-        <h3 className="font-bold text-lg mb-1 text-left">6. Matrices de Levantamiento de Actividades Trimestrales</h3>
+        <AreaPerformanceSection areas={areas} projects={projects} monitoringData={quarterData.monitoringData} quarterData={quarterData} />
+        
+        <div className="page-break-before"></div>
+        <h3 className="font-bold text-lg mb-1 text-left">7. Matrices de Levantamiento de Actividades Trimestrales</h3>
         <div className="report-section mt-4">
-            <h4 className="font-semibold text-base mb-2 text-left">6.1 Áreas Misionales</h4>
+            <h4 className="font-semibold text-base mb-2 text-left">7.1 Áreas Misionales</h4>
             {misionalAreas.map((area, index) => (
-                <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`6.1.${index + 1}`} />
+                <React.Fragment key={area.id}>
+                    <AreaActivityMatrix area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.1.${index + 1}`} />
+                    <div className="page-break-after"></div>
+                </React.Fragment>
             ))}
         </div>
         <div className="report-section mt-4">
-            <h4 className="font-semibold text-base mb-2 text-left">6.2 Áreas Transversales</h4>
+            <h4 className="font-semibold text-base mb-2 text-left">7.2 Áreas Transversales</h4>
             {transversalAreas.map((area, index) => (
-                <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`6.2.${index + 1}`} />
+                <React.Fragment key={area.id}>
+                    <AreaActivityMatrix area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.2.${index + 1}`} />
+                    <div className="page-break-after"></div>
+                </React.Fragment>
             ))}
         </div>
     </div>
@@ -558,5 +637,3 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
     </div>
 );
 }
-
-    
