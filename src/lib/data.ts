@@ -70,6 +70,8 @@ export const getProjects = async (): Promise<Project[]> => {
 };
 
 const requestsCollection = collection(db, 'requests');
+const offScheduleRequestsCollection = collection(db, 'offScheduleRequests');
+
 
 const convertFirestoreTimestamps = (data: any): any => {
     if (!data) return data;
@@ -96,28 +98,57 @@ const convertFirestoreTimestamps = (data: any): any => {
 
 
 export const getRequests = async (): Promise<BudgetRequest[]> => {
-    const q = query(requestsCollection, orderBy('createdAt', 'desc'));
-    const snapshot = await getDocs(q);
-    
-    const requests = snapshot.docs.map(doc => {
+    const standardQuery = query(requestsCollection, orderBy('createdAt', 'desc'));
+    const offScheduleQuery = query(offScheduleRequestsCollection, orderBy('createdAt', 'desc'));
+
+    const [standardSnapshot, offScheduleSnapshot] = await Promise.all([
+        getDocs(standardQuery),
+        getDocs(offScheduleQuery)
+    ]);
+
+    const standardRequests = standardSnapshot.docs.map(doc => {
         const data = doc.data();
         const convertedData = convertFirestoreTimestamps(data);
         return { id: doc.id, ...convertedData } as BudgetRequest;
     });
 
-    return requests;
+    const offScheduleRequests = offScheduleSnapshot.docs.map(doc => {
+        const data = doc.data();
+        const convertedData = convertFirestoreTimestamps(data);
+        return { id: doc.id, ...convertedData } as BudgetRequest;
+    });
+
+    const allRequests = [...standardRequests, ...offScheduleRequests];
+    
+    // Sort all requests by creation date descending
+    allRequests.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+    return allRequests;
 };
 
 
 export const getRequestById = async (id: string): Promise<BudgetRequest | null> => {
-    const docRef = doc(db, 'requests', id);
-    const docSnap = await getDoc(docRef);
+    // Try fetching from the standard requests collection first
+    let docRef = doc(db, 'requests', id);
+    let docSnap = await getDoc(docRef);
+
     if (docSnap.exists()) {
         const data = docSnap.data();
         const convertedData = convertFirestoreTimestamps(data);
         return { id: docSnap.id, ...convertedData } as BudgetRequest;
     }
-    return null;
+    
+    // If not found, try the off-schedule requests collection
+    docRef = doc(db, 'offScheduleRequests', id);
+    docSnap = await getDoc(docRef);
+
+    if (docSnap.exists()) {
+        const data = docSnap.data();
+        const convertedData = convertFirestoreTimestamps(data);
+        return { id: docSnap.id, ...convertedData } as BudgetRequest;
+    }
+
+    return null; // Not found in either collection
 };
 
 
@@ -134,7 +165,8 @@ export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt'
         requester: requester,
     };
     
-    const docRef = await addDoc(requestsCollection, newRequestData);
+    const targetCollection = request.offSchedule ? offScheduleRequestsCollection : requestsCollection;
+    const docRef = await addDoc(targetCollection, newRequestData);
     
     await updateDoc(docRef, { id: docRef.id });
 
@@ -146,11 +178,14 @@ export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt'
 
 
 export const editRequest = async (id: string, requestData: EditRequestData, currentUser: User): Promise<BudgetRequest | null> => {
-    const requestRef = doc(db, 'requests', id);
+    const isOffSchedule = requestData.offSchedule ?? false;
+    const targetCollectionName = isOffSchedule ? 'offScheduleRequests' : 'requests';
+    const requestRef = doc(db, targetCollectionName, id);
+
     const originalRequestSnap = await getDoc(requestRef);
     
     if (!originalRequestSnap.exists()) {
-        console.error(`No request found with ID: ${id}`);
+        console.error(`No request found with ID: ${id} in collection ${targetCollectionName}`);
         return null;
     }
     
@@ -170,11 +205,7 @@ export const editRequest = async (id: string, requestData: EditRequestData, curr
 
     const currentComments = originalRequest.comments || [];
 
-    const updatedData: Omit<EditRequestData, 'status'> & { status: string; comments: Comment[] } = {
-        ...requestData,
-        status: newStatus,
-        comments: [...currentComments, newComment],
-    };
+    const updatedData = { ...requestData, status: newStatus, comments: [...currentComments, newComment] };
 
     await updateDoc(requestRef, updatedData as any);
 
@@ -183,19 +214,19 @@ export const editRequest = async (id: string, requestData: EditRequestData, curr
 
 
 export const updateRequestStatus = async (id: string, status: 'Approved' | 'Rejected' | 'Modificación' | 'Archived' | 'En revisión', comment: string, currentUser: User, approvedAmount?: number) => {
-    const requestRef = doc(db, 'requests', id);
-    const originalRequestSnap = await getDoc(requestRef);
-    
-    if (!originalRequestSnap.exists()) {
+    // We need to check both collections
+    const request = await getRequestById(id);
+    if (!request) {
         console.error(`No request found with ID: ${id}`);
         return null;
     }
-
-    const originalRequest = convertFirestoreTimestamps(originalRequestSnap.data()) as BudgetRequest;
+    
+    const targetCollectionName = request.offSchedule ? 'offScheduleRequests' : 'requests';
+    const requestRef = doc(db, targetCollectionName, id);
     
     const updateData: any = {
         status: status,
-        comments: [...(originalRequest.comments || []), {
+        comments: [...(request.comments || []), {
             user: currentUser,
             text: comment,
             createdAt: new Date().toISOString()
@@ -203,7 +234,7 @@ export const updateRequestStatus = async (id: string, status: 'Approved' | 'Reje
     };
 
     if (status === 'Approved') {
-        updateData.approvedAmount = approvedAmount ?? originalRequest.amount;
+        updateData.approvedAmount = approvedAmount ?? request.amount;
     } else if (status !== 'Archived') {
         updateData.approvedAmount = null; 
     }
@@ -213,7 +244,14 @@ export const updateRequestStatus = async (id: string, status: 'Approved' | 'Reje
 };
 
 export const deleteRequest = async (id: string): Promise<boolean> => {
-    const requestRef = doc(db, 'requests', id);
+    const request = await getRequestById(id);
+    if (!request) {
+        console.error(`Cannot delete: No request found with ID: ${id}`);
+        return false;
+    }
+
+    const targetCollectionName = request.offSchedule ? 'offScheduleRequests' : 'requests';
+    const requestRef = doc(db, targetCollectionName, id);
     
     try {
       await deleteDoc(requestRef);

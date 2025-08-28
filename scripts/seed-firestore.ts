@@ -169,13 +169,17 @@ async function seedDatabase() {
   // Seed requests
   const requests = createSampleRequests();
   const requestsCollection = collection(db, 'requests');
+  const offScheduleRequestsCollection = collection(db, 'offScheduleRequests');
+  
   const areaCounts: Record<string, number> = {};
 
   requests.forEach(request => {
       const acronym = areaAcronyms[request.area] || 'DPD';
       areaCounts[acronym] = (areaCounts[acronym] || 0) + 1;
       const newId = `${acronym}-${String(areaCounts[acronym]).padStart(3, '0')}`;
-      const requestRef = doc(requestsCollection, newId);
+      
+      const targetCollection = request.offSchedule ? offScheduleRequestsCollection : requestsCollection;
+      const requestRef = doc(targetCollection, newId);
       
       const requestToSave = {
         ...request,
