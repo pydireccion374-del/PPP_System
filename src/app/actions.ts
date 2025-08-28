@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { z } from 'zod';
@@ -412,3 +411,5 @@ export async function generateWordDocumentAction(htmlContent: string, styles: st
         return { success: false, error: error.message || "No se pudo generar el documento." };
     }
 }
+
+    
