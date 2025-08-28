@@ -92,12 +92,12 @@ export function RequestList({ requests, currentUser, areas, searchParams, type, 
     router.push(`${pathname}?${queryString}`, { scroll: false });
   };
   
-  const typeFilteredRequests = React.useMemo(() => {
-    return requests.filter(r => (type === 'standard' ? !r.offSchedule : r.offSchedule));
-  }, [requests, type]);
-
   const filteredRequests = React.useMemo(() => {
-    const searchFiltered = typeFilteredRequests.filter(request => {
+    // 1. Filter by type ('standard' or 'off-schedule')
+    const typeFiltered = requests.filter(r => (type === 'standard' ? !r.offSchedule : r.offSchedule));
+
+    // 2. Apply other filters
+    const searchFiltered = typeFiltered.filter(request => {
         const statusMatch = disableStatusFilter || statusFilter === 'all' || request.status === statusFilter;
         const areaMatch = disableAreaFilter || areaFilter === 'all' || request.area === areaFilter;
         const searchMatch = !searchQuery || 
@@ -154,7 +154,7 @@ export function RequestList({ requests, currentUser, areas, searchParams, type, 
     
     return sorted;
 
-  }, [typeFilteredRequests, disableStatusFilter, statusFilter, disableAreaFilter, areaFilter, searchQuery, sort, order]);
+  }, [requests, type, disableStatusFilter, statusFilter, disableAreaFilter, areaFilter, searchQuery, sort, order]);
 
   const totalPages = Math.ceil(filteredRequests.length / ITEMS_PER_PAGE);
   const paginatedRequests = filteredRequests.slice(
@@ -295,7 +295,8 @@ export function RequestList({ requests, currentUser, areas, searchParams, type, 
                   paginatedRequests.map(request => {
                     const canEdit = currentUser && ((request.status === 'Modificación' && request.requester.email === currentUser.email) || currentUser.role === 'admin');
                     const isApproved = request.status === 'Approved';
-                    
+                    const editUrl = request.offSchedule ? `/requests/edit-off-schedule/${request.id}` : `/requests/edit/${request.id}`;
+
                     return (
                         <TableRow key={request.id} onClick={() => router.push(`/requests/${request.id}`)} className="cursor-pointer">
                             <TableCell className="font-medium min-w-[120px]">{request.id}</TableCell>
@@ -317,8 +318,8 @@ export function RequestList({ requests, currentUser, areas, searchParams, type, 
                             <TableCell>
                               <div className="flex items-center gap-1">
                                 {canEdit && (
-                                <Button asChild variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); router.push(`/requests/edit/${request.id}`)}}>
-                                    <Link href={`/requests/edit/${request.id}`}>
+                                <Button asChild variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); router.push(editUrl)}}>
+                                    <Link href={editUrl}>
                                         <Edit className="h-4 w-4" />
                                         <span className="sr-only">Modificar Solicitud</span>
                                     </Link>
