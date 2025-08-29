@@ -350,7 +350,6 @@ const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterD
             <h3 className="font-bold text-lg text-left mb-4">5. Análisis General del Cumplimiento del POA</h3>
             <div className="flex flex-col gap-6">
                 <AreaTypeAnalysis sectionNumber="5.1" title="ÁREAS MISIONALES" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
-                <div className="page-break-before"></div>
                 <AreaTypeAnalysis sectionNumber="5.2" title="ÁREAS TRANSVERSALES" data={quarterData.transversal} allProjects={projects} year={quarterData.year} type="transversal" isPrinting={isPrinting} />
             </div>
         </div>
@@ -590,51 +589,49 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
 
   const content = (
     <div className="space-y-4">
-        <div>
+        <div className="report-section">
             <h3 className="font-bold text-lg mb-1 text-left">1. Resumen Ejecutivo</h3>
             <ExecutiveSummary quarterData={quarterData} />
         </div>
-        <div className="page-break-before"></div>
-        <div>
+        <div className="report-section">
             <h3 className="font-bold text-lg mb-1 text-left">2. Marco Institucional</h3>
             <InstitutionalFrameworkSection isPrinting={isPrinting} />
         </div>
-        <div className="page-break-before"></div>
-        <div>
+        <div className="report-section">
             <h3 className="font-bold text-lg mb-1 text-left">3. Ejes Estratégicos</h3>
             <StrategicAxesSection isPrinting={isPrinting}/>
         </div>
-        <div className="page-break-before"></div>
-        <div>
+        <div className="report-section">
             <h3 className="font-bold text-lg mb-1 text-left">4. Aspectos Metodológicos</h3>
             <MethodologySection />
         </div>
-        <div className="page-break-before"></div>
-        <div>
+        <div className="report-section">
             <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
         </div>
         
-        <div className="page-break-before"></div>
-        <AreaPerformanceSection areas={areas} projects={projects} monitoringData={quarterData.monitoringData} quarterData={quarterData} />
-        
-        <div className="page-break-before"></div>
-        <h3 className="font-bold text-lg mb-1 text-left">7. Matrices de Levantamiento de Actividades Trimestrales</h3>
-        <div className="report-section mt-4">
-            <h4 className="font-semibold text-base mb-2 text-left">7.1 Áreas Misionales</h4>
-            {misionalAreas.map((area, index) => (
-                <div className="continuous-table" key={area.id}>
-                  <AreaActivityMatrix area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.1.${index + 1}`} />
-                </div>
-            ))}
+        <div className="report-section">
+            <AreaPerformanceSection areas={areas} projects={projects} monitoringData={quarterData.monitoringData} quarterData={quarterData} />
         </div>
         
-        <div className="report-section mt-4">
-            <h4 className="font-semibold text-base mb-2 text-left">7.2 Áreas Transversales</h4>
-            {transversalAreas.map((area, index) => (
-                 <div className="continuous-table" key={area.id}>
-                    <AreaActivityMatrix area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.2.${index + 1}`} />
-                 </div>
-            ))}
+        <div className="report-section">
+            <h3 className="font-bold text-lg mb-1 text-left">7. Matrices de Levantamiento de Actividades Trimestrales</h3>
+            <div className="report-section mt-4">
+                <h4 className="font-semibold text-base mb-2 text-left">7.1 Áreas Misionales</h4>
+                {misionalAreas.map((area, index) => (
+                    <div className="continuous-table" key={area.id}>
+                    <AreaActivityMatrix area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.1.${index + 1}`} />
+                    </div>
+                ))}
+            </div>
+            
+            <div className="report-section mt-4">
+                <h4 className="font-semibold text-base mb-2 text-left">7.2 Áreas Transversales</h4>
+                {transversalAreas.map((area, index) => (
+                    <div className="continuous-table" key={area.id}>
+                        <AreaActivityMatrix area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.2.${index + 1}`} />
+                    </div>
+                ))}
+            </div>
         </div>
     </div>
   );
@@ -657,5 +654,6 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
     </div>
   );
 }
+
 
 
