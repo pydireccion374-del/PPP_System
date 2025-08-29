@@ -312,19 +312,19 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting, se
                                     <td className='p-2 border-b'>85% a 100%</td>
                                     <td className='p-2 border-b'>{data.highComplianceProgrammed}</td>
                                     <td className='p-2 border-b'>{data.highComplianceNonProgrammed}</td>
-                                    <td className="p-2 border-b font-bold">{data.highCompliancePercentage.toFixed(2)}%</td>
+                                    <td className="p-2 border-b font-bold bg-green-cell">{data.highCompliancePercentage.toFixed(2)}%</td>
                                 </tr>
                                 <tr>
                                     <td className='p-2 border-b'>60% a 84%</td>
                                     <td className='p-2 border-b'>{data.mediumComplianceProgrammed}</td>
                                     <td className='p-2 border-b'>0</td>
-                                    <td className="p-2 border-b font-bold">{data.mediumCompliancePercentage.toFixed(2)}%</td>
+                                    <td className="p-2 border-b font-bold bg-yellow-cell">{data.mediumCompliancePercentage.toFixed(2)}%</td>
                                 </tr>
                                 <tr>
                                     <td className='p-2 border-b'>0% a 59%</td>
                                     <td className='p-2 border-b'>{data.lowComplianceProgrammed}</td>
                                     <td className='p-2 border-b'>0</td>
-                                    <td className="p-2 border-b font-bold">{data.lowCompliancePercentage.toFixed(2)}%</td>
+                                    <td className="p-2 border-b font-bold bg-red-cell">{data.lowCompliancePercentage.toFixed(2)}%</td>
                                 </tr>
                             </tbody>
                             <tfoot className='bg-muted text-sm'>
@@ -606,8 +606,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
       th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
       caption { caption-side: bottom; font-size: 8pt; color: #555; margin-top: 4px; text-align: center; }
       h1, h2, h3, h4, p, div, span, td, strong, label, li { color: black !important; }
-      h3 { font-size: 14pt !important; }
-      h4 { font-size: 12pt !important; }
+      h3.text-lg { font-size: 11pt !important; }
       .font-artifex { font-family: 'Artifex-CF', serif; }
       .font-bold { font-weight: bold; }
       .font-extralight { font-weight: 200; }
@@ -770,25 +769,20 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
               <AreaPerformanceSection areas={areas} projects={projects} monitoringData={quarterData.monitoringData} quarterData={quarterData} />
           </div>
           
+          <div className="page-break-before" />
           <div className="report-section">
               <h3 className="font-bold text-lg my-4 text-left">7. Matrices de Levantamiento de Actividades Trimestrales</h3>
-              <div className="report-section">
-                  <h4 className="font-semibold text-base mb-2 text-left">7.1 Áreas Misionales</h4>
-                  {misionalAreas.map((area, index) => (
-                      <div key={area.id} className="page-break-inside-avoid">
-                          <AreaActivityMatrix area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.1.${index + 1}`} />
-                      </div>
-                  ))}
-              </div>
-              
-              <div className="report-section mt-4">
-                  <h4 className="font-semibold text-base mb-2 text-left">7.2 Áreas Transversales</h4>
-                  {transversalAreas.map((area, index) => (
-                      <div key={area.id} className="page-break-inside-avoid">
-                          <AreaActivityMatrix area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.2.${index + 1}`} />
-                      </div>
-                  ))}
-              </div>
+              {[...misionalAreas, ...transversalAreas].map((area, index) => (
+                  <div key={area.id} className="page-break-inside-avoid">
+                      <AreaActivityMatrix 
+                          area={area} 
+                          quarter={quarterData.quarter} 
+                          projects={projects} 
+                          monitoringData={quarterData.monitoringData} 
+                          sectionNumber={`7.${index + 1}`} 
+                      />
+                  </div>
+              ))}
           </div>
       </>
     );
