@@ -212,7 +212,7 @@ export default function PoaReportPage() {
         font-family: 'Artifex-CF'; src: url('/fonts/fonnts.com-Artifex-CF-Demi-Bold.otf') format('opentype'); font-weight: 600; font-style: normal;
       }
       @page { size: letter; margin: 1cm; }
-      body { font-family: 'PT Sans', sans-serif; font-size: 9pt; line-height: 1.2; color: black !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { font-family: 'PT Sans', sans-serif; font-size: 12pt; line-height: 1.4; color: black !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .print-container { width: 100%; height: 100%; display: flex; flex-direction: column; }
       header { top: 0; width: 100%; margin-bottom: 1rem; }
       main { flex-grow: 1; }
@@ -221,6 +221,7 @@ export default function PoaReportPage() {
       th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
       caption { caption-side: bottom; font-size: 8pt; color: #555; margin-top: 4px; text-align: center; }
       h1, h2, h3, h4, p, div, span, td, strong, label, li { color: black !important; }
+      h3.text-lg { font-size: 12pt !important; }
       .font-artifex { font-family: 'Artifex-CF', serif; }
       .font-bold { font-weight: bold; }
       .font-extralight { font-weight: 200; }
@@ -228,15 +229,16 @@ export default function PoaReportPage() {
       .text-center { text-align: center; }
       .text-right { text-align: right; }
       .text-justify { text-align: justify; }
-      .text-lg { font-size: 1.25rem; }
       .text-base { font-size: 1rem; }
       .flex { display: flex; }
       .flex-col { flex-direction: column; }
       .items-center { align-items: center; }
+      .items-start { align-items: flex-start; }
       .justify-center { justify-content: center; }
       .justify-between { justify-content: space-between; }
       .h-24 { height: 6rem; }
       .w-24 { width: 6rem; }
+      .mt-1 { margin-top: 0.25rem; }
       .mt-2 { margin-top: 0.5rem; }
       .mt-4 { margin-top: 1rem; }
       .mt-8 { margin-top: 2rem; }
@@ -280,6 +282,7 @@ export default function PoaReportPage() {
       .grid-cols-1 { grid-template-columns: repeat(1, 1fr); }
       .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
       .grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
+      .gap-0 { gap: 0; }
       .gap-2 { gap: 0.5rem; }
       .gap-4 { gap: 1rem; }
       .gap-8 { gap: 2rem; }
@@ -296,7 +299,33 @@ export default function PoaReportPage() {
       .chart-container-print > div {
         display: block !important;
       }
-      .continuous-table { page-break-inside: avoid; }
+      .page-break-inside-avoid {
+        page-break-inside: avoid;
+      }
+      .strategic-axis-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 2.5rem;
+        height: 2.5rem;
+        background-color: hsl(211, 100%, 23%) !important;
+        color: white !important;
+        font-weight: bold;
+        clip-path: polygon(0 0, 100% 0, 50% 100%, 0 100%);
+      }
+      .strategic-axis-text {
+        background-color: #f2f2f2 !important;
+        border: 1px solid #ccc !important;
+        border-left: 0 !important;
+        padding: 0.5rem;
+        flex-grow: 1;
+        border-top-right-radius: 0.375rem;
+        border-bottom-right-radius: 0.375rem;
+      }
+       .strategic-axis-text p {
+          margin: 0;
+       }
   `;
 
   const handlePrint = () => {
