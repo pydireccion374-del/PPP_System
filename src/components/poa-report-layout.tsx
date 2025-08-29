@@ -588,23 +588,27 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
     const transversalAreas = areas.filter(a => quarterData.transversal.areaNames.includes(a.name));
 
   const content = (
-    <div className="space-y-4">
+    <>
         <div className="report-section">
             <h3 className="font-bold text-lg mb-1 text-left">1. Resumen Ejecutivo</h3>
             <ExecutiveSummary quarterData={quarterData} />
         </div>
+        <div className="page-break-before" />
         <div className="report-section">
             <h3 className="font-bold text-lg mb-1 text-left">2. Marco Institucional</h3>
             <InstitutionalFrameworkSection isPrinting={isPrinting} />
         </div>
+        <div className="page-break-before" />
         <div className="report-section">
             <h3 className="font-bold text-lg mb-1 text-left">3. Ejes Estratégicos</h3>
             <StrategicAxesSection isPrinting={isPrinting}/>
         </div>
+        <div className="page-break-before" />
         <div className="report-section">
             <h3 className="font-bold text-lg mb-1 text-left">4. Aspectos Metodológicos</h3>
             <MethodologySection />
         </div>
+        <div className="page-break-before" />
         <div className="report-section">
             <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
         </div>
@@ -633,7 +637,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                 ))}
             </div>
         </div>
-    </div>
+    </>
   );
 
   if (isPrinting) {
@@ -654,6 +658,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
     </div>
   );
 }
+
 
 
 
