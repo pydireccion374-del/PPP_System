@@ -347,7 +347,7 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting, se
 const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterData: ReportQuarterData, projects: Project[], isPrinting?: boolean }) => {
     return (
         <div className="report-section">
-            <h3 className="font-bold text-lg text-left mb-4">5. Análisis General del Cumplimiento del POA</h3>
+            <h3 className="font-bold text-lg text-left mb-2">5. Análisis General del Cumplimiento del POA</h3>
             <div className="flex flex-col gap-4">
                 <AreaTypeAnalysis sectionNumber="5.1" title="Áreas Misionales" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
                 <AreaTypeAnalysis sectionNumber="5.2" title="Áreas Transversales" data={quarterData.transversal} allProjects={projects} year={quarterData.year} type="transversal" isPrinting={isPrinting} />
@@ -589,26 +589,34 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
 
   const content = (
     <>
-        <div className="report-section">
-            <h3 className="font-bold text-lg mb-1 text-left">1. Resumen Ejecutivo</h3>
-            <ExecutiveSummary quarterData={quarterData} />
+        <div className="page-break-after">
+            <div className="report-section">
+                <h3 className="font-bold text-lg mb-1 text-left">1. Resumen Ejecutivo</h3>
+                <ExecutiveSummary quarterData={quarterData} />
+            </div>
         </div>
-        <div className="page-break-before" />
-        <div className="report-section">
-            <h3 className="font-bold text-lg mb-1 text-left">2. Marco Institucional</h3>
-            <InstitutionalFrameworkSection isPrinting={isPrinting} />
+        
+        <div className="page-break-after">
+            <div className="report-section">
+                <h3 className="font-bold text-lg mb-1 text-left">2. Marco Institucional</h3>
+                <InstitutionalFrameworkSection isPrinting={isPrinting} />
+            </div>
         </div>
-        <div className="page-break-before" />
-        <div className="report-section">
-            <h3 className="font-bold text-lg mb-1 text-left">3. Ejes Estratégicos</h3>
-            <StrategicAxesSection isPrinting={isPrinting}/>
+        
+        <div className="page-break-after">
+            <div className="report-section">
+                <h3 className="font-bold text-lg mb-1 text-left">3. Ejes Estratégicos</h3>
+                <StrategicAxesSection isPrinting={isPrinting}/>
+            </div>
         </div>
-        <div className="page-break-before" />
-        <div className="report-section">
-            <h3 className="font-bold text-lg mb-1 text-left">4. Aspectos Metodológicos</h3>
-            <MethodologySection />
+        
+        <div className="page-break-after">
+            <div className="report-section">
+                <h3 className="font-bold text-lg mb-1 text-left">4. Aspectos Metodológicos</h3>
+                <MethodologySection />
+            </div>
         </div>
-        <div className="page-break-before" />
+        
         <div className="report-section">
             <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
         </div>
@@ -663,3 +671,6 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
 
 
 
+
+
+    
