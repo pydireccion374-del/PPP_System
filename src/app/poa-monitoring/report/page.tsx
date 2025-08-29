@@ -212,7 +212,7 @@ export default function PoaReportPage() {
         font-family: 'Artifex-CF'; src: url('/fonts/fonnts.com-Artifex-CF-Demi-Bold.otf') format('opentype'); font-weight: 600; font-style: normal;
       }
       @page { size: letter; margin: 1cm; }
-      body { font-family: 'PT Sans', sans-serif; font-size: 12pt; line-height: 1.4; color: black !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { font-family: 'PT Sans', sans-serif; font-size: 11pt; line-height: 1.4; color: black !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .print-container { width: 100%; height: 100%; display: flex; flex-direction: column; }
       header { top: 0; width: 100%; margin-bottom: 1rem; }
       main { flex-grow: 1; }
@@ -221,7 +221,7 @@ export default function PoaReportPage() {
       th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
       caption { caption-side: bottom; font-size: 8pt; color: #555; margin-top: 4px; text-align: center; }
       h1, h2, h3, h4, p, div, span, td, strong, label, li { color: black !important; }
-      h3.text-lg { font-size: 12pt !important; }
+      h3.text-lg { font-size: 11pt !important; }
       .font-artifex { font-family: 'Artifex-CF', serif; }
       .font-bold { font-weight: bold; }
       .font-extralight { font-weight: 200; }
@@ -302,7 +302,7 @@ export default function PoaReportPage() {
       .page-break-inside-avoid {
         page-break-inside: avoid;
       }
-      .strategic-axis-arrow {
+       .strategic-axis-arrow {
         display: flex;
         align-items: center;
         justify-content: center;
