@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -154,7 +155,7 @@ const StrategicAxesSection = ({ isPrinting }: { isPrinting?: boolean }) => {
                         <div className="strategic-axis-arrow mt-1">
                             {index + 1}
                         </div>
-                        <div className="bg-muted border border-l-0 border-border p-2 flex-grow rounded-r-md">
+                        <div className="strategic-axis-text">
                             <p className="text-sm">{text}</p>
                         </div>
                     </div>
@@ -662,8 +663,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                 .text-center { text-align: center; }
                 .text-right { text-align: right; }
                 .text-justify { text-align: justify; }
-                .text-lg { font-size: 12pt; }
-                h3.text-lg { font-size: 12pt; }
+                .text-lg, h3.text-lg { font-size: 12pt; }
                 .text-base { font-size: 1rem; }
                 .flex { display: flex; }
                 .flex-col { flex-direction: column; }
@@ -739,7 +739,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                   flex-shrink: 0;
                   width: 2.5rem;
                   height: 2.5rem;
-                  background-color: #0D2D50 !important;
+                  background-color: hsl(211, 100%, 23%) !important;
                   color: white !important;
                   font-weight: bold;
                   clip-path: polygon(0 0, 100% 0, 50% 100%, 0 100%);
@@ -753,6 +753,9 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                   border-top-right-radius: 0.375rem;
                   border-bottom-right-radius: 0.375rem;
                 }
+                 .strategic-axis-text p {
+                    margin: 0;
+                 }
               `}
             </style>
             <CoverPage quarterData={quarterData} isPrinting={isPrinting} />
@@ -774,5 +777,5 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
             {content}
         </main>
     </div>
-);
+  );
 }
