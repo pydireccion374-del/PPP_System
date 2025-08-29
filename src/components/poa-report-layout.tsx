@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -151,12 +150,12 @@ const StrategicAxesSection = ({ isPrinting }: { isPrinting?: boolean }) => {
         <div className="report-section h-full">
             <div className="grid grid-cols-1 gap-4">
                 {axes.map((text, index) => (
-                    <div key={index} className="flex flex-col items-center gap-0">
-                        <div className="strategic-axis-arrow">
+                    <div key={index} className="flex items-start gap-0">
+                        <div className="strategic-axis-arrow mt-1">
                             {index + 1}
                         </div>
-                        <div className="bg-muted border border-t-0 border-border p-2 flex-grow w-full rounded-b-md">
-                            <p className="text-sm text-center">{text}</p>
+                        <div className="bg-muted border border-l-0 border-border p-2 flex-grow rounded-r-md">
+                            <p className="text-sm">{text}</p>
                         </div>
                     </div>
                 ))}
@@ -622,18 +621,14 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
         <div className="report-section mt-4">
             <h4 className="font-semibold text-base mb-2 text-left">7.1 Áreas Misionales</h4>
             {misionalAreas.map((area, index) => (
-                <div key={area.id} className="page-break-inside-avoid">
-                    <AreaActivityMatrix area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.1.${index + 1}`} />
-                </div>
+                <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.1.${index + 1}`} />
             ))}
         </div>
         
         <div className="report-section mt-4">
             <h4 className="font-semibold text-base mb-2 text-left">7.2 Áreas Transversales</h4>
             {transversalAreas.map((area, index) => (
-                 <div key={area.id} className="page-break-inside-avoid">
-                    <AreaActivityMatrix area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.2.${index + 1}`} />
-                </div>
+                 <AreaActivityMatrix key={area.id} area={area} quarter={quarterData.quarter} projects={projects} monitoringData={quarterData.monitoringData} sectionNumber={`7.2.${index + 1}`} />
             ))}
         </div>
     </div>
@@ -644,39 +639,120 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
           <div className="print-container">
             <style>
               {`
-                .bg-green-cell { background-color: #2ca02c !important; color: white !important; }
-                .bg-yellow-cell { background-color: #ffdd57 !important; color: black !important; }
-                .bg-red-cell { background-color: #d62728 !important; color: white !important; }
-                .strategic-axis-arrow {
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    flex-shrink: 0;
-                    width: 2.5rem;
-                    height: 2.5rem;
-                    background-color: #0D2D50 !important;
-                    color: white !important;
-                    font-weight: bold;
-                    clip-path: polygon(0% 0%, 100% 0%, 100% 75%, 50% 100%, 0% 75%);
+                @font-face {
+                  font-family: 'Artifex-CF'; src: url('/fonts/Artifex-CF-Book-.otf') format('opentype'); font-weight: 400; font-style: normal;
                 }
-                .strategic-axis-text {
-                    background-color: #f2f2f2 !important;
-                    border: 1px solid #ccc !important;
-                    border-left: 0 !important;
-                    padding: 0.5rem;
-                    flex-grow: 1;
-                    border-top-right-radius: 0.375rem;
-                    border-bottom-right-radius: 0.375rem;
+                @font-face {
+                  font-family: 'Artifex-CF'; src: url('/fonts/fonnts.com-Artifex-CF-Demi-Bold.otf') format('opentype'); font-weight: 600; font-style: normal;
                 }
-                .strategic-axis-text p {
-                    margin: 0;
+                @page { size: letter; margin: 1cm; }
+                body { font-family: 'PT Sans', sans-serif; font-size: 12pt; line-height: 1.4; color: black !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                .print-container { width: 100%; height: 100%; display: flex; flex-direction: column; }
+                header { top: 0; width: 100%; margin-bottom: 1rem; }
+                main { flex-grow: 1; }
+                table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 8pt; }
+                th, td { border: 1px solid #ccc; padding: 4px; text-align: left; vertical-align: top; }
+                th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
+                caption { caption-side: bottom; font-size: 8pt; color: #555; margin-top: 4px; text-align: center; }
+                h1, h2, h3, h4, p, div, span, td, strong, label, li { color: black !important; }
+                .font-artifex { font-family: 'Artifex-CF', serif; }
+                .font-bold { font-weight: bold; }
+                .font-extralight { font-weight: 200; }
+                .font-medium { font-weight: 500; }
+                .text-center { text-align: center; }
+                .text-right { text-align: right; }
+                .text-justify { text-align: justify; }
+                .text-lg { font-size: 12pt; }
+                h3.text-lg { font-size: 12pt; }
+                .text-base { font-size: 1rem; }
+                .flex { display: flex; }
+                .flex-col { flex-direction: column; }
+                .items-center { align-items: center; }
+                .items-start { align-items: flex-start; }
+                .justify-center { justify-content: center; }
+                .justify-between { justify-content: space-between; }
+                .h-24 { height: 6rem; }
+                .w-24 { width: 6rem; }
+                .mt-1 { margin-top: 0.25rem; }
+                .mt-2 { margin-top: 0.5rem; }
+                .mt-4 { margin-top: 1rem; }
+                .mt-8 { margin-top: 2rem; }
+                .mb-2 { margin-bottom: 0.5rem; }
+                .mb-4 { margin-bottom: 1rem; }
+                .my-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
+                .p-2 { padding: 0.5rem; }
+                .ministry-logo-print {
+                  display: block !important;
+                  text-align: center;
+                  padding: 1rem;
+                }
+                .ministry-logo-print p, .ministry-logo-print hr {
+                  color: black !important;
+                  border-color: black !important;
+                }
+                .no-print { display: none; }
+                .page-break-after { page-break-after: always; }
+                .page-break-before { page-break-before: always; }
+                .report-section { border: none !important; box-shadow: none !important; padding: 0 !important; }
+                .report-section p, .report-section li { margin-bottom: 0.5rem; }
+                .project-list { padding-left: 1.5rem; list-style-position: outside; }
+                .project-list li { margin-bottom: 0.25rem; }
+                .report-section ul { list-style-type: disc; padding-left: 1.5rem; }
+                .formula-container { display: flex; align-items: center; justify-content: center; margin: 1rem 0; gap: 0.5rem; }
+                .formula { font-style: italic; }
+                .formula-fraction { display: inline-flex; flex-direction: column; text-align: center; vertical-align: middle; }
+                .formula-numerator { padding: 0 0.5rem; }
+                .formula-denominator { border-top: 1px solid black; padding: 0 0.5rem; }
+                .semaforo-table { width: 60%; margin-left: auto; margin-right: auto; border-collapse: collapse; }
+                .semaforo-table th, .semaforo-table td { border: 1px solid black; text-align: center; padding: 0.25rem; }
+                .semaforo-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
+                .semaforo-legend { width: 2rem; height: 1rem; display: inline-block; border: 1px solid #ccc; margin: auto; }
+                .analysis-table { width: 100%; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1rem; }
+                .analysis-table th, .analysis-table td { border: 1px solid black; text-align: center; padding: 0.25rem; vertical-align: middle; }
+                .analysis-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
+                .analysis-table .bg-green-cell { background-color: #2ca02c !important; color: white !important; }
+                .analysis-table .bg-yellow-cell { background-color: #ffdd57 !important; color: black !important; }
+                .analysis-table .bg-red-cell { background-color: #d62728 !important; color: white !important; }
+                .grid { display: grid; }
+                .grid-cols-1 { grid-template-columns: repeat(1, 1fr); }
+                .gap-4 { gap: 1rem; }
+                .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+                .cover-page-print-only {
+                  display: flex;
+                }
+                @media screen {
+                  .cover-page-print-only {
+                    display: none;
+                  }
+                }
+                .chart-container-print { display: flex !important; justify-content: center !important; }
+                .chart-container-print > div {
+                  display: block !important;
                 }
                 .page-break-inside-avoid {
                   page-break-inside: avoid;
                 }
-                .grid { display: grid; }
-                .grid-cols-1 { grid-template-columns: repeat(1, 1fr); }
-                .gap-4 { gap: 1rem; }
+                .strategic-axis-arrow {
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  flex-shrink: 0;
+                  width: 2.5rem;
+                  height: 2.5rem;
+                  background-color: #0D2D50 !important;
+                  color: white !important;
+                  font-weight: bold;
+                  clip-path: polygon(0 0, 100% 0, 50% 100%, 0 100%);
+                }
+                .strategic-axis-text {
+                  background-color: #f2f2f2 !important;
+                  border: 1px solid #ccc !important;
+                  border-left: 0 !important;
+                  padding: 0.5rem;
+                  flex-grow: 1;
+                  border-top-right-radius: 0.375rem;
+                  border-bottom-right-radius: 0.375rem;
+                }
               `}
             </style>
             <CoverPage quarterData={quarterData} isPrinting={isPrinting} />
