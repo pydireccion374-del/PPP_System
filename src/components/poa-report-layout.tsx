@@ -260,7 +260,7 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting, se
 
     return (
         <div className="report-section">
-          <h4 className="font-bold text-base mb-2">{sectionNumber} {title}</h4>
+          <h4 className="font-bold text-base">{sectionNumber} {title}</h4>
           <div className="space-y-4">
             <p className="text-justify indent-8 space-y-2">
                 Durante el año {year}, las áreas {type === 'misional' ? 'misionales' : 'transversales'} del Ministerio de Cultura incluyeron un total de
@@ -347,7 +347,7 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting, se
 const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterData: ReportQuarterData, projects: Project[], isPrinting?: boolean }) => {
     return (
         <div className="report-section">
-            <h3 className="font-bold text-lg text-left mb-2">5. Análisis General del Cumplimiento del POA</h3>
+            <h3 className="font-bold text-lg mb-4">5. Análisis General del Cumplimiento del POA</h3>
             <div className="flex flex-col gap-4">
                 <AreaTypeAnalysis sectionNumber="5.1" title="Áreas Misionales" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
                 <div className="page-break-before" />
@@ -441,7 +441,7 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
     
     return (
         <div className="report-section">
-            <h3 className="font-bold text-lg text-left mb-4">6. Desempeño por Área</h3>
+            <h3 className="font-bold text-lg mb-4">6. Desempeño por Área</h3>
             {renderTable(misionalAreas, "6.1 Áreas Misionales")}
             {renderTable(transversalAreas, "6.2 Áreas Transversales")}
             <p className="text-xs italic mt-4">
@@ -739,50 +739,50 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                   <ExecutiveSummary quarterData={quarterData} />
               </div>
           </div>
-          <div className="page-break-before" />
-          <div className="page-break-after">
+          <div className="page-break-before">
               <div className="report-section">
                   <h3 className="font-bold text-lg mb-1 text-left">2. Marco Institucional</h3>
                   <InstitutionalFrameworkSection isPrinting={isPrinting} />
               </div>
           </div>
-          <div className="page-break-before" />
-          <div className="page-break-after">
+          <div className="page-break-before">
               <div className="report-section">
                   <h3 className="font-bold text-lg mb-1 text-left">3. Ejes Estratégicos</h3>
                   <StrategicAxesSection isPrinting={isPrinting}/>
               </div>
           </div>
-          <div className="page-break-before" />
-          <div className="page-break-after">
+          <div className="page-break-before">
               <div className="report-section">
                   <h3 className="font-bold text-lg mb-1 text-left">4. Aspectos Metodológicos</h3>
                   <MethodologySection />
               </div>
           </div>
-          <div className="page-break-before" />
-          <div className="report-section">
-              <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
+          <div className="page-break-before">
+              <div className="report-section">
+                  <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
+              </div>
           </div>
-          <div className="page-break-before" />
-          <div className="report-section">
-              <AreaPerformanceSection areas={areas} projects={projects} monitoringData={quarterData.monitoringData} quarterData={quarterData} />
+          <div className="page-break-before">
+              <div className="report-section">
+                  <AreaPerformanceSection areas={areas} projects={projects} monitoringData={quarterData.monitoringData} quarterData={quarterData} />
+              </div>
           </div>
           
-          <div className="page-break-before" />
-          <div className="report-section">
-              <h3 className="font-bold text-lg my-4 text-left">7. Matrices de Levantamiento de Actividades Trimestrales</h3>
-              {[...misionalAreas, ...transversalAreas].map((area, index) => (
-                  <div key={area.id} className="page-break-inside-avoid">
-                      <AreaActivityMatrix 
-                          area={area} 
-                          quarter={quarterData.quarter} 
-                          projects={projects} 
-                          monitoringData={quarterData.monitoringData} 
-                          sectionNumber={`7.${index + 1}`} 
-                      />
-                  </div>
-              ))}
+          <div className="page-break-before">
+            <div className="report-section">
+                <h3 className="font-bold text-lg my-4 text-left">7. Matrices de Levantamiento de Actividades Trimestrales</h3>
+                {[...misionalAreas, ...transversalAreas].map((area, index) => (
+                    <div key={area.id} className="page-break-inside-avoid">
+                        <AreaActivityMatrix 
+                            area={area} 
+                            quarter={quarterData.quarter} 
+                            projects={projects} 
+                            monitoringData={quarterData.monitoringData} 
+                            sectionNumber={`7.${index + 1}`} 
+                        />
+                    </div>
+                ))}
+            </div>
           </div>
       </>
     );
