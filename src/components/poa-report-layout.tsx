@@ -347,8 +347,8 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting, se
 const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterData: ReportQuarterData, projects: Project[], isPrinting?: boolean }) => {
     return (
         <div className="report-section">
-            <h3 className="font-bold text-lg mb-4">5. Análisis General del Cumplimiento del POA</h3>
-            <div className="flex flex-col gap-4">
+            <h3 className="font-bold text-lg">5. Análisis General del Cumplimiento del POA</h3>
+            <div className="flex flex-col gap-4 mt-4">
                 <AreaTypeAnalysis sectionNumber="5.1" title="Áreas Misionales" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
                 <div className="page-break-before" />
                 <AreaTypeAnalysis sectionNumber="5.2" title="Áreas Transversales" data={quarterData.transversal} allProjects={projects} year={quarterData.year} type="transversal" isPrinting={isPrinting} />
@@ -411,9 +411,9 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
         return { level: 'Bajo', color: 'bg-red-cell' };
     };
 
-    const renderTable = (areaList: AreaDetails[], title: string) => (
+    const renderTable = (areaList: AreaDetails[], title: string, sectionNumber: string) => (
         <div className="mb-6 page-break-inside-avoid">
-            <h4 className="font-bold text-base mb-2">{title}</h4>
+            <h4 className="font-bold text-base mb-2">{sectionNumber} {title}</h4>
             <Table>
                 <TableHeader>
                     <TableRow>
@@ -442,8 +442,8 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
     return (
         <div className="report-section">
             <h3 className="font-bold text-lg mb-4">6. Desempeño por Área</h3>
-            {renderTable(misionalAreas, "6.1 Áreas Misionales")}
-            {renderTable(transversalAreas, "6.2 Áreas Transversales")}
+            {renderTable(misionalAreas, "Áreas Misionales", "6.1")}
+            {renderTable(transversalAreas, "Áreas Transversales", "6.2")}
             <p className="text-xs italic mt-4">
                 Un valor de N/A en '% Ejecución' indica que no hubo programación de metas para el trimestre correspondiente.
             </p>
@@ -588,149 +588,6 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
     const misionalAreas = areas.filter(a => quarterData.mission.areaNames.includes(a.name));
     const transversalAreas = areas.filter(a => quarterData.transversal.areaNames.includes(a.name));
 
-    const getPrintStyles = () => `
-      @import url('https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap');
-      @font-face {
-        font-family: 'Artifex-CF'; src: url('/fonts/Artifex-CF-Book-.otf') format('opentype'); font-weight: 400; font-style: normal;
-      }
-      @font-face {
-        font-family: 'Artifex-CF'; src: url('/fonts/fonnts.com-Artifex-CF-Demi-Bold.otf') format('opentype'); font-weight: 600; font-style: normal;
-      }
-      @page { size: letter; margin: 1cm; }
-      body { font-family: 'PT Sans', sans-serif; font-size: 11pt; line-height: 1.4; color: black !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .print-container { width: 100%; height: 100%; display: flex; flex-direction: column; }
-      header { top: 0; width: 100%; margin-bottom: 1rem; }
-      main { flex-grow: 1; }
-      table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 8pt; }
-      th, td { border: 1px solid #ccc; padding: 4px; text-align: left; vertical-align: top; }
-      th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
-      caption { caption-side: bottom; font-size: 8pt; color: #555; margin-top: 4px; text-align: center; }
-      h1, h2, h3, h4, p, div, span, td, strong, label, li { color: black !important; }
-      h3.text-lg { font-size: 11pt !important; }
-      .font-artifex { font-family: 'Artifex-CF', serif; }
-      .font-bold { font-weight: bold; }
-      .font-extralight { font-weight: 200; }
-      .font-medium { font-weight: 500; }
-      .text-center { text-align: center; }
-      .text-right { text-align: right; }
-      .text-justify { text-align: justify; }
-      .text-base { font-size: 11pt !important; }
-      .flex { display: flex; }
-      .flex-col { flex-direction: column; }
-      .items-center { align-items: center; }
-      .items-start { align-items: flex-start; }
-      .justify-center { justify-content: center; }
-      .justify-between { justify-content: space-between; }
-      .h-24 { height: 6rem; }
-      .w-24 { width: 6rem; }
-      .mt-1 { margin-top: 0.25rem; }
-      .mt-2 { margin-top: 0.5rem; }
-      .mt-4 { margin-top: 1rem; }
-      .mt-8 { margin-top: 2rem; }
-      .mb-2 { margin-bottom: 0.5rem; }
-      .mb-4 { margin-bottom: 1rem; }
-      .my-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
-      .p-2 { padding: 0.5rem; }
-      .ministry-logo-print {
-        display: block !important;
-        text-align: center;
-        padding: 1rem;
-      }
-      .ministry-logo-print p, .ministry-logo-print hr {
-        color: black !important;
-        border-color: black !important;
-      }
-      .no-print { display: none; }
-      .page-break-after { page-break-after: always; }
-      .page-break-before { page-break-before: always; }
-      .page-break-inside-avoid { page-break-inside: avoid; }
-      .report-section { border: none !important; box-shadow: none !important; padding: 0 !important; }
-      .report-section p, .report-section li { margin-bottom: 0.5rem; }
-      .project-list { padding-left: 1.5rem; list-style-position: outside; }
-      .project-list li { margin-bottom: 0.25rem; }
-      .report-section ul { list-style-type: disc; padding-left: 1.5rem; }
-      .formula-container { display: flex; align-items: center; justify-content: center; margin: 1rem 0; gap: 0.5rem; }
-      .formula { font-style: italic; }
-      .formula-fraction { display: inline-flex; flex-direction: column; text-align: center; vertical-align: middle; }
-      .formula-numerator { padding: 0 0.5rem; }
-      .formula-denominator { border-top: 1px solid black; padding: 0 0.5rem; }
-      .semaforo-table { width: 60%; margin-left: auto; margin-right: auto; border-collapse: collapse; }
-      .semaforo-table th, .semaforo-table td { border: 1px solid black; text-align: center; padding: 0.25rem; }
-      .semaforo-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
-      .semaforo-legend { width: 2rem; height: 1rem; display: inline-block; border: 1px solid #ccc; margin: auto; }
-      .analysis-table { width: 100%; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1rem; }
-      .analysis-table th, .analysis-table td { border: 1px solid black; text-align: center; padding: 0.25rem; vertical-align: middle; }
-      .analysis-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
-      .bg-green-cell { background-color: #2ca02c !important; color: white !important; }
-      .bg-yellow-cell { background-color: #ffdd57 !important; color: black !important; }
-      .bg-red-cell { background-color: #d62728 !important; color: white !important; }
-      .grid { display: grid; }
-      .grid-cols-1 { grid-template-columns: repeat(1, 1fr); }
-      .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
-      .grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
-      .gap-0 { gap: 0; }
-      .gap-2 { gap: 0.5rem; }
-      .gap-4 { gap: 1rem; }
-      .gap-8 { gap: 2rem; }
-      .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
-      .cover-page-print-only {
-        display: flex;
-      }
-      @media screen {
-        .cover-page-print-only {
-          display: none;
-        }
-      }
-      .chart-container-print { display: flex !important; justify-content: center !important; }
-      .chart-container-print > div {
-        display: block !important;
-      }
-       .strategic-axis-arrow {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        width: 2.5rem;
-        height: 2.5rem;
-        background-color: hsl(211, 100%, 23%) !important;
-        color: white !important;
-        font-weight: bold;
-        clip-path: polygon(0 0, 100% 0, 50% 100%, 0 100%);
-      }
-      .strategic-axis-text {
-        background-color: #f2f2f2 !important;
-        border: 1px solid #ccc !important;
-        border-left: 0 !important;
-        padding: 0.5rem;
-        flex-grow: 1;
-        border-top-right-radius: 0.375rem;
-        border-bottom-right-radius: 0.375rem;
-      }
-       .strategic-axis-text p {
-          margin: 0;
-       }
-  `;
-
-    const handlePrint = () => {
-        const printContent = document.getElementById('print-content-wrapper');
-        if (!printContent) return;
-
-        const printWindow = window.open('', '', 'height=800,width=800');
-        if (!printWindow) return;
-
-        printWindow.document.write('<html><head><title>Informe Trimestral de POA</title>');
-        printWindow.document.write(`<style>${getPrintStyles()}</style>`);
-        printWindow.document.write('</head><body>');
-        printWindow.document.write(printContent.innerHTML);
-        printWindow.document.write('</body></html>');
-        printWindow.document.close();
-        printWindow.focus();
-        setTimeout(() => {
-            printWindow.print();
-            printWindow.close();
-        }, 250);
-    };
-
     const content = (
       <>
           <div className="page-break-after">
@@ -758,27 +615,36 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
               </div>
           </div>
           <div className="page-break-before">
-              <div className="report-section">
-                  <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
-              </div>
+              <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
           </div>
           <div className="page-break-before">
-              <div className="report-section">
-                  <AreaPerformanceSection areas={areas} projects={projects} monitoringData={quarterData.monitoringData} quarterData={quarterData} />
-              </div>
+              <AreaPerformanceSection areas={areas} projects={projects} monitoringData={quarterData.monitoringData} quarterData={quarterData} />
           </div>
           
           <div className="page-break-before">
             <div className="report-section">
                 <h3 className="font-bold text-lg my-4 text-left">7. Matrices de Levantamiento de Actividades Trimestrales</h3>
-                {[...misionalAreas, ...transversalAreas].map((area, index) => (
+                <h4 className="font-bold text-base mb-2">7.1 Áreas Misionales</h4>
+                {misionalAreas.map((area, index) => (
                     <div key={area.id} className="page-break-inside-avoid">
                         <AreaActivityMatrix 
                             area={area} 
                             quarter={quarterData.quarter} 
                             projects={projects} 
                             monitoringData={quarterData.monitoringData} 
-                            sectionNumber={`7.${index + 1}`} 
+                            sectionNumber={`7.1.${index + 1}`} 
+                        />
+                    </div>
+                ))}
+                 <h4 className="font-bold text-base mb-2 mt-6">7.2 Áreas Transversales</h4>
+                 {transversalAreas.map((area, index) => (
+                    <div key={area.id} className="page-break-inside-avoid">
+                        <AreaActivityMatrix 
+                            area={area} 
+                            quarter={quarterData.quarter} 
+                            projects={projects} 
+                            monitoringData={quarterData.monitoringData} 
+                            sectionNumber={`7.2.${index + 1}`} 
                         />
                     </div>
                 ))}
