@@ -51,7 +51,15 @@ export default function ExercisesPage() {
             groups[key].projectCount++;
         });
 
-        return Object.values(groups);
+        // Sort the data to group by igpProduct
+        return Object.values(groups).sort((a, b) => {
+            if (a.igpProduct < b.igpProduct) return -1;
+            if (a.igpProduct > b.igpProduct) return 1;
+            if (a.budgetProgram < b.budgetProgram) return -1;
+            if (a.budgetProgram > b.budgetProgram) return 1;
+            return a.area.localeCompare(b.area);
+        });
+
     }, [projects, isLoading]);
 
     return (
@@ -104,14 +112,19 @@ export default function ExercisesPage() {
                                             </TableRow>
                                         ))
                                     ) : (
-                                        groupedData.map((item, index) => (
-                                            <TableRow key={index}>
-                                                <TableCell>{item.igpProduct}</TableCell>
-                                                <TableCell>{item.budgetProgram}</TableCell>
-                                                <TableCell>{item.area}</TableCell>
-                                                <TableCell className="text-center font-medium">{item.projectCount}</TableCell>
-                                            </TableRow>
-                                        ))
+                                        groupedData.map((item, index) => {
+                                            const showIgpProduct = index === 0 || groupedData[index - 1].igpProduct !== item.igpProduct;
+                                            return (
+                                                <TableRow key={index}>
+                                                    <TableCell className={showIgpProduct ? 'font-semibold' : ''}>
+                                                        {showIgpProduct ? item.igpProduct : ''}
+                                                    </TableCell>
+                                                    <TableCell>{item.budgetProgram}</TableCell>
+                                                    <TableCell>{item.area}</TableCell>
+                                                    <TableCell className="text-center font-medium">{item.projectCount}</TableCell>
+                                                </TableRow>
+                                            );
+                                        })
                                     )}
                                      {!isLoading && groupedData.length === 0 && (
                                         <TableRow>
