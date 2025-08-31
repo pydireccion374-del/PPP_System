@@ -7,15 +7,52 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useEffect, useMemo, useState } from "react";
+import { getProjects } from "@/lib/data";
+import type { Project } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
+
+interface GroupedProjectData {
+    igpProduct: string;
+    budgetProgram: string;
+    area: string;
+    projectCount: number;
+}
 
 export default function ExercisesPage() {
+    const [projects, setProjects] = useState<Project[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
 
-    // Dummy data for now
-    const exercises = [
-        { year: 2025, status: 'Abierto', totalBudget: 150000000 },
-        { year: 2024, status: 'Cerrado', totalBudget: 145000000 },
-        { year: 2023, status: 'Cerrado', totalBudget: 130000000 },
-    ];
+    useEffect(() => {
+        async function fetchData() {
+            setIsLoading(true);
+            const fetchedProjects = await getProjects();
+            setProjects(fetchedProjects);
+            setIsLoading(false);
+        }
+        fetchData();
+    }, []);
+
+    const groupedData = useMemo(() => {
+        if (isLoading) return [];
+        
+        const groups: Record<string, GroupedProjectData> = {};
+
+        projects.forEach(project => {
+            const key = `${project.igpProduct || 'N/A'}-${project.budgetProgram || 'N/A'}-${project.area}`;
+            if (!groups[key]) {
+                groups[key] = {
+                    igpProduct: project.igpProduct || 'N/A',
+                    budgetProgram: project.budgetProgram || 'N/A',
+                    area: project.area,
+                    projectCount: 0
+                };
+            }
+            groups[key].projectCount++;
+        });
+
+        return Object.values(groups);
+    }, [projects, isLoading]);
 
     return (
         <div className="flex flex-col gap-6">
@@ -36,35 +73,53 @@ export default function ExercisesPage() {
 
              <Tabs defaultValue="annual">
                 <TabsList>
-                    <TabsTrigger value="annual">Ejercicios Anuales</TabsTrigger>
+                    <TabsTrigger value="annual">Resumen por Clasificación</TabsTrigger>
                 </TabsList>
                 <TabsContent value="annual" className="mt-4">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Todos los Ejercicios</CardTitle>
+                            <CardTitle>Agrupación de Proyectos</CardTitle>
                             <CardDescription>
-                               Aquí se listan todos los ejercicios presupuestarios, pasados y presentes.
+                               Resumen de proyectos agrupados por Producto IGP, Programa Presupuestario y Área Responsable.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead>Año</TableHead>
-                                        <TableHead>Estado</TableHead>
-                                        <TableHead className="text-right">Presupuesto Total</TableHead>
+                                        <TableHead>Producto IGP</TableHead>
+                                        <TableHead>Programa Presupuestario</TableHead>
+                                        <TableHead>Área Responsable</TableHead>
+                                        <TableHead className="text-center">Cantidad de Proyectos</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {exercises.map((exercise) => (
-                                        <TableRow key={exercise.year}>
-                                            <TableCell className="font-medium">{exercise.year}</TableCell>
-                                            <TableCell>{exercise.status}</TableCell>
-                                            <TableCell className="text-right">
-                                                {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(exercise.totalBudget)}
+                                    {isLoading ? (
+                                        [...Array(5)].map((_, i) => (
+                                            <TableRow key={i}>
+                                                <TableCell><Skeleton className="h-4 w-full" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-full" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-full" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-[50px] mx-auto" /></TableCell>
+                                            </TableRow>
+                                        ))
+                                    ) : (
+                                        groupedData.map((item, index) => (
+                                            <TableRow key={index}>
+                                                <TableCell>{item.igpProduct}</TableCell>
+                                                <TableCell>{item.budgetProgram}</TableCell>
+                                                <TableCell>{item.area}</TableCell>
+                                                <TableCell className="text-center font-medium">{item.projectCount}</TableCell>
+                                            </TableRow>
+                                        ))
+                                    )}
+                                     {!isLoading && groupedData.length === 0 && (
+                                        <TableRow>
+                                            <TableCell colSpan={4} className="h-24 text-center">
+                                                No hay datos para mostrar.
                                             </TableCell>
                                         </TableRow>
-                                    ))}
+                                    )}
                                 </TableBody>
                             </Table>
                         </CardContent>
