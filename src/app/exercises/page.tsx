@@ -26,7 +26,12 @@ interface AreaLoadData {
     area: string;
     projectCount: number;
     loadPercentage: number;
-    projects: string[]; // Added to store project names
+    projects: string[];
+}
+
+interface ProgramData {
+    program: string;
+    projects: Project[];
 }
 
 
@@ -62,7 +67,6 @@ export default function ExercisesPage() {
             groups[key].projectCount++;
         });
 
-        // Sort the data to group by igpProduct
         return Object.values(groups).sort((a, b) => {
             if (a.igpProduct < b.igpProduct) return -1;
             if (a.igpProduct > b.igpProduct) return 1;
@@ -127,6 +131,25 @@ export default function ExercisesPage() {
         return { subtotals, grandTotal };
     }, [areaLoadData]);
 
+    const programData = useMemo(() => {
+        if (isLoading) return [];
+
+        const groups: Record<string, Project[]> = {};
+
+        projects.forEach(project => {
+            const program = project.budgetProgram || 'N/A';
+            if (!groups[program]) {
+                groups[program] = [];
+            }
+            groups[program].push(project);
+        });
+
+        return Object.entries(groups)
+            .map(([program, projects]) => ({ program, projects: projects.sort((a, b) => a.name.localeCompare(b.name)) }))
+            .sort((a, b) => a.program.localeCompare(b.program));
+
+    }, [projects, isLoading]);
+
     return (
         <div className="flex flex-col gap-6">
             <div className="flex items-center justify-between">
@@ -145,9 +168,10 @@ export default function ExercisesPage() {
             </div>
 
              <Tabs defaultValue="annual">
-                <TabsList>
+                <TabsList className="grid grid-cols-3">
                     <TabsTrigger value="annual">Resumen por Clasificación</TabsTrigger>
                     <TabsTrigger value="areaLoad">Carga por Área</TabsTrigger>
+                    <TabsTrigger value="programSummary">Resumen por Programa</TabsTrigger>
                 </TabsList>
                 <TabsContent value="annual" className="mt-4">
                     <Card>
@@ -300,6 +324,62 @@ export default function ExercisesPage() {
                                         <TableCell></TableCell>
                                     </TableRow>
                                 </TableFooter>
+                            </Table>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+                <TabsContent value="programSummary" className="mt-4">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Resumen por Programa Presupuestario</CardTitle>
+                            <CardDescription>
+                               Proyectos agrupados por su programa presupuestario.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                             <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Programa Presupuestario</TableHead>
+                                        <TableHead>Proyecto</TableHead>
+                                        <TableHead>Área Responsable</TableHead>
+                                        <TableHead className="text-right">Presupuesto</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {isLoading ? (
+                                        [...Array(5)].map((_, i) => (
+                                            <TableRow key={i}>
+                                                <TableCell><Skeleton className="h-4 w-full" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-full" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-full" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-[100px] ml-auto" /></TableCell>
+                                            </TableRow>
+                                        ))
+                                    ) : (
+                                        programData.map(({ program, projects: programProjects }) => (
+                                            programProjects.map((project, projectIndex) => (
+                                                <TableRow key={project.id}>
+                                                    <TableCell className={projectIndex === 0 ? 'font-semibold' : ''}>
+                                                        {projectIndex === 0 ? program : ''}
+                                                    </TableCell>
+                                                    <TableCell>{project.name}</TableCell>
+                                                    <TableCell>{project.area}</TableCell>
+                                                    <TableCell className="text-right font-medium">
+                                                        {project.assignedAmount != null ? new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(project.assignedAmount) : 'N/A'}
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))
+                                        ))
+                                    )}
+                                     {!isLoading && programData.length === 0 && (
+                                        <TableRow>
+                                            <TableCell colSpan={4} className="h-24 text-center">
+                                                No hay datos para mostrar.
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                                </TableBody>
                             </Table>
                         </CardContent>
                     </Card>
