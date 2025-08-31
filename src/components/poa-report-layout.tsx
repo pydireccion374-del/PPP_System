@@ -345,26 +345,14 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting, se
 const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterData: ReportQuarterData, projects: Project[], isPrinting?: boolean }) => {
     return (
         <div className="report-section">
-            <h3 className="font-bold text-lg">Análisis General del Cumplimiento del POA</h3>
-            <div className="flex flex-col gap-4 mt-4">
+            <h3 className="font-bold text-lg mb-4">Análisis General del Cumplimiento del POA</h3>
+            <div className="flex flex-col gap-8">
                 <AreaTypeAnalysis sectionNumber="5.1" title="Áreas Misionales" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
                 <div className="page-break-before" />
                 <AreaTypeAnalysis sectionNumber="5.2" title="Áreas Transversales" data={quarterData.transversal} allProjects={projects} year={quarterData.year} type="transversal" isPrinting={isPrinting} />
             </div>
         </div>
     );
-};
-
-const getStatusColorClasses = (status: string) => {
-    const defaultClasses = { web: '', print: '' };
-    switch (status) {
-        case 'Completado': return { web: 'bg-green-100', print: 'status-completado' };
-        case 'En Ejecución': return { web: 'bg-blue-100', print: 'status-en-ejecucion' };
-        case 'Planificado': return { web: 'bg-gray-100', print: 'status-planificado' };
-        case 'Retrasado': return { web: 'bg-orange-100', print: 'status-retrasado' };
-        case 'Sin Avance': return { web: 'bg-red-100', print: 'status-sin-avance' };
-        default: return defaultClasses;
-    }
 };
 
 const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }: { areas: AreaDetails[], projects: Project[], monitoringData: Record<string, PoaMonitoringData['quarters']>, quarterData: ReportQuarterData }) => {
@@ -403,16 +391,16 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
         return 0;
     };
 
-    const getPerformanceLevelClasses = (percentage: number | null) => {
-        if (percentage === null) return { level: 'N/A', web: '', print: '' };
-        if (percentage >= 85) return { level: 'Alto', web: 'bg-green-200 text-green-800', print: 'semaforo-alto' };
-        if (percentage >= 60) return { level: 'Medio', web: 'bg-yellow-200 text-yellow-800', print: 'semaforo-medio' };
-        return { level: 'Bajo', web: 'bg-red-200 text-red-800', print: 'semaforo-bajo' };
+    const getPerformanceLevel = (percentage: number | null) => {
+        if (percentage === null) return { level: 'N/A', webClass: '', printClass: '' };
+        if (percentage >= 85) return { level: 'Alto', webClass: 'bg-green-200 text-green-800', printClass: 'semaforo-alto' };
+        if (percentage >= 60) return { level: 'Medio', webClass: 'bg-yellow-200 text-yellow-800', printClass: 'semaforo-medio' };
+        return { level: 'Bajo', webClass: 'bg-red-200 text-red-800', printClass: 'semaforo-bajo' };
     };
 
-    const renderTable = (areaList: AreaDetails[], title: string, sectionNumber: string) => (
+    const renderTable = (areaList: AreaDetails[], title: string) => (
         <div className="mb-6 page-break-inside-avoid">
-            <h4 className="font-bold text-base mb-2">{sectionNumber} {title}</h4>
+            <h4 className="font-bold text-base mb-2">{title}</h4>
             <Table className="performance-table">
                 <TableHeader>
                     <TableRow>
@@ -424,12 +412,12 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
                 <TableBody>
                     {areaList.map(area => {
                         const performance = calculatePerformance(area.name);
-                        const { level, web, print } = getPerformanceLevelClasses(performance);
+                        const { level, webClass, printClass } = getPerformanceLevel(performance);
                         return (
                             <TableRow key={area.id}>
                                 <TableCell className="font-medium">{area.name}</TableCell>
                                 <TableCell className="text-center">{performance !== null ? `${performance}%` : 'N/A'}</TableCell>
-                                <TableCell className={cn("text-center font-bold", web, print)}>{level}</TableCell>
+                                <TableCell className={cn("text-center font-bold", webClass, printClass)}>{level}</TableCell>
                             </TableRow>
                         );
                     })}
@@ -441,11 +429,8 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
     return (
         <div className="report-section">
             <h3 className="font-bold text-lg mb-4">Desempeño por Área</h3>
-             <h4 className="font-bold text-base mb-2">6.1 Áreas Misionales</h4>
-            {renderTable(misionalAreas, "", "")}
-            <div className="page-break-before" />
-            <h4 className="font-bold text-base mb-2">6.2 Áreas Transversales</h4>
-            {renderTable(transversalAreas, "", "")}
+            {renderTable(misionalAreas, "6.1 Áreas Misionales")}
+            {renderTable(transversalAreas, "6.2 Áreas Transversales")}
             <p className="text-xs italic mt-4">
                 Un valor de N/A en '% Ejecución' indica que no hubo programación de metas para el trimestre correspondiente.
             </p>
@@ -499,9 +484,21 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
         return summary;
     };
 
+    const getStatusClasses = (status?: string) => {
+        if (!status) return { web: '', print: '' };
+        switch (status) {
+            case 'Completado': return { web: 'bg-green-100', print: 'status-completado' };
+            case 'En Ejecución': return { web: 'bg-blue-100', print: 'status-en-ejecucion' };
+            case 'Planificado': return { web: 'bg-gray-100', print: 'status-planificado' };
+            case 'Retrasado': return { web: 'bg-orange-100', print: 'status-retrasado' };
+            case 'Sin Avance': return { web: 'bg-red-100', print: 'status-sin-avance' };
+            default: return { web: '', print: '' };
+        }
+    };
+
 
     return (
-        <div className="mb-4 report-section page-break-inside-avoid">
+        <div className="mb-8 report-section page-break-inside-avoid">
             <h4 className="font-bold text-base mb-2">{area.name}</h4>
             
             <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
@@ -531,7 +528,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
                                 const executed = quarterData?.executed ?? 0;
                                 
                                 const noActivity = programmed === 0 && executed === 0;
-                                const statusClasses = getStatusColorClasses(quarterData?.status || '');
+                                const { web: webClass, print: printClass } = getStatusClasses(quarterData?.status);
 
                                 let executionPercentage: number | string = 'N/A';
                                 if (programmed > 0) {
@@ -562,7 +559,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
                                                 ) : 'N/A'
                                             )}
                                         </TableCell>
-                                        <TableCell className={cn("text-center", statusClasses.web, statusClasses.print)}>{quarterData?.status || 'N/A'}</TableCell>
+                                        <TableCell className={cn("text-center", webClass, printClass)}>{quarterData?.status || 'N/A'}</TableCell>
                                     </TableRow>
                                 );
                             });
@@ -588,6 +585,8 @@ interface PoaReportLayoutProps {
 }
 
 export function PoaReportLayout({ quarterData, areas, projects, isPrinting = false }: PoaReportLayoutProps) {
+    const misionalAreas = areas.filter(a => quarterData.mission.areaNames.includes(a.name));
+    const transversalAreas = areas.filter(a => quarterData.transversal.areaNames.includes(a.name));
 
     const content = (
       <>
@@ -625,7 +624,20 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
           <div className="page-break-before">
             <div className="report-section">
                 <h3 className="font-bold text-lg my-4 text-left">7. Matrices de Levantamiento de Actividades Trimestrales</h3>
-                {areas.map((area) => (
+                
+                <h4 className="font-bold text-base mb-2">Áreas Misionales</h4>
+                {misionalAreas.map((area) => (
+                    <AreaActivityMatrix
+                        key={area.id}
+                        area={area}
+                        quarter={quarterData.quarter}
+                        projects={projects}
+                        monitoringData={quarterData.monitoringData}
+                    />
+                ))}
+
+                <h4 className="font-bold text-base mb-2 mt-6">Áreas Transversales</h4>
+                 {transversalAreas.map((area) => (
                     <AreaActivityMatrix
                         key={area.id}
                         area={area}
