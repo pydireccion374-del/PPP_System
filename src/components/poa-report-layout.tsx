@@ -75,8 +75,6 @@ const TableOfContents = () => (
             <li className="flex justify-between"><span className="pl-4">5.2 Áreas Transversales</span><span>6</span></li>
             <li className="flex justify-between"><span>6. Desempeño por Área</span><span>7</span></li>
             <li className="flex justify-between"><span>7. Matrices de Levantamiento de Actividades Trimestrales</span><span>8</span></li>
-             <li className="flex justify-between"><span className="pl-4">7.1 Áreas Misionales</span><span>8</span></li>
-            <li className="flex justify-between"><span className="pl-4">7.2 Áreas Transversales</span><span></span></li>
         </ul>
     </div>
 );
@@ -406,9 +404,9 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
 
     const getPerformanceLevel = (percentage: number | null) => {
         if (percentage === null) return { level: 'N/A', color: '' };
-        if (percentage >= 85) return { level: 'Alto', color: 'bg-green-cell' };
-        if (percentage >= 60) return { level: 'Medio', color: 'bg-yellow-cell' };
-        return { level: 'Bajo', color: 'bg-red-cell' };
+        if (percentage >= 85) return { level: 'Alto', color: 'bg-green-200 text-green-800' };
+        if (percentage >= 60) return { level: 'Medio', color: 'bg-yellow-200 text-yellow-800' };
+        return { level: 'Bajo', color: 'bg-red-200 text-red-800' };
     };
 
     const renderTable = (areaList: AreaDetails[], title: string, sectionNumber: string) => (
@@ -623,9 +621,8 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
           
           <div className="page-break-before">
             <div className="report-section">
-                <h3 className="font-bold text-lg my-4 text-left">Matrices de Levantamiento de Actividades Trimestrales</h3>
-                <h4 className="font-bold text-base mb-2">Áreas Misionales</h4>
-                {misionalAreas.map((area) => (
+                <h3 className="font-bold text-lg my-4 text-left">7. Matrices de Levantamiento de Actividades Trimestrales</h3>
+                 {misionalAreas.map((area) => (
                     <div key={area.id} className="page-break-inside-avoid">
                         <AreaActivityMatrix 
                             area={area} 
@@ -635,7 +632,6 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                         />
                     </div>
                 ))}
-                 <h4 className="font-bold text-base mb-2 mt-6">Áreas Transversales</h4>
                  {transversalAreas.map((area) => (
                     <div key={area.id} className="page-break-inside-avoid">
                         <AreaActivityMatrix 
