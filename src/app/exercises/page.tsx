@@ -250,14 +250,14 @@ export default function ExercisesPage() {
                                                     </TableRow>
                                                     {showSubtotal && (
                                                         <TableRow className="bg-muted hover:bg-muted font-bold">
-                                                            <TableCell colSpan={2} className="text-right">Subtotal para "{item.igpProduct}"</TableCell>
+                                                            <TableCell colSpan={2} className="text-right">Subtotal</TableCell>
                                                             <TableCell className="text-center">{areaLoadTotals.subtotals[item.igpProduct]}</TableCell>
                                                             <TableCell></TableCell>
                                                         </TableRow>
                                                     )}
                                                      {index === areaLoadData.length - 1 && (
                                                         <TableRow className="bg-muted hover:bg-muted font-bold">
-                                                            <TableCell colSpan={2} className="text-right">Subtotal para "{item.igpProduct}"</TableCell>
+                                                            <TableCell colSpan={2} className="text-right">Subtotal</TableCell>
                                                             <TableCell className="text-center">{areaLoadTotals.subtotals[item.igpProduct]}</TableCell>
                                                             <TableCell></TableCell>
                                                         </TableRow>
