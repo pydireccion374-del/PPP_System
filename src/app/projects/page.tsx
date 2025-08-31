@@ -16,6 +16,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useDebouncedCallback } from 'use-debounce';
+import Link from 'next/link';
 
 type SortConfig = {
   key: keyof Project | 'subProductName' | 'subProductIgp' | 'subProductBudget';
@@ -166,9 +167,16 @@ export default function ProjectsPage() {
             </div>
             <Card>
                 <CardHeader>
-                    <div>
-                        <CardTitle>Todos los Proyectos</CardTitle>
-                        <CardDescription>Busque, filtre y ordene la lista de todos los proyectos.</CardDescription>
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <CardTitle>Todos los Proyectos</CardTitle>
+                            <CardDescription>Busque, filtre y ordene la lista de todos los proyectos.</CardDescription>
+                        </div>
+                        <Button asChild>
+                            <Link href="/exercises">
+                                Ver Ejercicios
+                            </Link>
+                        </Button>
                     </div>
                      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full pt-4">
                         <Select value={areaFilter} onValueChange={setAreaFilter}>
