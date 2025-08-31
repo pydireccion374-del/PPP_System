@@ -97,9 +97,9 @@ export default function ExercisesPage() {
             ...group,
             loadPercentage: (group.projectCount / (areaProjectCounts[group.area] || 1)) * 100
         })).sort((a, b) => {
-             if (a.area < b.area) return -1;
-             if (a.area > b.area) return 1;
-             return b.loadPercentage - a.loadPercentage;
+             if (a.igpProduct < b.igpProduct) return -1;
+             if (a.igpProduct > b.igpProduct) return 1;
+             return a.area.localeCompare(b.area);
         });
 
     }, [projects, isLoading]);
@@ -193,8 +193,8 @@ export default function ExercisesPage() {
                             <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead>Área Responsable</TableHead>
                                         <TableHead>Producto IGP</TableHead>
+                                        <TableHead>Área Responsable</TableHead>
                                         <TableHead className="text-center">Cantidad de Proyectos</TableHead>
                                         <TableHead className="w-[200px]">% Carga</TableHead>
                                     </TableRow>
@@ -211,13 +211,13 @@ export default function ExercisesPage() {
                                         ))
                                     ) : (
                                         areaLoadData.map((item, index) => {
-                                            const showArea = index === 0 || areaLoadData[index - 1].area !== item.area;
+                                            const showIgpProduct = index === 0 || areaLoadData[index - 1].igpProduct !== item.igpProduct;
                                             return (
                                                  <TableRow key={index}>
-                                                    <TableCell className={showArea ? 'font-semibold' : ''}>
-                                                        {showArea ? item.area : ''}
+                                                    <TableCell className={showIgpProduct ? 'font-semibold' : ''}>
+                                                        {showIgpProduct ? item.igpProduct : ''}
                                                     </TableCell>
-                                                    <TableCell>{item.igpProduct}</TableCell>
+                                                    <TableCell>{item.area}</TableCell>
                                                     <TableCell className="text-center font-medium">{item.projectCount}</TableCell>
                                                     <TableCell>
                                                         <div className="flex items-center gap-2">
