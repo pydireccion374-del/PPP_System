@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo, Fragment } from 'react';
+import { useState, useMemo, Fragment, useEffect } from 'react';
 import type { Project, AreaDetails, SubProduct } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CopyButton } from './copy-button';
@@ -30,8 +30,19 @@ export default function ProjectsPage() {
     const [sortConfig, setSortConfig] = useState<SortConfig | null>({ key: 'name', direction: 'ascending' });
     const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
     const [areaFilter, setAreaFilter] = useState('all');
-    const [yearFilter, setYearFilter] = useState<string>('all');
+    
+    // Set initial filter to empty to avoid hydration mismatch, then set to current year on client mount.
+    const [yearFilter, setYearFilter] = useState<string>('');
+    const [isYearFilterInitialized, setIsYearFilterInitialized] = useState(false);
+
     const [searchQuery, setSearchQuery] = useState('');
+
+    useEffect(() => {
+        if (!isYearFilterInitialized) {
+            setYearFilter(new Date().getFullYear().toString());
+            setIsYearFilterInitialized(true);
+        }
+    }, [isYearFilterInitialized]);
 
     const handleDebouncedSearch = useDebouncedCallback((value: string) => {
         setSearchQuery(value);
@@ -62,6 +73,7 @@ export default function ProjectsPage() {
     }, [allProjects]);
 
     const filteredProjects = useMemo(() => {
+        if (!isYearFilterInitialized) return []; // Don't render until the year filter is set
         return allProjects.filter(project => {
             const areaMatch = areaFilter === 'all' || project.area === areaFilter;
             const yearMatch = yearFilter === 'all' || project.year?.toString() === yearFilter;
@@ -72,7 +84,7 @@ export default function ProjectsPage() {
                 (project.budgetProgram || '').toLowerCase().includes(searchQuery.toLowerCase());
             return areaMatch && yearMatch && searchMatch;
         });
-    }, [allProjects, areaFilter, yearFilter, searchQuery]);
+    }, [allProjects, areaFilter, yearFilter, searchQuery, isYearFilterInitialized]);
 
     const sortedProjects = useMemo(() => {
         let sortableProjects = [...filteredProjects];
@@ -231,7 +243,7 @@ export default function ProjectsPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {isLoading ? (
+                                {isLoading || !isYearFilterInitialized ? (
                                     [...Array(5)].map((_, i) => (
                                         <TableRow key={i}>
                                             <TableCell colSpan={8} className="p-0">
