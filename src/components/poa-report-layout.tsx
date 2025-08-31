@@ -310,19 +310,19 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting, se
                                     <td className='p-2 border-b'>85% a 100%</td>
                                     <td className='p-2 border-b'>{data.highComplianceProgrammed}</td>
                                     <td className='p-2 border-b'>{data.highComplianceNonProgrammed}</td>
-                                    <td className="p-2 border-b font-bold bg-green-cell">{data.highCompliancePercentage.toFixed(2)}%</td>
+                                    <td className="p-2 border-b font-bold bg-green-200 semaforo-alto">{data.highCompliancePercentage.toFixed(2)}%</td>
                                 </tr>
                                 <tr>
                                     <td className='p-2 border-b'>60% a 84%</td>
                                     <td className='p-2 border-b'>{data.mediumComplianceProgrammed}</td>
                                     <td className='p-2 border-b'>0</td>
-                                    <td className="p-2 border-b font-bold bg-yellow-cell">{data.mediumCompliancePercentage.toFixed(2)}%</td>
+                                    <td className="p-2 border-b font-bold bg-yellow-200 semaforo-medio">{data.mediumCompliancePercentage.toFixed(2)}%</td>
                                 </tr>
                                 <tr>
                                     <td className='p-2 border-b'>0% a 59%</td>
                                     <td className='p-2 border-b'>{data.lowComplianceProgrammed}</td>
                                     <td className='p-2 border-b'>0</td>
-                                    <td className="p-2 border-b font-bold bg-red-cell">{data.lowCompliancePercentage.toFixed(2)}%</td>
+                                    <td className="p-2 border-b font-bold bg-red-200 semaforo-bajo">{data.lowCompliancePercentage.toFixed(2)}%</td>
                                 </tr>
                             </tbody>
                             <tfoot className='bg-muted text-sm'>
