@@ -355,14 +355,15 @@ const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterD
     );
 };
 
-const getStatusColor = (status: string) => {
+const getStatusColorClasses = (status: string) => {
+    const defaultClasses = { web: '', print: '' };
     switch (status) {
-        case 'Completado': return 'bg-green-100';
-        case 'En Ejecución': return 'bg-blue-100';
-        case 'Planificado': return 'bg-gray-100';
-        case 'Retrasado': return 'bg-orange-100';
-        case 'Sin Avance': return 'bg-red-100';
-        default: return '';
+        case 'Completado': return { web: 'bg-green-100', print: 'status-completado' };
+        case 'En Ejecución': return { web: 'bg-blue-100', print: 'status-en-ejecucion' };
+        case 'Planificado': return { web: 'bg-gray-100', print: 'status-planificado' };
+        case 'Retrasado': return { web: 'bg-orange-100', print: 'status-retrasado' };
+        case 'Sin Avance': return { web: 'bg-red-100', print: 'status-sin-avance' };
+        default: return defaultClasses;
     }
 };
 
@@ -402,11 +403,11 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
         return 0;
     };
 
-    const getPerformanceLevel = (percentage: number | null) => {
-        if (percentage === null) return { level: 'N/A', webColor: '', printColor: '' };
-        if (percentage >= 85) return { level: 'Alto', webColor: 'bg-green-200 text-green-800', printColor: 'semaforo-alto' };
-        if (percentage >= 60) return { level: 'Medio', webColor: 'bg-yellow-200 text-yellow-800', printColor: 'semaforo-medio' };
-        return { level: 'Bajo', webColor: 'bg-red-200 text-red-800', printColor: 'semaforo-bajo' };
+    const getPerformanceLevelClasses = (percentage: number | null) => {
+        if (percentage === null) return { level: 'N/A', web: '', print: '' };
+        if (percentage >= 85) return { level: 'Alto', web: 'bg-green-200 text-green-800', print: 'semaforo-alto' };
+        if (percentage >= 60) return { level: 'Medio', web: 'bg-yellow-200 text-yellow-800', print: 'semaforo-medio' };
+        return { level: 'Bajo', web: 'bg-red-200 text-red-800', print: 'semaforo-bajo' };
     };
 
     const renderTable = (areaList: AreaDetails[], title: string, sectionNumber: string) => (
@@ -423,12 +424,12 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
                 <TableBody>
                     {areaList.map(area => {
                         const performance = calculatePerformance(area.name);
-                        const { level, webColor, printColor } = getPerformanceLevel(performance);
+                        const { level, web, print } = getPerformanceLevelClasses(performance);
                         return (
                             <TableRow key={area.id}>
                                 <TableCell className="font-medium">{area.name}</TableCell>
                                 <TableCell className="text-center">{performance !== null ? `${performance}%` : 'N/A'}</TableCell>
-                                <TableCell className={cn("text-center font-bold", webColor, printColor)}>{level}</TableCell>
+                                <TableCell className={cn("text-center font-bold", web, print)}>{level}</TableCell>
                             </TableRow>
                         );
                     })}
@@ -440,9 +441,11 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
     return (
         <div className="report-section">
             <h3 className="font-bold text-lg mb-4">Desempeño por Área</h3>
-            {renderTable(misionalAreas, "Áreas Misionales", "6.1")}
+             <h4 className="font-bold text-base mb-2">6.1 Áreas Misionales</h4>
+            {renderTable(misionalAreas, "", "")}
             <div className="page-break-before" />
-            {renderTable(transversalAreas, "Áreas Transversales", "6.2")}
+            <h4 className="font-bold text-base mb-2">6.2 Áreas Transversales</h4>
+            {renderTable(transversalAreas, "", "")}
             <p className="text-xs italic mt-4">
                 Un valor de N/A en '% Ejecución' indica que no hubo programación de metas para el trimestre correspondiente.
             </p>
@@ -498,7 +501,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
 
 
     return (
-        <div className="mb-4 report-section">
+        <div className="mb-4 report-section page-break-inside-avoid">
             <h4 className="font-bold text-base mb-2">{area.name}</h4>
             
             <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
@@ -528,6 +531,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
                                 const executed = quarterData?.executed ?? 0;
                                 
                                 const noActivity = programmed === 0 && executed === 0;
+                                const statusClasses = getStatusColorClasses(quarterData?.status || '');
 
                                 let executionPercentage: number | string = 'N/A';
                                 if (programmed > 0) {
@@ -558,7 +562,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
                                                 ) : 'N/A'
                                             )}
                                         </TableCell>
-                                        <TableCell className={cn("text-center", quarterData ? getStatusColor(quarterData.status) : '')}>{quarterData?.status || 'N/A'}</TableCell>
+                                        <TableCell className={cn("text-center", statusClasses.web, statusClasses.print)}>{quarterData?.status || 'N/A'}</TableCell>
                                     </TableRow>
                                 );
                             });
@@ -621,15 +625,14 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
           <div className="page-break-before">
             <div className="report-section">
                 <h3 className="font-bold text-lg my-4 text-left">7. Matrices de Levantamiento de Actividades Trimestrales</h3>
-                 {areas.map((area) => (
-                    <div key={area.id} className="page-break-inside-avoid">
-                        <AreaActivityMatrix 
-                            area={area} 
-                            quarter={quarterData.quarter} 
-                            projects={projects} 
-                            monitoringData={quarterData.monitoringData}
-                        />
-                    </div>
+                {areas.map((area) => (
+                    <AreaActivityMatrix
+                        key={area.id}
+                        area={area}
+                        quarter={quarterData.quarter}
+                        projects={projects}
+                        monitoringData={quarterData.monitoringData}
+                    />
                 ))}
             </div>
           </div>

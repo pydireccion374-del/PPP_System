@@ -273,12 +273,17 @@ export default function PoaReportPage() {
       .semaforo-table th, .semaforo-table td { border: 1px solid black; text-align: center; padding: 0.25rem; }
       .semaforo-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
       .semaforo-legend { width: 2rem; height: 1rem; display: inline-block; border: 1px solid #ccc; margin: auto; }
-      .analysis-table { width: 100%; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1rem; }
-      .analysis-table th, .analysis-table td { border: 1px solid black; text-align: center; padding: 0.25rem; vertical-align: middle; }
-      .analysis-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
+      .analysis-table, .performance-table { width: 100%; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1rem; }
+      .analysis-table th, .analysis-table td, .performance-table th, .performance-table td { border: 1px solid black; text-align: center; padding: 0.25rem; vertical-align: middle; }
+      .analysis-table th, .performance-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
       .analysis-table .bg-green-cell, .performance-table .semaforo-alto { background-color: #d4edda !important; color: #155724 !important; }
       .analysis-table .bg-yellow-cell, .performance-table .semaforo-medio { background-color: #fff3cd !important; color: #856404 !important; }
       .analysis-table .bg-red-cell, .performance-table .semaforo-bajo { background-color: #f8d7da !important; color: #721c24 !important; }
+      .status-completado { background-color: #d4edda !important; }
+      .status-en-ejecucion { background-color: #cce5ff !important; }
+      .status-planificado { background-color: #e2e3e5 !important; }
+      .status-retrasado { background-color: #fff3cd !important; }
+      .status-sin-avance { background-color: #f8d7da !important; }
       .grid { display: grid; }
       .grid-cols-1 { grid-template-columns: repeat(1, 1fr); }
       .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
