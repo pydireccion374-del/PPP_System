@@ -217,17 +217,41 @@ export default function PoaMonitoringPage() {
             const totalProgress = subProductProgress.reduce((sum, sp) => sum + sp.progress, 0);
             const averageProgress = subProductProgress.length > 0 ? totalProgress / subProductProgress.length : 0;
             
+            // Corrected Project Status Logic
             let projectStatus: QuarterlyData['status'] = 'Sin Avance';
-            if (subProductProgress.length > 0) {
-                const allStatuses = subProductProgress.map(p => p.status);
-                if (allStatuses.every(s => s === 'Completado')) {
-                    projectStatus = 'Completado';
-                } else if (allStatuses.some(s => s === 'Retrasado')) {
+            let totalAnnualGoal = 0;
+            let totalExecuted = 0;
+            let hasExecution = false;
+
+            subProducts.forEach(sp => {
+                const key = `${project.id}-${sp.id}`;
+                const data = monitoringData[key];
+                if (data) {
+                    totalAnnualGoal += sp.annualGoal || 0;
+                    totalExecuted += [1, 2, 3, 4].reduce((sum, q) => sum + Number(data[q as keyof typeof data]?.executed || 0), 0);
+                    const hasQuarterExecution = [1, 2, 3, 4].some(q => (data[q as keyof typeof data]?.executed || 0) > 0);
+                    if(hasQuarterExecution) hasExecution = true;
+                }
+            });
+
+            if (totalAnnualGoal > 0 && totalExecuted >= totalAnnualGoal) {
+                projectStatus = 'Completado';
+            } else if (hasExecution) {
+                // If there's any execution but not completed, check for other statuses.
+                 if (subProductProgress.some(p => p.status === 'Retrasado')) {
                     projectStatus = 'Retrasado';
-                } else if (allStatuses.some(s => s === 'En Ejecución')) {
+                } else if (subProductProgress.some(p => p.status === 'En Ejecución')) {
                     projectStatus = 'En Ejecución';
-                } else if (allStatuses.some(s => s === 'Planificado')) {
+                } else if (subProductProgress.some(p => p.status === 'Planificado')) {
                     projectStatus = 'Planificado';
+                } else {
+                    projectStatus = 'En Ejecución'; // Default for any execution
+                }
+            } else {
+                 if (subProductProgress.some(p => p.status === 'Planificado')) {
+                    projectStatus = 'Planificado';
+                } else {
+                    projectStatus = 'Sin Avance';
                 }
             }
 
