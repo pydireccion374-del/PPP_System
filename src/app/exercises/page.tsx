@@ -6,6 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function ExercisesPage() {
 
@@ -33,36 +34,43 @@ export default function ExercisesPage() {
                 </Button>
             </div>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>Todos los Ejercicios</CardTitle>
-                    <CardDescription>
-                       Aquí se listan todos los ejercicios presupuestarios, pasados y presentes.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Año</TableHead>
-                                <TableHead>Estado</TableHead>
-                                <TableHead className="text-right">Presupuesto Total</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {exercises.map((exercise) => (
-                                <TableRow key={exercise.year}>
-                                    <TableCell className="font-medium">{exercise.year}</TableCell>
-                                    <TableCell>{exercise.status}</TableCell>
-                                    <TableCell className="text-right">
-                                        {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(exercise.totalBudget)}
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </CardContent>
-            </Card>
+             <Tabs defaultValue="annual">
+                <TabsList>
+                    <TabsTrigger value="annual">Ejercicios Anuales</TabsTrigger>
+                </TabsList>
+                <TabsContent value="annual" className="mt-4">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Todos los Ejercicios</CardTitle>
+                            <CardDescription>
+                               Aquí se listan todos los ejercicios presupuestarios, pasados y presentes.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Año</TableHead>
+                                        <TableHead>Estado</TableHead>
+                                        <TableHead className="text-right">Presupuesto Total</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {exercises.map((exercise) => (
+                                        <TableRow key={exercise.year}>
+                                            <TableCell className="font-medium">{exercise.year}</TableCell>
+                                            <TableCell>{exercise.status}</TableCell>
+                                            <TableCell className="text-right">
+                                                {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(exercise.totalBudget)}
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+            </Tabs>
         </div>
     );
 }
