@@ -125,7 +125,7 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
           <span className="sr-only">Editar Proyecto</span>
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>Editar Proyecto</DialogTitle>
           <DialogDescription>
@@ -144,7 +144,7 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
                     <Textarea id="name" name="name" defaultValue={project.name} required />
                     {state.errors?.name && <p className="text-destructive text-sm mt-1">{state.errors.name as string}</p>}
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-3 gap-4">
                     <div className="space-y-2">
                         <Label htmlFor="area">Área</Label>
                         <Select name="area" defaultValue={project.area} required>
@@ -162,6 +162,13 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
                         <Input id="assignedAmount" name="assignedAmount" type="number" defaultValue={project.assignedAmount} />
                         {state.errors?.assignedAmount && <p className="text-destructive text-sm mt-1">{state.errors.assignedAmount as string}</p>}
                     </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="year">Año</Label>
+                        <Input id="year" name="year" type="number" defaultValue={project.year} placeholder="Ej: 2025"/>
+                        {state.errors?.year && <p className="text-destructive text-sm mt-1">{state.errors.year as string}</p>}
+                    </div>
+                 </div>
+                 <div className="grid grid-cols-2 gap-4">
                      <div className="space-y-2">
                         <Label htmlFor="igpProduct">Producto IGP</Label>
                         <Select name="igpProduct" defaultValue={project.igpProduct}>

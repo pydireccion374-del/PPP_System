@@ -91,6 +91,7 @@ const updateProjectSchema = z.object({
     name: z.string().min(1, "El nombre del proyecto es requerido."),
     area: z.string().min(1, "El área es requerida."),
     assignedAmount: z.coerce.number().optional(),
+    year: z.coerce.number().optional(),
     igpProduct: z.string().optional(),
     budgetProgram: z.string().optional(),
     subProducts: z.string().optional(),
@@ -359,6 +360,7 @@ export async function updateProject(prevState: any, formData: FormData | { type:
             name: projectData.name,
             area: projectData.area,
             assignedAmount: projectData.assignedAmount,
+            year: projectData.year,
             igpProduct: projectData.igpProduct,
             budgetProgram: projectData.budgetProgram,
         });
