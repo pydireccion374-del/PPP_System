@@ -258,7 +258,7 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting, se
 
     return (
         <div className="report-section">
-          <h4 className="font-bold text-base">{sectionNumber} {title}</h4>
+          <h4 className="font-bold text-base mb-2">{sectionNumber} {title}</h4>
           <div className="space-y-4">
             <p className="text-justify indent-8 space-y-2">
                 Durante el año {year}, las áreas {type === 'misional' ? 'misionales' : 'transversales'} del Ministerio de Cultura incluyeron un total de
@@ -310,19 +310,19 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting, se
                                     <td className='p-2 border-b'>85% a 100%</td>
                                     <td className='p-2 border-b'>{data.highComplianceProgrammed}</td>
                                     <td className='p-2 border-b'>{data.highComplianceNonProgrammed}</td>
-                                    <td className="p-2 border-b font-bold bg-green-200 semaforo-alto">{data.highCompliancePercentage.toFixed(2)}%</td>
+                                    <td className="p-2 border-b font-bold bg-green-cell semaforo-alto">{data.highCompliancePercentage.toFixed(2)}%</td>
                                 </tr>
                                 <tr>
                                     <td className='p-2 border-b'>60% a 84%</td>
                                     <td className='p-2 border-b'>{data.mediumComplianceProgrammed}</td>
                                     <td className='p-2 border-b'>0</td>
-                                    <td className="p-2 border-b font-bold bg-yellow-200 semaforo-medio">{data.mediumCompliancePercentage.toFixed(2)}%</td>
+                                    <td className="p-2 border-b font-bold bg-yellow-cell semaforo-medio">{data.mediumCompliancePercentage.toFixed(2)}%</td>
                                 </tr>
                                 <tr>
                                     <td className='p-2 border-b'>0% a 59%</td>
                                     <td className='p-2 border-b'>{data.lowComplianceProgrammed}</td>
                                     <td className='p-2 border-b'>0</td>
-                                    <td className="p-2 border-b font-bold bg-red-200 semaforo-bajo">{data.lowCompliancePercentage.toFixed(2)}%</td>
+                                    <td className="p-2 border-b font-bold bg-red-cell semaforo-bajo">{data.lowCompliancePercentage.toFixed(2)}%</td>
                                 </tr>
                             </tbody>
                             <tfoot className='bg-muted text-sm'>
@@ -393,13 +393,13 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
 
     const getPerformanceLevel = (percentage: number | null) => {
         if (percentage === null) return { level: 'N/A', webClass: '', printClass: '' };
-        if (percentage >= 85) return { level: 'Alto', webClass: 'bg-green-200 text-green-800', printClass: 'semaforo-alto' };
-        if (percentage >= 60) return { level: 'Medio', webClass: 'bg-yellow-200 text-yellow-800', printClass: 'semaforo-medio' };
-        return { level: 'Bajo', webClass: 'bg-red-200 text-red-800', printClass: 'semaforo-bajo' };
+        if (percentage >= 85) return { level: 'Alto', webClass: 'bg-green-200', printClass: 'semaforo-alto' };
+        if (percentage >= 60) return { level: 'Medio', webClass: 'bg-yellow-200', printClass: 'semaforo-medio' };
+        return { level: 'Bajo', webClass: 'bg-red-200', printClass: 'semaforo-bajo' };
     };
 
     const renderTable = (areaList: AreaDetails[], title: string) => (
-        <div className="mb-6 page-break-inside-avoid">
+        <div className="mb-6">
             <h4 className="font-bold text-base mb-2">{title}</h4>
             <Table className="performance-table">
                 <TableHeader>
@@ -498,10 +498,10 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
 
 
     return (
-        <div className="mb-8 report-section page-break-inside-avoid">
-            <h4 className="font-bold text-base mb-2">{area.name}</h4>
+        <div className="report-section mb-6">
+            <h4 className="font-bold text-base">{area.name}</h4>
             
-            <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
+            <p className="text-sm text-justify text-muted-foreground my-2 indent-8">
                 {getSummaryText()}
             </p>
 
@@ -624,9 +624,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
           <div className="page-break-before">
             <div className="report-section">
                 <h3 className="font-bold text-lg my-4 text-left">7. Matrices de Levantamiento de Actividades Trimestrales</h3>
-                
-                <h4 className="font-bold text-base mb-2">Áreas Misionales</h4>
-                {misionalAreas.map((area) => (
+                 {misionalAreas.map((area) => (
                     <AreaActivityMatrix
                         key={area.id}
                         area={area}
@@ -635,8 +633,6 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                         monitoringData={quarterData.monitoringData}
                     />
                 ))}
-
-                <h4 className="font-bold text-base mb-2 mt-6">Áreas Transversales</h4>
                  {transversalAreas.map((area) => (
                     <AreaActivityMatrix
                         key={area.id}
