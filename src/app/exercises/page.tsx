@@ -13,6 +13,7 @@ import type { Project } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
 
 interface GroupedProjectData {
     igpProduct: string;
@@ -32,6 +33,7 @@ interface AreaLoadData {
 interface ProgramData {
     program: string;
     projects: Project[];
+    subtotal: number;
 }
 
 
@@ -131,24 +133,33 @@ export default function ExercisesPage() {
         return { subtotals, grandTotal };
     }, [areaLoadData]);
 
-    const programData = useMemo(() => {
+    const programData = useMemo((): ProgramData[] => {
         if (isLoading) return [];
 
-        const groups: Record<string, Project[]> = {};
+        const groups: Record<string, { projects: Project[], subtotal: number }> = {};
 
         projects.forEach(project => {
             const program = project.budgetProgram || 'N/A';
             if (!groups[program]) {
-                groups[program] = [];
+                groups[program] = { projects: [], subtotal: 0 };
             }
-            groups[program].push(project);
+            groups[program].projects.push(project);
+            groups[program].subtotal += project.assignedAmount ?? 0;
         });
 
         return Object.entries(groups)
-            .map(([program, projects]) => ({ program, projects: projects.sort((a, b) => a.name.localeCompare(b.name)) }))
+            .map(([program, { projects, subtotal }]) => ({ 
+                program, 
+                projects: projects.sort((a, b) => a.name.localeCompare(b.name)),
+                subtotal
+            }))
             .sort((a, b) => a.program.localeCompare(b.program));
 
     }, [projects, isLoading]);
+    
+    const programGrandTotal = useMemo(() => {
+        return programData.reduce((acc, curr) => acc + curr.subtotal, 0);
+    }, [programData]);
 
     return (
         <div className="flex flex-col gap-6">
@@ -206,12 +217,12 @@ export default function ExercisesPage() {
                                             const showIgpProduct = index === 0 || groupedData[index - 1].igpProduct !== item.igpProduct;
                                             return (
                                                 <TableRow key={index}>
-                                                    <TableCell className={showIgpProduct ? 'font-semibold' : ''}>
+                                                    <TableCell className={cn(showIgpProduct ? 'font-semibold' : '', 'align-top')}>
                                                         {showIgpProduct ? item.igpProduct : ''}
                                                     </TableCell>
-                                                    <TableCell>{item.budgetProgram}</TableCell>
-                                                    <TableCell>{item.area}</TableCell>
-                                                    <TableCell className="text-center font-medium">{item.projectCount}</TableCell>
+                                                    <TableCell className="align-top">{item.budgetProgram}</TableCell>
+                                                    <TableCell className="align-top">{item.area}</TableCell>
+                                                    <TableCell className="text-center font-medium align-top">{item.projectCount}</TableCell>
                                                 </TableRow>
                                             );
                                         })
@@ -264,7 +275,7 @@ export default function ExercisesPage() {
                                             return (
                                                 <React.Fragment key={`${item.igpProduct}-${item.area}`}>
                                                     <TableRow>
-                                                        <TableCell className={showIgpProduct ? 'font-semibold' : ''}>
+                                                        <TableCell className={cn(showIgpProduct ? 'font-semibold' : '', 'align-top')}>
                                                             {showIgpProduct ? item.igpProduct : ''}
                                                         </TableCell>
                                                         <TableCell>{item.area}</TableCell>
@@ -357,19 +368,27 @@ export default function ExercisesPage() {
                                             </TableRow>
                                         ))
                                     ) : (
-                                        programData.map(({ program, projects: programProjects }) => (
-                                            programProjects.map((project, projectIndex) => (
-                                                <TableRow key={project.id}>
-                                                    <TableCell className={projectIndex === 0 ? 'font-semibold' : ''}>
-                                                        {projectIndex === 0 ? program : ''}
-                                                    </TableCell>
-                                                    <TableCell>{project.name}</TableCell>
-                                                    <TableCell>{project.area}</TableCell>
-                                                    <TableCell className="text-right font-medium">
-                                                        {project.assignedAmount != null ? new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(project.assignedAmount) : 'N/A'}
+                                        programData.map(({ program, projects: programProjects, subtotal }) => (
+                                            <React.Fragment key={program}>
+                                                {programProjects.map((project, projectIndex) => (
+                                                    <TableRow key={project.id}>
+                                                        <TableCell className={cn(projectIndex === 0 ? 'font-semibold' : '', 'align-top')}>
+                                                            {projectIndex === 0 ? program : ''}
+                                                        </TableCell>
+                                                        <TableCell>{project.name}</TableCell>
+                                                        <TableCell>{project.area}</TableCell>
+                                                        <TableCell className="text-right font-medium">
+                                                            {project.assignedAmount != null ? new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(project.assignedAmount) : 'N/A'}
+                                                        </TableCell>
+                                                    </TableRow>
+                                                ))}
+                                                <TableRow className="bg-muted hover:bg-muted font-bold">
+                                                    <TableCell colSpan={3} className="text-right">Subtotal</TableCell>
+                                                    <TableCell className="text-right font-bold">
+                                                        {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(subtotal)}
                                                     </TableCell>
                                                 </TableRow>
-                                            ))
+                                            </React.Fragment>
                                         ))
                                     )}
                                      {!isLoading && programData.length === 0 && (
@@ -380,6 +399,14 @@ export default function ExercisesPage() {
                                         </TableRow>
                                     )}
                                 </TableBody>
+                                <TableFooter>
+                                    <TableRow className="font-bold text-base">
+                                        <TableCell colSpan={3} className="text-right">Total General</TableCell>
+                                        <TableCell className="text-right font-bold">
+                                            {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(programGrandTotal)}
+                                        </TableCell>
+                                    </TableRow>
+                                </TableFooter>
                             </Table>
                         </CardContent>
                     </Card>
@@ -388,3 +415,4 @@ export default function ExercisesPage() {
         </div>
     );
 }
+
