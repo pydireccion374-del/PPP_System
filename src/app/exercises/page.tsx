@@ -2,7 +2,7 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
@@ -107,6 +107,21 @@ export default function ExercisesPage() {
         });
     
     }, [projects, isLoading]);
+
+    const areaLoadTotals = useMemo(() => {
+        const subtotals: Record<string, number> = {};
+        let grandTotal = 0;
+
+        areaLoadData.forEach(item => {
+            if (!subtotals[item.igpProduct]) {
+                subtotals[item.igpProduct] = 0;
+            }
+            subtotals[item.igpProduct] += item.projectCount;
+            grandTotal += item.projectCount;
+        });
+
+        return { subtotals, grandTotal };
+    }, [areaLoadData]);
 
     return (
         <div className="flex flex-col gap-6">
@@ -216,20 +231,38 @@ export default function ExercisesPage() {
                                     ) : (
                                         areaLoadData.map((item, index) => {
                                             const showIgpProduct = index === 0 || areaLoadData[index - 1].igpProduct !== item.igpProduct;
+                                            const showSubtotal = index < areaLoadData.length - 1 && areaLoadData[index + 1].igpProduct !== item.igpProduct;
+                                            
                                             return (
-                                                 <TableRow key={index}>
-                                                    <TableCell className={showIgpProduct ? 'font-semibold' : ''}>
-                                                        {showIgpProduct ? item.igpProduct : ''}
-                                                    </TableCell>
-                                                    <TableCell>{item.area}</TableCell>
-                                                    <TableCell className="text-center font-medium">{item.projectCount}</TableCell>
-                                                    <TableCell>
-                                                        <div className="flex items-center gap-2">
-                                                            <Progress value={item.loadPercentage} className="w-2/3" />
-                                                            <span className="text-xs font-medium">{item.loadPercentage.toFixed(2)}%</span>
-                                                        </div>
-                                                    </TableCell>
-                                                </TableRow>
+                                                <>
+                                                    <TableRow key={index}>
+                                                        <TableCell className={showIgpProduct ? 'font-semibold' : ''}>
+                                                            {showIgpProduct ? item.igpProduct : ''}
+                                                        </TableCell>
+                                                        <TableCell>{item.area}</TableCell>
+                                                        <TableCell className="text-center font-medium">{item.projectCount}</TableCell>
+                                                        <TableCell>
+                                                            <div className="flex items-center gap-2">
+                                                                <Progress value={item.loadPercentage} className="w-2/3" />
+                                                                <span className="text-xs font-medium">{item.loadPercentage.toFixed(2)}%</span>
+                                                            </div>
+                                                        </TableCell>
+                                                    </TableRow>
+                                                    {showSubtotal && (
+                                                        <TableRow className="bg-muted hover:bg-muted font-bold">
+                                                            <TableCell colSpan={2} className="text-right">Subtotal para "{item.igpProduct}"</TableCell>
+                                                            <TableCell className="text-center">{areaLoadTotals.subtotals[item.igpProduct]}</TableCell>
+                                                            <TableCell></TableCell>
+                                                        </TableRow>
+                                                    )}
+                                                     {index === areaLoadData.length - 1 && (
+                                                        <TableRow className="bg-muted hover:bg-muted font-bold">
+                                                            <TableCell colSpan={2} className="text-right">Subtotal para "{item.igpProduct}"</TableCell>
+                                                            <TableCell className="text-center">{areaLoadTotals.subtotals[item.igpProduct]}</TableCell>
+                                                            <TableCell></TableCell>
+                                                        </TableRow>
+                                                    )}
+                                                </>
                                             )
                                         })
                                     )}
@@ -241,6 +274,13 @@ export default function ExercisesPage() {
                                         </TableRow>
                                     )}
                                 </TableBody>
+                                 <TableFooter>
+                                    <TableRow className="font-bold text-base">
+                                        <TableCell colSpan={2} className="text-right">Total General de Proyectos</TableCell>
+                                        <TableCell className="text-center">{areaLoadTotals.grandTotal}</TableCell>
+                                        <TableCell></TableCell>
+                                    </TableRow>
+                                </TableFooter>
                             </Table>
                         </CardContent>
                     </Card>
@@ -249,3 +289,4 @@ export default function ExercisesPage() {
         </div>
     );
 }
+
