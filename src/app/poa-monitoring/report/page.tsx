@@ -258,6 +258,7 @@ export default function PoaReportPage() {
       .no-print { display: none; }
       .page-break-after { page-break-after: always; }
       .page-break-before { page-break-before: always; }
+      .page-break-inside-avoid { page-break-inside: avoid; }
       .report-section { border: none !important; box-shadow: none !important; padding: 0 !important; }
       .report-section p, .report-section li { margin-bottom: 0.5rem; }
       .project-list { padding-left: 1.5rem; list-style-position: outside; }
@@ -275,9 +276,9 @@ export default function PoaReportPage() {
       .analysis-table { width: 100%; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1rem; }
       .analysis-table th, .analysis-table td { border: 1px solid black; text-align: center; padding: 0.25rem; vertical-align: middle; }
       .analysis-table th { background-color: #0D2D50 !important; color: white !important; font-weight: bold; }
-      .analysis-table .bg-green-cell { background-color: #2ca02c !important; color: white !important; }
-      .analysis-table .bg-yellow-cell { background-color: #ffdd57 !important; color: black !important; }
-      .analysis-table .bg-red-cell { background-color: #d62728 !important; color: white !important; }
+      .analysis-table .bg-green-cell, .performance-table .semaforo-alto { background-color: #d4edda !important; color: #155724 !important; }
+      .analysis-table .bg-yellow-cell, .performance-table .semaforo-medio { background-color: #fff3cd !important; color: #856404 !important; }
+      .analysis-table .bg-red-cell, .performance-table .semaforo-bajo { background-color: #f8d7da !important; color: #721c24 !important; }
       .grid { display: grid; }
       .grid-cols-1 { grid-template-columns: repeat(1, 1fr); }
       .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
@@ -298,9 +299,6 @@ export default function PoaReportPage() {
       .chart-container-print { display: flex !important; justify-content: center !important; }
       .chart-container-print > div {
         display: block !important;
-      }
-      .page-break-inside-avoid {
-        page-break-inside: avoid;
       }
        .strategic-axis-arrow {
         display: flex;

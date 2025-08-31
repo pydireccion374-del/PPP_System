@@ -403,10 +403,10 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
     };
 
     const getPerformanceLevel = (percentage: number | null) => {
-        if (percentage === null) return { level: 'N/A', color: '' };
-        if (percentage >= 85) return { level: 'Alto', color: 'bg-green-200 text-green-800' };
-        if (percentage >= 60) return { level: 'Medio', color: 'bg-yellow-200 text-yellow-800' };
-        return { level: 'Bajo', color: 'bg-red-200 text-red-800' };
+        if (percentage === null) return { level: 'N/A', webColor: '', printColor: '' };
+        if (percentage >= 85) return { level: 'Alto', webColor: 'bg-green-200 text-green-800', printColor: 'semaforo-alto' };
+        if (percentage >= 60) return { level: 'Medio', webColor: 'bg-yellow-200 text-yellow-800', printColor: 'semaforo-medio' };
+        return { level: 'Bajo', webColor: 'bg-red-200 text-red-800', printColor: 'semaforo-bajo' };
     };
 
     const renderTable = (areaList: AreaDetails[], title: string, sectionNumber: string) => (
@@ -423,12 +423,12 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
                 <TableBody>
                     {areaList.map(area => {
                         const performance = calculatePerformance(area.name);
-                        const { level, color } = getPerformanceLevel(performance);
+                        const { level, webColor, printColor } = getPerformanceLevel(performance);
                         return (
                             <TableRow key={area.id}>
                                 <TableCell className="font-medium">{area.name}</TableCell>
                                 <TableCell className="text-center">{performance !== null ? `${performance}%` : 'N/A'}</TableCell>
-                                <TableCell className={cn("text-center font-bold", color)}>{level}</TableCell>
+                                <TableCell className={cn("text-center font-bold", webColor, printColor)}>{level}</TableCell>
                             </TableRow>
                         );
                     })}
@@ -441,6 +441,7 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
         <div className="report-section">
             <h3 className="font-bold text-lg mb-4">Desempeño por Área</h3>
             {renderTable(misionalAreas, "Áreas Misionales", "6.1")}
+            <div className="page-break-before" />
             {renderTable(transversalAreas, "Áreas Transversales", "6.2")}
             <p className="text-xs italic mt-4">
                 Un valor de N/A en '% Ejecución' indica que no hubo programación de metas para el trimestre correspondiente.
@@ -497,7 +498,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
 
 
     return (
-        <div className="mb-4 report-section page-break-inside-avoid">
+        <div className="mb-4 report-section">
             <h4 className="font-bold text-base mb-2">{area.name}</h4>
             
             <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
@@ -583,8 +584,6 @@ interface PoaReportLayoutProps {
 }
 
 export function PoaReportLayout({ quarterData, areas, projects, isPrinting = false }: PoaReportLayoutProps) {
-    const misionalAreas = areas.filter(a => quarterData.mission.areaNames.includes(a.name));
-    const transversalAreas = areas.filter(a => quarterData.transversal.areaNames.includes(a.name));
 
     const content = (
       <>
@@ -622,17 +621,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
           <div className="page-break-before">
             <div className="report-section">
                 <h3 className="font-bold text-lg my-4 text-left">7. Matrices de Levantamiento de Actividades Trimestrales</h3>
-                 {misionalAreas.map((area) => (
-                    <div key={area.id} className="page-break-inside-avoid">
-                        <AreaActivityMatrix 
-                            area={area} 
-                            quarter={quarterData.quarter} 
-                            projects={projects} 
-                            monitoringData={quarterData.monitoringData}
-                        />
-                    </div>
-                ))}
-                 {transversalAreas.map((area) => (
+                 {areas.map((area) => (
                     <div key={area.id} className="page-break-inside-avoid">
                         <AreaActivityMatrix 
                             area={area} 
