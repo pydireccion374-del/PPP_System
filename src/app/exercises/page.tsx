@@ -73,14 +73,15 @@ export default function ExercisesPage() {
 
     const areaLoadData = useMemo(() => {
         if (isLoading) return [];
-
-        const areaProjectCounts: Record<string, number> = {};
+    
+        const igpProductTotals: Record<string, number> = {};
         projects.forEach(p => {
-            areaProjectCounts[p.area] = (areaProjectCounts[p.area] || 0) + 1;
+            const igpKey = p.igpProduct || 'N/A';
+            igpProductTotals[igpKey] = (igpProductTotals[igpKey] || 0) + 1;
         });
 
         const groups: Record<string, { igpProduct: string; area: string; projectCount: number; }> = {};
-
+    
         projects.forEach(project => {
             const key = `${project.igpProduct || 'N/A'}-${project.area}`;
             if (!groups[key]) {
@@ -92,16 +93,19 @@ export default function ExercisesPage() {
             }
             groups[key].projectCount++;
         });
-
-        return Object.values(groups).map(group => ({
-            ...group,
-            loadPercentage: (group.projectCount / (areaProjectCounts[group.area] || 1)) * 100
-        })).sort((a, b) => {
+    
+        return Object.values(groups).map(group => {
+            const totalForIgp = igpProductTotals[group.igpProduct] || 1;
+            return {
+                ...group,
+                loadPercentage: (group.projectCount / totalForIgp) * 100
+            };
+        }).sort((a, b) => {
              if (a.igpProduct < b.igpProduct) return -1;
              if (a.igpProduct > b.igpProduct) return 1;
              return a.area.localeCompare(b.area);
         });
-
+    
     }, [projects, isLoading]);
 
     return (
