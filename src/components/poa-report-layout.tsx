@@ -347,7 +347,7 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting, se
 const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterData: ReportQuarterData, projects: Project[], isPrinting?: boolean }) => {
     return (
         <div className="report-section">
-            <h3 className="font-bold text-lg">5. Análisis General del Cumplimiento del POA</h3>
+            <h3 className="font-bold text-lg">Análisis General del Cumplimiento del POA</h3>
             <div className="flex flex-col gap-4 mt-4">
                 <AreaTypeAnalysis sectionNumber="5.1" title="Áreas Misionales" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
                 <div className="page-break-before" />
@@ -414,7 +414,7 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
     const renderTable = (areaList: AreaDetails[], title: string, sectionNumber: string) => (
         <div className="mb-6 page-break-inside-avoid">
             <h4 className="font-bold text-base mb-2">{sectionNumber} {title}</h4>
-            <Table>
+            <Table className="performance-table">
                 <TableHeader>
                     <TableRow>
                         <TableHead>Área</TableHead>
@@ -441,7 +441,7 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
     
     return (
         <div className="report-section">
-            <h3 className="font-bold text-lg mb-4">6. Desempeño por Área</h3>
+            <h3 className="font-bold text-lg mb-4">Desempeño por Área</h3>
             {renderTable(misionalAreas, "Áreas Misionales", "6.1")}
             {renderTable(transversalAreas, "Áreas Transversales", "6.2")}
             <p className="text-xs italic mt-4">
@@ -452,7 +452,7 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
 };
 
 
-const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNumber }: { area: AreaDetails, quarter: '1'|'2'|'3'|'4', projects: Project[], monitoringData: Record<string, PoaMonitoringData['quarters']>, sectionNumber: string }) => {
+const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area: AreaDetails, quarter: '1'|'2'|'3'|'4', projects: Project[], monitoringData: Record<string, PoaMonitoringData['quarters']> }) => {
     const areaProjects = projects.filter(p => p.area === area.name);
     
     const subProductsForArea = areaProjects.flatMap(p => 
@@ -500,7 +500,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sectionNu
 
     return (
         <div className="mb-4 report-section page-break-inside-avoid">
-            <h4 className="font-bold text-base mb-2">{sectionNumber} {area.name}</h4>
+            <h4 className="font-bold text-base mb-2">{area.name}</h4>
             
             <p className="text-sm text-justify text-muted-foreground my-4 indent-8">
                 {getSummaryText()}
@@ -592,25 +592,25 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
       <>
           <div className="page-break-after">
               <div className="report-section">
-                  <h3 className="font-bold text-lg mb-1 text-left">1. Resumen Ejecutivo</h3>
+                  <h3 className="font-bold text-lg mb-1 text-left">Resumen Ejecutivo</h3>
                   <ExecutiveSummary quarterData={quarterData} />
               </div>
           </div>
           <div className="page-break-before">
               <div className="report-section">
-                  <h3 className="font-bold text-lg mb-1 text-left">2. Marco Institucional</h3>
+                  <h3 className="font-bold text-lg mb-1 text-left">Marco Institucional</h3>
                   <InstitutionalFrameworkSection isPrinting={isPrinting} />
               </div>
           </div>
           <div className="page-break-before">
               <div className="report-section">
-                  <h3 className="font-bold text-lg mb-1 text-left">3. Ejes Estratégicos</h3>
+                  <h3 className="font-bold text-lg mb-1 text-left">Ejes Estratégicos</h3>
                   <StrategicAxesSection isPrinting={isPrinting}/>
               </div>
           </div>
           <div className="page-break-before">
               <div className="report-section">
-                  <h3 className="font-bold text-lg mb-1 text-left">4. Aspectos Metodológicos</h3>
+                  <h3 className="font-bold text-lg mb-1 text-left">Aspectos Metodológicos</h3>
                   <MethodologySection />
               </div>
           </div>
@@ -623,28 +623,26 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
           
           <div className="page-break-before">
             <div className="report-section">
-                <h3 className="font-bold text-lg my-4 text-left">7. Matrices de Levantamiento de Actividades Trimestrales</h3>
-                <h4 className="font-bold text-base mb-2">7.1 Áreas Misionales</h4>
-                {misionalAreas.map((area, index) => (
+                <h3 className="font-bold text-lg my-4 text-left">Matrices de Levantamiento de Actividades Trimestrales</h3>
+                <h4 className="font-bold text-base mb-2">Áreas Misionales</h4>
+                {misionalAreas.map((area) => (
                     <div key={area.id} className="page-break-inside-avoid">
                         <AreaActivityMatrix 
                             area={area} 
                             quarter={quarterData.quarter} 
                             projects={projects} 
-                            monitoringData={quarterData.monitoringData} 
-                            sectionNumber={`7.1.${index + 1}`} 
+                            monitoringData={quarterData.monitoringData}
                         />
                     </div>
                 ))}
-                 <h4 className="font-bold text-base mb-2 mt-6">7.2 Áreas Transversales</h4>
-                 {transversalAreas.map((area, index) => (
+                 <h4 className="font-bold text-base mb-2 mt-6">Áreas Transversales</h4>
+                 {transversalAreas.map((area) => (
                     <div key={area.id} className="page-break-inside-avoid">
                         <AreaActivityMatrix 
                             area={area} 
                             quarter={quarterData.quarter} 
                             projects={projects} 
-                            monitoringData={quarterData.monitoringData} 
-                            sectionNumber={`7.2.${index + 1}`} 
+                            monitoringData={quarterData.monitoringData}
                         />
                     </div>
                 ))}
