@@ -7,7 +7,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { getProjects } from "@/lib/data";
 import type { Project } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -234,8 +234,8 @@ export default function ExercisesPage() {
                                             const showSubtotal = index < areaLoadData.length - 1 && areaLoadData[index + 1].igpProduct !== item.igpProduct;
                                             
                                             return (
-                                                <>
-                                                    <TableRow key={index}>
+                                                <React.Fragment key={index}>
+                                                    <TableRow>
                                                         <TableCell className={showIgpProduct ? 'font-semibold' : ''}>
                                                             {showIgpProduct ? item.igpProduct : ''}
                                                         </TableCell>
@@ -262,7 +262,7 @@ export default function ExercisesPage() {
                                                             <TableCell></TableCell>
                                                         </TableRow>
                                                     )}
-                                                </>
+                                                </React.Fragment>
                                             )
                                         })
                                     )}
@@ -289,4 +289,3 @@ export default function ExercisesPage() {
         </div>
     );
 }
-
