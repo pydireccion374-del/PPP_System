@@ -12,6 +12,7 @@ import { getProjects } from "@/lib/data";
 import type { Project } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 interface GroupedProjectData {
     igpProduct: string;
@@ -25,6 +26,7 @@ interface AreaLoadData {
     area: string;
     projectCount: number;
     loadPercentage: number;
+    projects: string[]; // Added to store project names
 }
 
 
@@ -73,27 +75,29 @@ export default function ExercisesPage() {
 
     const areaLoadData = useMemo(() => {
         if (isLoading) return [];
-    
+
         const igpProductTotals: Record<string, number> = {};
         projects.forEach(p => {
             const igpKey = p.igpProduct || 'N/A';
             igpProductTotals[igpKey] = (igpProductTotals[igpKey] || 0) + 1;
         });
 
-        const groups: Record<string, { igpProduct: string; area: string; projectCount: number; }> = {};
-    
+        const groups: Record<string, { igpProduct: string; area: string; projectCount: number; projects: string[]; }> = {};
+
         projects.forEach(project => {
             const key = `${project.igpProduct || 'N/A'}-${project.area}`;
             if (!groups[key]) {
                 groups[key] = {
                     igpProduct: project.igpProduct || 'N/A',
                     area: project.area,
-                    projectCount: 0
+                    projectCount: 0,
+                    projects: []
                 };
             }
             groups[key].projectCount++;
+            groups[key].projects.push(project.name);
         });
-    
+
         return Object.values(groups).map(group => {
             const totalForIgp = igpProductTotals[group.igpProduct] || 1;
             return {
@@ -105,7 +109,7 @@ export default function ExercisesPage() {
              if (a.igpProduct > b.igpProduct) return 1;
              return a.area.localeCompare(b.area);
         });
-    
+
     }, [projects, isLoading]);
 
     const areaLoadTotals = useMemo(() => {
@@ -234,13 +238,28 @@ export default function ExercisesPage() {
                                             const showSubtotal = index < areaLoadData.length - 1 && areaLoadData[index + 1].igpProduct !== item.igpProduct;
                                             
                                             return (
-                                                <React.Fragment key={index}>
+                                                <React.Fragment key={`${item.igpProduct}-${item.area}`}>
                                                     <TableRow>
                                                         <TableCell className={showIgpProduct ? 'font-semibold' : ''}>
                                                             {showIgpProduct ? item.igpProduct : ''}
                                                         </TableCell>
                                                         <TableCell>{item.area}</TableCell>
-                                                        <TableCell className="text-center font-medium">{item.projectCount}</TableCell>
+                                                        <TableCell className="text-center font-medium">
+                                                            <Dialog>
+                                                                <DialogTrigger asChild>
+                                                                    <Button variant="link" className="font-medium p-0 h-auto">{item.projectCount}</Button>
+                                                                </DialogTrigger>
+                                                                <DialogContent>
+                                                                    <DialogHeader>
+                                                                        <DialogTitle>Proyectos para {item.area}</DialogTitle>
+                                                                        <CardDescription>{item.igpProduct}</CardDescription>
+                                                                    </DialogHeader>
+                                                                    <ul className="list-disc pl-5 mt-4 max-h-80 overflow-y-auto">
+                                                                        {item.projects.map((p, i) => <li key={i} className="mb-1">{p}</li>)}
+                                                                    </ul>
+                                                                </DialogContent>
+                                                            </Dialog>
+                                                        </TableCell>
                                                         <TableCell>
                                                             <div className="flex items-center gap-2">
                                                                 <Progress value={item.loadPercentage} className="w-2/3" />
