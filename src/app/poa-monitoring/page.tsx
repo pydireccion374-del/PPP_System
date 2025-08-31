@@ -182,7 +182,7 @@ export default function PoaMonitoringPage() {
                     }
                     
                     let latestStatus: QuarterlyData['status'] = 'Sin Avance';
-                    for (const q of [1, 2, 3, 4].slice().reverse()) {
+                    for (const q of [4, 3, 2, 1]) {
                         const quarterStatus = data[q as keyof typeof data]?.status;
                         if (quarterStatus && quarterStatus !== 'Sin Avance') {
                             latestStatus = quarterStatus;
@@ -219,10 +219,16 @@ export default function PoaMonitoringPage() {
             
             let projectStatus: QuarterlyData['status'] = 'Sin Avance';
             if (subProductProgress.length > 0) {
-              if (subProductProgress.some(p => p.status === 'Retrasado')) projectStatus = 'Retrasado';
-              else if (subProductProgress.some(p => p.status === 'En Ejecución')) projectStatus = 'En Ejecución';
-              else if (subProductProgress.every(p => p.status === 'Completado')) projectStatus = 'Completado';
-              else if (subProductProgress.some(p => p.status === 'Planificado')) projectStatus = 'Planificado';
+                const allStatuses = subProductProgress.map(p => p.status);
+                if (allStatuses.every(s => s === 'Completado')) {
+                    projectStatus = 'Completado';
+                } else if (allStatuses.some(s => s === 'Retrasado')) {
+                    projectStatus = 'Retrasado';
+                } else if (allStatuses.some(s => s === 'En Ejecución')) {
+                    projectStatus = 'En Ejecución';
+                } else if (allStatuses.some(s => s === 'Planificado')) {
+                    projectStatus = 'Planificado';
+                }
             }
 
 
@@ -284,12 +290,6 @@ export default function PoaMonitoringPage() {
         
         const totalProgressSum = projectProgressData.reduce((sum, p) => sum + p.progress, 0);
         stats.overallProgress = projectProgressData.length > 0 ? totalProgressSum / projectProgressData.length : 0;
-
-        if (stats.inProgressProjects === 0 && stats.plannedProjects > 0) {
-            stats.plannedProjects += stats.noProgressProjects;
-            stats.noProgressProjects = 0;
-        }
-
 
         return stats;
     }, [projectProgressData]);
