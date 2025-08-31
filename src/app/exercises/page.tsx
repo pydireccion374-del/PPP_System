@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getProjects } from "@/lib/data";
 import type { Project } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Progress } from "@/components/ui/progress";
 
 interface GroupedProjectData {
     igpProduct: string;
@@ -18,6 +19,14 @@ interface GroupedProjectData {
     area: string;
     projectCount: number;
 }
+
+interface AreaLoadData {
+    igpProduct: string;
+    area: string;
+    projectCount: number;
+    loadPercentage: number;
+}
+
 
 export default function ExercisesPage() {
     const [projects, setProjects] = useState<Project[]>([]);
@@ -62,6 +71,39 @@ export default function ExercisesPage() {
 
     }, [projects, isLoading]);
 
+    const areaLoadData = useMemo(() => {
+        if (isLoading) return [];
+
+        const areaProjectCounts: Record<string, number> = {};
+        projects.forEach(p => {
+            areaProjectCounts[p.area] = (areaProjectCounts[p.area] || 0) + 1;
+        });
+
+        const groups: Record<string, { igpProduct: string; area: string; projectCount: number; }> = {};
+
+        projects.forEach(project => {
+            const key = `${project.igpProduct || 'N/A'}-${project.area}`;
+            if (!groups[key]) {
+                groups[key] = {
+                    igpProduct: project.igpProduct || 'N/A',
+                    area: project.area,
+                    projectCount: 0
+                };
+            }
+            groups[key].projectCount++;
+        });
+
+        return Object.values(groups).map(group => ({
+            ...group,
+            loadPercentage: (group.projectCount / (areaProjectCounts[group.area] || 1)) * 100
+        })).sort((a, b) => {
+             if (a.area < b.area) return -1;
+             if (a.area > b.area) return 1;
+             return b.loadPercentage - a.loadPercentage;
+        });
+
+    }, [projects, isLoading]);
+
     return (
         <div className="flex flex-col gap-6">
             <div className="flex items-center justify-between">
@@ -82,6 +124,7 @@ export default function ExercisesPage() {
              <Tabs defaultValue="annual">
                 <TabsList>
                     <TabsTrigger value="annual">Resumen por Clasificación</TabsTrigger>
+                    <TabsTrigger value="areaLoad">Carga por Área</TabsTrigger>
                 </TabsList>
                 <TabsContent value="annual" className="mt-4">
                     <Card>
@@ -127,6 +170,66 @@ export default function ExercisesPage() {
                                         })
                                     )}
                                      {!isLoading && groupedData.length === 0 && (
+                                        <TableRow>
+                                            <TableCell colSpan={4} className="h-24 text-center">
+                                                No hay datos para mostrar.
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                                </TableBody>
+                            </Table>
+                        </CardContent>
+                    </Card>
+                </TabsContent>
+                 <TabsContent value="areaLoad" className="mt-4">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Análisis de Carga de Proyectos por Área</CardTitle>
+                            <CardDescription>
+                                Distribución porcentual de la carga de proyectos para cada área según el Producto IGP.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Área Responsable</TableHead>
+                                        <TableHead>Producto IGP</TableHead>
+                                        <TableHead className="text-center">Cantidad de Proyectos</TableHead>
+                                        <TableHead className="w-[200px]">% Carga</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {isLoading ? (
+                                         [...Array(5)].map((_, i) => (
+                                            <TableRow key={i}>
+                                                <TableCell><Skeleton className="h-4 w-full" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-full" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-[50px] mx-auto" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-full" /></TableCell>
+                                            </TableRow>
+                                        ))
+                                    ) : (
+                                        areaLoadData.map((item, index) => {
+                                            const showArea = index === 0 || areaLoadData[index - 1].area !== item.area;
+                                            return (
+                                                 <TableRow key={index}>
+                                                    <TableCell className={showArea ? 'font-semibold' : ''}>
+                                                        {showArea ? item.area : ''}
+                                                    </TableCell>
+                                                    <TableCell>{item.igpProduct}</TableCell>
+                                                    <TableCell className="text-center font-medium">{item.projectCount}</TableCell>
+                                                    <TableCell>
+                                                        <div className="flex items-center gap-2">
+                                                            <Progress value={item.loadPercentage} className="w-2/3" />
+                                                            <span className="text-xs font-medium">{item.loadPercentage.toFixed(2)}%</span>
+                                                        </div>
+                                                    </TableCell>
+                                                </TableRow>
+                                            )
+                                        })
+                                    )}
+                                    {!isLoading && areaLoadData.length === 0 && (
                                         <TableRow>
                                             <TableCell colSpan={4} className="h-24 text-center">
                                                 No hay datos para mostrar.
