@@ -348,7 +348,6 @@ const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterD
             <h3 className="font-bold text-lg mb-4">5. Análisis General del Cumplimiento del POA</h3>
             <div className="flex flex-col gap-8">
                 <AreaTypeAnalysis sectionNumber="5.1" title="Áreas Misionales" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
-                <div className="page-break-before" />
                 <AreaTypeAnalysis sectionNumber="5.2" title="Áreas Transversales" data={quarterData.transversal} allProjects={projects} year={quarterData.year} type="transversal" isPrinting={isPrinting} />
             </div>
         </div>
