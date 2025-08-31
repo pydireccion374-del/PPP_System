@@ -310,19 +310,19 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting, se
                                     <td className='p-2 border-b'>85% a 100%</td>
                                     <td className='p-2 border-b'>{data.highComplianceProgrammed}</td>
                                     <td className='p-2 border-b'>{data.highComplianceNonProgrammed}</td>
-                                    <td className="p-2 border-b font-bold bg-green-cell semaforo-alto">{data.highCompliancePercentage.toFixed(2)}%</td>
+                                    <td className="p-2 border-b font-bold bg-green-200 semaforo-alto">{data.highCompliancePercentage.toFixed(2)}%</td>
                                 </tr>
                                 <tr>
                                     <td className='p-2 border-b'>60% a 84%</td>
                                     <td className='p-2 border-b'>{data.mediumComplianceProgrammed}</td>
                                     <td className='p-2 border-b'>0</td>
-                                    <td className="p-2 border-b font-bold bg-yellow-cell semaforo-medio">{data.mediumCompliancePercentage.toFixed(2)}%</td>
+                                    <td className="p-2 border-b font-bold bg-yellow-200 semaforo-medio">{data.mediumCompliancePercentage.toFixed(2)}%</td>
                                 </tr>
                                 <tr>
                                     <td className='p-2 border-b'>0% a 59%</td>
                                     <td className='p-2 border-b'>{data.lowComplianceProgrammed}</td>
                                     <td className='p-2 border-b'>0</td>
-                                    <td className="p-2 border-b font-bold bg-red-cell semaforo-bajo">{data.lowCompliancePercentage.toFixed(2)}%</td>
+                                    <td className="p-2 border-b font-bold bg-red-200 semaforo-bajo">{data.lowCompliancePercentage.toFixed(2)}%</td>
                                 </tr>
                             </tbody>
                             <tfoot className='bg-muted text-sm'>
@@ -345,7 +345,7 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting, se
 const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterData: ReportQuarterData, projects: Project[], isPrinting?: boolean }) => {
     return (
         <div className="report-section">
-            <h3 className="font-bold text-lg mb-4">Análisis General del Cumplimiento del POA</h3>
+            <h3 className="font-bold text-lg mb-4">5. Análisis General del Cumplimiento del POA</h3>
             <div className="flex flex-col gap-8">
                 <AreaTypeAnalysis sectionNumber="5.1" title="Áreas Misionales" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
                 <div className="page-break-before" />
@@ -428,7 +428,7 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
     
     return (
         <div className="report-section">
-            <h3 className="font-bold text-lg mb-4">Desempeño por Área</h3>
+            <h3 className="font-bold text-lg mb-4">6. Desempeño por Área</h3>
             {renderTable(misionalAreas, "6.1 Áreas Misionales")}
             {renderTable(transversalAreas, "6.2 Áreas Transversales")}
             <p className="text-xs italic mt-4">
@@ -509,14 +509,14 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Producto POA / Nombre de la actividad</TableHead>
-                            <TableHead>Sub-Producto</TableHead>
-                            <TableHead>Unidad de Medida</TableHead>
-                            <TableHead className="text-center">Meta Anual</TableHead>
-                            <TableHead className="text-center">Metas Programadas</TableHead>
-                            <TableHead className="text-center">Metas Ejecutadas</TableHead>
-                            <TableHead className="text-center">% Ejecución</TableHead>
-                            <TableHead>Estado</TableHead>
+                            <TableHead style={{ width: '25%' }}>Producto POA / Nombre de la actividad</TableHead>
+                            <TableHead style={{ width: '20%' }}>Sub-Producto</TableHead>
+                            <TableHead style={{ width: '10%' }}>Unidad de Medida</TableHead>
+                            <TableHead style={{ width: '8%' }} className="text-center">Meta Anual</TableHead>
+                            <TableHead style={{ width: '8%' }} className="text-center">Metas Programadas</TableHead>
+                            <TableHead style={{ width: '8%' }} className="text-center">Metas Ejecutadas</TableHead>
+                            <TableHead style={{ width: '12%' }} className="text-center">% Ejecución</TableHead>
+                            <TableHead style={{ width: '10%' }}>Estado</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -592,25 +592,25 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
       <>
           <div className="page-break-after">
               <div className="report-section">
-                  <h3 className="font-bold text-lg mb-1 text-left">Resumen Ejecutivo</h3>
+                  <h3 className="font-bold text-lg mb-1 text-left">1. Resumen Ejecutivo</h3>
                   <ExecutiveSummary quarterData={quarterData} />
               </div>
           </div>
           <div className="page-break-before">
               <div className="report-section">
-                  <h3 className="font-bold text-lg mb-1 text-left">Marco Institucional</h3>
+                  <h3 className="font-bold text-lg mb-1 text-left">2. Marco Institucional</h3>
                   <InstitutionalFrameworkSection isPrinting={isPrinting} />
               </div>
           </div>
           <div className="page-break-before">
               <div className="report-section">
-                  <h3 className="font-bold text-lg mb-1 text-left">Ejes Estratégicos</h3>
+                  <h3 className="font-bold text-lg mb-1 text-left">3. Ejes Estratégicos</h3>
                   <StrategicAxesSection isPrinting={isPrinting}/>
               </div>
           </div>
           <div className="page-break-before">
               <div className="report-section">
-                  <h3 className="font-bold text-lg mb-1 text-left">Aspectos Metodológicos</h3>
+                  <h3 className="font-bold text-lg mb-1 text-left">4. Aspectos Metodológicos</h3>
                   <MethodologySection />
               </div>
           </div>
@@ -621,10 +621,10 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
               <AreaPerformanceSection areas={areas} projects={projects} monitoringData={quarterData.monitoringData} quarterData={quarterData} />
           </div>
           
-          <div className="page-break-before">
-            <div className="report-section">
-                <h3 className="font-bold text-lg my-4 text-left">7. Matrices de Levantamiento de Actividades Trimestrales</h3>
-                 {misionalAreas.map((area) => (
+           <div className="page-break-before report-section">
+            <h3 className="font-bold text-lg my-4 text-left">7. Matrices de Levantamiento de Actividades Trimestrales</h3>
+            <div className="space-y-4">
+                {misionalAreas.map((area) => (
                     <AreaActivityMatrix
                         key={area.id}
                         area={area}
