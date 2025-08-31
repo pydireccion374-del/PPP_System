@@ -223,7 +223,6 @@ export default function ProjectsPage() {
                                 <TableRow>
                                     <TableHead className="w-[50px]"></TableHead>
                                     <TableHead><SortableHeader column="name" label="Proyecto" /></TableHead>
-                                    <TableHead><SortableHeader column="year" label="Año" /></TableHead>
                                     <TableHead><SortableHeader column="area" label="Área" /></TableHead>
                                     <TableHead><SortableHeader column="igpProduct" label="Producto IGP" /></TableHead>
                                     <TableHead><SortableHeader column="budgetProgram" label="Programa Presupuestario" /></TableHead>
@@ -246,7 +245,6 @@ export default function ProjectsPage() {
                                             <TableCell>
                                             </TableCell>
                                             <TableCell className="font-medium">{project.name}</TableCell>
-                                            <TableCell>{project.year || 'N/A'}</TableCell>
                                             <TableCell>{project.area}</TableCell>
                                             <TableCell>{project.igpProduct || 'N/A'}</TableCell>
                                             <TableCell>{project.budgetProgram || 'N/A'}</TableCell>
