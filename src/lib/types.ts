@@ -111,6 +111,7 @@ export type Project = {
   id: string;
   name: string;
   area: Area;
+  year?: number;
   assignedAmount?: number;
   igpProduct?: string;
   budgetProgram?: string;

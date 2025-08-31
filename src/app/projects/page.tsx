@@ -30,6 +30,7 @@ export default function ProjectsPage() {
     const [sortConfig, setSortConfig] = useState<SortConfig | null>({ key: 'name', direction: 'ascending' });
     const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
     const [areaFilter, setAreaFilter] = useState('all');
+    const [yearFilter, setYearFilter] = useState<string>('all');
     const [searchQuery, setSearchQuery] = useState('');
 
     const handleDebouncedSearch = useDebouncedCallback((value: string) => {
@@ -55,17 +56,23 @@ export default function ProjectsPage() {
         fetchData();
     }, []);
 
+    const projectYears = useMemo(() => {
+        const years = new Set(allProjects.map(p => p.year).filter(y => y != null));
+        return Array.from(years).sort((a, b) => b! - a!);
+    }, [allProjects]);
+
     const filteredProjects = useMemo(() => {
         return allProjects.filter(project => {
             const areaMatch = areaFilter === 'all' || project.area === areaFilter;
+            const yearMatch = yearFilter === 'all' || project.year?.toString() === yearFilter;
             const searchMatch = !searchQuery ||
                 project.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                 project.area.toLowerCase().includes(searchQuery.toLowerCase()) ||
                 (project.igpProduct || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
                 (project.budgetProgram || '').toLowerCase().includes(searchQuery.toLowerCase());
-            return areaMatch && searchMatch;
+            return areaMatch && yearMatch && searchMatch;
         });
-    }, [allProjects, areaFilter, searchQuery]);
+    }, [allProjects, areaFilter, yearFilter, searchQuery]);
 
     const sortedProjects = useMemo(() => {
         let sortableProjects = [...filteredProjects];
@@ -179,6 +186,15 @@ export default function ProjectsPage() {
                         </Button>
                     </div>
                      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full pt-4">
+                        <Select value={yearFilter} onValueChange={setYearFilter}>
+                            <SelectTrigger className="w-full sm:w-[180px]">
+                                <SelectValue placeholder="Filtrar por año" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">Todos los Años</SelectItem>
+                                {projectYears.map(year => <SelectItem key={year} value={String(year)}>{year}</SelectItem>)}
+                            </SelectContent>
+                        </Select>
                         <Select value={areaFilter} onValueChange={setAreaFilter}>
                             <SelectTrigger className="w-full sm:w-[240px]">
                                 <SelectValue placeholder="Filtrar por área" />
@@ -207,6 +223,7 @@ export default function ProjectsPage() {
                                 <TableRow>
                                     <TableHead className="w-[50px]"></TableHead>
                                     <TableHead><SortableHeader column="name" label="Proyecto" /></TableHead>
+                                    <TableHead><SortableHeader column="year" label="Año" /></TableHead>
                                     <TableHead><SortableHeader column="area" label="Área" /></TableHead>
                                     <TableHead><SortableHeader column="igpProduct" label="Producto IGP" /></TableHead>
                                     <TableHead><SortableHeader column="budgetProgram" label="Programa Presupuestario" /></TableHead>
@@ -218,7 +235,7 @@ export default function ProjectsPage() {
                                 {isLoading ? (
                                     [...Array(5)].map((_, i) => (
                                         <TableRow key={i}>
-                                            <TableCell colSpan={7} className="p-0">
+                                            <TableCell colSpan={8} className="p-0">
                                                 <div className="h-12 w-full bg-muted animate-pulse rounded-md" />
                                             </TableCell>
                                         </TableRow>
@@ -229,6 +246,7 @@ export default function ProjectsPage() {
                                             <TableCell>
                                             </TableCell>
                                             <TableCell className="font-medium">{project.name}</TableCell>
+                                            <TableCell>{project.year || 'N/A'}</TableCell>
                                             <TableCell>{project.area}</TableCell>
                                             <TableCell>{project.igpProduct || 'N/A'}</TableCell>
                                             <TableCell>{project.budgetProgram || 'N/A'}</TableCell>
@@ -246,7 +264,7 @@ export default function ProjectsPage() {
                                 ))}
                                 {!isLoading && sortedProjects.length === 0 && (
                                     <TableRow>
-                                        <TableCell colSpan={7} className="text-center h-24">No se encontraron proyectos.</TableCell>
+                                        <TableCell colSpan={8} className="text-center h-24">No se encontraron proyectos.</TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>
