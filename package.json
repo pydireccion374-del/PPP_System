@@ -1,3 +1,4 @@
+
 {
   "name": "nextn",
   "version": "0.1.0",
@@ -12,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "seed:firestore": "tsx scripts/seed-firestore.ts",
     "seed:projects": "tsx scripts/seed-projects.ts",
-    "seed:subproducts": "tsx scripts/seed-subproducts.ts"
+    "seed:subproducts": "tsx scripts/seed-subproducts.ts",
+    "migrate:ids": "tsx scripts/migrate-request-ids.ts"
   },
   "dependencies": {
     "@genkit-ai/googleai": "^1.14.1",
