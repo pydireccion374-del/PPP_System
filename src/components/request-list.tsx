@@ -14,7 +14,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import type { BudgetRequest, Area, AreaDetails, User } from '@/lib/types';
+import type { BudgetRequest, AreaDetails, User } from '@/lib/types';
 import {
   Select,
   SelectContent,
@@ -23,13 +23,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from './ui/button';
-import { Edit, ArrowUpDown, ChevronLeft, ChevronRight, Search, Printer, Calendar } from 'lucide-react';
+import { Edit, ArrowUpDown, ChevronLeft, ChevronRight, Search, Printer } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Label } from './ui/label';
 import { format } from 'date-fns';
 import { Input } from './ui/input';
 import { PrintRequestButton } from './print-request-button';
-import { Skeleton } from './ui/skeleton';
 import { useDebouncedCallback } from 'use-debounce';
 
 interface RequestListProps {
@@ -49,12 +48,12 @@ export function RequestList({ requests, currentUser, areas, searchParams, type, 
   const pathname = usePathname();
   const pageSearchParams = useSearchParams(); 
 
-  const statusFilter = typeof searchParams?.status === 'string' ? searchParams.status : 'all';
-  const areaFilter = disableAreaFilter ? 'all' : (typeof searchParams?.area === 'string' ? searchParams.area : 'all');
-  const searchQuery = typeof searchParams?.q === 'string' ? searchParams.q : '';
-  const sort = typeof searchParams?.sort === 'string' ? searchParams.sort : 'createdAt';
-  const order = typeof searchParams?.order === 'string' ? searchParams.order : 'desc';
-  const currentPage = typeof searchParams?.page === 'string' ? Number(searchParams.page) : 1;
+  const statusFilter = searchParams?.status || 'all';
+  const areaFilter = disableAreaFilter ? 'all' : (searchParams?.area || 'all');
+  const searchQuery = searchParams?.q || '';
+  const sort = searchParams?.sort || 'createdAt';
+  const order = searchParams?.order || 'desc';
+  const currentPage = Number(searchParams?.page) || 1;
 
   const createQueryString = React.useCallback(
     (paramsToUpdate: Record<string, string>) => {
