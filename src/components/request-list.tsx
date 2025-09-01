@@ -40,19 +40,17 @@ interface RequestListProps {
   type: 'standard' | 'off-schedule';
   disableStatusFilter?: boolean;
   disableAreaFilter?: boolean;
-  projectYears?: (number | undefined)[];
 }
 
 const ITEMS_PER_PAGE = 7;
 
-export function RequestList({ requests, currentUser, areas, searchParams, type, disableStatusFilter = false, disableAreaFilter = false, projectYears = [] }: RequestListProps) {
+export function RequestList({ requests, currentUser, areas, searchParams, type, disableStatusFilter = false, disableAreaFilter = false }: RequestListProps) {
   const router = useRouter();
   const pathname = usePathname();
   const pageSearchParams = useSearchParams(); 
 
   const statusFilter = typeof searchParams?.status === 'string' ? searchParams.status : 'all';
   const areaFilter = disableAreaFilter ? 'all' : (typeof searchParams?.area === 'string' ? searchParams.area : 'all');
-  const yearFilter = typeof searchParams?.year === 'string' ? searchParams.year : new Date().getFullYear().toString();
   const searchQuery = typeof searchParams?.q === 'string' ? searchParams.q : '';
   const sort = typeof searchParams?.sort === 'string' ? searchParams.sort : 'createdAt';
   const order = typeof searchParams?.order === 'string' ? searchParams.order : 'desc';
@@ -73,7 +71,7 @@ export function RequestList({ requests, currentUser, areas, searchParams, type, 
     [pageSearchParams]
   );
   
-  const handleFilterChange = (filterType: 'status' | 'area' | 'year', value: string) => {
+  const handleFilterChange = (filterType: 'status' | 'area', value: string) => {
     const queryString = createQueryString({ [filterType]: value, page: '1' });
     router.push(`${pathname}?${queryString}`, { scroll: false });
   };
@@ -108,10 +106,8 @@ export function RequestList({ requests, currentUser, areas, searchParams, type, 
             (request.projectName && request.projectName.toLowerCase().includes(searchQuery.toLowerCase())) ||
             request.area.toLowerCase().includes(searchQuery.toLowerCase()) ||
             request.requester.name.toLowerCase().includes(searchQuery.toLowerCase());
-        const requestYear = new Date(request.createdAt).getFullYear().toString();
-        const yearMatch = yearFilter === 'all' || requestYear === yearFilter;
 
-        return statusMatch && areaMatch && searchMatch && yearMatch;
+        return statusMatch && areaMatch && searchMatch;
     });
 
     const sorted = searchFiltered.sort((a, b) => {
@@ -158,7 +154,7 @@ export function RequestList({ requests, currentUser, areas, searchParams, type, 
     
     return sorted;
 
-  }, [requests, type, disableStatusFilter, statusFilter, disableAreaFilter, areaFilter, yearFilter, searchQuery, sort, order]);
+  }, [requests, type, disableStatusFilter, statusFilter, disableAreaFilter, areaFilter, searchQuery, sort, order]);
 
   const totalPages = Math.ceil(filteredRequests.length / ITEMS_PER_PAGE);
   const paginatedRequests = filteredRequests.slice(
@@ -231,7 +227,7 @@ export function RequestList({ requests, currentUser, areas, searchParams, type, 
   return (
     <div>
        <div className="mb-4 flex flex-col gap-4">
-         <div className="grid sm:grid-cols-4 gap-2 w-full">
+         <div className="grid sm:grid-cols-2 gap-2 w-full">
             {!disableAreaFilter && areas && (
                 <div className="sm:col-span-1">
                     <Label htmlFor={`area-filter-${type}`} className="text-sm font-medium text-muted-foreground">Área:</Label>
@@ -246,19 +242,7 @@ export function RequestList({ requests, currentUser, areas, searchParams, type, 
                     </Select>
                 </div>
             )}
-             <div className="sm:col-span-1">
-                <Label htmlFor={`year-filter-${type}`} className="text-sm font-medium text-muted-foreground">Año:</Label>
-                <Select value={yearFilter} onValueChange={(value) => handleFilterChange('year', value)}>
-                    <SelectTrigger id={`year-filter-${type}`} className="w-full h-9">
-                        <SelectValue placeholder="Filtrar por año" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">Todos los Años</SelectItem>
-                        {projectYears.map(year => year && <SelectItem key={year} value={String(year)}>{year}</SelectItem>)}
-                    </SelectContent>
-                </Select>
-            </div>
-            <div className={cn(!disableAreaFilter && areas ? "sm:col-span-2" : "sm:col-span-3")}>
+            <div className={cn(!disableAreaFilter && areas ? "sm:col-span-1" : "sm:col-span-2")}>
                 <Label htmlFor={`search-filter-${type}`} className="text-sm font-medium text-muted-foreground">Búsqueda Rápida:</Label>
                 <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />

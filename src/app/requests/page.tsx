@@ -23,8 +23,6 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
 
   const yearFilter = typeof searchParams?.year === 'string' ? searchParams.year : new Date().getFullYear().toString();
   const areaFilter = typeof searchParams?.area === 'string' ? searchParams.area : 'all';
-
-  const projectYears = Array.from(new Set(allProjects.map(p => p.year).filter(y => y != null))).sort((a, b) => b! - a!);
     
   const yearFilteredProjects = allProjects.filter(p => yearFilter === 'all' || p.year?.toString() === yearFilter);
   
@@ -81,7 +79,7 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
       
     const totalAssignedBudget = projectsForArea.reduce((sum, p) => sum + (p.assignedAmount ?? 0), 0);
     
-    const filtersAreActive = searchParams ? Object.keys(searchParams).length > 0 : false;
+    const filtersAreActive = searchParams ? Object.keys(searchParams).some(key => key !== 'year') : false;
 
   return (
     <div className="flex flex-col gap-6">
@@ -238,7 +236,7 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
                     <CardDescription>Filtre y ordene todas las solicitudes enviadas dentro de la programación financiera.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <RequestList requests={activeRequests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} type="standard" projectYears={projectYears} />
+                    <RequestList requests={activeRequests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} type="standard" />
                 </CardContent>
             </Card>
         </TabsContent>
@@ -249,7 +247,7 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
                     <CardDescription>Filtre y ordene todas las solicitudes para proyectos no incluidos en la programación financiera inicial.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <RequestList requests={activeRequests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} type="off-schedule" projectYears={projectYears} />
+                    <RequestList requests={activeRequests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} type="off-schedule" />
                 </CardContent>
             </Card>
         </TabsContent>

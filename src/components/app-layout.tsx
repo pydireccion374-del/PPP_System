@@ -1,7 +1,7 @@
 
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   SidebarProvider,
   Sidebar,
@@ -22,6 +22,7 @@ import {
   CalendarOff,
   Briefcase,
   BarChart,
+  Calendar,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
@@ -29,31 +30,54 @@ import { ThemeToggle } from './theme-toggle';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { useEffect, useState } from 'react';
-import type { User, AreaDetails } from '@/lib/types';
-import { getCurrentUser, getAreas } from '@/lib/data';
+import type { User, AreaDetails, Project } from '@/lib/types';
+import { getCurrentUser, getAreas, getProjects } from '@/lib/data';
 import { Skeleton } from './ui/skeleton';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [areas, setAreas] = useState<AreaDetails[]>([]);
+  const [projectYears, setProjectYears] = useState<(number | undefined)[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  const currentYear = new Date().getFullYear().toString();
+  const yearFilter = searchParams.get('year') || currentYear;
 
   useEffect(() => {
     async function fetchUserAndContext() {
       setIsLoading(true);
-      const [user, areaList] = await Promise.all([
+      const [user, areaList, fetchedProjects] = await Promise.all([
           getCurrentUser(),
           getAreas(),
+          getProjects(),
       ]);
       setCurrentUser(user);
       setAreas(areaList.sort((a, b) => a.name.localeCompare(b.name)));
+      
+      const years = Array.from(new Set(fetchedProjects.map(p => p.year).filter(y => y != null))).sort((a, b) => b! - a!);
+      setProjectYears(years);
+
       setIsLoading(false);
     }
     fetchUserAndContext();
   }, []);
+  
+  const handleYearChange = (year: string) => {
+    const current = new URLSearchParams(Array.from(searchParams.entries()));
+    if (year === 'all') {
+      current.delete('year');
+    } else {
+      current.set('year', year);
+    }
+    const search = current.toString();
+    const query = search ? `?${search}` : '';
+    router.push(`${pathname}${query}`);
+  };
 
   const getInitials = (name: string) => {
     if (!name) return '';
@@ -164,7 +188,19 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <SidebarInset>
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b bg-background/95 px-4 backdrop-blur-sm sm:h-16 sm:px-6">
             <SidebarTrigger />
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-4">
+                <Select value={yearFilter} onValueChange={handleYearChange}>
+                    <SelectTrigger className="w-[180px] h-9">
+                        <div className="flex items-center gap-2">
+                            <Calendar className="h-4 w-4" />
+                            <SelectValue placeholder="Seleccionar año" />
+                        </div>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Todos los Años</SelectItem>
+                        {projectYears.map(year => year && <SelectItem key={year} value={String(year)}>{year}</SelectItem>)}
+                    </SelectContent>
+                </Select>
                 <ThemeToggle />
                 {isLoading ? (
                     <Skeleton className="h-8 w-8 rounded-full" />

@@ -17,6 +17,7 @@ import { q1Data, q2Data } from '@/lib/poa-data';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 
 type MonitoringDataState = Record<string, PoaMonitoringData['quarters']>;
 type ActiveTab = 'overview' | '1' | '2' | '3' | '4';
@@ -38,7 +39,9 @@ export default function PoaMonitoringPage() {
     const [typeFilter, setTypeFilter] = useState('all');
     const [activeTab, setActiveTab] = useState<ActiveTab>('overview');
     const [sortConfig, setSortConfig] = useState<SortConfig>({ key: 'name', direction: 'ascending' });
-    const currentYear = new Date().getFullYear();
+    const searchParams = useSearchParams();
+    const yearFilter = searchParams.get('year') || new Date().getFullYear().toString();
+    const currentYear = yearFilter === 'all' ? new Date().getFullYear() : parseInt(yearFilter);
 
     const missionAreas = useMemo(() => [
         'Viceministerio de Creatividad y Formación Artística',
@@ -63,13 +66,16 @@ export default function PoaMonitoringPage() {
                 getAreas(),
                 getPoaMonitoringData(currentYear)
             ]);
-            setProjects(fetchedProjects);
+            
+            const projectsForYear = yearFilter === 'all' ? fetchedProjects : fetchedProjects.filter(p => p.year === currentYear);
+
+            setProjects(projectsForYear);
             setAreas(fetchedAreas);
 
             const initialData: MonitoringDataState = {};
             const monitoringMap = new Map(fetchedMonitoringData.map(d => [`${d.projectId}-${d.subProductId}`, d.quarters]));
             
-            fetchedProjects.forEach(project => {
+            projectsForYear.forEach(project => {
                 const products = (project.subProducts && project.subProducts.length > 0)
                     ? project.subProducts
                     : [{ id: 'default', name: 'N/A' } as SubProduct];
@@ -98,7 +104,7 @@ export default function PoaMonitoringPage() {
             setIsLoading(false);
         }
         fetchData();
-    }, [currentYear]);
+    }, [currentYear, yearFilter]);
 
     const filteredProjects = useMemo(() => {
         return projects.filter(project => {
@@ -150,7 +156,7 @@ export default function PoaMonitoringPage() {
 
             return newState;
         });
-    }, [handleDebouncedMonitoringUpdate]);
+    }, [handleDebouncedMonitoringUpdate, currentYear]);
 
 
     const toggleProjectExpansion = (projectId: string) => {
@@ -472,7 +478,7 @@ export default function PoaMonitoringPage() {
         <div className="flex flex-col gap-6">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Monitoreo de POA ({currentYear})</h1>
+                    <h1 className="text-2xl font-bold tracking-tight">Monitoreo de POA ({yearFilter === 'all' ? 'Todos los Años' : yearFilter})</h1>
                     <p className="text-muted-foreground">
                         Esta página mostrará el monitoreo del Plan Operativo Anual.
                     </p>
@@ -718,4 +724,3 @@ export default function PoaMonitoringPage() {
         </div>
     );
 }
-
