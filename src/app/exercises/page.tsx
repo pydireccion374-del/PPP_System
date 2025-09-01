@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface GroupedProjectData {
     igpProduct: string;
@@ -38,18 +39,37 @@ interface ProgramData {
 
 
 export default function ExercisesPage() {
-    const [projects, setProjects] = useState<Project[]>([]);
+    const [allProjects, setAllProjects] = useState<Project[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [yearFilter, setYearFilter] = useState<string>('');
+    const [isYearFilterInitialized, setIsYearFilterInitialized] = useState(false);
 
     useEffect(() => {
         async function fetchData() {
             setIsLoading(true);
             const fetchedProjects = await getProjects();
-            setProjects(fetchedProjects);
+            setAllProjects(fetchedProjects);
             setIsLoading(false);
         }
         fetchData();
     }, []);
+
+    useEffect(() => {
+        if (!isYearFilterInitialized && allProjects.length > 0) {
+            setYearFilter(new Date().getFullYear().toString());
+            setIsYearFilterInitialized(true);
+        }
+    }, [isYearFilterInitialized, allProjects]);
+
+    const projectYears = useMemo(() => {
+        const years = new Set(allProjects.map(p => p.year).filter(y => y != null));
+        return Array.from(years).sort((a, b) => b! - a!);
+    }, [allProjects]);
+
+    const projects = useMemo(() => {
+        if (yearFilter === 'all') return allProjects;
+        return allProjects.filter(p => p.year?.toString() === yearFilter);
+    }, [allProjects, yearFilter]);
 
     const groupedData = useMemo(() => {
         if (isLoading) return [];
@@ -170,12 +190,23 @@ export default function ExercisesPage() {
                         Gestione los ejercicios presupuestarios anuales.
                     </p>
                 </div>
-                <Button asChild variant="outline">
-                    <Link href="/projects">
-                        <ArrowLeft className="mr-2 h-4 w-4" />
-                        Volver a Proyectos
-                    </Link>
-                </Button>
+                 <div className="flex items-center gap-4">
+                    <Select value={yearFilter} onValueChange={setYearFilter} disabled={!isYearFilterInitialized}>
+                        <SelectTrigger className="w-full sm:w-[180px]">
+                            <SelectValue placeholder="Filtrar por año" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">Todos los Años</SelectItem>
+                            {projectYears.map(year => <SelectItem key={year} value={String(year)}>{year}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                    <Button asChild variant="outline">
+                        <Link href="/projects">
+                            <ArrowLeft className="mr-2 h-4 w-4" />
+                            Volver a Proyectos
+                        </Link>
+                    </Button>
+                </div>
             </div>
 
              <Tabs defaultValue="annual">
@@ -415,4 +446,3 @@ export default function ExercisesPage() {
         </div>
     );
 }
-
