@@ -157,23 +157,31 @@ export const getProjectsByArea = (area: Area, allProjects: Project[]) => {
 }
 
 export const addRequest = async (request: Omit<BudgetRequest, 'id' | 'createdAt' | 'status' | 'comments' | 'requester'>, requester: User): Promise<BudgetRequest> => {
+    const targetCollection = request.offSchedule ? offScheduleRequestsCollection : requestsCollection;
+    
+    // Generate new sequential ID
+    const acronym = areaAcronyms[request.area] || 'DPD';
+    const areaQuery = query(targetCollection, where("area", "==", request.area));
+    const areaSnapshot = await getCountFromServer(areaQuery);
+    const newCount = areaSnapshot.data().count + 1;
+    const newId = `${acronym}-${String(newCount).padStart(3, '0')}`;
+
     const newRequestData = {
         ...request,
+        id: newId,
         createdAt: new Date(),
         status: 'Pending' as const,
         comments: [],
         requester: requester,
     };
     
-    const targetCollection = request.offSchedule ? offScheduleRequestsCollection : requestsCollection;
-    const docRef = await addDoc(targetCollection, newRequestData);
-    
-    await updateDoc(docRef, { id: docRef.id });
+    const docRef = doc(targetCollection, newId);
+    await setDoc(docRef, newRequestData);
 
     const docSnap = await getDoc(docRef);
     const data = docSnap.data();
     const convertedData = convertFirestoreTimestamps(data);
-    return { ...convertedData, id: docRef.id } as BudgetRequest;
+    return { ...convertedData } as BudgetRequest;
 };
 
 
