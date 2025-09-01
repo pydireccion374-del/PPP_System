@@ -262,13 +262,16 @@ export const deleteRequest = async (id: string): Promise<boolean> => {
     }
 }
 
-export const getMonthlyHistoricalData = async (areaName?: string): Promise<HistoricalData[]> => {
+export const getMonthlyHistoricalData = async (areaName?: string, year?: number): Promise<HistoricalData[]> => {
     const requests = await getRequests();
     
-    const filteredRequests = areaName ? requests.filter(req => req.area === areaName) : requests;
+    let filteredRequests = areaName ? requests.filter(req => req.area === areaName) : requests;
+    if (year) {
+        filteredRequests = filteredRequests.filter(req => new Date(req.createdAt).getFullYear() === year);
+    }
 
     const monthlyData: { [key: string]: { requested: number; approved: number } } = {};
-    const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+    const monthNames = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 
     filteredRequests.forEach(req => {
         const date = new Date(req.createdAt);
@@ -283,13 +286,18 @@ export const getMonthlyHistoricalData = async (areaName?: string): Promise<Histo
             monthlyData[monthYear].approved += req.approvedAmount;
         }
     });
+    
+    const monthOrder = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 
     const sortedMonths = Object.keys(monthlyData).sort((a, b) => {
         const [monthA, yearA] = a.split(' ');
         const [monthB, yearB] = b.split(' ');
-        const dateA = new Date(`${monthA} 1, ${yearA}`);
-        const dateB = new Date(`${monthB} 1, ${yearB}`);
-        return dateA.getTime() - dateB.getTime();
+        
+        if (yearA !== yearB) {
+            return parseInt(yearA) - parseInt(yearB);
+        }
+        
+        return monthOrder.indexOf(monthA) - monthOrder.indexOf(monthB);
     });
 
     return sortedMonths.map(monthYear => ({

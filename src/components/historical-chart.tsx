@@ -31,7 +31,7 @@ export function HistoricalChart({ data }: { data: HistoricalData[] }) {
           tickLine={false}
           tickMargin={10}
           axisLine={false}
-          tickFormatter={(value) => value.slice(0, 3)}
+          tickFormatter={(value) => value}
         />
         <YAxis tickFormatter={(value) => `$${Number(value) / 1000}k`} />
         <Tooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />

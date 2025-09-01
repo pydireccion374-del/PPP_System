@@ -1,6 +1,6 @@
 
 
-import { PlusCircle, CheckCircle, Hourglass, XCircle, Files, FileSearch, BadgeCheck, AlertCircle, DollarSign, CalendarOff, Wrench, PiggyBank, FilterX } from 'lucide-react';
+import { PlusCircle, CheckCircle, Hourglass, XCircle, Files, FileSearch, BadgeCheck, AlertCircle, DollarSign, CalendarOff, Wrench, PiggyBank, FilterX, Calendar } from 'lucide-react';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
@@ -11,8 +11,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { HistoricalChart } from '@/components/historical-chart';
 import { StatusDistributionChart } from '@/components/status-distribution-chart';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-export default async function RequestsPage({ searchParams }: { searchParams?: { [key: string]: string | string[] | undefined } }) {
+export default async function RequestsPage({ searchParams }: { searchParams?: { [key:string]: string | string[] | undefined } }) {
   const [allRequests, currentUser, allProjects, allAreas] = await Promise.all([
     getRequests(),
     getCurrentUser(),
@@ -20,11 +21,21 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
     getAreas()
   ]);
 
+  const yearFilter = typeof searchParams?.year === 'string' ? searchParams.year : new Date().getFullYear().toString();
   const areaFilter = typeof searchParams?.area === 'string' ? searchParams.area : 'all';
+
+  const projectYears = Array.from(new Set(allProjects.map(p => p.year).filter(y => y != null))).sort((a, b) => b! - a!);
     
-  const activeRequests = allRequests.filter(r => r.status !== 'Archived');
+  const yearFilteredProjects = allProjects.filter(p => yearFilter === 'all' || p.year?.toString() === yearFilter);
   
-  const historicalData = await getMonthlyHistoricalData(areaFilter === 'all' ? undefined : areaFilter);
+  const yearFilteredRequests = allRequests.filter(r => {
+      const requestYear = new Date(r.createdAt).getFullYear().toString();
+      return yearFilter === 'all' || requestYear === yearFilter;
+  });
+
+  const activeRequests = yearFilteredRequests.filter(r => r.status !== 'Archived');
+  
+  const historicalData = await getMonthlyHistoricalData(areaFilter === 'all' ? undefined : areaFilter, yearFilter === 'all' ? undefined : parseInt(yearFilter));
 
   const totalRequests = activeRequests.length;
   const approvedRequestsCount = activeRequests.filter(r => r.status === 'Approved').length;
@@ -65,8 +76,8 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
     ].filter(item => item.value > 0);
     
     const projectsForArea = areaFilter === 'all' 
-      ? allProjects 
-      : allProjects.filter(p => p.area === areaFilter);
+      ? yearFilteredProjects
+      : yearFilteredProjects.filter(p => p.area === areaFilter);
       
     const totalAssignedBudget = projectsForArea.reduce((sum, p) => sum + (p.assignedAmount ?? 0), 0);
     
@@ -106,7 +117,7 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
             <CardContent>
                 <div className="text-2xl font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalAssignedBudget)}</div>
                 <p className="text-xs text-muted-foreground">
-                    Suma de todos los proyectos
+                    Suma de todos los proyectos ({yearFilter === 'all' ? 'Todos los años' : `Año ${yearFilter}`})
                 </p>
             </CardContent>
         </Card>
@@ -227,7 +238,7 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
                     <CardDescription>Filtre y ordene todas las solicitudes enviadas dentro de la programación financiera.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <RequestList requests={activeRequests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} type="standard" />
+                    <RequestList requests={activeRequests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} type="standard" projectYears={projectYears} />
                 </CardContent>
             </Card>
         </TabsContent>
@@ -238,7 +249,7 @@ export default async function RequestsPage({ searchParams }: { searchParams?: { 
                     <CardDescription>Filtre y ordene todas las solicitudes para proyectos no incluidos en la programación financiera inicial.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <RequestList requests={activeRequests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} type="off-schedule" />
+                    <RequestList requests={activeRequests} currentUser={currentUser} areas={allAreas} searchParams={searchParams} type="off-schedule" projectYears={projectYears} />
                 </CardContent>
             </Card>
         </TabsContent>
