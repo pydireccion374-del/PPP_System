@@ -28,7 +28,7 @@ import { cn } from '@/lib/utils';
 import { Label } from './ui/label';
 import { format } from 'date-fns';
 import { Input } from './ui/input';
-import { PrintRequestButton } from './print-request-button';
+import { PrintRequestButton } from '@/components/print-request-button';
 import { useDebouncedCallback } from 'use-debounce';
 
 interface RequestListProps {
@@ -48,12 +48,12 @@ export function RequestList({ requests, currentUser, areas, searchParams, type, 
   const pathname = usePathname();
   const pageSearchParams = useSearchParams(); 
 
-  const statusFilter = searchParams?.status || 'all';
-  const areaFilter = disableAreaFilter ? 'all' : (searchParams?.area || 'all');
-  const searchQuery = searchParams?.q || '';
-  const sort = searchParams?.sort || 'createdAt';
-  const order = searchParams?.order || 'desc';
-  const currentPage = Number(searchParams?.page) || 1;
+  const statusFilter = pageSearchParams.get('status') || 'all';
+  const areaFilter = disableAreaFilter ? 'all' : (pageSearchParams.get('area') || 'all');
+  const searchQuery = pageSearchParams.get('q') || '';
+  const sort = pageSearchParams.get('sort') || 'createdAt';
+  const order = pageSearchParams.get('order') || 'desc';
+  const currentPage = Number(pageSearchParams.get('page')) || 1;
 
   const createQueryString = React.useCallback(
     (paramsToUpdate: Record<string, string>) => {
@@ -98,7 +98,7 @@ export function RequestList({ requests, currentUser, areas, searchParams, type, 
     // 2. Apply other filters
     const searchFiltered = typeFiltered.filter(request => {
         const statusMatch = disableStatusFilter || statusFilter === 'all' || request.status === statusFilter;
-        const areaMatch = disableAreaFilter || areaFilter === 'all' || request.area === areaFilter;
+        // Area filter is already applied in the parent component
         const searchMatch = !searchQuery || 
             request.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
             (request.proyecto && request.proyecto.toLowerCase().includes(searchQuery.toLowerCase())) ||
@@ -106,7 +106,7 @@ export function RequestList({ requests, currentUser, areas, searchParams, type, 
             request.area.toLowerCase().includes(searchQuery.toLowerCase()) ||
             request.requester.name.toLowerCase().includes(searchQuery.toLowerCase());
 
-        return statusMatch && areaMatch && searchMatch;
+        return statusMatch && searchMatch;
     });
 
     const sorted = searchFiltered.sort((a, b) => {
@@ -153,7 +153,7 @@ export function RequestList({ requests, currentUser, areas, searchParams, type, 
     
     return sorted;
 
-  }, [requests, type, disableStatusFilter, statusFilter, disableAreaFilter, areaFilter, searchQuery, sort, order]);
+  }, [requests, type, disableStatusFilter, statusFilter, searchQuery, sort, order]);
 
   const totalPages = Math.ceil(filteredRequests.length / ITEMS_PER_PAGE);
   const paginatedRequests = filteredRequests.slice(
