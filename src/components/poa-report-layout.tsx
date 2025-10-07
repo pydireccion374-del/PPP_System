@@ -228,7 +228,7 @@ const MethodologySection = () => (
     </div>
 );
 
-const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting, sectionNumber }: { title: string, data: AreaComplianceData, allProjects: Project[], year: number, type: 'misional' | 'transversal', isPrinting?: boolean, sectionNumber: string }) => {
+const AreaTypeAnalysis = ({ title, data, allProjects, year, type, quarter, isPrinting, sectionNumber }: { title: string, data: AreaComplianceData, allProjects: Project[], year: number, type: 'misional' | 'transversal', quarter: '1'|'2'|'3'|'4', isPrinting?: boolean, sectionNumber: string }) => {
     const chartData = [
       { name: "Alto", value: data.highCompliancePercentage },
       { name: "Medio", value: data.mediumCompliancePercentage },
@@ -236,6 +236,15 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting, se
     ];
     
     const areaProjectsCount = allProjects.filter(p => data.areaNames.includes(p.area)).length;
+
+    const getQuarterText = () => {
+        switch(quarter) {
+            case '1': return 'primer trimestre (enero a marzo)';
+            case '2': return 'segundo trimestre (abril a junio)';
+            case '3': return 'tercer trimestre (julio a septiembre)';
+            case '4': return 'cuarto trimestre (octubre a diciembre)';
+        }
+    }
 
     const chartComponent = (
         <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }} barSize={80}>
@@ -263,8 +272,8 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, isPrinting, se
             <p className="text-justify indent-8 space-y-2">
                 Durante el año {year}, las áreas {type === 'misional' ? 'misionales' : 'transversales'} del Ministerio de Cultura incluyeron un total de
                 {' '}{areaProjectsCount} productos en el Plan Operativo Anual (POA). En este contexto, se
-                programaron {data.totalProgrammed} metas específicas para su ejecución en el segundo trimestre (abril a
-                junio). Además, se ejecutaron {data.totalExecutedNonProgrammed} metas adicionales no previstas inicialmente.
+                programaron {data.totalProgrammed} metas específicas para su ejecución en el {getQuarterText()}.
+                Además, se ejecutaron {data.totalExecutedNonProgrammed} metas adicionales no previstas inicialmente.
             </p>
             <h5 className="font-bold text-sm my-2">Nivel de Cumplimiento</h5>
             <p className="text-justify indent-8 space-y-2">El análisis del grado de avance de estas metas revela lo siguiente:</p>
@@ -347,8 +356,8 @@ const PoaComplianceAnalysis = ({ quarterData, projects, isPrinting }: { quarterD
         <div className="report-section">
             <h3 className="font-bold text-lg mb-4">5. Análisis General del Cumplimiento del POA</h3>
             <div className="flex flex-col gap-8">
-                <AreaTypeAnalysis sectionNumber="5.1" title="Áreas Misionales" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" isPrinting={isPrinting} />
-                <AreaTypeAnalysis sectionNumber="5.2" title="Áreas Transversales" data={quarterData.transversal} allProjects={projects} year={quarterData.year} type="transversal" isPrinting={isPrinting} />
+                <AreaTypeAnalysis sectionNumber="5.1" title="Áreas Misionales" data={quarterData.mission} allProjects={projects} year={quarterData.year} type="misional" quarter={quarterData.quarter} isPrinting={isPrinting} />
+                <AreaTypeAnalysis sectionNumber="5.2" title="Áreas Transversales" data={quarterData.transversal} allProjects={projects} year={quarterData.year} type="transversal" quarter={quarterData.quarter} isPrinting={isPrinting} />
             </div>
         </div>
     );
