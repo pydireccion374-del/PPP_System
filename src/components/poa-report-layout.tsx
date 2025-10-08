@@ -492,7 +492,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
         return summary;
     };
 
-    const getStatusClasses = (status?: string) => {
+    const getStatusClasses = (status?: QuarterlyData['status']) => {
         if (!status) return { web: '', print: '' };
         switch (status) {
             case 'Completado': return { web: 'bg-green-100', print: 'status-completado' };
@@ -500,6 +500,8 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
             case 'Planificado': return { web: 'bg-gray-100', print: 'status-planificado' };
             case 'Retrasado': return { web: 'bg-orange-100', print: 'status-retrasado' };
             case 'Sin Avance': return { web: 'bg-red-100', print: 'status-sin-avance' };
+            case 'Cancelado': return { web: 'bg-zinc-200', print: 'status-cancelado' };
+            case 'Pospuesto': return { web: 'bg-sky-200', print: 'status-pospuesto' };
             default: return { web: '', print: '' };
         }
     };

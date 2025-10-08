@@ -459,6 +459,8 @@ export default function PoaMonitoringPage() {
                                         <SelectItem value="En Ejecución">En Ejecución</SelectItem>
                                         <SelectItem value="Completado">Completado</SelectItem>
                                         <SelectItem value="Retrasado">Retrasado</SelectItem>
+                                        <SelectItem value="Cancelado">Cancelado</SelectItem>
+                                        <SelectItem value="Pospuesto">Pospuesto</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </TableCell>
