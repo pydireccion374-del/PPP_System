@@ -502,6 +502,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
             case 'Sin Avance': return { web: 'bg-red-100', print: 'status-sin-avance' };
             case 'Cancelado': return { web: 'bg-zinc-200', print: 'status-cancelado' };
             case 'Pospuesto': return { web: 'bg-sky-200', print: 'status-pospuesto' };
+            case 'No Reportado': return { web: 'bg-indigo-100', print: 'status-no-reportado' };
             default: return { web: '', print: '' };
         }
     };

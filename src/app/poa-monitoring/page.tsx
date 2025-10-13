@@ -461,6 +461,7 @@ export default function PoaMonitoringPage() {
                                         <SelectItem value="Retrasado">Retrasado</SelectItem>
                                         <SelectItem value="Cancelado">Cancelado</SelectItem>
                                         <SelectItem value="Pospuesto">Pospuesto</SelectItem>
+                                        <SelectItem value="No Reportado">No Reportado</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </TableCell>
