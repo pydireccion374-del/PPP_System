@@ -463,29 +463,32 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
         const article = getArticle(area.name);
         const areaTitle = `${article} ${area.name}`;
         const totalProductsCount = areaProjects.length;
-
+    
         const programmedSubProducts = subProductsForArea.filter(item => item.data && item.data.programmed > 0);
         const totalProgrammedGoals = programmedSubProducts.length;
-
-        const completedGoalsFromProgrammed = programmedSubProducts.filter(item => {
-            if (!item.data) return false;
-            // A goal is completed if its state is "Completado" OR if the executed amount is equal to or greater than the programmed amount.
-            return item.data.status === 'Completado' || (item.data.programmed > 0 && item.data.executed >= item.data.programmed);
-        }).length;
-        
+    
+        let compliancePercentage = 0;
+        if (totalProgrammedGoals > 0) {
+            const sumOfPercentages = programmedSubProducts.reduce((sum, item) => {
+                if (!item.data) return sum;
+                const percentage = (item.data.executed / item.data.programmed) * 100;
+                return sum + Math.min(percentage, 100);
+            }, 0);
+            compliancePercentage = sumOfPercentages / totalProgrammedGoals;
+        }
+    
         const executedNonProgrammedCount = subProductsForArea.filter(item => item.data && item.data.executed > 0 && item.data.programmed === 0).length;
-
+    
         let summary = `${areaTitle} posee un total de ${totalProductsCount} ${totalProductsCount === 1 ? 'producto institucional' : 'productos institucionales'}.`;
     
         if (totalProgrammedGoals > 0) {
-            const compliancePercentage = Math.round((completedGoalsFromProgrammed / totalProgrammedGoals) * 100);
-            summary += ` Para el trimestre evaluado, se programaron ${totalProgrammedGoals} ${totalProgrammedGoals === 1 ? 'meta específica' : 'metas específicas'}, logrando un cumplimiento general de ${compliancePercentage}%.`;
+            summary += ` Para el trimestre evaluado, se programaron ${totalProgrammedGoals} ${totalProgrammedGoals === 1 ? 'meta específica' : 'metas específicas'}, logrando un cumplimiento general de ${compliancePercentage.toFixed(0)}%.`;
         } else {
-             summary += ` Para el trimestre evaluado, no se reportaron metas programadas.`;
+            summary += ` Para el trimestre evaluado, no se reportaron metas programadas.`;
         }
-
+    
         if (executedNonProgrammedCount > 0) {
-             summary += ` Adicionalmente, se destaca la ejecución de ${executedNonProgrammedCount} ${executedNonProgrammedCount === 1 ? 'meta no prevista' : 'metas no previstas'}, demostrando iniciativa en la gestión.`;
+            summary += ` Adicionalmente, se destaca la ejecución de ${executedNonProgrammedCount} ${executedNonProgrammedCount === 1 ? 'meta no prevista' : 'metas no previstas'}, demostrando iniciativa en la gestión.`;
         }
         
         return summary;
