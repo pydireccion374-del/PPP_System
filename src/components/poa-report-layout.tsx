@@ -472,8 +472,10 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
 
         const programmedSubProducts = subProductsForArea.filter(item => item.data && item.data.programmed > 0);
         const executedNonProgrammedCount = subProductsForArea.filter(item => item.data && item.data.executed > 0 && item.data.programmed === 0).length;
+        
         const completedProgrammedCount = programmedSubProducts.filter(item => {
             if (!item.data) return false;
+            // A goal is completed if its status is 'Completado' OR if the executed amount is equal to or greater than the programmed amount.
             return item.data.status === 'Completado' || (item.data.programmed > 0 && item.data.executed >= item.data.programmed);
         }).length;
 
