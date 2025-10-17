@@ -382,11 +382,10 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
                     
                     if (isProgrammed || isExecuted) {
                         totalActiveGoals++;
-                        if (data.status === 'Completado' || (isProgrammed && data.executed >= data.programmed)) {
+                         if (data.status === 'Completado' || (isProgrammed && data.executed >= data.programmed)) {
                             completedGoals++;
                         } else if (!isProgrammed && isExecuted) {
-                            // Non-programmed goals with execution are also considered "completed" for this purpose if status is not set otherwise
-                            if(data.status === 'Completado' || data.status === 'En Ejecución') {
+                            if(data.status === 'Completado') {
                                 completedGoals++;
                             }
                         }
@@ -473,13 +472,17 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
 
         const programmedSubProducts = subProductsForArea.filter(item => item.data && item.data.programmed > 0);
         const executedNonProgrammedCount = subProductsForArea.filter(item => item.data && item.data.executed > 0 && item.data.programmed === 0).length;
-        const executedProgrammedCount = programmedSubProducts.filter(item => item.data && item.data.executed > 0).length;
+        const completedProgrammedCount = programmedSubProducts.filter(item => {
+            if (!item.data) return false;
+            return item.data.status === 'Completado' || (item.data.programmed > 0 && item.data.executed >= item.data.programmed);
+        }).length;
+
         const programmedGoalsCount = programmedSubProducts.length;
     
         let summary = `${areaTitle} posee un total de ${totalProductsCount} ${totalProductsCount === 1 ? 'producto institucional' : 'productos institucionales'}.`;
     
         if (programmedGoalsCount > 0) {
-            const compliancePercentage = Math.round((executedProgrammedCount / programmedGoalsCount) * 100);
+            const compliancePercentage = Math.round((completedProgrammedCount / programmedGoalsCount) * 100);
             summary += ` Para el trimestre evaluado, se programaron ${programmedGoalsCount} ${programmedGoalsCount === 1 ? 'meta específica' : 'metas específicas'}, logrando un cumplimiento general de ${compliancePercentage}%.`;
             
             if (executedNonProgrammedCount > 0) {
@@ -678,3 +681,5 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
       </div>
     );
 }
+
+    
