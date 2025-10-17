@@ -384,13 +384,14 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
             return null; // No programmed goals, so performance is not applicable
         }
 
-        const completedGoals = programmedSubProducts.filter(item => {
-             if (!item.data) return false;
-             return item.data.status === 'Completado' || item.data.executed >= item.data.programmed;
-        }).length;
+        const sumOfPercentages = programmedSubProducts.reduce((sum, item) => {
+            if (!item.data) return sum;
+            const percentage = (item.data.executed / item.data.programmed) * 100;
+            return sum + Math.min(percentage, 100); // Cap at 100% for averaging
+        }, 0);
         
-        const percentage = (completedGoals / programmedSubProducts.length) * 100;
-        return Math.min(Math.round(percentage), 100);
+        const averagePerformance = sumOfPercentages / programmedSubProducts.length;
+        return Math.round(averagePerformance);
     };
 
     const getPerformanceLevel = (percentage: number | null) => {
