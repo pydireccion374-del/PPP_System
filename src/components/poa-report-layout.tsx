@@ -237,8 +237,8 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, quarter, isPri
     
     const areaProjectsCount = allProjects.filter(p => data.areaNames.includes(p.area)).length;
 
-    const getQuarterText = () => {
-        switch(quarter) {
+    const getQuarterText = (q: '1'|'2'|'3'|'4') => {
+        switch(q) {
             case '1': return 'primer trimestre (enero a marzo)';
             case '2': return 'segundo trimestre (abril a junio)';
             case '3': return 'tercer trimestre (julio a septiembre)';
@@ -272,7 +272,7 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, quarter, isPri
             <p className="text-justify indent-8 space-y-2">
                 Durante el año {year}, las áreas {type === 'misional' ? 'misionales' : 'transversales'} del Ministerio de Cultura incluyeron un total de
                 {' '}{areaProjectsCount} productos en el Plan Operativo Anual (POA). En este contexto, se
-                programaron {data.totalProgrammed} metas específicas para su ejecución en el {getQuarterText()}.
+                programaron {data.totalProgrammed} metas específicas para su ejecución en el {getQuarterText(quarter)}.
                 Además, se ejecutaron {data.totalExecutedNonProgrammed} metas adicionales no previstas inicialmente.
             </p>
             <h5 className="font-bold text-sm my-2">Nivel de Cumplimiento</h5>
@@ -369,7 +369,6 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
 
     const calculatePerformance = (areaName: string): number | null => {
         const areaProjects = projects.filter(p => p.area === areaName);
-        let completedGoals = 0;
         
         const allSubProducts = areaProjects.flatMap(p => 
             (p.subProducts?.length ? p.subProducts : [{ id: 'default' } as SubProduct]).map(sp => ({
@@ -385,12 +384,10 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
             return null; // No programmed goals, so performance is not applicable
         }
 
-        programmedSubProducts.forEach(item => {
-            const { programmed, executed, status } = item.data!;
-            if (status === 'Completado' || executed >= programmed) {
-                completedGoals++;
-            }
-        });
+        const completedGoals = programmedSubProducts.filter(item => {
+             if (!item.data) return false;
+             return item.data.status === 'Completado' || item.data.executed >= item.data.programmed;
+        }).length;
         
         const percentage = (completedGoals / programmedSubProducts.length) * 100;
         return Math.min(Math.round(percentage), 100);
@@ -471,7 +468,8 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
 
         const completedGoalsFromProgrammed = programmedSubProducts.filter(item => {
             if (!item.data) return false;
-            return item.data.status === 'Completado' || item.data.executed >= item.data.programmed;
+            // A goal is completed if its state is "Completado" OR if the executed amount is equal to or greater than the programmed amount.
+            return item.data.status === 'Completado' || (item.data.programmed > 0 && item.data.executed >= item.data.programmed);
         }).length;
         
         const executedNonProgrammedCount = subProductsForArea.filter(item => item.data && item.data.executed > 0 && item.data.programmed === 0).length;
@@ -676,5 +674,3 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
       </div>
     );
 }
-
-    
