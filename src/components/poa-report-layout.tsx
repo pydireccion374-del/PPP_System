@@ -4,7 +4,7 @@
 import React from 'react';
 import { MinistryLogo } from '@/components/ministry-logo';
 import { Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid, Legend, LabelList } from 'recharts';
-import type { QuarterData as ReportQuarterData, AreaComplianceData, Project, AreaDetails, SubProduct, PoaMonitoringData } from '@/lib/types';
+import type { QuarterData as ReportQuarterData, AreaComplianceData, Project, AreaDetails, SubProduct, PoaMonitoringData, QuarterlyData } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Progress } from './ui/progress';
 import { cn } from '@/lib/utils';
@@ -369,34 +369,36 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
 
     const calculatePerformance = (areaName: string): number | null => {
         const areaProjects = projects.filter(p => p.area === areaName);
-        let totalProgrammed = 0;
-        let totalExecuted = 0;
-        let hasAnyActivity = false;
+        let completedGoals = 0;
+        let totalActiveGoals = 0;
 
         areaProjects.forEach(project => {
             const subProducts = project.subProducts?.length ? project.subProducts : [{ id: 'default' } as SubProduct];
             subProducts.forEach(sp => {
                 const data = monitoringData[`${project.id}-${sp.id}`]?.[quarterData.quarter];
                 if (data) {
-                    if(data.programmed > 0 || data.executed > 0) hasAnyActivity = true;
-                    totalProgrammed += data.programmed;
-                    totalExecuted += data.executed;
+                    const isProgrammed = data.programmed > 0;
+                    const isExecuted = data.executed > 0;
+                    
+                    if (isProgrammed || isExecuted) {
+                        totalActiveGoals++;
+                        if (data.status === 'Completado' || (isProgrammed && data.executed >= data.programmed)) {
+                            completedGoals++;
+                        } else if (!isProgrammed && isExecuted) {
+                            // Non-programmed goals with execution are also considered "completed" for this purpose if status is not set otherwise
+                            if(data.status === 'Completado' || data.status === 'En Ejecución') {
+                                completedGoals++;
+                            }
+                        }
+                    }
                 }
             });
         });
         
-        if (!hasAnyActivity) return null;
+        if (totalActiveGoals === 0) return null;
 
-        if (totalProgrammed > 0) {
-            const percentage = (totalExecuted / totalProgrammed) * 100;
-            return Math.min(Math.round(percentage), 100);
-        }
-
-        if (totalExecuted > 0) {
-            return 100;
-        }
-
-        return 0;
+        const percentage = (completedGoals / totalActiveGoals) * 100;
+        return Math.min(Math.round(percentage), 100);
     };
 
     const getPerformanceLevel = (percentage: number | null) => {
