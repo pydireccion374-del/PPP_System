@@ -370,33 +370,29 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData }
     const calculatePerformance = (areaName: string): number | null => {
         const areaProjects = projects.filter(p => p.area === areaName);
         let completedGoals = 0;
-        let totalActiveGoals = 0;
+        
+        const allSubProducts = areaProjects.flatMap(p => 
+            (p.subProducts?.length ? p.subProducts : [{ id: 'default' } as SubProduct]).map(sp => ({
+                project: p,
+                subProduct: sp,
+                data: monitoringData[`${p.id}-${sp.id}`]?.[quarterData.quarter]
+            }))
+        );
 
-        areaProjects.forEach(project => {
-            const subProducts = project.subProducts?.length ? project.subProducts : [{ id: 'default' } as SubProduct];
-            subProducts.forEach(sp => {
-                const data = monitoringData[`${project.id}-${sp.id}`]?.[quarterData.quarter];
-                if (data) {
-                    const isProgrammed = data.programmed > 0;
-                    const isExecuted = data.executed > 0;
-                    
-                    if (isProgrammed || isExecuted) {
-                        totalActiveGoals++;
-                         if (data.status === 'Completado' || (isProgrammed && data.executed >= data.programmed)) {
-                            completedGoals++;
-                        } else if (!isProgrammed && isExecuted) {
-                            if(data.status === 'Completado') {
-                                completedGoals++;
-                            }
-                        }
-                    }
-                }
-            });
+        const programmedSubProducts = allSubProducts.filter(item => item.data && item.data.programmed > 0);
+
+        if (programmedSubProducts.length === 0) {
+            return null; // No programmed goals, so performance is not applicable
+        }
+
+        programmedSubProducts.forEach(item => {
+            const { programmed, executed, status } = item.data!;
+            if (status === 'Completado' || executed >= programmed) {
+                completedGoals++;
+            }
         });
         
-        if (totalActiveGoals === 0) return null;
-
-        const percentage = (completedGoals / totalActiveGoals) * 100;
+        const percentage = (completedGoals / programmedSubProducts.length) * 100;
         return Math.min(Math.round(percentage), 100);
     };
 
@@ -680,3 +676,5 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
       </div>
     );
 }
+
+    
