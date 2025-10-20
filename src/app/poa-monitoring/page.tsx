@@ -285,7 +285,7 @@ export default function PoaMonitoringPage() {
             if (activeTab === 'overview') return true;
             return p.subProductProgress.some(sp => {
                 const quarterData = monitoringData[`${p.id}-${sp.id}`]?.[activeTab as '1'|'2'|'3'|'4'];
-                return quarterData && quarterData.programmed > 0;
+                return quarterData && (quarterData.programmed > 0 || quarterData.executed > 0);
             });
         });
     
@@ -712,3 +712,5 @@ export default function PoaMonitoringPage() {
         </div>
     );
 }
+
+    
