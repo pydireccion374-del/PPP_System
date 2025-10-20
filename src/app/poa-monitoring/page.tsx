@@ -163,18 +163,16 @@ export default function PoaMonitoringPage() {
     };
 
     const projectProgressData = useMemo(() => {
-        let projectsToProcess = filteredProjects;
-
-        return projectsToProcess.map(project => {
+        return filteredProjects.map(project => {
             const subProducts = (project.subProducts && project.subProducts.length > 0)
                 ? project.subProducts
                 : [{ id: 'default', name: 'N/A' } as SubProduct];
-
-            let subProductProgress = subProducts.map(sp => {
+    
+            const subProductProgress = subProducts.map(sp => {
                 const key = `${project.id}-${sp.id}`;
                 const data = monitoringData[key];
                 if (!data) return { id: sp.id, name: sp.name, progress: 0, status: 'Sin Avance' as QuarterlyData['status'], isCountable: false, annualGoal: sp.annualGoal || 0 };
-
+    
                 if (activeTab === 'overview') {
                     const totalExecuted = [1, 2, 3, 4].reduce((sum, q) => sum + Number(data[q as keyof typeof data]?.executed || 0), 0);
                     const annualGoal = sp.annualGoal || 0;
@@ -210,57 +208,35 @@ export default function PoaMonitoringPage() {
                     } else if (executed > 0) {
                         progress = 100;
                     }
-
+    
                     return { id: sp.id, name: sp.name, progress, status: quarterData?.status || 'Sin Avance', isCountable, annualGoal: sp.annualGoal || 0 };
                 }
             });
-            
-            if (activeTab !== 'overview') {
-                subProductProgress = subProductProgress.filter(sp => sp.isCountable);
-            }
-
-            const totalProgress = subProductProgress.reduce((sum, sp) => sum + sp.progress, 0);
-            const averageProgress = subProductProgress.length > 0 ? totalProgress / subProductProgress.length : 0;
-            
-            // Corrected Project Status Logic
-            let projectStatus: QuarterlyData['status'] = 'Sin Avance';
-            let totalAnnualGoal = 0;
-            let totalExecuted = 0;
-            let hasExecution = false;
-
-            subProducts.forEach(sp => {
-                const key = `${project.id}-${sp.id}`;
-                const data = monitoringData[key];
-                if (data) {
-                    totalAnnualGoal += sp.annualGoal || 0;
-                    totalExecuted += [1, 2, 3, 4].reduce((sum, q) => sum + Number(data[q as keyof typeof data]?.executed || 0), 0);
-                    const hasQuarterExecution = [1, 2, 3, 4].some(q => (data[q as keyof typeof data]?.executed || 0) > 0);
-                    if(hasQuarterExecution) hasExecution = true;
-                }
+    
+            const relevantSubProducts = subProductProgress.filter(sp => {
+                if (activeTab === 'overview') return true;
+                const quarterData = monitoringData[`${project.id}-${sp.id}`]?.[activeTab as '1'|'2'|'3'|'4'];
+                return quarterData && quarterData.programmed > 0;
             });
-
-            if (totalAnnualGoal > 0 && totalExecuted >= totalAnnualGoal) {
+    
+            const totalProgress = relevantSubProducts.reduce((sum, sp) => sum + sp.progress, 0);
+            const averageProgress = relevantSubProducts.length > 0 ? totalProgress / relevantSubProducts.length : 0;
+            
+            let projectStatus: QuarterlyData['status'] = 'Sin Avance';
+            if (averageProgress >= 100) {
                 projectStatus = 'Completado';
-            } else if (hasExecution) {
-                // If there's any execution but not completed, check for other statuses.
-                 if (subProductProgress.some(p => p.status === 'Retrasado')) {
+            } else if (averageProgress > 0) {
+                if (subProductProgress.some(p => p.status === 'Retrasado')) {
                     projectStatus = 'Retrasado';
-                } else if (subProductProgress.some(p => p.status === 'En Ejecución')) {
-                    projectStatus = 'En Ejecución';
-                } else if (subProductProgress.some(p => p.status === 'Planificado')) {
-                    projectStatus = 'Planificado';
                 } else {
-                    projectStatus = 'En Ejecución'; // Default for any execution
+                    projectStatus = 'En Ejecución';
                 }
             } else {
-                 if (subProductProgress.some(p => p.status === 'Planificado')) {
+                if (subProductProgress.some(p => p.status === 'Planificado')) {
                     projectStatus = 'Planificado';
-                } else {
-                    projectStatus = 'Sin Avance';
                 }
             }
-
-
+    
             return {
                 ...project,
                 progress: averageProgress,
@@ -296,7 +272,7 @@ export default function PoaMonitoringPage() {
 
     const summaryStats = useMemo(() => {
         const stats = {
-            totalProjects: projectProgressData.length,
+            totalProjects: 0,
             completedProjects: 0,
             inProgressProjects: 0,
             plannedProjects: 0,
@@ -304,16 +280,19 @@ export default function PoaMonitoringPage() {
             noProgressProjects: 0,
             overallProgress: 0,
         };
-
-        if (projectProgressData.length === 0) return stats;
-
-        let relevantProjects = projectProgressData;
-        if (activeTab !== 'overview') {
-            relevantProjects = projectProgressData.filter(p => p.subProductProgress.length > 0);
-        }
-
-        if(relevantProjects.length === 0) return stats;
-
+    
+        const relevantProjects = projectProgressData.filter(p => {
+            if (activeTab === 'overview') return true;
+            return p.subProductProgress.some(sp => {
+                const quarterData = monitoringData[`${p.id}-${sp.id}`]?.[activeTab as '1'|'2'|'3'|'4'];
+                return quarterData && quarterData.programmed > 0;
+            });
+        });
+    
+        if (relevantProjects.length === 0) return stats;
+    
+        stats.totalProjects = relevantProjects.length;
+    
         relevantProjects.forEach(p => {
             switch (p.status) {
                 case 'Completado': stats.completedProjects++; break;
@@ -325,10 +304,10 @@ export default function PoaMonitoringPage() {
         });
         
         const totalProgressSum = relevantProjects.reduce((sum, p) => sum + p.progress, 0);
-        stats.overallProgress = relevantProjects.length > 0 ? totalProgressSum / relevantProjects.length : 0;
-
+        stats.overallProgress = totalProgressSum / relevantProjects.length;
+    
         return stats;
-    }, [projectProgressData, activeTab]);
+    }, [projectProgressData, activeTab, monitoringData]);
     
     const summaryGoals = useMemo(() => {
     if (isLoading) return { programmed: 0, unprogrammed: 0 };
