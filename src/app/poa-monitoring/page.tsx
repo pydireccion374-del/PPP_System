@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState, Fragment, useMemo, useCallback } from 'react';
@@ -308,7 +307,14 @@ export default function PoaMonitoringPage() {
 
         if (projectProgressData.length === 0) return stats;
 
-        projectProgressData.forEach(p => {
+        let relevantProjects = projectProgressData;
+        if (activeTab !== 'overview') {
+            relevantProjects = projectProgressData.filter(p => p.subProductProgress.length > 0);
+        }
+
+        if(relevantProjects.length === 0) return stats;
+
+        relevantProjects.forEach(p => {
             switch (p.status) {
                 case 'Completado': stats.completedProjects++; break;
                 case 'En Ejecución': stats.inProgressProjects++; break;
@@ -318,11 +324,11 @@ export default function PoaMonitoringPage() {
             }
         });
         
-        const totalProgressSum = projectProgressData.reduce((sum, p) => sum + p.progress, 0);
-        stats.overallProgress = projectProgressData.length > 0 ? totalProgressSum / projectProgressData.length : 0;
+        const totalProgressSum = relevantProjects.reduce((sum, p) => sum + p.progress, 0);
+        stats.overallProgress = relevantProjects.length > 0 ? totalProgressSum / relevantProjects.length : 0;
 
         return stats;
-    }, [projectProgressData]);
+    }, [projectProgressData, activeTab]);
     
     const summaryGoals = useMemo(() => {
     if (isLoading) return { programmed: 0, unprogrammed: 0 };
