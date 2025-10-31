@@ -5,7 +5,7 @@ import { getProjects, getAreas, getPoaMonitoringData, updatePoaMonitoringData } 
 import type { Project, SubProduct, AreaDetails, PoaMonitoringData, QuarterlyData } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, Search, FilterX, FileText, ArrowUpDown, Target, ListChecks } from 'lucide-react';
+import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, Search, FilterX, FileText, ArrowUpDown, Target, ListChecks, Download } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -215,6 +215,8 @@ export default function PoaMonitoringPage() {
     
             const relevantSubProducts = subProductProgress.filter(sp => {
                 if (activeTab === 'overview') return true;
+                
+                // Only consider subproducts with programmed goals for the active quarter's average
                 const quarterData = monitoringData[`${project.id}-${sp.id}`]?.[activeTab as '1'|'2'|'3'|'4'];
                 return quarterData && quarterData.programmed > 0;
             });
@@ -354,6 +356,82 @@ export default function PoaMonitoringPage() {
 
 
     const filtersAreActive = areaFilter !== 'all' || searchQuery !== '' || typeFilter !== 'all';
+
+    const handleExport = () => {
+        let csvContent = "data:text/csv;charset=utf-8,";
+        let headers: string[] = [];
+        let rows: string[][] = [];
+
+        if (activeTab === 'overview') {
+            headers = ["Proyecto", "Sub-Producto", "Meta Anual", "Unidad de Medida", "% Avance"];
+            sortedProjectProgress.forEach(project => {
+                if (project.subProducts && project.subProducts.length > 0 && !(project.subProducts.length === 1 && project.subProducts[0].name === 'N/A')) {
+                    project.subProducts.forEach(sp => {
+                        const progressInfo = project.subProductProgress.find(p => p.id === sp.id);
+                        rows.push([
+                            `"${project.name}"`,
+                            `"${sp.name || 'N/A'}"`,
+                            `"${sp.annualGoal || 'N/A'}"`,
+                            `"${sp.unitOfMeasure || 'N/A'}"`,
+                            `"${progressInfo ? progressInfo.progress.toFixed(2) : '0.00'}%"`
+                        ]);
+                    });
+                } else {
+                     rows.push([
+                        `"${project.name}"`,
+                        `"N/A"`,
+                        `"${project.subProductProgress[0]?.annualGoal || 'N/A'}"`,
+                        `"N/A"`,
+                        `"${project.progress.toFixed(2)}%"`
+                    ]);
+                }
+            });
+        } else {
+            headers = ["Proyecto", "Sub-Producto", "Unidad de Medida", "Meta Anual", "Metas Programadas", "Metas Ejecutadas", "% Ejecución", "Estado"];
+            filteredProjects.forEach(project => {
+                const subProducts = (project.subProducts && project.subProducts.length > 0)
+                    ? project.subProducts
+                    : [{ id: 'default', name: 'N/A' } as SubProduct];
+                
+                subProducts.forEach(sp => {
+                    const key = `${project.id}-${sp.id}`;
+                    const data = monitoringData[key]?.[activeTab as '1' | '2' | '3' | '4'] || { programmed: 0, executed: 0, status: 'Sin Avance' };
+                    
+                    let executionPercentage: number | string = 'N/A';
+                    if (data.programmed > 0) {
+                        executionPercentage = ((data.executed / data.programmed) * 100).toFixed(2);
+                    } else if (data.executed > 0) {
+                        executionPercentage = '100.00';
+                    }
+
+                    rows.push([
+                        `"${project.name}"`,
+                        `"${sp.name || 'N/A'}"`,
+                        `"${sp.unitOfMeasure || 'N/A'}"`,
+                        `"${sp.annualGoal || 'N/A'}"`,
+                        `"${data.programmed}"`,
+                        `"${data.executed}"`,
+                        `"${executionPercentage !== 'N/A' ? `${executionPercentage}%` : 'N/A'}"`,
+                        `"${data.status}"`,
+                    ]);
+                });
+            });
+        }
+        
+        csvContent += headers.join(",") + "\r\n";
+        rows.forEach(rowArray => {
+           let row = rowArray.join(",");
+           csvContent += row + "\r\n";
+        });
+
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `monitoreo_poa_${activeTab === 'overview' ? 'general' : `trimestre_${activeTab}`}_${yearFilter}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
 
 
     if (isLoading) {
@@ -623,6 +701,10 @@ export default function PoaMonitoringPage() {
                                 Borrar Filtros
                             </Button>
                         )}
+                         <Button variant="outline" onClick={handleExport}>
+                            <Download className="mr-2 h-4 w-4" />
+                            Exportar a CSV
+                        </Button>
                     </div>
                 </CardHeader>
                 <CardContent>
