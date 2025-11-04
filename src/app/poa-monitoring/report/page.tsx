@@ -185,7 +185,8 @@ export default function PoaReportPage() {
                  return data && (data.status === 'Completado' || data.status === 'En Ejecución');
             })
         })
-        .map(p => p.name);
+        .map(p => p.name)
+        .slice(0, 10);
 
     return {
         totalProgrammedGoals: missionData.totalProgrammed + transversalData.totalProgrammed,
