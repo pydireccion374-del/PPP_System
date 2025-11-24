@@ -273,3 +273,5 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
     </Dialog>
   );
 }
+
+    
