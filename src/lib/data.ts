@@ -320,9 +320,15 @@ export const updateProject = async (id: string, data: Partial<Omit<Project, 'id'
     await updateDoc(projectRef, data);
 };
 
-export const createProject = async (data: Partial<Omit<Project, 'id'>>) => {
+export const createProjectInDb = async (data: Partial<Omit<Project, 'id'>>): Promise<string> => {
     const projectsCollection = collection(db, 'projects');
-    await addDoc(projectsCollection, data);
+    const docRef = await addDoc(projectsCollection, data);
+    return docRef.id;
+};
+
+export const createSubProduct = async (data: Partial<Omit<SubProduct, 'id'>>) => {
+    const subProductsCollection = collection(db, 'subproducts');
+    await addDoc(subProductsCollection, data);
 };
 
 export const updateSubProduct = async (id: string, data: Partial<Omit<SubProduct, 'id' | 'projectId'>>) => {

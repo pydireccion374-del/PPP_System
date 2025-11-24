@@ -2,7 +2,7 @@
 'use server';
 
 import { z } from 'zod';
-import { addRequest, getRequests, updateRequestStatus as updateStatus, getProjects, editRequest, deleteRequest as deleteDataRequest, getCurrentUser, updateProject as updateProjectData, updateSubProduct as updateSubProductData, createProject } from '@/lib/data';
+import { addRequest, getRequests, updateRequestStatus as updateStatus, getProjects, editRequest, deleteRequest as deleteDataRequest, getCurrentUser, updateProject as updateProjectData, updateSubProduct as updateSubProductData, createProject as createProjectInDb, createSubProduct } from '@/lib/data';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
@@ -95,6 +95,12 @@ const updateProjectSchema = z.object({
     igpProduct: z.string().optional(),
     budgetProgram: z.string().optional(),
     subProducts: z.string().optional(),
+});
+
+const SubProductSchema = z.object({
+    name: z.string().min(1, "La descripción del sub-producto es requerida."),
+    unitOfMeasure: z.string().optional(),
+    annualGoal: z.coerce.number().optional(),
 });
 
 const createProjectSchema = z.object({
@@ -412,16 +418,32 @@ export async function createProjectAction(prevState: any, formData: FormData) {
     const validatedFields = createProjectSchema.safeParse(rawData);
 
     if (!validatedFields.success) {
-        return { errors: validatedFields.error.flatten().fieldErrors };
+        return { errors: validatedFields.error.flatten().fieldErrors, success: false };
     }
 
+    const { subProducts: subProductsJson, ...projectData } = validatedFields.data;
+
     try {
-        await createProject(validatedFields.data);
+        const projectId = await createProjectInDb(projectData);
+
+        if (subProductsJson) {
+            const subProducts = JSON.parse(subProductsJson) as Partial<SubProduct>[];
+            const validatedSubProducts = z.array(SubProductSchema).safeParse(subProducts);
+            
+            if (validatedSubProducts.success) {
+                for (const sp of validatedSubProducts.data) {
+                    await createSubProduct({ ...sp, projectId });
+                }
+            } else {
+                 return { errors: { subProducts: ["Formato de sub-productos inválido."] }, success: false };
+            }
+        }
+
         revalidatePath('/projects');
         return { success: true, errors: {} };
     } catch (error) {
         console.error("Error creating project:", error);
-        return { errors: { form: ["No se pudo crear el proyecto."] } };
+        return { errors: { form: ["No se pudo crear el proyecto."] }, success: false };
     }
 }
 

@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useActionState, useEffect, useRef } from 'react';
+import React, { useActionState, useEffect, useRef, useState } from 'react';
 import { createProjectAction } from '@/app/actions';
 import {
   Dialog,
@@ -24,9 +24,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import type { AreaDetails } from '@/lib/types';
-import { PlusCircle, Save } from 'lucide-react';
+import type { AreaDetails, SubProduct } from '@/lib/types';
+import { PlusCircle, Save, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { Separator } from './ui/separator';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 
 const initialState = {
   errors: {},
@@ -69,7 +71,8 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
   const { toast } = useToast();
   const [isOpen, setIsOpen] = React.useState(false);
   const formRef = React.useRef<HTMLFormElement>(null);
-  
+  const [subProducts, setSubProducts] = useState<Partial<SubProduct>[]>([]);
+
   useEffect(() => {
     if (!isOpen) return;
     
@@ -93,8 +96,31 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
     setIsOpen(open);
     if (!open) {
       formRef.current?.reset();
+      setSubProducts([]);
     }
   }
+
+  const addSubProduct = () => {
+    setSubProducts([...subProducts, { name: '', unitOfMeasure: '', annualGoal: undefined }]);
+  };
+
+  const handleSubProductChange = (index: number, field: keyof SubProduct, value: string | number) => {
+    const newSubProducts = [...subProducts];
+    const subProduct = newSubProducts[index];
+    
+    if (field === 'annualGoal') {
+        (subProduct as any)[field] = value === '' ? undefined : Number(value);
+    } else {
+        (subProduct as any)[field] = value;
+    }
+    
+    setSubProducts(newSubProducts);
+  };
+
+  const removeSubProduct = (index: number) => {
+    setSubProducts(subProducts.filter((_, i) => i !== index));
+  };
+
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -115,6 +141,7 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
           ref={formRef}
           action={dispatch}
         >
+            <input type="hidden" name="subProducts" value={JSON.stringify(subProducts)} />
             <div className="grid gap-4 py-4">
                 <div className="space-y-2">
                     <Label htmlFor="name">Nombre del Proyecto</Label>
@@ -173,6 +200,52 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
                         </Select>
                     </div>
                 </div>
+
+                <Separator className="my-4" />
+                 <div>
+                    <h4 className="font-medium text-lg mb-2">Sub-Productos</h4>
+                    <div className="rounded-md border">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead className="w-2/5">Descripción</TableHead>
+                                    <TableHead>Unidad de Medida</TableHead>
+                                    <TableHead>Meta Anual</TableHead>
+                                    <TableHead className="w-[50px]"></TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {subProducts.map((sp, index) => (
+                                    <TableRow key={index}>
+                                        <TableCell>
+                                            <Input placeholder="Descripción del sub-producto" value={sp.name} onChange={(e) => handleSubProductChange(index, 'name', e.target.value)} />
+                                        </TableCell>
+                                        <TableCell>
+                                            <Input placeholder="Ej: Informes" value={sp.unitOfMeasure} onChange={(e) => handleSubProductChange(index, 'unitOfMeasure', e.target.value)} />
+                                        </TableCell>
+                                        <TableCell>
+                                            <Input type="number" placeholder="Ej: 10" value={sp.annualGoal ?? ''} onChange={(e) => handleSubProductChange(index, 'annualGoal', e.target.value)} />
+                                        </TableCell>
+                                        <TableCell>
+                                            <Button type="button" variant="ghost" size="icon" onClick={() => removeSubProduct(index)}>
+                                                <Trash2 className="h-4 w-4 text-destructive" />
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                                 {subProducts.length === 0 && (
+                                    <TableRow>
+                                        <TableCell colSpan={4} className="text-center text-muted-foreground">No hay sub-productos añadidos.</TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </div>
+                    <Button type="button" variant="outline" size="sm" className="mt-2" onClick={addSubProduct}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Añadir Sub-Producto
+                    </Button>
+                 </div>
             </div>
             <DialogFooter>
                 <DialogClose asChild>
