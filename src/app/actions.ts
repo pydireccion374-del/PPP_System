@@ -94,7 +94,6 @@ const updateProjectSchema = z.object({
     year: z.coerce.number().optional(),
     igpProduct: z.string().optional(),
     budgetProgram: z.string().optional(),
-    subProducts: z.string().optional(),
 });
 
 const SubProductSchema = z.object({
@@ -107,7 +106,7 @@ const createProjectSchema = z.object({
     name: z.string().min(1, "El nombre del proyecto es requerido."),
     area: z.string().min(1, "El área es requerida."),
     assignedAmount: z.coerce.number().optional(),
-    year: z.coerce.number({invalid_type_error: "El año es requerido."}).optional(),
+    year: z.coerce.number({invalid_type_error: "El año es requerido."}),
     igpProduct: z.string().optional(),
     budgetProgram: z.string().optional(),
     subProducts: z.string().optional(),
@@ -365,13 +364,12 @@ export async function updateProject(prevState: any, formData: FormData | { type:
     const validatedFields = updateProjectSchema.safeParse(rawData);
     
     if (!validatedFields.success) {
-        return { errors: validatedFields.error.flatten().fieldErrors };
+        return { errors: validatedFields.error.flatten().fieldErrors, success: false };
     }
 
-    const { subProducts: subProductsJson, ...projectData } = validatedFields.data;
+    const { ...projectData } = validatedFields.data;
 
     try {
-        // Update project data
         await updateProjectData(projectData.id, {
             name: projectData.name,
             area: projectData.area,
@@ -381,30 +379,11 @@ export async function updateProject(prevState: any, formData: FormData | { type:
             budgetProgram: projectData.budgetProgram,
         });
 
-        // Update sub-products if they exist
-        if (subProductsJson) {
-            const subProducts = JSON.parse(subProductsJson) as SubProduct[];
-            const validatedSubProducts = z.array(SubProductUpdateSchema).safeParse(subProducts);
-            if (!validatedSubProducts.success) {
-                return { errors: { subProducts: ["Formato de sub-productos inválido."] } };
-            }
-            
-            await Promise.all(
-                validatedSubProducts.data.map(sp => 
-                    updateSubProductData(sp.id, { 
-                        name: sp.name,
-                        igpProduct: sp.igpProduct,
-                        budgetProgram: sp.budgetProgram
-                    })
-                )
-            );
-        }
-
         revalidatePath('/projects');
         return { success: true, errors: {} };
     } catch (error) {
         console.error("Error updating project:", error);
-        return { errors: { form: ["No se pudo actualizar el proyecto."] } };
+        return { errors: { form: ["No se pudo actualizar el proyecto."] }, success: false };
     }
 }
 
@@ -426,9 +405,9 @@ export async function createProjectAction(prevState: any, formData: FormData) {
     try {
         const projectId = await createProjectInDb(projectData);
 
-        if (subProductsJson && subProductsJson.length > 2) { // check if it's not an empty array "[]"
+        if (subProductsJson && subProductsJson.trim().length > 2) { 
             const subProducts = JSON.parse(subProductsJson) as Partial<SubProduct>[];
-            if (subProducts.length > 0) {
+            if (Array.isArray(subProducts) && subProducts.length > 0) {
                 const validatedSubProducts = z.array(SubProductSchema).safeParse(subProducts);
                 
                 if (validatedSubProducts.success) {

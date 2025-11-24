@@ -73,13 +73,6 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
   const [isOpen, setIsOpen] = React.useState(false);
   const formRef = React.useRef<HTMLFormElement>(null);
 
-  const [subProducts, setSubProducts] = useState<SubProduct[]>(project.subProducts || []);
-
-  const handleSubProductChange = (index: number, field: keyof SubProduct, value: string) => {
-    const newSubProducts = [...subProducts];
-    (newSubProducts[index] as any)[field] = value;
-    setSubProducts(newSubProducts);
-  };
   
   useEffect(() => {
     if (!isOpen) return;
@@ -112,7 +105,6 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
           dispatch({ type: 'reset' }); 
         });
       }
-      setSubProducts(project.subProducts || []);
     }
   }
 
@@ -137,7 +129,6 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
           action={dispatch}
         >
             <input type="hidden" name="id" value={project.id} />
-            <input type="hidden" name="subProducts" value={JSON.stringify(subProducts)} />
             <div className="grid gap-4 py-4">
                 <div className="space-y-2">
                     <Label htmlFor="name">Nombre del Proyecto</Label>
@@ -196,34 +187,6 @@ export function EditProjectForm({ project, areas, onProjectUpdate }: EditProject
                         </Select>
                     </div>
                 </div>
-
-                {subProducts.length > 0 && (
-                    <>
-                    <Separator className="my-4" />
-                    <div>
-                        <h4 className="font-medium text-lg mb-2">Sub-Productos</h4>
-                        <div className="rounded-lg border">
-                         <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Sub-Producto</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {subProducts.map((sp, index) => (
-                                    <TableRow key={sp.id}>
-                                        <TableCell>
-                                            <Input defaultValue={sp.name} onChange={(e) => handleSubProductChange(index, 'name', e.target.value)} />
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                         </Table>
-                        </div>
-                    </div>
-                    </>
-                )}
-
             </div>
             <DialogFooter>
                 <DialogClose asChild>
