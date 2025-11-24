@@ -75,6 +75,7 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
   const [isOpen, setIsOpen] = React.useState(false);
   const formRef = React.useRef<HTMLFormElement>(null);
   const [subProducts, setSubProducts] = useState<Partial<SubProduct>[]>([]);
+  const [selectedYear, setSelectedYear] = useState(String(new Date().getFullYear()));
 
   useEffect(() => {
     if (!isOpen) return;
@@ -100,6 +101,7 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
     if (!open) {
       formRef.current?.reset();
       setSubProducts([]);
+      setSelectedYear(String(new Date().getFullYear()));
     }
   }
 
@@ -145,6 +147,7 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
           action={dispatch}
         >
             <input type="hidden" name="subProducts" value={JSON.stringify(subProducts)} />
+            <input type="hidden" name="year" value={selectedYear} />
             <div className="grid gap-4 py-4">
                 <div className="space-y-2">
                     <Label htmlFor="name">Nombre del Proyecto</Label>
@@ -170,9 +173,9 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
                         {state.errors?.assignedAmount && <p className="text-destructive text-sm mt-1">{state.errors.assignedAmount as string}</p>}
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="year">Año</Label>
-                        <Select name="year" defaultValue={String(new Date().getFullYear())}>
-                            <SelectTrigger id="year">
+                        <Label htmlFor="year-select">Año</Label>
+                        <Select value={selectedYear} onValueChange={setSelectedYear}>
+                            <SelectTrigger id="year-select">
                                 <SelectValue placeholder="Seleccione un año" />
                             </SelectTrigger>
                             <SelectContent>
@@ -273,5 +276,3 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
     </Dialog>
   );
 }
-
-    
