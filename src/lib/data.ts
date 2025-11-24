@@ -322,10 +322,10 @@ export const updateProject = async (id: string, data: Partial<Omit<Project, 'id'
 
 export const createProjectInDb = async (data: Partial<Omit<Project, 'id'>>) => {
     const projectsCollection = collection(db, 'projects');
-    const dataToSave = { ...data };
-    if (dataToSave.assignedAmount === undefined) {
-        dataToSave.assignedAmount = 0;
-    }
+    const dataToSave = {
+        ...data,
+        assignedAmount: data.assignedAmount ?? 0,
+    };
     const docRef = await addDoc(projectsCollection, dataToSave);
     return docRef.id;
 };
