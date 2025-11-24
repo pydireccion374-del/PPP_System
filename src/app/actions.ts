@@ -428,14 +428,16 @@ export async function createProjectAction(prevState: any, formData: FormData) {
 
         if (subProductsJson) {
             const subProducts = JSON.parse(subProductsJson) as Partial<SubProduct>[];
-            const validatedSubProducts = z.array(SubProductSchema).safeParse(subProducts);
-            
-            if (validatedSubProducts.success) {
-                for (const sp of validatedSubProducts.data) {
-                    await createSubProduct({ ...sp, projectId });
+            if (subProducts.length > 0) {
+                const validatedSubProducts = z.array(SubProductSchema).safeParse(subProducts);
+                
+                if (validatedSubProducts.success) {
+                    for (const sp of validatedSubProducts.data) {
+                        await createSubProduct({ ...sp, projectId });
+                    }
+                } else {
+                     return { errors: { subProducts: ["Formato de sub-productos inválido."] }, success: false };
                 }
-            } else {
-                 return { errors: { subProducts: ["Formato de sub-productos inválido."] }, success: false };
             }
         }
 
