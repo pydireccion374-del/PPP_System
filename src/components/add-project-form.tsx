@@ -66,7 +66,7 @@ const budgetPrograms = [
     'N/A'
 ];
 
-const availableYears = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() + i - 1);
+const availableYears = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() + i);
 
 
 export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
