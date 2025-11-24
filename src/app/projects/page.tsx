@@ -10,13 +10,14 @@ import { EditProjectForm } from '@/components/edit-project-form';
 import { getProjects, getAreas } from '@/lib/data';
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown, ChevronDown, ChevronRight, PiggyBank, Briefcase, Search } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, ChevronRight, PiggyBank, Briefcase, Search, PlusCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useDebouncedCallback } from 'use-debounce';
 import Link from 'next/link';
+import { AddProjectForm } from '@/components/add-project-form';
 
 type SortConfig = {
   key: keyof Project | 'subProductName' | 'subProductIgp' | 'subProductBudget';
@@ -191,11 +192,14 @@ export default function ProjectsPage() {
                             <CardTitle>Todos los Proyectos</CardTitle>
                             <CardDescription>Busque, filtre y ordene la lista de todos los proyectos.</CardDescription>
                         </div>
-                        <Button asChild>
-                            <Link href="/exercises">
-                                Ver Ejercicios
-                            </Link>
-                        </Button>
+                        <div className='flex items-center gap-2'>
+                            <AddProjectForm areas={allAreas} onProjectAdd={fetchProjects} />
+                            <Button asChild>
+                                <Link href="/exercises">
+                                    Ver Ejercicios
+                                </Link>
+                            </Button>
+                        </div>
                     </div>
                      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full pt-4">
                         <Select value={yearFilter} onValueChange={setYearFilter}>
@@ -255,6 +259,11 @@ export default function ProjectsPage() {
                                     <Fragment key={project.id}>
                                         <TableRow>
                                             <TableCell>
+                                                {project.subProducts && project.subProducts.length > 0 && (
+                                                    <Button variant="ghost" size="icon" onClick={() => toggleProjectExpansion(project.id)}>
+                                                        {expandedProjects[project.id] ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                                                    </Button>
+                                                )}
                                             </TableCell>
                                             <TableCell className="font-medium">{project.name}</TableCell>
                                             <TableCell>{project.area}</TableCell>
@@ -270,6 +279,39 @@ export default function ProjectsPage() {
                                                 <EditProjectForm project={project} areas={allAreas} onProjectUpdate={fetchProjects} />
                                             </TableCell>
                                         </TableRow>
+                                        {expandedProjects[project.id] && (
+                                            <TableRow>
+                                                <TableCell colSpan={7} className='p-0'>
+                                                     <div className="p-4 bg-muted/50">
+                                                        <h4 className="font-semibold text-sm mb-2 pl-2">Sub-Productos</h4>
+                                                         <Table>
+                                                            <TableHeader>
+                                                                <TableRow>
+                                                                    <TableHead>Nombre</TableHead>
+                                                                    <TableHead>Unidad de Medida</TableHead>
+                                                                    <TableHead className="text-right">Meta Anual</TableHead>
+                                                                </TableRow>
+                                                            </TableHeader>
+                                                            <TableBody>
+                                                            {project.subProducts && project.subProducts.length > 0 ? (
+                                                                project.subProducts.map(sp => (
+                                                                    <TableRow key={sp.id}>
+                                                                        <TableCell>{sp.name}</TableCell>
+                                                                        <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
+                                                                        <TableCell className="text-right">{sp.annualGoal ?? 'N/A'}</TableCell>
+                                                                    </TableRow>
+                                                                ))
+                                                            ) : (
+                                                                <TableRow>
+                                                                    <TableCell colSpan={3} className="text-center text-muted-foreground">No hay sub-productos para este proyecto.</TableCell>
+                                                                </TableRow>
+                                                            )}
+                                                            </TableBody>
+                                                        </Table>
+                                                     </div>
+                                                </TableCell>
+                                            </TableRow>
+                                        )}
                                     </Fragment>
                                 ))}
                                 {!isLoading && sortedProjects.length === 0 && (

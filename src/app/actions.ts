@@ -2,7 +2,7 @@
 'use server';
 
 import { z } from 'zod';
-import { addRequest, getRequests, updateRequestStatus as updateStatus, getProjects, editRequest, deleteRequest as deleteDataRequest, getCurrentUser, updateProject as updateProjectData, updateSubProduct as updateSubProductData } from '@/lib/data';
+import { addRequest, getRequests, updateRequestStatus as updateStatus, getProjects, editRequest, deleteRequest as deleteDataRequest, getCurrentUser, updateProject as updateProjectData, updateSubProduct as updateSubProductData, createProject } from '@/lib/data';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
@@ -88,6 +88,16 @@ const SubProductUpdateSchema = z.object({
 
 const updateProjectSchema = z.object({
     id: z.string(),
+    name: z.string().min(1, "El nombre del proyecto es requerido."),
+    area: z.string().min(1, "El área es requerida."),
+    assignedAmount: z.coerce.number().optional(),
+    year: z.coerce.number().optional(),
+    igpProduct: z.string().optional(),
+    budgetProgram: z.string().optional(),
+    subProducts: z.string().optional(),
+});
+
+const createProjectSchema = z.object({
     name: z.string().min(1, "El nombre del proyecto es requerido."),
     area: z.string().min(1, "El área es requerida."),
     assignedAmount: z.coerce.number().optional(),
@@ -389,6 +399,29 @@ export async function updateProject(prevState: any, formData: FormData | { type:
     } catch (error) {
         console.error("Error updating project:", error);
         return { errors: { form: ["No se pudo actualizar el proyecto."] } };
+    }
+}
+
+export async function createProjectAction(prevState: any, formData: FormData) {
+    const currentUser = await getCurrentUser();
+    if (!currentUser || currentUser.role !== 'admin') {
+        return { errors: { form: ["No tiene permisos para crear proyectos."] } };
+    }
+
+    const rawData = Object.fromEntries(formData.entries());
+    const validatedFields = createProjectSchema.safeParse(rawData);
+
+    if (!validatedFields.success) {
+        return { errors: validatedFields.error.flatten().fieldErrors };
+    }
+
+    try {
+        await createProject(validatedFields.data);
+        revalidatePath('/projects');
+        return { success: true, errors: {} };
+    } catch (error) {
+        console.error("Error creating project:", error);
+        return { errors: { form: ["No se pudo crear el proyecto."] } };
     }
 }
 
