@@ -107,7 +107,7 @@ const createProjectSchema = z.object({
     name: z.string().min(1, "El nombre del proyecto es requerido."),
     area: z.string().min(1, "El área es requerida."),
     assignedAmount: z.coerce.number().optional(),
-    year: z.coerce.number().optional(),
+    year: z.coerce.number({invalid_type_error: "El año es requerido."}).optional(),
     igpProduct: z.string().optional(),
     budgetProgram: z.string().optional(),
     subProducts: z.string().optional(),
@@ -426,7 +426,7 @@ export async function createProjectAction(prevState: any, formData: FormData) {
     try {
         const projectId = await createProjectInDb(projectData);
 
-        if (subProductsJson) {
+        if (subProductsJson && subProductsJson.length > 2) { // check if it's not an empty array "[]"
             const subProducts = JSON.parse(subProductsJson) as Partial<SubProduct>[];
             if (subProducts.length > 0) {
                 const validatedSubProducts = z.array(SubProductSchema).safeParse(subProducts);
