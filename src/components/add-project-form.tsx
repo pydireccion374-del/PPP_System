@@ -66,6 +66,9 @@ const budgetPrograms = [
     'N/A'
 ];
 
+const availableYears = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() + i - 1);
+
+
 export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
   const [state, dispatch, isPending] = useActionState(createProjectAction, initialState);
   const { toast } = useToast();
@@ -168,7 +171,16 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="year">Año</Label>
-                        <Input id="year" name="year" type="number" placeholder="Ej: 2025" defaultValue={new Date().getFullYear()} />
+                        <Select name="year" defaultValue={String(new Date().getFullYear())}>
+                            <SelectTrigger id="year">
+                                <SelectValue placeholder="Seleccione un año" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {availableYears.map(year => (
+                                    <SelectItem key={year} value={String(year)}>{year}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                         {state.errors?.year && <p className="text-destructive text-sm mt-1">{state.errors.year as string}</p>}
                     </div>
                  </div>

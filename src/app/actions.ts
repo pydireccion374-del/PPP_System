@@ -411,7 +411,7 @@ export async function updateProject(prevState: any, formData: FormData | { type:
 export async function createProjectAction(prevState: any, formData: FormData) {
     const currentUser = await getCurrentUser();
     if (!currentUser || currentUser.role !== 'admin') {
-        return { errors: { form: ["No tiene permisos para crear proyectos."] } };
+        return { errors: { form: ["No tiene permisos para crear proyectos."] }, success: false };
     }
 
     const rawData = Object.fromEntries(formData.entries());
