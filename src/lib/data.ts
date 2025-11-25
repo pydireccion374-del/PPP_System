@@ -327,6 +327,7 @@ export const createProjectInDb = async (data: Partial<Omit<Project, 'id' | 'subP
             ...data,
             assignedAmount: data.assignedAmount ?? 0,
         };
+        console.log("Saving project to DB with data:", dataToSave);
         const docRef = await addDoc(projectsCollection, dataToSave);
         return docRef.id;
     } catch (error) {
