@@ -147,6 +147,8 @@ const projectMetadata: Omit<Project, 'id' | 'subProducts'>[] = [
     { name: 'XXXI Bienal Nacional Artes Visuales RD 2025', year: 2025, area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 15136553.70, igpProduct: '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento', budgetProgram: '13.06.00.0002-Bienales de artes' }
 ];
 
+export { projectMetadata };
+
 async function seedDatabase() {
   console.log('Starting to seed projects from metadata...');
   const batch = writeBatch(db);
@@ -183,3 +185,5 @@ async function seedDatabase() {
 }
 
 seedDatabase();
+
+    
