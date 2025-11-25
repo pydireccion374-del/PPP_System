@@ -7,7 +7,7 @@ import { collection, doc, writeBatch } from 'firebase/firestore';
 import type { Project } from '@/lib/types';
 
 // This data provides the Area and Assigned Amount for each project.
-const projectMetadata: Omit<Project, 'id' | 'subProducts'>[] = [
+export const projectMetadata: Omit<Project, 'id' | 'subProducts'>[] = [
     { name: 'Accesibilidad Física de la Sede Central', year: 2025, area: 'Dirección Administrativa', assignedAmount: 2000000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '11.00.00.0005-Conservación y restauración del patrimonio cultural material e inmaterial' },
     { name: 'Actividades artística, culturales,  musicales y educativas, para los dominicanas y dominicanos residente en el exterior', year: 2025, area: 'Dirección de Cultura Dominicana en el Exterior', assignedAmount: 2205000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '13.00.00.0003-Fomento de la cultura en el exterior' },
     { name: 'Actividades Culturales Plaza de la Cultura', year: 2025, area: 'Gobernación Plaza de la Cultura', assignedAmount: 500000.00, igpProduct: '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento', budgetProgram: '13.06.00.0003-Ferias de bienes y servicios culturales' },
@@ -90,100 +90,43 @@ const projectMetadata: Omit<Project, 'id' | 'subProducts'>[] = [
     { name: 'Mural del Panteón de la Patria restaurado y puesto en valor', year: 2025, area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 1500000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '11.00.00.0005-Conservación y restauración del patrimonio cultural material e inmaterial' },
     { name: 'Museos subacuáticos', year: 2025, area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 50000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: 'N/A' },
     { name: 'Ofertas culturales internacionales', year: 2025, area: 'Dirección de Planificación y Desarrollo', igpProduct: 'Acciones que no generan producción', budgetProgram: 'N/A' },
-    { name: 'Ofrecer transporte ida y vuelta a todo el personal de la institución hacia la linea de Transfer del Metro Santo Domingo', year: 2025, area: 'Dirección de Recursos Humanos', assignedAmount: 452400.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '01.00.00.0001-Dirección y coordinación' },
-    { name: 'Organizar Concursos Públicos', year: 2025, area: 'Dirección de Recursos Humanos', igpProduct: 'Acciones que no generan producción', budgetProgram: '01.00.00.0001-Dirección y coordinación' },
-    { name: 'Panel "Historia y Valor del Folklore"', year: 2025, area: 'Comisión Nacional Dominicana para la UNESCO', assignedAmount: 250000.00, igpProduct: '7726-Sector cultural recibe formación en arte y áreas del quehacer cultural', budgetProgram: '13.02.00.0002-Fortalecimiento técnico/profesional cultural' },
-    { name: 'Patrimonio cultural inmaterial afrodescendiente inventariado', year: 2025, area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 1500000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '13.00.00.0002-Estudio y medición de la cultura' },
-    { name: 'Plan de acceso a seguro complementario a todos los empleados de la institución', year: 2025, area: 'Dirección de Recursos Humanos', assignedAmount: 5868888.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '01.00.00.0001-Dirección y coordinación' },
-    { name: 'Plan de acceso a seguro de vida para los servidores públicos', year: 2025, area: 'Dirección de Recursos Humanos', assignedAmount: 450000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '01.00.00.0001-Dirección y coordinación' },
-    { name: 'Plan de revisión y modificación de la Escala Salarial del Ministerio de Cultura', year: 2025, area: 'Dirección de Planificación y Desarrollo', igpProduct: 'Acciones que no generan producción', budgetProgram: 'N/A' },
-    { name: 'Plan de revisión y modificación de la Estructura Organizativa de las áreas sustantivas del Ministerio de Cultura', year: 2025, area: 'Dirección de Planificación y Desarrollo', igpProduct: 'Acciones que no generan producción', budgetProgram: 'N/A' },
-    { name: 'Plan Frontera – Patrimonio, Identidad, Arte y Cultura', year: 2025, area: 'Viceministerio para la Descentralización y Coordinación Territorial', assignedAmount: 10000000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '13.00.00.0002-Estudio y medición de la cultura' },
-    { name: 'Premio Anual de Artesanía', year: 2025, area: 'Viceministerio de Industrias Culturales', assignedAmount: 575000.00, igpProduct: '5851-Artistas e intelectuales reciben premios a la innovación y emprendimiento cultural', budgetProgram: '13.08.00.0001-Premiación de las expresiones del arte y la cultura' },
-    { name: 'Premio Anual de Historia José Gabriel García', year: 2025, area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 650000.00, igpProduct: '5851-Artistas e intelectuales reciben premios a la innovación y emprendimiento cultural', budgetProgram: '13.08.00.0001-Premiación de las expresiones del arte y la cultura' },
-    { name: 'Premio Anual de Música', year: 2025, area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 1155000.00, igpProduct: '5851-Artistas e intelectuales reciben premios a la innovación y emprendimiento cultural', budgetProgram: '13.08.00.0001-Premiación de las expresiones del arte y la cultura' },
-    { name: 'Premio Anual en Investigación Cultural', year: 2025, area: 'Viceministerio de Desarrollo e Investigación Cultural', assignedAmount: 900000.00, igpProduct: '5851-Artistas e intelectuales reciben premios a la innovación y emprendimiento cultural', budgetProgram: '13.08.00.0001-Premiación de las expresiones del arte y la cultura' },
-    { name: 'Premio Internacional Pedro Henríquez Ureña', year: 2025, area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 1500000.00, igpProduct: '5851-Artistas e intelectuales reciben premios a la innovación y emprendimiento cultural', budgetProgram: '13.08.00.0001-Premiación de las expresiones del arte y la cultura' },
-    { name: 'Premio Joven de Literatura', year: 2025, area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 1000000.00, igpProduct: '5851-Artistas e intelectuales reciben premios a la innovación y emprendimiento cultural', budgetProgram: '13.08.00.0001-Premiación de las expresiones del arte y la cultura' },
-    { name: 'Premio Nacional de las Artes Escénicas', year: 2025, area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 1050000.00, igpProduct: '5851-Artistas e intelectuales reciben premios a la innovación y emprendimiento cultural', budgetProgram: '13.08.00.0001-Premiación de las expresiones del arte y la cultura' },
-    { name: 'Premio Nacional de las Artes Visuales', year: 2025, area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 1050000.00, igpProduct: '5851-Artistas e intelectuales reciben premios a la innovación y emprendimiento cultural', budgetProgram: '13.08.00.0001-Premiación de las expresiones del arte y la cultura' },
-    { name: 'Premios Anuales de Literatura', year: 2025, area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 2700000.00, igpProduct: '5851-Artistas e intelectuales reciben premios a la innovación y emprendimiento cultural', budgetProgram: '13.08.00.0001-Premiación de las expresiones del arte y la cultura' },
-    { name: 'Premios Anuales del Carnaval Dominicano', year: 2025, area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 5401200.00, igpProduct: '5851-Artistas e intelectuales reciben premios a la innovación y emprendimiento cultural', budgetProgram: '13.08.00.0001-Premiación de las expresiones del arte y la cultura' },
-    { name: 'Premios Bienales Artes Visuales', year: 2025, area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 3700000.00, igpProduct: '5851-Artistas e intelectuales reciben premios a la innovación y emprendimiento cultural', budgetProgram: '13.06.00.0002-Bienales de artes' },
-    { name: 'Presentación del Museo Vivo del Mar (MVM) del Capitán Kidd y del Área Marina Protegida MAR como Sitios de Buenas Prácticas', year: 2025, area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 250000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '13.00.00.0002-Estudio y medición de la cultura' },
-    { name: 'Procedimiento interno ante negación de acceso a instalaciones actividades y eventos culturales', year: 2025, area: 'Dirección Jurídica', igpProduct: 'Acciones que no generan producción', budgetProgram: 'N/A' },
-    { name: 'Procesos institucionales documentados y formalizados', year: 2025, area: 'Dirección de Planificación y Desarrollo', igpProduct: 'Acciones que no generan producción', budgetProgram: 'N/A' },
-    { name: 'Programa "Sembrando Artesanía"', year: 2025, area: 'Viceministerio de Industrias Culturales', assignedAmount: 150000.00, igpProduct: '7726-Sector cultural recibe formación en arte y áreas del quehacer cultural', budgetProgram: '13.02.00.0002-Fortalecimiento técnico/profesional cultural' },
-    { name: 'Programa de Fomento al Emprendimiento Cultural', year: 2025, area: 'Viceministerio de Industrias Culturales', assignedAmount: 100000.00, igpProduct: '7726-Sector cultural recibe formación en arte y áreas del quehacer cultural', budgetProgram: '13.02.00.0002-Fortalecimiento técnico/profesional cultural' },
-    { name: 'Programa de Formación en Técnicas Literarias', year: 2025, area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 222000.00, igpProduct: '7726-Sector cultural recibe formación en arte y áreas del quehacer cultural', budgetProgram: '13.02.00.0002-Fortalecimiento técnico/profesional cultural' },
-    { name: 'Programa de Fortalecimiento  de las Asociaciones Sin fines de Lucro (ASFL) Culturales 2025', year: 2025, area: 'Dirección de Planificación y Desarrollo', assignedAmount: 169450.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '01.00.00.0001-Dirección y coordinación' },
-    { name: 'Programa de Fortalecimiento a Carnavales Locales', year: 2025, area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 180000.00, igpProduct: '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento', budgetProgram: '13.06.00.0004-Desfile Nacional de Carnaval' },
-    { name: 'Programa de fortalecimiento a la Transparencia y Acceso a la Información', year: 2025, area: 'Oficina de Acceso a la Información', igpProduct: 'Acciones que no generan producción', budgetProgram: '01.00.00.0001-Dirección y coordinación' },
-    { name: 'Programa Nacional de Formación para Gestores Culturales', year: 2025, area: 'Viceministerio para la Descentralización y Coordinación Territorial', assignedAmount: 2550000.00, igpProduct: '7726-Sector cultural recibe formación en arte y áreas del quehacer cultural', budgetProgram: '13.02.00.0002-Fortalecimiento técnico/profesional cultural' },
-    { name: 'Proyecto de arte público (Murales)', year: 2025, area: 'Dirección de Cultura Dominicana en el Exterior', assignedAmount: 378000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '13.00.00.0003-Fomento de la cultura en el exterior' },
-    { name: 'Proyecto de formación junto a PROMIPYME', year: 2025, area: 'Viceministerio de Desarrollo e Investigación Cultural', assignedAmount: 400000.00, igpProduct: '7726-Sector cultural recibe formación en arte y áreas del quehacer cultural', budgetProgram: '13.02.00.0002-Fortalecimiento técnico/profesional cultural' },
-    { name: 'Proyecto de Fortalecimiento de las Estadisticas Culturales', year: 2025, area: 'Dirección de Planificación y Desarrollo', igpProduct: 'Acciones que no generan producción', budgetProgram: '13.00.00.0002-Estudio y medición de la cultura' },
-    { name: 'Proyecto de Modernización y Optimización de la Flotilla Vehicular', year: 2025, area: 'Dirección Administrativa', assignedAmount: 10000000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '01.00.00.0001-Dirección y coordinación' },
-    { name: 'Proyecto Juntos Escribimos la Historia', year: 2025, area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 60000.00, igpProduct: '7726-Sector cultural recibe formación en arte y áreas del quehacer cultural', budgetProgram: '13.02.00.0002-Fortalecimiento técnico/profesional cultural' },
-    { name: 'Publicación de concurso literario (LETRAS DE ULTRAMAR), publicación obras ganadoras', year: 2025, area: 'Dirección de Cultura Dominicana en el Exterior', assignedAmount: 1890000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '13.00.00.0003-Fomento de la cultura en el exterior' },
-    { name: 'Publicación de libros ganadores de Premios', year: 2025, area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 1800000.00, igpProduct: '5849-Publicaciones y ediciones de obras literarias artísticas y culturales', budgetProgram: '13.05.00.0001-Publicaciones y ediciones de obras literarias, artísticas y culturales' },
-    { name: 'Puesta en Valor Ingenio Boca de Nigua', year: 2025, area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 3408600.23, igpProduct: 'Acciones que no generan producción', budgetProgram: '11.00.00.0005-Conservación y restauración del patrimonio cultural material e inmaterial' },
-    { name: 'Realizar actividades para conmemorar fechas especiales como: *Día de las Madres *Día del Padre *Año de la Institución entre otros', year: 2025, area: 'Dirección de Recursos Humanos', assignedAmount: 3000000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '01.00.00.0001-Dirección y coordinación' },
-    { name: 'Remozamiento de espacios en el Centro Nacional de Artesanía (CENADARTE)', year: 2025, area: 'Dirección Administrativa', assignedAmount: 5000000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '11.00.00.0005-Conservación y restauración del patrimonio cultural material e inmaterial' },
-    { name: 'Remozamiento de espacios en el edificio La Casona', year: 2025, area: 'Dirección Administrativa', assignedAmount: 8000000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '11.00.00.0005-Conservación y restauración del patrimonio cultural material e inmaterial' },
-    { name: 'Renovación y nuevos acuerdos de cooperación', year: 2025, area: 'Dirección de Planificación y Desarrollo', igpProduct: 'Acciones que no generan producción', budgetProgram: 'N/A' },
-    { name: 'Restructuración y Mejora del Data Center - SEDE', year: 2025, area: 'Dirección de Tecnología de la Información y Comunicaciones', assignedAmount: 6500000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '01.00.00.0001-Dirección y coordinación' },
-    { name: 'Robustecer la capacidad de gestión de la Dirección de Revisión y Fiscalización', year: 2025, area: 'Dirección de Revisión y Fiscalización', igpProduct: 'Acciones que no generan producción', budgetProgram: 'N/A' },
-    { name: 'Ruta del Encuentro y la Estrategía Nacional de Ecoturismo', year: 2025, area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 120000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '13.00.00.0002-Estudio y medición de la cultura' },
-    { name: 'Seguimiento a la participación del MINC en reuniones nacionales y Encuentro binacional del Comité El Hombre y la Biosfera (Comité MaB Dominicano)', year: 2025, area: 'Viceministerio de Patrimonio Cultural', assignedAmount: 10000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '13.00.00.0002-Estudio y medición de la cultura' },
-    { name: 'Seminario Nacional: Inteligencia artificial y gestión cultural', year: 2025, area: 'Viceministerio de Desarrollo e Investigación Cultural', assignedAmount: 1000000.00, igpProduct: '7726-Sector cultural recibe formación en arte y áreas del quehacer cultural', budgetProgram: '13.02.00.0002-Fortalecimiento técnico/profesional cultural' },
-    { name: 'Señalización de la Sede Central', year: 2025, area: 'Dirección Administrativa', assignedAmount: 1000000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '11.00.00.0005-Conservación y restauración del patrimonio cultural material e inmaterial' },
-    { name: 'Talleres de Emprendimiento Cultural en la Zona Fronteriza', year: 2025, area: 'Viceministerio de Industrias Culturales', assignedAmount: 100000.00, igpProduct: '7726-Sector cultural recibe formación en arte y áreas del quehacer cultural', budgetProgram: '13.02.00.0002-Fortalecimiento técnico/profesional cultural' },
-    { name: 'Talleres Especializados: Bachata y Merengue en un contexto cultural', year: 2025, area: 'Comisión Nacional Dominicana para la UNESCO', assignedAmount: 250000.00, igpProduct: '7726-Sector cultural recibe formación en arte y áreas del quehacer cultural', budgetProgram: '13.02.00.0002-Fortalecimiento técnico/profesional cultural' },
-    { name: 'Talleres la implementación de mecanismos de inducción sobre integridad a los nuevos servidores', year: 2025, area: 'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)', assignedAmount: 30000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '01.00.00.0001-Dirección y coordinación' },
-    { name: 'Talleres literarios y creación de capacidades literarias', year: 2025, area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 500000.00, igpProduct: '7726-Sector cultural recibe formación en arte y áreas del quehacer cultural', budgetProgram: '13.02.00.0002-Fortalecimiento técnico/profesional cultural' },
-    { name: 'XII Festival Internacional de Teatro FITE RD 2025', year: 2025, area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 24729500.00, igpProduct: '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento', budgetProgram: '13.06.00.0001-Festivales de las expresiones artísticas y culturales' },
-    { name: 'XXVII Feria Internacional del Libro de Santo Domingo 2025', year: 2025, area: 'Viceministerio de Identidad Cultural y Ciudadanía', assignedAmount: 80000000.00, igpProduct: '6530-Población nacional y extranjera accede a oferta literaria a través de eventos para el fomento de la lectura y la cultura', budgetProgram: '13.10.00.0001-Ferias del Libro' },
-    { name: 'XXXI Bienal Nacional Artes Visuales RD 2025', year: 2025, area: 'Viceministerio de Creatividad y Formación Artística', assignedAmount: 15136553.70, igpProduct: '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento', budgetProgram: '13.06.00.0002-Bienales de artes' }
+    { name: 'Ofrecer transporte ida y vuelta a todo el personal de la institución hacia la linea de Transfer del Metro Santo Domingo', year: 2025, area: 'Dirección de Recursos Humanos', assignedAmount: 1440000.00, igpProduct: 'Acciones que no generan producción', budgetProgram: '01.00.00.0001-Dirección y coordinación' },
 ];
 
-export { projectMetadata };
-
-async function seedDatabase() {
-  console.log('Starting to seed projects from metadata...');
-  const batch = writeBatch(db);
-  const projectsCollection = collection(db, 'projects');
-
-  let projectCounter = 1;
-  for (const meta of projectMetadata) {
-      const projectId = `PROJ-${String(projectCounter).padStart(3, '0')}`;
-      const projectRef = doc(projectsCollection, projectId);
-      
-      const projectData: Omit<Project, 'id' | 'subProducts'> = {
-          name: meta.name,
-          year: meta.year,
-          area: meta.area,
-          assignedAmount: meta.assignedAmount ?? 0,
-          igpProduct: meta.igpProduct || 'N/A',
-          budgetProgram: meta.budgetProgram || 'N/A'
-      };
-      
-      batch.set(projectRef, projectData);
-      projectCounter++;
-  }
-  
-  console.log(`${projectMetadata.length} projects prepared for batch.`);
-
-  try {
-    await batch.commit();
-    console.log('-------------------------------------------');
-    console.log('✅ Projects seeded successfully!');
-    console.log('-------------------------------------------');
-  } catch (error) {
-    console.error('Error seeding projects:', error);
-  }
+export const slugify = (text: string) => {
+    return text.toString().toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w\-]+/g, '')
+        .replace(/\-\-+/g, '-')
+        .replace(/^-+/, '')
+        .replace(/-+$/, '');
 }
 
-seedDatabase();
+async function seedProjects() {
+    console.log('Starting to seed projects...');
+    const batch = writeBatch(db);
+    const projectsCollection = collection(db, 'projects');
 
+    projectMetadata.forEach((project, index) => {
+        // Use a consistent, predictable ID format.
+        const projectId = `PROJ-${String(index + 1).padStart(3, '0')}`;
+        const projectRef = doc(projectsCollection, projectId);
+        batch.set(projectRef, project);
+    });
+    
+    console.log(`${projectMetadata.length} projects prepared for batch.`);
+
+    try {
+        await batch.commit();
+        console.log('-------------------------------------------');
+        console.log('✅ Projects seeded successfully!');
+        console.log('-------------------------------------------');
+    } catch (error) {
+        console.error('Error seeding projects:', error);
+    }
+}
+
+seedProjects();
+
+    
     
