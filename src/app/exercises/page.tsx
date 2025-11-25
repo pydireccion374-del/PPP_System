@@ -354,7 +354,7 @@ export default function ExercisesPage() {
                         <CardHeader>
                             <CardTitle>Resumen por Programa Presupuestario</CardTitle>
                             <CardDescription>
-                               Proyectos agrupados por su programa presupuestario.
+                               Proyectos agrupados por su programa presupuestario, mostrando el desglose del monto total.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -364,7 +364,7 @@ export default function ExercisesPage() {
                                         <TableHead>Programa Presupuestario</TableHead>
                                         <TableHead>Proyecto</TableHead>
                                         <TableHead>Área Responsable</TableHead>
-                                        <TableHead className="text-right">Presupuesto</TableHead>
+                                        <TableHead className="text-right">Presupuesto Asignado</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -424,4 +424,5 @@ export default function ExercisesPage() {
             </Tabs>
         </div>
     );
-}
+
+    
