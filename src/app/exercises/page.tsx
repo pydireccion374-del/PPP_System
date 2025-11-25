@@ -424,5 +424,4 @@ export default function ExercisesPage() {
             </Tabs>
         </div>
     );
-
-    
+}
