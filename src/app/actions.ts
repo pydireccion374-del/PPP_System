@@ -348,11 +348,9 @@ export async function getAiSuggestion(justification: string, supportingDocumenta
     }
 }
 
-export async function updateProject(prevState: any, formData: FormData | { type: string }) {
-    if (!(formData instanceof FormData)) {
-        if (formData.type === 'reset') {
-            return { errors: {}, success: false };
-        }
+export async function updateProject(prevState: any, formData: FormData) {
+    if ('type' in Object.fromEntries(formData) && Object.fromEntries(formData).type === 'reset') {
+        return { errors: {}, success: false };
     }
 
     const currentUser = await getCurrentUser();
