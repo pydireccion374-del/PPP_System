@@ -320,14 +320,19 @@ export const updateProject = async (id: string, data: Partial<Omit<Project, 'id'
     await updateDoc(projectRef, data);
 };
 
-export const createProjectInDb = async (data: Partial<Omit<Project, 'id'>>) => {
-    const projectsCollection = collection(db, 'projects');
-    const dataToSave = {
-        ...data,
-        assignedAmount: data.assignedAmount ?? 0,
-    };
-    const docRef = await addDoc(projectsCollection, dataToSave);
-    return docRef.id;
+export const createProjectInDb = async (data: Partial<Omit<Project, 'id' | 'subProducts'>>): Promise<string | null> => {
+    try {
+        const projectsCollection = collection(db, 'projects');
+        const dataToSave = {
+            ...data,
+            assignedAmount: data.assignedAmount ?? 0,
+        };
+        const docRef = await addDoc(projectsCollection, dataToSave);
+        return docRef.id;
+    } catch (error) {
+        console.error("Error in createProjectInDb:", error);
+        return null;
+    }
 };
 
 export const createSubProduct = async (data: Partial<Omit<SubProduct, 'id'>>) => {

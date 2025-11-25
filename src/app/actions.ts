@@ -404,6 +404,9 @@ export async function createProjectAction(prevState: any, formData: FormData) {
 
     try {
         const projectId = await createProjectInDb(projectData);
+        if (!projectId) {
+            throw new Error("Failed to create project in DB.");
+        }
 
         if (subProductsJson && subProductsJson.trim().length > 2) { 
             const subProducts = JSON.parse(subProductsJson) as Partial<SubProduct>[];
