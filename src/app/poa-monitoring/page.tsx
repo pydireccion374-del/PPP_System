@@ -551,7 +551,7 @@ export default function PoaMonitoringPage() {
                 </div>
                  <div className="flex items-center gap-2">
                     <Button asChild>
-                        <Link href="/poa-monitoring/report">
+                        <Link href={`/poa-monitoring/report?year=${yearFilter}`}>
                             <FileText className="mr-2 h-4 w-4" />
                             Ver Informe
                         </Link>

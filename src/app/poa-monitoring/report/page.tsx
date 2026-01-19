@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { q1Data, q2Data } from '@/lib/poa-data';
 import { PoaReportLayout } from '@/components/poa-report-layout';
 import { useToast } from '@/hooks/use-toast';
+import { useSearchParams } from 'next/navigation';
 
 type Quarter = '1' | '2' | '3' | '4';
 
@@ -22,7 +23,10 @@ export default function PoaReportPage() {
   const [monitoringData, setMonitoringData] = useState<Record<string, PoaMonitoringData['quarters']>>({});
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
-  const currentYear = new Date().getFullYear();
+  
+  const searchParams = useSearchParams();
+  const yearFilter = searchParams.get('year') || new Date().getFullYear().toString();
+  const currentYear = yearFilter === 'all' ? new Date().getFullYear() : parseInt(yearFilter, 10);
 
   useEffect(() => {
     async function fetchData() {
@@ -32,13 +36,15 @@ export default function PoaReportPage() {
             getPoaMonitoringData(currentYear),
             getAreas(),
         ]);
-        setProjects(fetchedProjects);
+        
+        const projectsForYear = fetchedProjects.filter(p => p.year === currentYear);
+        setProjects(projectsForYear);
         setAreas(fetchedAreas);
 
         const monitoringMap = new Map(fetchedMonitoringData.map(d => [`${d.projectId}-${d.subProductId}-${d.year}`, d.quarters]));
         const initialData: Record<string, PoaMonitoringData['quarters']> = {};
         
-        fetchedProjects.forEach(project => {
+        projectsForYear.forEach(project => {
             const products = (project.subProducts && project.subProducts.length > 0)
                 ? project.subProducts
                 : [{ id: 'default', name: 'N/A' } as SubProduct];
