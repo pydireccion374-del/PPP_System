@@ -230,7 +230,6 @@ export default function PoaMonitoringPage() {
             let projectStatus: QuarterlyData['status'] = 'Sin Avance';
 
             if (subProductProgress.length > 0 && activeSubProducts.length === 0) {
-                // All sub-products are canceled or postponed
                 const allCanceled = subProductProgress.every(sp => sp.status === 'Cancelado');
                 const allPospuesto = subProductProgress.every(sp => sp.status === 'Pospuesto' || sp.status === 'Cancelado');
 
@@ -378,6 +377,54 @@ export default function PoaMonitoringPage() {
     return { programmed: programmedCount, unprogrammed: unprogrammedCount };
 }, [isLoading, filteredProjects, monitoringData, activeTab]);
 
+    const areaProgressData = useMemo(() => {
+        if (isLoading || !projectProgressData.length) return [];
+
+        const projectsByArea: Record<string, typeof projectProgressData> = {};
+
+        projectProgressData.forEach(p => {
+            if (!projectsByArea[p.area]) {
+                projectsByArea[p.area] = [];
+            }
+            projectsByArea[p.area].push(p);
+        });
+
+        return areas
+            .map(areaDetail => {
+                const areaName = areaDetail.name;
+                const areaProjects = projectsByArea[areaName] || [];
+
+                if (areaProjects.length === 0) {
+                    return null;
+                }
+                
+                const activeProjects = areaProjects.filter(p => p.status !== 'Cancelado' && p.status !== 'Pospuesto');
+                
+                const totalProgress = activeProjects.reduce((sum, p) => sum + p.progress, 0);
+                const averageProgress = activeProjects.length > 0 ? totalProgress / activeProjects.length : 0;
+                
+                const totalProjects = areaProjects.length;
+                const completedProjects = areaProjects.filter(p => p.status === 'Completado').length;
+                const inProgressProjects = areaProjects.filter(p => p.status === 'En Ejecución').length;
+                const delayedProjects = areaProjects.filter(p => p.status === 'Retrasado').length;
+                const plannedProjects = areaProjects.filter(p => p.status === 'Planificado').length;
+                const noProgressProjects = areaProjects.filter(p => p.status === 'Sin Avance').length;
+
+                return {
+                    name: areaName,
+                    progress: averageProgress,
+                    totalProjects,
+                    completedProjects,
+                    inProgressProjects,
+                    delayedProjects,
+                    plannedProjects,
+                    noProgressProjects,
+                };
+            })
+            .filter(area => area !== null)
+            .sort((a, b) => (b as any).progress - (a as any).progress);
+
+    }, [projectProgressData, isLoading, areas]);
 
     const filtersAreActive = areaFilter !== 'all' || searchQuery !== '' || typeFilter !== 'all';
 
@@ -703,6 +750,67 @@ export default function PoaMonitoringPage() {
                     </CardContent>
                 </Card>
             </div>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Progreso General por Área</CardTitle>
+                    <CardDescription>Comparación del avance promedio de los proyectos activos por cada área, según los filtros aplicados.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Área</TableHead>
+                                <TableHead className="text-right w-[200px]">Progreso General</TableHead>
+                                <TableHead className="text-center">Total</TableHead>
+                                <TableHead className="text-center">Completados</TableHead>
+                                <TableHead className="text-center">En Ejecución</TableHead>
+                                <TableHead className="text-center">Planificados</TableHead>
+                                <TableHead className="text-center">Retrasados</TableHead>
+                                <TableHead className="text-center">Sin Avance</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {areaProgressData.map(area => (
+                                <TableRow key={area.name}>
+                                    <TableCell className="font-medium">{area.name}</TableCell>
+                                    <TableCell className="text-right">
+                                        <div className="flex items-center justify-end gap-2">
+                                            <span>{area.progress.toFixed(2)}%</span>
+                                            <Progress value={area.progress} className="w-20" />
+                                        </div>
+                                    </TableCell>
+                                    <TableCell className="text-center font-bold">{area.totalProjects}</TableCell>
+                                    <TableCell className="text-center text-green-500 font-bold">{area.completedProjects}</TableCell>
+                                    <TableCell className="text-center text-blue-500 font-bold">{area.inProgressProjects}</TableCell>
+                                    <TableCell className="text-center text-gray-500 font-bold">{area.plannedProjects}</TableCell>
+                                    <TableCell className="text-center text-orange-500 font-bold">{area.delayedProjects}</TableCell>
+                                    <TableCell className="text-center text-red-500 font-bold">{area.noProgressProjects}</TableCell>
+                                </TableRow>
+                            ))}
+                            {areaProgressData.length === 0 && !isLoading && (
+                                <TableRow>
+                                    <TableCell colSpan={8} className="text-center h-24">No hay datos de progreso por área para los filtros seleccionados.</TableCell>
+                                </TableRow>
+                            )}
+                            {isLoading && (
+                                [...Array(5)].map((_, i) => (
+                                    <TableRow key={i}>
+                                        <TableCell><Skeleton className="h-4 w-full" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-full" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
+                                    </TableRow>
+                                ))
+                            )}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
             
             <Card>
                 <CardHeader>
