@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, Fragment, useMemo, useCallback } from 'react';
@@ -213,7 +214,10 @@ export default function PoaMonitoringPage() {
                 }
             });
     
-            const relevantSubProducts = subProductProgress.filter(sp => {
+            // Filter out canceled sub-products for project-level calculations
+            const activeSubProducts = subProductProgress.filter(sp => sp.status !== 'Cancelado');
+
+            const relevantSubProducts = activeSubProducts.filter(sp => {
                 if (activeTab === 'overview') return true;
                 
                 const quarterData = monitoringData[`${project.id}-${sp.id}`]?.[activeTab as '1'|'2'|'3'|'4'];
@@ -224,20 +228,20 @@ export default function PoaMonitoringPage() {
             const averageProgress = relevantSubProducts.length > 0 ? totalProgress / relevantSubProducts.length : 0;
             
             let projectStatus: QuarterlyData['status'] = 'Sin Avance';
-            const isCanceled = subProductProgress.some(p => p.status === 'Cancelado');
 
-            if (isCanceled) {
+            if (subProductProgress.length > 0 && activeSubProducts.length === 0) {
+                // All sub-products are canceled
                 projectStatus = 'Cancelado';
             } else if (averageProgress >= 100) {
                 projectStatus = 'Completado';
             } else if (averageProgress > 0) {
-                if (subProductProgress.some(p => p.status === 'Retrasado')) {
+                if (activeSubProducts.some(p => p.status === 'Retrasado')) {
                     projectStatus = 'Retrasado';
                 } else {
                     projectStatus = 'En Ejecución';
                 }
             } else {
-                if (subProductProgress.some(p => p.status === 'Planificado')) {
+                if (activeSubProducts.some(p => p.status === 'Planificado')) {
                     projectStatus = 'Planificado';
                 }
             }
