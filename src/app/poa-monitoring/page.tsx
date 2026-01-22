@@ -216,7 +216,6 @@ export default function PoaMonitoringPage() {
             const relevantSubProducts = subProductProgress.filter(sp => {
                 if (activeTab === 'overview') return true;
                 
-                // Only consider subproducts with programmed goals for the active quarter's average
                 const quarterData = monitoringData[`${project.id}-${sp.id}`]?.[activeTab as '1'|'2'|'3'|'4'];
                 return quarterData && quarterData.programmed > 0;
             });
@@ -225,7 +224,11 @@ export default function PoaMonitoringPage() {
             const averageProgress = relevantSubProducts.length > 0 ? totalProgress / relevantSubProducts.length : 0;
             
             let projectStatus: QuarterlyData['status'] = 'Sin Avance';
-            if (averageProgress >= 100) {
+            const isCanceled = subProductProgress.some(p => p.status === 'Cancelado');
+
+            if (isCanceled) {
+                projectStatus = 'Cancelado';
+            } else if (averageProgress >= 100) {
                 projectStatus = 'Completado';
             } else if (averageProgress > 0) {
                 if (subProductProgress.some(p => p.status === 'Retrasado')) {
@@ -305,8 +308,14 @@ export default function PoaMonitoringPage() {
             }
         });
         
-        const totalProgressSum = relevantProjects.reduce((sum, p) => sum + p.progress, 0);
-        stats.overallProgress = totalProgressSum / relevantProjects.length;
+        const nonCanceledProjects = relevantProjects.filter(p => p.status !== 'Cancelado');
+
+        if (nonCanceledProjects.length > 0) {
+            const totalProgressSum = nonCanceledProjects.reduce((sum, p) => sum + p.progress, 0);
+            stats.overallProgress = totalProgressSum / nonCanceledProjects.length;
+        } else {
+            stats.overallProgress = 0;
+        }
     
         return stats;
     }, [projectProgressData, activeTab, monitoringData]);
