@@ -6,7 +6,7 @@ import { getProjects, getAreas, getPoaMonitoringData, updatePoaMonitoringData } 
 import type { Project, SubProduct, AreaDetails, PoaMonitoringData, QuarterlyData } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, Search, FilterX, FileText, ArrowUpDown, Target, ListChecks, Download, Ban, Clock } from 'lucide-react';
+import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, Search, FilterX, FileText, ArrowUpDown, Target, ListChecks, Download, Ban, Clock, ChevronUp } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -18,6 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 type MonitoringDataState = Record<string, PoaMonitoringData['quarters']>;
 type ActiveTab = 'overview' | '1' | '2' | '3' | '4';
@@ -42,6 +43,7 @@ export default function PoaMonitoringPage() {
     const searchParams = useSearchParams();
     const yearFilter = searchParams.get('year') || new Date().getFullYear().toString();
     const currentYear = yearFilter === 'all' ? new Date().getFullYear() : parseInt(yearFilter);
+    const [isAreaProgressOpen, setIsAreaProgressOpen] = useState(true);
 
     const missionAreas = useMemo(() => [
         'Viceministerio de Creatividad y Formación Artística',
@@ -504,6 +506,36 @@ export default function PoaMonitoringPage() {
         document.body.removeChild(link);
     };
 
+    const handleAreaExport = () => {
+        let csvContent = "data:text/csv;charset=utf-8,";
+        const headers = ["Área", "Progreso General", "Total Proyectos", "Completados", "En Ejecución", "Planificados", "Retrasados", "Sin Avance"];
+        
+        csvContent += headers.join(",") + "\r\n";
+    
+        areaProgressData.forEach(area => {
+            if (!area) return;
+            const row = [
+                `"${area.name}"`,
+                `"${area.progress.toFixed(2)}%"`,
+                `"${area.totalProjects}"`,
+                `"${area.completedProjects}"`,
+                `"${area.inProgressProjects}"`,
+                `"${area.plannedProjects}"`,
+                `"${area.delayedProjects}"`,
+                `"${area.noProgressProjects}"`,
+            ];
+            csvContent += row.join(",") + "\r\n";
+        });
+    
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `progreso_por_area_${yearFilter === 'all' ? 'todos' : yearFilter}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
 
     if (isLoading) {
         return (
@@ -658,7 +690,7 @@ export default function PoaMonitoringPage() {
                 </Card>
             </div>
 
-             <div className="grid gap-4 md:grid-cols-4 lg:grid-cols-8">
+             <div className="grid gap-4 md:grid-cols-4 lg:grid-cols-7">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Completados</CardTitle>
@@ -751,66 +783,86 @@ export default function PoaMonitoringPage() {
                 </Card>
             </div>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>Progreso General por Área</CardTitle>
-                    <CardDescription>Comparación del avance promedio de los proyectos activos por cada área, según los filtros aplicados.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Área</TableHead>
-                                <TableHead className="text-right w-[200px]">Progreso General</TableHead>
-                                <TableHead className="text-center">Total</TableHead>
-                                <TableHead className="text-center">Completados</TableHead>
-                                <TableHead className="text-center">En Ejecución</TableHead>
-                                <TableHead className="text-center">Planificados</TableHead>
-                                <TableHead className="text-center">Retrasados</TableHead>
-                                <TableHead className="text-center">Sin Avance</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {areaProgressData.map(area => (
-                                <TableRow key={area.name}>
-                                    <TableCell className="font-medium">{area.name}</TableCell>
-                                    <TableCell className="text-right">
-                                        <div className="flex items-center justify-end gap-2">
-                                            <span>{area.progress.toFixed(2)}%</span>
-                                            <Progress value={area.progress} className="w-20" />
-                                        </div>
-                                    </TableCell>
-                                    <TableCell className="text-center font-bold">{area.totalProjects}</TableCell>
-                                    <TableCell className="text-center text-green-500 font-bold">{area.completedProjects}</TableCell>
-                                    <TableCell className="text-center text-blue-500 font-bold">{area.inProgressProjects}</TableCell>
-                                    <TableCell className="text-center text-gray-500 font-bold">{area.plannedProjects}</TableCell>
-                                    <TableCell className="text-center text-orange-500 font-bold">{area.delayedProjects}</TableCell>
-                                    <TableCell className="text-center text-red-500 font-bold">{area.noProgressProjects}</TableCell>
-                                </TableRow>
-                            ))}
-                            {areaProgressData.length === 0 && !isLoading && (
-                                <TableRow>
-                                    <TableCell colSpan={8} className="text-center h-24">No hay datos de progreso por área para los filtros seleccionados.</TableCell>
-                                </TableRow>
-                            )}
-                            {isLoading && (
-                                [...Array(5)].map((_, i) => (
-                                    <TableRow key={i}>
-                                        <TableCell><Skeleton className="h-4 w-full" /></TableCell>
-                                        <TableCell><Skeleton className="h-4 w-full" /></TableCell>
-                                        <TableCell><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
-                                        <TableCell><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
-                                        <TableCell><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
-                                        <TableCell><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
-                                        <TableCell><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
-                                        <TableCell><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
+            <Collapsible open={isAreaProgressOpen} onOpenChange={setIsAreaProgressOpen} className="w-full">
+                <Card>
+                    <CardHeader>
+                        <div className="flex items-start justify-between gap-4">
+                            <div>
+                                <CardTitle>Progreso General por Área</CardTitle>
+                                <CardDescription>Comparación del avance promedio de los proyectos activos por cada área, según los filtros aplicados.</CardDescription>
+                            </div>
+                            <div className="flex items-center flex-shrink-0 gap-2">
+                                <Button variant="outline" size="sm" onClick={handleAreaExport}>
+                                    <Download className="mr-2 h-4 w-4" />
+                                    Exportar
+                                </Button>
+                                <CollapsibleTrigger asChild>
+                                    <Button variant="ghost" size="icon" className="w-9 p-0">
+                                        <ChevronUp className="h-4 w-4 transition-transform duration-200" style={{ transform: `rotate(${isAreaProgressOpen ? 0 : -180}deg)` }} />
+                                        <span className="sr-only">Contraer</span>
+                                    </Button>
+                                </CollapsibleTrigger>
+                            </div>
+                        </div>
+                    </CardHeader>
+                    <CollapsibleContent>
+                        <CardContent>
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Área</TableHead>
+                                        <TableHead className="text-right w-[200px]">Progreso General</TableHead>
+                                        <TableHead className="text-center">Total</TableHead>
+                                        <TableHead className="text-center">Completados</TableHead>
+                                        <TableHead className="text-center">En Ejecución</TableHead>
+                                        <TableHead className="text-center">Planificados</TableHead>
+                                        <TableHead className="text-center">Retrasados</TableHead>
+                                        <TableHead className="text-center">Sin Avance</TableHead>
                                     </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
-                </CardContent>
-            </Card>
+                                </TableHeader>
+                                <TableBody>
+                                    {areaProgressData.map(area => (
+                                        <TableRow key={area.name}>
+                                            <TableCell className="font-medium">{area.name}</TableCell>
+                                            <TableCell className="text-right">
+                                                <div className="flex items-center justify-end gap-2">
+                                                    <span>{area.progress.toFixed(2)}%</span>
+                                                    <Progress value={area.progress} className="w-20" />
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="text-center font-bold">{area.totalProjects}</TableCell>
+                                            <TableCell className="text-center text-green-500 font-bold">{area.completedProjects}</TableCell>
+                                            <TableCell className="text-center text-blue-500 font-bold">{area.inProgressProjects}</TableCell>
+                                            <TableCell className="text-center text-gray-500 font-bold">{area.plannedProjects}</TableCell>
+                                            <TableCell className="text-center text-orange-500 font-bold">{area.delayedProjects}</TableCell>
+                                            <TableCell className="text-center text-red-500 font-bold">{area.noProgressProjects}</TableCell>
+                                        </TableRow>
+                                    ))}
+                                    {areaProgressData.length === 0 && !isLoading && (
+                                        <TableRow>
+                                            <TableCell colSpan={8} className="text-center h-24">No hay datos de progreso por área para los filtros seleccionados.</TableCell>
+                                        </TableRow>
+                                    )}
+                                    {isLoading && (
+                                        [...Array(5)].map((_, i) => (
+                                            <TableRow key={i}>
+                                                <TableCell><Skeleton className="h-4 w-full" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-full" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-6 mx-auto" /></TableCell>
+                                            </TableRow>
+                                        ))
+                                    )}
+                                </TableBody>
+                            </Table>
+                        </CardContent>
+                    </CollapsibleContent>
+                </Card>
+            </Collapsible>
             
             <Card>
                 <CardHeader>
