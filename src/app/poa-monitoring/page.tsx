@@ -6,7 +6,7 @@ import { getProjects, getAreas, getPoaMonitoringData, updatePoaMonitoringData } 
 import type { Project, SubProduct, AreaDetails, PoaMonitoringData, QuarterlyData } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, Search, FilterX, FileText, ArrowUpDown, Target, ListChecks, Download } from 'lucide-react';
+import { Briefcase, Percent, CheckCircle, Play, Calendar, AlertTriangle, PauseCircle, ChevronDown, ChevronRight, Search, FilterX, FileText, ArrowUpDown, Target, ListChecks, Download, Ban } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -232,9 +232,11 @@ export default function PoaMonitoringPage() {
             if (subProductProgress.length > 0 && activeSubProducts.length === 0) {
                 // All sub-products are canceled or postponed
                 const allCanceled = subProductProgress.every(sp => sp.status === 'Cancelado');
+                const allPospuesto = subProductProgress.every(sp => sp.status === 'Pospuesto' || sp.status === 'Cancelado');
+
                 if (allCanceled) {
                     projectStatus = 'Cancelado';
-                } else {
+                } else if (allPospuesto) {
                     projectStatus = 'Pospuesto';
                 }
             } else if (averageProgress >= 100) {
@@ -291,6 +293,7 @@ export default function PoaMonitoringPage() {
             inProgressProjects: 0,
             plannedProjects: 0,
             delayedProjects: 0,
+            canceledProjects: 0,
             noProgressProjects: 0,
             overallProgress: 0,
         };
@@ -313,6 +316,7 @@ export default function PoaMonitoringPage() {
                 case 'En Ejecución': stats.inProgressProjects++; break;
                 case 'Planificado': stats.plannedProjects++; break;
                 case 'Retrasado': stats.delayedProjects++; break;
+                case 'Cancelado': stats.canceledProjects++; break;
                 case 'Sin Avance': stats.noProgressProjects++; break;
             }
         });
@@ -605,7 +609,7 @@ export default function PoaMonitoringPage() {
                 </Card>
             </div>
 
-             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Completados</CardTitle>
@@ -640,6 +644,15 @@ export default function PoaMonitoringPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold text-orange-500">{summaryStats.delayedProjects}</div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Cancelados</CardTitle>
+                        <Ban className="h-6 w-6 text-gray-400" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold text-gray-400">{summaryStats.canceledProjects}</div>
                     </CardContent>
                 </Card>
                  <Card>
