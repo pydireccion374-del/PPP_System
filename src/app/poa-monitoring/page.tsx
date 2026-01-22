@@ -214,8 +214,8 @@ export default function PoaMonitoringPage() {
                 }
             });
     
-            // Filter out canceled sub-products for project-level calculations
-            const activeSubProducts = subProductProgress.filter(sp => sp.status !== 'Cancelado');
+            // Filter out canceled and postponed sub-products for project-level calculations
+            const activeSubProducts = subProductProgress.filter(sp => sp.status !== 'Cancelado' && sp.status !== 'Pospuesto');
 
             const relevantSubProducts = activeSubProducts.filter(sp => {
                 if (activeTab === 'overview') return true;
@@ -230,8 +230,13 @@ export default function PoaMonitoringPage() {
             let projectStatus: QuarterlyData['status'] = 'Sin Avance';
 
             if (subProductProgress.length > 0 && activeSubProducts.length === 0) {
-                // All sub-products are canceled
-                projectStatus = 'Cancelado';
+                // All sub-products are canceled or postponed
+                const allCanceled = subProductProgress.every(sp => sp.status === 'Cancelado');
+                if (allCanceled) {
+                    projectStatus = 'Cancelado';
+                } else {
+                    projectStatus = 'Pospuesto';
+                }
             } else if (averageProgress >= 100) {
                 projectStatus = 'Completado';
             } else if (averageProgress > 0) {
@@ -312,11 +317,11 @@ export default function PoaMonitoringPage() {
             }
         });
         
-        const nonCanceledProjects = relevantProjects.filter(p => p.status !== 'Cancelado');
+        const activeProjectsForProgress = relevantProjects.filter(p => p.status !== 'Cancelado' && p.status !== 'Pospuesto');
 
-        if (nonCanceledProjects.length > 0) {
-            const totalProgressSum = nonCanceledProjects.reduce((sum, p) => sum + p.progress, 0);
-            stats.overallProgress = totalProgressSum / nonCanceledProjects.length;
+        if (activeProjectsForProgress.length > 0) {
+            const totalProgressSum = activeProjectsForProgress.reduce((sum, p) => sum + p.progress, 0);
+            stats.overallProgress = totalProgressSum / activeProjectsForProgress.length;
         } else {
             stats.overallProgress = 0;
         }
