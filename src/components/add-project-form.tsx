@@ -49,6 +49,20 @@ interface AddProjectFormProps {
   accountingAccounts: AccountingAccount[];
 }
 
+const strategicAxes = [
+    'Eje Estratégico 1: Fortalecimiento y modernización institucional',
+    'Eje Estratégico 2: Estímulo a la creación artística y desarrollo de las industrias culturales y creativas',
+    'Eje Estratégico 3: Valoración, protección y salvaguardia del patrimonio cultural dominicano',
+    'Eje Estratégico 4: Promoción de la participación, acceso y animación sociocultural',
+];
+
+const strategicObjectives = [
+    'OE-1.1: Optimizar la gestión operativa, administrativa y financiera en el Ministerio de Cultura y sus dependencias.',
+    'OE-2.1: Fomentar las expresiones culturales y la creación artística en sus diversas manifestaciones.',
+    'OE-3.1: Proteger, conservar y difundir el patrimonio cultural material e inmaterial de la Nación.',
+    'OE-4.1: Desarrollar programas de animación sociocultural que promuevan la participación y el acceso a la cultura.',
+];
+
 const igpProducts = [
     '5849-Publicaciones y ediciones de obras literarias artísticas y culturales',
     '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento',
@@ -299,6 +313,34 @@ export function AddProjectForm({ areas, onProjectAdd, accountingAccounts }: AddP
                         {state.errors?.year && <p className="text-destructive text-sm mt-1">{state.errors.year as string}</p>}
                     </div>
                  </div>
+                 <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="strategicAxis">Eje Estratégico</Label>
+                        <Select name="strategicAxis">
+                            <SelectTrigger id="strategicAxis">
+                                <SelectValue placeholder="Seleccione un eje estratégico" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {strategicAxes.map((axis) => (
+                                    <SelectItem key={axis} value={axis}>{axis}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="strategicObjective">Objetivo Estratégico</Label>
+                        <Select name="strategicObjective">
+                            <SelectTrigger id="strategicObjective">
+                                <SelectValue placeholder="Seleccione un objetivo estratégico" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {strategicObjectives.map((obj) => (
+                                    <SelectItem key={obj} value={obj}>{obj}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
                  <div className="grid grid-cols-2 gap-4">
                      <div className="space-y-2">
                         <Label htmlFor="igpProduct">Producto IGP</Label>

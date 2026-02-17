@@ -142,18 +142,13 @@ export default function ProjectsPage() {
       );
 
     const formatForCopy = (projects: Project[]) => {
-        let text = 'Proyecto\tSub-Producto\tProducto IGP\tPrograma Presupuestario\tÁrea\tMonto Asignado\n';
+        let text = 'Proyecto\tÁrea\tEje Estratégico\tObjetivo Estratégico\tProducto IGP\tPrograma Presupuestario\tMonto Asignado\n';
         projects.forEach(project => {
             const budget = project.assignedAmount != null
                 ? new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(project.assignedAmount)
                 : 'N/A';
-            if (project.subProducts && project.subProducts.length > 0) {
-              project.subProducts.forEach(sp => {
-                text += `${project.name}\t${sp.name || 'N/A'}\t${project.igpProduct || 'N/A'}\t${project.budgetProgram || 'N/A'}\t${project.area}\t${budget}\n`;
-              })
-            } else {
-              text += `${project.name}\tN/A\t${project.igpProduct || 'N/A'}\t${project.budgetProgram || 'N/A'}\t${project.area}\t${budget}\n`;
-            }
+            
+            text += `${project.name}\t${project.area}\t${project.strategicAxis || 'N/A'}\t${project.strategicObjective || 'N/A'}\t${project.igpProduct || 'N/A'}\t${project.budgetProgram || 'N/A'}\t${budget}\n`;
         });
         return text;
     };
@@ -243,6 +238,8 @@ export default function ProjectsPage() {
                                     <TableHead className="w-[50px]"></TableHead>
                                     <TableHead><SortableHeader column="name" label="Proyecto" /></TableHead>
                                     <TableHead><SortableHeader column="area" label="Área" /></TableHead>
+                                    <TableHead><SortableHeader column="strategicAxis" label="Eje Estratégico" /></TableHead>
+                                    <TableHead><SortableHeader column="strategicObjective" label="Objetivo Estratégico" /></TableHead>
                                     <TableHead><SortableHeader column="igpProduct" label="Producto IGP" /></TableHead>
                                     <TableHead><SortableHeader column="budgetProgram" label="Programa Presupuestario" /></TableHead>
                                     <TableHead className="text-right"><SortableHeader column="assignedAmount" label="Monto Asignado" /></TableHead>
@@ -253,7 +250,7 @@ export default function ProjectsPage() {
                                 {isLoading || !isYearFilterInitialized ? (
                                     [...Array(5)].map((_, i) => (
                                         <TableRow key={i}>
-                                            <TableCell colSpan={8} className="p-0">
+                                            <TableCell colSpan={9} className="p-0">
                                                 <div className="h-12 w-full bg-muted animate-pulse rounded-md" />
                                             </TableCell>
                                         </TableRow>
@@ -270,6 +267,8 @@ export default function ProjectsPage() {
                                             </TableCell>
                                             <TableCell className="font-medium">{project.name}</TableCell>
                                             <TableCell>{project.area}</TableCell>
+                                            <TableCell>{project.strategicAxis || 'N/A'}</TableCell>
+                                            <TableCell>{project.strategicObjective || 'N/A'}</TableCell>
                                             <TableCell>{project.igpProduct || 'N/A'}</TableCell>
                                             <TableCell>{project.budgetProgram || 'N/A'}</TableCell>
                                             <TableCell className="text-right font-medium">
@@ -284,7 +283,7 @@ export default function ProjectsPage() {
                                         </TableRow>
                                         {expandedProjects[project.id] && (
                                             <TableRow>
-                                                <TableCell colSpan={7} className='p-0'>
+                                                <TableCell colSpan={9} className='p-0'>
                                                      <div className="p-4 bg-muted/50">
                                                         <h4 className="font-semibold text-sm mb-2 pl-2">Sub-Productos</h4>
                                                          <Table>
@@ -319,7 +318,7 @@ export default function ProjectsPage() {
                                 ))}
                                 {!isLoading && sortedProjects.length === 0 && (
                                     <TableRow>
-                                        <TableCell colSpan={8} className="text-center h-24">No se encontraron proyectos.</TableCell>
+                                        <TableCell colSpan={9} className="text-center h-24">No se encontraron proyectos.</TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>

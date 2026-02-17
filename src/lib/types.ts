@@ -114,6 +114,8 @@ export type Project = {
   area: Area;
   year?: number;
   assignedAmount?: number;
+  strategicAxis?: string;
+  strategicObjective?: string;
   igpProduct?: string;
   budgetProgram?: string;
   subProducts?: SubProduct[];
