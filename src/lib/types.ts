@@ -105,6 +105,7 @@ export type SubProduct = {
   annualGoal?: number;
   unitOfMeasure?: string;
   projectName?: string;
+  budgetItems?: BudgetItem[];
 };
 
 export type Project = {

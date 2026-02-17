@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useActionState, useEffect, useRef, useState } from 'react';
+import React, { useActionState, useEffect, useMemo, useState } from 'react';
 import { createProjectAction } from '@/app/actions';
 import {
   Dialog,
@@ -24,20 +24,29 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import type { AreaDetails, SubProduct } from '@/lib/types';
-import { PlusCircle, Save, Trash2 } from 'lucide-react';
+import type { AreaDetails, SubProduct, BudgetItem, AccountingAccount } from '@/lib/types';
+import { PlusCircle, Save, Trash2, Edit, Check } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from './ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
+import { ChevronsUpDown } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from './ui/tooltip';
 
 const initialState = {
   errors: {},
   success: false,
 };
 
+const initialBudgetItem: BudgetItem = { accountId: '', name: '', detail: '', quantity: 1, unitPrice: 0, total: 0 };
+
+
 interface AddProjectFormProps {
   areas: AreaDetails[];
   onProjectAdd: () => void;
+  accountingAccounts: AccountingAccount[];
 }
 
 const igpProducts = [
@@ -69,13 +78,34 @@ const budgetPrograms = [
 const availableYears = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() + i);
 
 
-export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
+export function AddProjectForm({ areas, onProjectAdd, accountingAccounts }: AddProjectFormProps) {
   const [state, dispatch, isPending] = useActionState(createProjectAction, initialState);
   const { toast } = useToast();
   const [isOpen, setIsOpen] = React.useState(false);
   const formRef = React.useRef<HTMLFormElement>(null);
   const [subProducts, setSubProducts] = useState<Partial<SubProduct>[]>([]);
   const [selectedYear, setSelectedYear] = useState(String(new Date().getFullYear()));
+  
+  const [isRubroModalOpen, setIsRubroModalOpen] = useState(false);
+  const [editingSubProductIndex, setEditingSubProductIndex] = useState<number | null>(null);
+  const [currentBudgetItems, setCurrentBudgetItems] = useState<BudgetItem[]>([]);
+  
+  const [isItemModalOpen, setIsItemModalOpen] = useState(false);
+  const [currentItem, setCurrentItem] = useState<BudgetItem>(initialBudgetItem);
+  const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null);
+  const [itemErrors, setItemErrors] = useState<Record<string, string | null>>({});
+
+  const [accountIdPopoverOpen, setAccountIdPopoverOpen] = useState(false);
+  const [namePopoverOpen, setNamePopoverOpen] = useState(false);
+
+
+  const totalProjectAmount = useMemo(() => {
+    return subProducts.reduce((projectTotal, sp) => {
+      const subProductTotal = sp.budgetItems?.reduce((spTotal, item) => spTotal + item.total, 0) ?? 0;
+      return projectTotal + subProductTotal;
+    }, 0);
+  }, [subProducts]);
+
 
   useEffect(() => {
     if (!isOpen) return;
@@ -106,7 +136,7 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
   }
 
   const addSubProduct = () => {
-    setSubProducts([...subProducts, { name: '', unitOfMeasure: '', annualGoal: undefined }]);
+    setSubProducts([...subProducts, { name: '', unitOfMeasure: '', annualGoal: undefined, budgetItems: [] }]);
   };
 
   const handleSubProductChange = (index: number, field: keyof SubProduct, value: string | number) => {
@@ -125,6 +155,72 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
   const removeSubProduct = (index: number) => {
     setSubProducts(subProducts.filter((_, i) => i !== index));
   };
+  
+  const openRubroModal = (index: number) => {
+    setEditingSubProductIndex(index);
+    setCurrentBudgetItems(subProducts[index].budgetItems || []);
+    setIsRubroModalOpen(true);
+  };
+
+  const handleSaveRubros = () => {
+    if (editingSubProductIndex !== null) {
+      const newSubProducts = [...subProducts];
+      newSubProducts[editingSubProductIndex].budgetItems = currentBudgetItems;
+      setSubProducts(newSubProducts);
+    }
+    setIsRubroModalOpen(false);
+    setEditingSubProductIndex(null);
+  };
+  
+  const validateItem = (item: BudgetItem) => {
+    const errors: Record<string, string | null> = {};
+    if (!item.name?.trim()) errors.name = 'La denominación es requerida.';
+    if (isNaN(item.quantity) || item.quantity < 1) errors.quantity = 'La cantidad debe ser al menos 1.';
+    if (isNaN(item.unitPrice)) errors.unitPrice = 'El precio unitario es requerido.';
+    setItemErrors(errors);
+    return Object.values(errors).every(v => v === null);
+  };
+
+   const handleItemChange = (field: keyof BudgetItem, value: string | number) => {
+    let updatedItem = {...currentItem, [field]: value};
+    
+    if (field === 'accountId') {
+        const account = accountingAccounts.find(acc => acc.id === value);
+        if (account) updatedItem.name = account.name;
+    }
+    if (field === 'name') {
+        const account = accountingAccounts.find(acc => acc.name === value);
+        if (account) updatedItem.accountId = account.id;
+    }
+    if (field === 'quantity' || field === 'unitPrice') {
+        if(field === 'quantity') updatedItem.quantity = Number(value) || 0;
+        if(field === 'unitPrice') updatedItem.unitPrice = Number(value) || 0;
+    }
+    updatedItem.total = updatedItem.quantity * updatedItem.unitPrice;
+    setCurrentItem(updatedItem);
+  };
+  
+  const handleSaveItem = () => {
+    if (!validateItem(currentItem)) return;
+    const newItems = [...currentBudgetItems];
+    if (editingItemIndex !== null) {
+      newItems[editingItemIndex] = currentItem;
+      setCurrentBudgetItems(newItems);
+    } else {
+      setCurrentBudgetItems([...newItems, currentItem]);
+    }
+    setIsItemModalOpen(false);
+  };
+
+  const handleEditItem = (index: number) => {
+    setEditingItemIndex(index);
+    setCurrentItem(currentBudgetItems[index]);
+    setIsItemModalOpen(true);
+  };
+
+  const removeItem = (index: number) => {
+    setCurrentBudgetItems(currentBudgetItems.filter((_, i) => i !== index));
+  };
 
 
   return (
@@ -135,7 +231,7 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
           Nuevo Proyecto
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-3xl">
+      <DialogContent className="sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>Añadir Nuevo Proyecto</DialogTitle>
           <DialogDescription>
@@ -147,13 +243,13 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
           action={dispatch}
         >
             <input type="hidden" name="subProducts" value={JSON.stringify(subProducts)} />
-            <div className="grid gap-4 py-4">
+            <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-6">
                 <div className="space-y-2">
                     <Label htmlFor="name">Nombre del Proyecto</Label>
                     <Textarea id="name" name="name" placeholder="Ingrese el nombre del proyecto" required />
                     {state.errors?.name && <p className="text-destructive text-sm mt-1">{state.errors.name as string}</p>}
                 </div>
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                         <Label htmlFor="area">Área</Label>
                         <Select name="area" required>
@@ -165,11 +261,6 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
                             </SelectContent>
                         </Select>
                         {state.errors?.area && <p className="text-destructive text-sm mt-1">{state.errors.area as string}</p>}
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="assignedAmount">Monto Asignado</Label>
-                        <Input id="assignedAmount" name="assignedAmount" type="number" placeholder="0.00" />
-                        {state.errors?.assignedAmount && <p className="text-destructive text-sm mt-1">{state.errors.assignedAmount as string}</p>}
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="year-select">Año</Label>
@@ -225,11 +316,14 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
                                     <TableHead className="w-2/5">Descripción</TableHead>
                                     <TableHead>Unidad de Medida</TableHead>
                                     <TableHead>Meta Anual</TableHead>
-                                    <TableHead className="w-[50px]"></TableHead>
+                                    <TableHead className="text-right">Presupuesto</TableHead>
+                                    <TableHead className="text-center">Acciones</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {subProducts.map((sp, index) => (
+                                {subProducts.map((sp, index) => {
+                                     const subProductTotal = sp.budgetItems?.reduce((total, item) => total + item.total, 0) ?? 0;
+                                    return(
                                     <TableRow key={index}>
                                         <TableCell>
                                             <Input placeholder="Descripción del sub-producto" value={sp.name} onChange={(e) => handleSubProductChange(index, 'name', e.target.value)} />
@@ -240,16 +334,20 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
                                         <TableCell>
                                             <Input type="number" placeholder="Ej: 10" value={sp.annualGoal ?? ''} onChange={(e) => handleSubProductChange(index, 'annualGoal', e.target.value)} />
                                         </TableCell>
-                                        <TableCell>
+                                        <TableCell className="text-right font-medium">
+                                            {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(subProductTotal)}
+                                        </TableCell>
+                                        <TableCell className="text-center">
+                                            <Button type="button" variant="outline" size="sm" onClick={() => openRubroModal(index)}>Gestionar Rubros</Button>
                                             <Button type="button" variant="ghost" size="icon" onClick={() => removeSubProduct(index)}>
                                                 <Trash2 className="h-4 w-4 text-destructive" />
                                             </Button>
                                         </TableCell>
                                     </TableRow>
-                                ))}
+                                )})}
                                  {subProducts.length === 0 && (
                                     <TableRow>
-                                        <TableCell colSpan={4} className="text-center text-muted-foreground">No hay sub-productos añadidos.</TableCell>
+                                        <TableCell colSpan={5} className="text-center text-muted-foreground">No hay sub-productos añadidos.</TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>
@@ -260,6 +358,10 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
                         Añadir Sub-Producto
                     </Button>
                  </div>
+                 <div className="p-4 bg-muted rounded-lg text-right">
+                    <p className="text-sm font-medium">Monto Total del Proyecto:</p>
+                    <p className="text-2xl font-bold">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalProjectAmount)}</p>
+                </div>
             </div>
             <DialogFooter>
                 <DialogClose asChild>
@@ -271,6 +373,61 @@ export function AddProjectForm({ areas, onProjectAdd }: AddProjectFormProps) {
                 </Button>
             </DialogFooter>
         </form>
+         <Dialog open={isRubroModalOpen} onOpenChange={setIsRubroModalOpen}>
+            <DialogContent className="sm:max-w-4xl">
+                <DialogHeader>
+                    <DialogTitle>Gestionar Rubros para Sub-Producto</DialogTitle>
+                    <DialogDescription>{subProducts[editingSubProductIndex || 0]?.name || ''}</DialogDescription>
+                </DialogHeader>
+                <div className="max-h-[60vh] overflow-y-auto">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Auxiliar</TableHead>
+                                <TableHead>Denominación</TableHead>
+                                <TableHead>Detalle</TableHead>
+                                <TableHead>Cant.</TableHead>
+                                <TableHead>Precio Unit.</TableHead>
+                                <TableHead>Total</TableHead>
+                                <TableHead>Acciones</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {currentBudgetItems.map((item, index) => (
+                                <TableRow key={index}>
+                                    <TableCell>{item.accountId}</TableCell>
+                                    <TableCell>{item.name}</TableCell>
+                                    <TableCell>{item.detail}</TableCell>
+                                    <TableCell>{item.quantity}</TableCell>
+                                    <TableCell>{item.unitPrice}</TableCell>
+                                    <TableCell>{item.total}</TableCell>
+                                    <TableCell>
+                                        <Button variant="ghost" size="icon" onClick={() => handleEditItem(index)}><Edit className="h-4 w-4" /></Button>
+                                        <Button variant="ghost" size="icon" onClick={() => removeItem(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </div>
+                <DialogFooter>
+                    <Button variant="outline" onClick={() => { setIsItemModalOpen(true); setEditingItemIndex(null); setCurrentItem(initialBudgetItem); }}>Añadir Rubro</Button>
+                    <Button onClick={handleSaveRubros}>Guardar Rubros</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+         <Dialog open={isItemModalOpen} onOpenChange={setIsItemModalOpen}>
+            <DialogContent>
+                <DialogHeader><DialogTitle>{editingItemIndex !== null ? 'Editar Rubro' : 'Añadir Nuevo Rubro'}</DialogTitle></DialogHeader>
+                <div className="space-y-4 py-4">
+                    {/* ... form from request-form ... */}
+                </div>
+                <DialogFooter>
+                    <Button variant="outline" onClick={() => setIsItemModalOpen(false)}>Cancelar</Button>
+                    <Button onClick={handleSaveItem}>Guardar Rubro</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
       </DialogContent>
     </Dialog>
   );

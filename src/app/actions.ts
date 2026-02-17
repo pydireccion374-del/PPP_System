@@ -90,22 +90,22 @@ const updateProjectSchema = z.object({
     id: z.string(),
     name: z.string().min(1, "El nombre del proyecto es requerido."),
     area: z.string().min(1, "El área es requerida."),
-    assignedAmount: z.coerce.number().optional(),
     year: z.coerce.number().optional(),
     igpProduct: z.string().optional(),
     budgetProgram: z.string().optional(),
+    subProducts: z.string().optional(),
 });
 
 const SubProductSchema = z.object({
     name: z.string().min(1, "La descripción del sub-producto es requerida."),
     unitOfMeasure: z.string().optional(),
     annualGoal: z.coerce.number().optional(),
+    budgetItems: z.array(BudgetItemSchema).optional(),
 });
 
 const createProjectSchema = z.object({
     name: z.string().min(1, "El nombre del proyecto es requerido."),
     area: z.string().min(1, "El área es requerida."),
-    assignedAmount: z.coerce.number().optional(),
     year: z.coerce.number({invalid_type_error: "El año es requerido."}),
     igpProduct: z.string().optional(),
     budgetProgram: z.string().optional(),
@@ -365,17 +365,40 @@ export async function updateProject(prevState: any, formData: FormData) {
         return { errors: validatedFields.error.flatten().fieldErrors, success: false };
     }
 
-    const { ...projectData } = validatedFields.data;
+    const { subProducts: subProductsJson, ...projectData } = validatedFields.data;
+
+    let subProducts: SubProduct[] = [];
+    if (subProductsJson) {
+        try {
+            subProducts = JSON.parse(subProductsJson);
+        } catch {
+            return { errors: { form: ["Formato de sub-productos inválido."] }, success: false };
+        }
+    }
+
+    const assignedAmount = subProducts.reduce((projectTotal, sp) => {
+        const subProductTotal = sp.budgetItems?.reduce((spTotal, item) => spTotal + item.total, 0) ?? 0;
+        return projectTotal + subProductTotal;
+    }, 0);
+
 
     try {
         await updateProjectData(projectData.id, {
             name: projectData.name,
             area: projectData.area,
-            assignedAmount: projectData.assignedAmount,
+            assignedAmount: assignedAmount,
             year: projectData.year,
             igpProduct: projectData.igpProduct,
             budgetProgram: projectData.budgetProgram,
         });
+
+        for (const sp of subProducts) {
+            if (sp.id) {
+                await updateSubProductData(sp.id, {
+                    budgetItems: sp.budgetItems || []
+                });
+            }
+        }
 
         revalidatePath('/projects');
         return { success: true, errors: {} };
@@ -399,26 +422,31 @@ export async function createProjectAction(prevState: any, formData: FormData) {
     }
 
     const { subProducts: subProductsJson, ...projectData } = validatedFields.data;
+    
+    let subProducts: Partial<SubProduct>[] = [];
 
     try {
-        const projectId = await createProjectInDb(projectData);
+        const parsedSubProducts = subProductsJson ? JSON.parse(subProductsJson) : [];
+        const validatedSubProducts = z.array(SubProductSchema).safeParse(parsedSubProducts);
+        
+        if (validatedSubProducts.success) {
+            subProducts = validatedSubProducts.data;
+        } else {
+             return { errors: { subProducts: ["Formato de sub-productos inválido."] }, success: false };
+        }
+
+        const assignedAmount = subProducts.reduce((projectTotal, sp) => {
+            const subProductTotal = sp.budgetItems?.reduce((spTotal, item) => spTotal + item.total, 0) ?? 0;
+            return projectTotal + subProductTotal;
+        }, 0);
+        
+        const projectId = await createProjectInDb({...projectData, assignedAmount});
         if (!projectId) {
             throw new Error("Failed to create project in DB.");
         }
 
-        if (subProductsJson && subProductsJson.trim().length > 2) { 
-            const subProducts = JSON.parse(subProductsJson) as Partial<SubProduct>[];
-            if (Array.isArray(subProducts) && subProducts.length > 0) {
-                const validatedSubProducts = z.array(SubProductSchema).safeParse(subProducts);
-                
-                if (validatedSubProducts.success) {
-                    for (const sp of validatedSubProducts.data) {
-                        await createSubProduct({ ...sp, projectId });
-                    }
-                } else {
-                     return { errors: { subProducts: ["Formato de sub-productos inválido."] }, success: false };
-                }
-            }
+        for (const sp of subProducts) {
+            await createSubProduct({ ...sp, projectId });
         }
 
         revalidatePath('/projects');

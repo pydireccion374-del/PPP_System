@@ -2,12 +2,13 @@
 'use client';
 
 import { useState, useMemo, Fragment, useEffect } from 'react';
-import type { Project, AreaDetails, SubProduct } from '@/lib/types';
+import type { Project, AreaDetails, SubProduct, AccountingAccount } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CopyButton } from './copy-button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { EditProjectForm } from '@/components/edit-project-form';
 import { getProjects, getAreas } from '@/lib/data';
+import { accountingAccounts } from '@/lib/accounting-data';
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { ArrowUpDown, ChevronDown, ChevronRight, PiggyBank, Briefcase, Search, PlusCircle } from 'lucide-react';
@@ -27,6 +28,7 @@ type SortConfig = {
 export default function ProjectsPage() {
     const [allProjects, setAllProjects] = React.useState<Project[]>([]);
     const [allAreas, setAllAreas] = React.useState<AreaDetails[]>([]);
+    const [allAccountingAccounts, setAllAccountingAccounts] = React.useState<AccountingAccount[]>([]);
     const [isLoading, setIsLoading] = React.useState(true);
     const [sortConfig, setSortConfig] = useState<SortConfig | null>({ key: 'name', direction: 'ascending' });
     const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
@@ -63,6 +65,7 @@ export default function ProjectsPage() {
             ]);
             setAllProjects(projects);
             setAllAreas(areas);
+            setAllAccountingAccounts(accountingAccounts);
             setIsLoading(false);
         }
         fetchData();
@@ -193,7 +196,7 @@ export default function ProjectsPage() {
                             <CardDescription>Busque, filtre y ordene la lista de todos los proyectos.</CardDescription>
                         </div>
                         <div className='flex items-center gap-2'>
-                            <AddProjectForm areas={allAreas} onProjectAdd={fetchProjects} />
+                            <AddProjectForm areas={allAreas} onProjectAdd={fetchProjects} accountingAccounts={allAccountingAccounts} />
                             <Button asChild>
                                 <Link href="/exercises">
                                     Ver Ejercicios
@@ -276,7 +279,7 @@ export default function ProjectsPage() {
                                                 }
                                             </TableCell>
                                             <TableCell className="text-right">
-                                                <EditProjectForm project={project} areas={allAreas} onProjectUpdate={fetchProjects} />
+                                                <EditProjectForm project={project} areas={allAreas} onProjectUpdate={fetchProjects} accountingAccounts={allAccountingAccounts} />
                                             </TableCell>
                                         </TableRow>
                                         {expandedProjects[project.id] && (
