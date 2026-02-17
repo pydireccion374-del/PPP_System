@@ -210,6 +210,9 @@ export function AddProjectForm({ areas, onProjectAdd, accountingAccounts }: AddP
       setCurrentBudgetItems([...newItems, currentItem]);
     }
     setIsItemModalOpen(false);
+    setEditingItemIndex(null);
+    setCurrentItem(initialBudgetItem);
+    setItemErrors({});
   };
 
   const handleEditItem = (index: number) => {
@@ -221,6 +224,25 @@ export function AddProjectForm({ areas, onProjectAdd, accountingAccounts }: AddP
   const removeItem = (index: number) => {
     setCurrentBudgetItems(currentBudgetItems.filter((_, i) => i !== index));
   };
+  
+  useEffect(() => {
+    if(isItemModalOpen) {
+        validateItem(currentItem);
+    }
+  }, [currentItem, isItemModalOpen]);
+  
+  const isItemFormInvalid = Object.values(itemErrors).some(v => v !== null);
+  
+  const tooltipContent = isItemFormInvalid ? (
+    <div className="text-left">
+      <p className="font-semibold mb-1">Campos requeridos:</p>
+       <ul className="list-disc pl-4">
+        {Object.entries(itemErrors).map(([key, error]) => (
+            error && <li key={key}>{error}</li>
+        ))}
+      </ul>
+    </div>
+  ) : 'Añadir Rubro';
 
 
   return (
@@ -420,11 +442,109 @@ export function AddProjectForm({ areas, onProjectAdd, accountingAccounts }: AddP
             <DialogContent>
                 <DialogHeader><DialogTitle>{editingItemIndex !== null ? 'Editar Rubro' : 'Añadir Nuevo Rubro'}</DialogTitle></DialogHeader>
                 <div className="space-y-4 py-4">
-                    {/* ... form from request-form ... */}
+                    <div className="space-y-2">
+                        <Label>Auxiliar</Label>
+                        <Popover open={accountIdPopoverOpen} onOpenChange={setAccountIdPopoverOpen}>
+                            <PopoverTrigger asChild>
+                                <Button variant="outline" role="combobox" aria-expanded={accountIdPopoverOpen} className="w-full justify-between">
+                                {currentItem.accountId || "Seleccionar auxiliar..."}
+                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                <Command>
+                                    <CommandInput placeholder="Buscar auxiliar..." />
+                                    <CommandList>
+                                        <CommandEmpty>No se encontró el auxiliar.</CommandEmpty>
+                                        <CommandGroup>
+                                        {accountingAccounts.map((account) => (
+                                            <CommandItem
+                                            key={account.id}
+                                            value={account.id}
+                                            onSelect={(currentValue) => {
+                                                handleItemChange('accountId', currentValue === currentItem.accountId ? '' : currentValue);
+                                                setAccountIdPopoverOpen(false);
+                                            }}
+                                            >
+                                            <Check className={cn("mr-2 h-4 w-4", currentItem.accountId === account.id ? "opacity-100" : "opacity-0")}/>
+                                            {account.id} - {account.name}
+                                            </CommandItem>
+                                        ))}
+                                        </CommandGroup>
+                                    </CommandList>
+                                </Command>
+                            </PopoverContent>
+                        </Popover>
+                    </div>
+                    <div className="space-y-2">
+                        <Label>Denominación</Label>
+                        <Popover open={namePopoverOpen} onOpenChange={setNamePopoverOpen}>
+                            <PopoverTrigger asChild>
+                                <Button variant="outline" role="combobox" aria-expanded={namePopoverOpen} className="w-full justify-between">
+                                    <span className="truncate">{currentItem.name || "Seleccionar denominación..."}</span>
+                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                <Command>
+                                    <CommandInput placeholder="Buscar denominación..." />
+                                    <CommandList>
+                                        <CommandEmpty>No se encontró la denominación.</CommandEmpty>
+                                        <CommandGroup>
+                                            {accountingAccounts.map((account) => (
+                                                <CommandItem
+                                                key={account.id}
+                                                value={account.name}
+                                                onSelect={(currentValue) => {
+                                                    handleItemChange('name', currentValue === currentItem.name ? '' : currentValue);
+                                                    setNamePopoverOpen(false);
+                                                }}
+                                                >
+                                                <Check className={cn("mr-2 h-4 w-4", currentItem.name === account.name ? "opacity-100" : "opacity-0")}/>
+                                                {account.name} ({account.id})
+                                                </CommandItem>
+                                            ))}
+                                        </CommandGroup>
+                                    </CommandList>
+                                </Command>
+                            </PopoverContent>
+                        </Popover>
+                        {itemErrors.name && <p className="text-destructive text-sm mt-1">{itemErrors.name}</p>}
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="item-detail">Detalle del Rubro</Label>
+                        <Textarea id="item-detail" value={currentItem.detail} onChange={(e) => handleItemChange('detail', e.target.value)} />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="item-quantity">Cantidad</Label>
+                            <Input id="item-quantity" type="number" value={currentItem.quantity} onChange={(e) => handleItemChange('quantity', e.target.value)} />
+                            {itemErrors.quantity && <p className="text-destructive text-sm mt-1">{itemErrors.quantity}</p>}
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="item-unitPrice">Precio Unit. (DOP)</Label>
+                            <Input id="item-unitPrice" type="number" value={currentItem.unitPrice} onChange={(e) => handleItemChange('unitPrice', e.target.value)} />
+                            {itemErrors.unitPrice && <p className="text-destructive text-sm mt-1">{itemErrors.unitPrice}</p>}
+                        </div>
+                    </div>
+                    <div>
+                        <div className="text-right font-medium">Total: {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(currentItem.total)}</div>
+                    </div>
                 </div>
                 <DialogFooter>
-                    <Button variant="outline" onClick={() => setIsItemModalOpen(false)}>Cancelar</Button>
-                    <Button onClick={handleSaveItem}>Guardar Rubro</Button>
+                    <Button variant="outline" type="button" onClick={() => setIsItemModalOpen(false)}>Cancelar</Button>
+                    <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <div className={isItemFormInvalid ? 'cursor-not-allowed' : ''}>
+                                <Button onClick={handleSaveItem} aria-disabled={isItemFormInvalid} disabled={isItemFormInvalid} type="button">
+                                    {editingItemIndex !== null ? 'Guardar Cambios' : 'Añadir Rubro'}
+                                </Button>
+                            </div>
+                        </TooltipTrigger>
+                        {isItemFormInvalid && <TooltipContent side="top">{tooltipContent}</TooltipContent>}
+                    </Tooltip>
+                    </TooltipProvider>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
