@@ -94,7 +94,6 @@ export default function PoaReportPage() {
   };
 
   const projectProgressData = useMemo(() => {
-      if (activeTab !== 'general') return [];
       return projects.map(project => {
           const subProducts = (project.subProducts && project.subProducts.length > 0)
               ? project.subProducts
@@ -152,7 +151,7 @@ export default function PoaReportPage() {
               subProductProgress,
           };
       });
-  }, [projects, monitoringData, activeTab]);
+  }, [projects, monitoringData]);
 
   const sortedProjectProgress = useMemo(() => {
       let sortableItems = [...projectProgressData];
@@ -319,6 +318,100 @@ export default function PoaReportPage() {
     };
   }, [activeTab, projects, monitoringData, isLoading, currentYear, areas]);
 
+  const annualData = useMemo((): (Omit<QuarterData, 'quarter'> & { quarter: 'annual' }) | null => {
+    if (isLoading) return null;
+
+    const missionAreaNames = [
+        'Viceministerio de Creatividad y Formación Artística',
+        'Viceministerio de Desarrollo e Investigación Cultural',
+        'Viceministerio de Identidad Cultural y Ciudadanía',
+        'Viceministerio de Industrias Culturales',
+        'Viceministerio de Patrimonio Cultural',
+        'Viceministerio para la Descentralización y Coordinación Territorial',
+        'Comisión Nacional Dominicana para la UNESCO',
+        'Dirección de Cultura Dominicana en el Exterior'
+    ];
+    const transversalAreaNames = areas.filter(a => !missionAreaNames.includes(a.name)).map(a => a.name);
+
+    const calculateAnnualCompliance = (areaNames: string[]) => {
+        const filteredProjects = projects.filter(p => areaNames.includes(p.area));
+        
+        const aggregatedSubProducts = filteredProjects.flatMap(p => 
+            (p.subProducts?.length ? p.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct])
+            .map(sp => {
+                const data = monitoringData[`${p.id}-${sp.id}`];
+                if (!data) return null;
+    
+                const totalProgrammed = ['1', '2', '3', '4'].reduce((sum, q) => sum + (data[q as Quarter]?.programmed || 0), 0);
+                const totalExecuted = ['1', '2', '3', '4'].reduce((sum, q) => sum + (data[q as Quarter]?.executed || 0), 0);
+                
+                return { totalProgrammed, totalExecuted };
+            })
+        ).filter((item): item is NonNullable<typeof item> => item !== null && (item.totalProgrammed > 0 || item.totalExecuted > 0));
+        
+        const totalProgrammed = aggregatedSubProducts.filter(item => item.totalProgrammed > 0).length;
+        const totalExecutedNonProgrammed = aggregatedSubProducts.filter(item => item.totalProgrammed === 0 && item.totalExecuted > 0).length;
+        const totalGoals = totalProgrammed + totalExecutedNonProgrammed;
+        
+        let highComplianceProgrammed = 0, mediumComplianceProgrammed = 0, lowComplianceProgrammed = 0;
+        let highComplianceNonProgrammed = 0;
+        
+        aggregatedSubProducts.forEach(item => {
+            const { totalProgrammed, totalExecuted } = item;
+            const isProgrammed = totalProgrammed > 0;
+            const percentage = isProgrammed ? (totalExecuted / totalProgrammed) * 100 : (totalExecuted > 0 ? 100 : 0);
+        
+            if (isProgrammed) {
+                if (percentage >= 85) highComplianceProgrammed++;
+                else if (percentage >= 60) mediumComplianceProgrammed++;
+                else lowComplianceProgrammed++;
+            } else if (totalExecuted > 0) {
+                highComplianceNonProgrammed++;
+            }
+        });
+
+        const highComplianceCount = highComplianceProgrammed + highComplianceNonProgrammed;
+        const mediumComplianceCount = mediumComplianceProgrammed;
+        const lowComplianceCount = lowComplianceProgrammed;
+
+        return {
+            totalProgrammed, totalExecutedNonProgrammed, totalGoals, highComplianceCount, mediumComplianceCount, lowComplianceCount,
+            highComplianceProgrammed, highComplianceNonProgrammed, mediumComplianceProgrammed, lowComplianceProgrammed,
+            highCompliancePercentage: totalGoals > 0 ? (highComplianceCount / totalGoals) * 100 : 0,
+            mediumCompliancePercentage: totalGoals > 0 ? (mediumComplianceCount / totalGoals) * 100 : 0,
+            lowCompliancePercentage: totalGoals > 0 ? (lowComplianceCount / totalGoals) * 100 : 0,
+            areaNames,
+        };
+    };
+
+    const missionData = calculateAnnualCompliance(missionAreaNames);
+    const transversalData = calculateAnnualCompliance(transversalAreaNames);
+
+    const completedProjectsCount = sortedProjectProgress.filter(p => p.status === 'Completado').length;
+    const inProgressProjectsCount = sortedProjectProgress.filter(p => p.status === 'En Ejecución' || p.status === 'Retrasado').length;
+
+    const positiveProgressProjects = sortedProjectProgress
+        .filter(p => p.progress > 0 && p.status !== 'Completado')
+        .map(p => p.name)
+        .slice(0, 10);
+        
+    return {
+        totalProgrammedGoals: missionData.totalProgrammed + transversalData.totalProgrammed,
+        extraExecutedGoals: missionData.totalExecutedNonProgrammed + transversalData.totalExecutedNonProgrammed,
+        totalProjects: projects.length,
+        completedProjectsCount,
+        inProgressProjectsCount,
+        positiveProgressProjects,
+        allGoalsInQuarter: missionData.totalGoals + transversalData.totalGoals,
+        quarter: 'annual',
+        year: currentYear,
+        mission: missionData,
+        transversal: transversalData,
+        monitoringData: monitoringData
+    };
+}, [isLoading, projects, monitoringData, currentYear, areas, sortedProjectProgress]);
+
+
     const getPrintStyles = () => `
       @import url('https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap');
       @font-face {
@@ -468,7 +561,7 @@ export default function PoaReportPage() {
   };
   
 
-  if (isLoading || (activeTab !== 'general' && !quarterData)) return (
+  if (isLoading || (activeTab !== 'general' && !quarterData) || (activeTab === 'general' && !annualData)) return (
       <div className="space-y-6">
         <div className="flex items-center justify-between no-print">
             <div>
@@ -493,9 +586,9 @@ export default function PoaReportPage() {
     <div className="flex flex-col gap-6">
         <div className="flex items-center justify-between no-print">
             <div>
-                <h1 className="text-2xl font-bold tracking-tight">Informe Trimestral de POA</h1>
+                <h1 className="text-2xl font-bold tracking-tight">Informe de Monitoreo de POA</h1>
                 <p className="text-muted-foreground">
-                    Seleccione un trimestre para ver y descargar el informe de progreso.
+                    Seleccione un periodo para ver y descargar el informe de progreso.
                 </p>
             </div>
             <div className="flex items-center gap-2">
@@ -521,81 +614,18 @@ export default function PoaReportPage() {
                 <TabsTrigger value="general">Informe General</TabsTrigger>
             </TabsList>
             <div className="mt-6">
-                {activeTab === 'general' ? (
-                     <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead className="w-[50px]"></TableHead>
-                                <TableHead>
-                                    <SortableHeader column="name" label="Proyecto" />
-                                </TableHead>
-                                <TableHead className="text-right">
-                                     <SortableHeader column="progress" label="% Avance" className="justify-end" />
-                                </TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {sortedProjectProgress.map(project => (
-                                <Fragment key={project.id}>
-                                    <TableRow>
-                                        <TableCell>
-                                            {project.subProducts && project.subProducts.length > 0 && !(project.subProducts.length === 1 && project.subProducts[0].name === 'N/A') && (
-                                                <Button variant="ghost" size="icon" onClick={() => toggleProjectExpansion(project.id)}>
-                                                    {expandedProjects[project.id] ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                                                </Button>
-                                            )}
-                                        </TableCell>
-                                        <TableCell className="font-medium">{project.name}</TableCell>
-                                        <TableCell className="text-right">{project.progress.toFixed(2)}%</TableCell>
-                                    </TableRow>
-                                    {expandedProjects[project.id] && project.subProductProgress && project.subProductProgress.length > 0 && (
-                                        <TableRow>
-                                            <TableCell colSpan={3} className="p-0">
-                                                <div className="p-4 bg-muted/50">
-                                                    <Table>
-                                                        <TableHeader>
-                                                            <TableRow>
-                                                                <TableHead>Sub-Producto</TableHead>
-                                                                <TableHead>Meta Anual</TableHead>
-                                                                <TableHead>Unidad de Medida</TableHead>
-                                                                <TableHead className="text-right">% Avance</TableHead>
-                                                            </TableRow>
-                                                        </TableHeader>
-                                                        <TableBody>
-                                                            {project.subProducts.map((sp, index) => {
-                                                                const progressInfo = project.subProductProgress.find(p => p.id === sp.id);
-                                                                return (
-                                                                    <TableRow key={index}>
-                                                                        <TableCell>{sp.name || 'N/A'}</TableCell>
-                                                                        <TableCell>{sp.annualGoal || 'N/A'}</TableCell>
-                                                                        <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
-                                                                        <TableCell className="text-right">{progressInfo ? progressInfo.progress.toFixed(2) : 0.00}%</TableCell>
-                                                                    </TableRow>
-                                                                );
-                                                            })}
-                                                        </TableBody>
-                                                    </Table>
-                                                </div>
-                                            </TableCell>
-                                        </TableRow>
-                                    )}
-                                </Fragment>
-                            ))}
-                            {projectProgressData.length === 0 && (
-                                <TableRow>
-                                    <TableCell colSpan={3} className="text-center h-24">No se encontraron proyectos.</TableCell>
-                                </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
-                ) : (
-                    quarterData && <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects} />
-                )}
+                {activeTab === 'general' 
+                    ? (annualData && <PoaReportLayout quarterData={annualData as any} areas={areas} projects={projects} isPrinting={false} sortedProjectProgress={sortedProjectProgress}/>)
+                    : (quarterData && <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects} isPrinting={false} sortedProjectProgress={sortedProjectProgress} />)
+                }
             </div>
         </Tabs>
         
         <div id="print-content-wrapper" className="hidden">
-           {quarterData && <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects} isPrinting />}
+           {activeTab === 'general'
+              ? (annualData && <PoaReportLayout quarterData={annualData as any} areas={areas} projects={projects} isPrinting={true} sortedProjectProgress={sortedProjectProgress}/>)
+              : (quarterData && <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects} isPrinting={true} sortedProjectProgress={sortedProjectProgress} />)
+           }
         </div>
     </div>
   );
