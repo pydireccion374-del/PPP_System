@@ -484,22 +484,37 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
         );
 
         if (isAnnual) {
-            const totalProgrammedGoals = subProductsForArea.filter(item => {
+            const subProductsWithData = subProductsForArea.map(item => {
                 const allQuarters = monitoringData[`${item.project.id}-${item.subProduct.id}`];
-                if (!allQuarters) return false;
-                return ['1', '2', '3', '4'].some(q => (allQuarters[q as Quarter]?.programmed || 0) > 0);
-            }).length;
+                if (!allQuarters) return { ...item, totalProgrammed: 0, totalExecuted: 0 };
 
-            const executedNonProgrammedCount = subProductsForArea.filter(item => {
-                const allQuarters = monitoringData[`${item.project.id}-${item.subProduct.id}`];
-                if (!allQuarters) return false;
                 const totalProgrammed = ['1', '2', '3', '4'].reduce((sum, q) => sum + (allQuarters[q as Quarter]?.programmed || 0), 0);
                 const totalExecuted = ['1', '2', '3', '4'].reduce((sum, q) => sum + (allQuarters[q as Quarter]?.executed || 0), 0);
-                return totalProgrammed === 0 && totalExecuted > 0;
-            }).length;
+                return { ...item, totalProgrammed, totalExecuted };
+            });
+            
+            const programmedSubProducts = subProductsWithData.filter(item => item.totalProgrammed > 0);
+            const totalProgrammedGoals = programmedSubProducts.length;
+            const executedNonProgrammedCount = subProductsWithData.filter(item => item.totalProgrammed === 0 && item.totalExecuted > 0).length;
+
+            let compliancePercentage = 0;
+            if (totalProgrammedGoals > 0) {
+                const sumOfPercentages = programmedSubProducts.reduce((sum, item) => {
+                    const percentage = (item.totalExecuted / item.totalProgrammed) * 100;
+                    return sum + Math.min(percentage, 100);
+                }, 0);
+                compliancePercentage = sumOfPercentages / totalProgrammedGoals;
+            }
 
             let summary = `${areaTitle} posee un total de ${totalProductsCount} ${totalProductsCount === 1 ? 'producto institucional' : 'productos institucionales'}.`;
-            summary += ` Para el año evaluado, se programaron un total de ${totalProgrammedGoals} metas.`;
+            summary += ` Para el año evaluado, se programaron un total de ${totalProgrammedGoals} metas`;
+            
+            if (totalProgrammedGoals > 0) {
+                summary += `, logrando un cumplimiento general de ${compliancePercentage.toFixed(0)}%.`;
+            } else {
+                summary += `.`;
+            }
+            
             if (executedNonProgrammedCount > 0) {
                 summary += ` Adicionalmente, se destaca la ejecución de ${executedNonProgrammedCount} ${executedNonProgrammedCount === 1 ? 'meta no prevista' : 'metas no previstas'}.`;
             }
