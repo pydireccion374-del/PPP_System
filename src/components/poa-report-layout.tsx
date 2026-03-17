@@ -494,8 +494,8 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
             });
             
             const programmedSubProducts = subProductsWithData.filter(item => item.totalProgrammed > 0);
-            const totalProgrammedGoals = programmedSubProducts.length;
-            const executedNonProgrammedCount = subProductsWithData.filter(item => item.totalProgrammed === 0 && item.totalExecuted > 0).length;
+            const totalProgrammedGoals = programmedSubProducts.reduce((sum, item) => sum + item.totalProgrammed, 0);
+            const executedNonProgrammedCount = subProductsWithData.filter(item => item.totalProgrammed === 0 && item.totalExecuted > 0).reduce((sum, item) => sum + item.totalExecuted, 0);
 
             let compliancePercentage = 0;
             if (totalProgrammedGoals > 0) {
@@ -503,7 +503,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
                     const percentage = (item.totalExecuted / item.totalProgrammed) * 100;
                     return sum + Math.min(percentage, 100);
                 }, 0);
-                compliancePercentage = sumOfPercentages / totalProgrammedGoals;
+                compliancePercentage = sumOfPercentages / programmedSubProducts.length;
             }
 
             let summary = `${areaTitle} posee un total de ${totalProductsCount} ${totalProductsCount === 1 ? 'producto institucional' : 'productos institucionales'}.`;
@@ -526,7 +526,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
             }));
 
             const programmedSubProducts = subProductsForQuarter.filter(item => item.data && item.data.programmed > 0);
-            const totalProgrammedGoals = programmedSubProducts.length;
+            const totalProgrammedGoals = programmedSubProducts.reduce((sum, item) => sum + (item.data?.programmed || 0), 0);
 
             let compliancePercentage = 0;
             if (totalProgrammedGoals > 0) {
@@ -535,10 +535,10 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
                     const percentage = (item.data.executed / item.data.programmed) * 100;
                     return sum + Math.min(percentage, 100);
                 }, 0);
-                compliancePercentage = sumOfPercentages / totalProgrammedGoals;
+                compliancePercentage = sumOfPercentages / programmedSubProducts.length;
             }
         
-            const executedNonProgrammedCount = subProductsForQuarter.filter(item => item.data && item.data.executed > 0 && item.data.programmed === 0).length;
+            const executedNonProgrammedCount = subProductsForQuarter.filter(item => item.data && item.data.executed > 0 && item.data.programmed === 0).reduce((sum, item) => sum + (item.data?.executed || 0), 0);
         
             let summary = `${areaTitle} posee un total de ${totalProductsCount} ${totalProductsCount === 1 ? 'producto institucional' : 'productos institucionales'}.`;
         
@@ -588,7 +588,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
                             <TableHead style={{ width: '20%' }}>Sub-Producto</TableHead>
                             <TableHead style={{ width: '10%' }}>Unidad de Medida</TableHead>
                             <TableHead style={{ width: '8%' }} className="text-center">Meta Anual</TableHead>
-                            <TableHead style={{ width: '8%' }} className="text-center">Metas Programadas</TableHead>
+                            {!isAnnual && <TableHead style={{ width: '8%' }} className="text-center">Metas Programadas</TableHead>}
                             <TableHead style={{ width: '8%' }} className="text-center">Metas Ejecutadas</TableHead>
                             <TableHead style={{ width: '12%' }} className="text-center">% Ejecución</TableHead>
                             <TableHead style={{ width: '10%' }}>Estado</TableHead>
@@ -600,10 +600,10 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
                             return subProducts.map((sp, index) => {
                                 const allQuartersData = monitoringData[`${project.id}-${sp.id}`];
 
-                                let programmed, executed, status: QuarterlyData['status'] | undefined, noActivity, executionPercentage;
+                                let programmed, executed, status: QuarterlyData['status'] | undefined, noActivity;
+                                let executionPercentage: number | string;
                                 
                                 if (isAnnual) {
-                                    programmed = ['1', '2', '3', '4'].reduce((sum, q) => sum + (allQuartersData?.[q as Quarter]?.programmed || 0), 0);
                                     executed = ['1', '2', '3', '4'].reduce((sum, q) => sum + (allQuartersData?.[q as Quarter]?.executed || 0), 0);
                                     for (const q of ['4', '3', '2', '1']) {
                                         const qStatus = allQuartersData?.[q as Quarter]?.status;
@@ -617,15 +617,25 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
                                     status = quarterData?.status;
                                 }
                                 
-                                noActivity = programmed === 0 && executed === 0;
+                                noActivity = isAnnual ? executed === 0 : (programmed === 0 && executed === 0);
                                 const { web: webClass, print: printClass } = getStatusClasses(status);
 
-                                if (programmed > 0) {
-                                    executionPercentage = Math.min(Math.round((executed / programmed) * 100), 100);
-                                } else if (executed > 0) {
-                                    executionPercentage = 100;
+                                if (isAnnual) {
+                                    if (sp.annualGoal && sp.annualGoal > 0) {
+                                        executionPercentage = Math.min(Math.round((executed / sp.annualGoal) * 100), 100);
+                                    } else if (executed > 0) {
+                                        executionPercentage = 100;
+                                    } else {
+                                        executionPercentage = 0;
+                                    }
                                 } else {
-                                    executionPercentage = 'N/A';
+                                    if (programmed > 0) {
+                                        executionPercentage = Math.min(Math.round((executed / programmed) * 100), 100);
+                                    } else if (executed > 0) {
+                                        executionPercentage = 100;
+                                    } else {
+                                        executionPercentage = 'N/A';
+                                    }
                                 }
 
                                 return (
@@ -638,7 +648,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
                                         <TableCell>{sp.name || 'N/A'}</TableCell>
                                         <TableCell>{sp.unitOfMeasure || 'N/A'}</TableCell>
                                         <TableCell className="text-center">{sp.annualGoal ?? 'N/A'}</TableCell>
-                                        <TableCell className="text-center">{noActivity ? 'N/A' : programmed}</TableCell>
+                                        {!isAnnual && <TableCell className="text-center">{noActivity ? 'N/A' : programmed}</TableCell>}
                                         <TableCell className="text-center">{noActivity ? 'N/A' : executed}</TableCell>
                                         <TableCell className="text-center">
                                             {noActivity ? 'N/A' : (
@@ -656,7 +666,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
                             });
                         }) : (
                             <TableRow>
-                                <TableCell colSpan={8} className="text-center h-24">
+                                <TableCell colSpan={isAnnual ? 7 : 8} className="text-center h-24">
                                     No hay proyectos asignados a esta área.
                                 </TableCell>
                             </TableRow>
