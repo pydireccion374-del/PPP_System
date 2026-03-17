@@ -389,7 +389,7 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData, 
     
             const totalProgress = activeProjects.reduce((sum, p) => sum + (p.progress || 0), 0);
             const averagePerformance = totalProgress / activeProjects.length;
-            return Math.round(averagePerformance);
+            return averagePerformance;
         }
 
         const allSubProducts = areaProjects.flatMap(p => 
@@ -399,19 +399,16 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData, 
         );
 
         const programmedSubProducts = allSubProducts.filter(item => item.data && item.data.programmed > 0);
-
-        if (programmedSubProducts.length === 0) {
-            return null; // No programmed goals, so performance is not applicable
-        }
-
-        const sumOfPercentages = programmedSubProducts.reduce((sum, item) => {
-            if (!item.data) return sum;
-            const percentage = (item.data.executed / item.data.programmed) * 100;
-            return sum + Math.min(percentage, 100); // Cap at 100% for averaging
-        }, 0);
+        const totalProgrammed = programmedSubProducts.reduce((sum, item) => sum + item.data!.programmed, 0);
+        const totalExecuted = programmedSubProducts.reduce((sum, item) => sum + item.data!.executed, 0);
         
-        const averagePerformance = sumOfPercentages / programmedSubProducts.length;
-        return Math.round(averagePerformance);
+        if (totalProgrammed === 0) {
+            const hasAnyExecution = allSubProducts.some(item => item.data && item.data.executed > 0);
+            return hasAnyExecution ? 100 : null;
+        }
+    
+        const averagePerformance = (totalExecuted / totalProgrammed) * 100;
+        return averagePerformance;
     };
 
     const getPerformanceLevel = (percentage: number | null) => {
@@ -439,7 +436,7 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData, 
                         return (
                             <TableRow key={area.id}>
                                 <TableCell className="font-medium">{area.name}</TableCell>
-                                <TableCell className="text-center">{performance !== null ? `${performance}%` : 'N/A'}</TableCell>
+                                <TableCell className="text-center">{performance !== null ? `${performance.toFixed(2)}%` : 'N/A'}</TableCell>
                                 <TableCell className={cn("text-center font-bold", webClass, printClass)}>{level}</TableCell>
                             </TableRow>
                         );
@@ -476,66 +473,91 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
         const article = getArticle(area.name);
         const areaTitle = `${article} ${area.name}`;
         const totalProductsCount = areaProjects.length;
-        
-        const subProductsForArea = areaProjects.flatMap(p => 
+    
+        const subProductsForArea = areaProjects.flatMap(p =>
             (p.subProducts?.length ? p.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct]).map(sp => ({
                 project: p, subProduct: sp
             }))
         );
-
+    
         if (isAnnual) {
-            const subProductsWithData = subProductsForArea.map(item => {
-                const allQuarters = monitoringData[`${item.project.id}-${item.subProduct.id}`];
-                if (!allQuarters) return { ...item, totalProgrammed: 0, totalExecuted: 0 };
-
-                const totalProgrammed = ['1', '2', '3', '4'].reduce((sum, q) => sum + (allQuarters[q as Quarter]?.programmed || 0), 0);
-                const totalExecuted = ['1', '2', '3', '4'].reduce((sum, q) => sum + (allQuarters[q as Quarter]?.executed || 0), 0);
-                return { ...item, totalProgrammed, totalExecuted };
-            });
-            
-            const programmedSubProducts = subProductsWithData.filter(item => item.totalProgrammed > 0);
-            const totalProgrammedGoals = programmedSubProducts.reduce((sum, item) => sum + item.totalProgrammed, 0);
-            const executedNonProgrammedCount = subProductsWithData.filter(item => item.totalProgrammed === 0 && item.totalExecuted > 0).reduce((sum, item) => sum + item.totalExecuted, 0);
-
-            let compliancePercentage = 0;
-            if (totalProgrammedGoals > 0) {
-                const sumOfPercentages = programmedSubProducts.reduce((sum, item) => {
-                    const percentage = (item.totalExecuted / item.totalProgrammed) * 100;
-                    return sum + Math.min(percentage, 100);
+            const projectProgresses = areaProjects.map(p => {
+                const subProducts = p.subProducts?.length ? p.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct];
+                
+                const getSubProductStatus = (subProductId: string): QuarterlyData['status'] => {
+                    const data = monitoringData[`${p.id}-${subProductId}`];
+                    if (!data) return 'Sin Avance';
+                    for (const q of ['4', '3', '2', '1']) {
+                        const status = data[q as Quarter]?.status;
+                        if (status && status !== 'Sin Avance' && status !== 'Planificado') return status;
+                    }
+                    for (const q of ['1','2','3','4']) {
+                        const status = data[q as Quarter]?.status;
+                        if(status) return status;
+                    }
+                    return 'Sin Avance';
+                }
+    
+                const activeSubProducts = subProducts.filter(sp => {
+                    const status = getSubProductStatus(sp.id);
+                    return status !== 'Cancelado' && status !== 'Pospuesto';
+                });
+    
+                if (activeSubProducts.length === 0) return { progress: 0, active: false };
+    
+                const totalSubProductProgress = activeSubProducts.reduce((sum, sp) => {
+                    const data = monitoringData[`${p.id}-${sp.id}`];
+                    const totalExecuted = ['1', '2', '3', '4'].reduce((qSum, q) => qSum + (data?.[q as Quarter]?.executed || 0), 0);
+                    const annualGoal = sp.annualGoal || 0;
+                    let progress = 0;
+                    if (annualGoal > 0) {
+                        progress = Math.min(((totalExecuted / annualGoal) * 100), 100);
+                    } else if (totalExecuted > 0) {
+                        progress = 100;
+                    }
+                    return sum + progress;
                 }, 0);
-                compliancePercentage = sumOfPercentages / programmedSubProducts.length;
-            }
-
+                return { progress: totalSubProductProgress / activeSubProducts.length, active: true };
+            });
+    
+            const activeProjectsProgress = projectProgresses.filter(p => p.active);
+            const areaTotalProgress = activeProjectsProgress.length > 0
+                ? activeProjectsProgress.reduce((sum, p) => sum + p.progress, 0) / activeProjectsProgress.length
+                : 0;
+    
+            const executedNonProgrammedCount = subProductsForArea
+                .map(item => {
+                    const allQuarters = monitoringData[`${item.project.id}-${item.subProduct.id}`];
+                    if (!allQuarters) return { totalProgrammed: 0, totalExecuted: 0 };
+                    const totalProgrammed = ['1', '2', '3', '4'].reduce((sum, q) => sum + (allQuarters[q as Quarter]?.programmed || 0), 0);
+                    const totalExecuted = ['1', '2', '3', '4'].reduce((sum, q) => sum + (allQuarters[q as Quarter]?.executed || 0), 0);
+                    return { totalProgrammed, totalExecuted };
+                })
+                .filter(item => item.totalProgrammed === 0 && item.totalExecuted > 0)
+                .reduce((sum, item) => sum + item.totalExecuted, 0);
+    
             let summary = `${areaTitle} posee un total de ${totalProductsCount} ${totalProductsCount === 1 ? 'producto institucional' : 'productos institucionales'}.`;
-            summary += ` Para el año evaluado, se programaron un total de ${totalProgrammedGoals} metas`;
-            
-            if (totalProgrammedGoals > 0) {
-                summary += `, logrando un cumplimiento general de ${compliancePercentage.toFixed(2)}%.`;
-            } else {
-                summary += `.`;
-            }
-            
+            summary += ` Para el año evaluado, logró un cumplimiento general de ${areaTotalProgress.toFixed(2)}%.`;
+    
             if (executedNonProgrammedCount > 0) {
                 summary += ` Adicionalmente, se destaca la ejecución de ${executedNonProgrammedCount} ${executedNonProgrammedCount === 1 ? 'meta no prevista' : 'metas no previstas'}.`;
             }
             return summary;
         } else {
-             const subProductsForQuarter = subProductsForArea.map(item => ({
+            const subProductsForQuarter = subProductsForArea.map(item => ({
                 ...item,
                 data: monitoringData[`${item.project.id}-${item.subProduct.id}`]?.[quarter]
             }));
-
+    
             const programmedSubProducts = subProductsForQuarter.filter(item => item.data && item.data.programmed > 0);
             const totalProgrammedGoals = programmedSubProducts.reduce((sum, item) => sum + (item.data?.programmed || 0), 0);
-
+            const totalExecutedOnProgrammed = programmedSubProducts.reduce((sum, item) => sum + (item.data?.executed || 0), 0);
+    
             let compliancePercentage = 0;
             if (totalProgrammedGoals > 0) {
-                const sumOfPercentages = programmedSubProducts.reduce((sum, item) => {
-                    if (!item.data) return sum;
-                    const percentage = (item.data.executed / item.data.programmed) * 100;
-                    return sum + Math.min(percentage, 100);
-                }, 0);
-                compliancePercentage = sumOfPercentages / programmedSubProducts.length;
+                compliancePercentage = (totalExecutedOnProgrammed / totalProgrammedGoals) * 100;
+            } else if (subProductsForQuarter.some(item => item.data && item.data.executed > 0)) {
+                compliancePercentage = 100;
             }
         
             const executedNonProgrammedCount = subProductsForQuarter.filter(item => item.data && item.data.executed > 0 && item.data.programmed === 0).reduce((sum, item) => sum + (item.data?.executed || 0), 0);
@@ -622,7 +644,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
 
                                 if (isAnnual) {
                                     if (sp.annualGoal && sp.annualGoal > 0) {
-                                        executionPercentage = Math.min(Math.round((executed / sp.annualGoal) * 100), 100);
+                                        executionPercentage = (executed / sp.annualGoal) * 100;
                                     } else if (executed > 0) {
                                         executionPercentage = 100;
                                     } else {
@@ -630,7 +652,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
                                     }
                                 } else {
                                     if (programmed > 0) {
-                                        executionPercentage = Math.min(Math.round((executed / programmed) * 100), 100);
+                                        executionPercentage = (executed / programmed) * 100;
                                     } else if (executed > 0) {
                                         executionPercentage = 100;
                                     } else {
@@ -654,7 +676,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
                                             {noActivity ? 'N/A' : (
                                                 executionPercentage !== 'N/A' ? (
                                                     <div className="flex items-center justify-center gap-2">
-                                                        <span>{executionPercentage}%</span>
+                                                        <span>{typeof executionPercentage === 'number' ? `${executionPercentage.toFixed(2)}%` : executionPercentage}</span>
                                                         <Progress value={Number(executionPercentage)} className="w-20" />
                                                     </div>
                                                 ) : 'N/A'
