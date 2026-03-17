@@ -510,7 +510,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
             summary += ` Para el año evaluado, se programaron un total de ${totalProgrammedGoals} metas`;
             
             if (totalProgrammedGoals > 0) {
-                summary += `, logrando un cumplimiento general de ${compliancePercentage.toFixed(0)}%.`;
+                summary += `, logrando un cumplimiento general de ${compliancePercentage.toFixed(2)}%.`;
             } else {
                 summary += `.`;
             }
@@ -543,7 +543,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
             let summary = `${areaTitle} posee un total de ${totalProductsCount} ${totalProductsCount === 1 ? 'producto institucional' : 'productos institucionales'}.`;
         
             if (totalProgrammedGoals > 0) {
-                summary += ` Para el trimestre evaluado, se programaron ${totalProgrammedGoals} ${totalProgrammedGoals === 1 ? 'meta específica' : 'metas específicas'}, logrando un cumplimiento general de ${compliancePercentage.toFixed(0)}%.`;
+                summary += ` Para el trimestre evaluado, se programaron ${totalProgrammedGoals} ${totalProgrammedGoals === 1 ? 'meta específica' : 'metas específicas'}, logrando un cumplimiento general de ${compliancePercentage.toFixed(2)}%.`;
             } else {
                 summary += ` Para el trimestre evaluado, no se reportaron metas programadas.`;
             }
