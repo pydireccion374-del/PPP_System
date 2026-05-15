@@ -129,7 +129,7 @@ function PrintContent() {
   const periodLabel = isAnnual ? `Año ${YEAR}` : QUARTER_LABELS[quarterParam as Quarter];
 
   const transversalAreaNames = useMemo(() =>
-    areas.filter(a => !MISSION_AREAS.includes(a.name)).map(a => a.name),
+    Array.from(new Set(areas.filter(a => !MISSION_AREAS.includes(a.name)).map(a => a.name))),
     [areas]
   );
 

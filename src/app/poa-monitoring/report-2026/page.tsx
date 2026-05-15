@@ -462,11 +462,10 @@ export default function PoaReport2026() {
     </div>
   );
 
-  const transversalAreaNames = areas.filter(a => !MISSION_AREAS.includes(a.name)).map(a => a.name);
+  const transversalAreaNames = Array.from(new Set(areas.filter(a => !MISSION_AREAS.includes(a.name)).map(a => a.name)));
   const missionCompliance = calcCompliance(MISSION_AREAS, quarter);
   const transversalCompliance = calcCompliance(transversalAreaNames, quarter);
 
-  const allAreaNames = [...MISSION_AREAS, ...transversalAreaNames];
   const periodLabel = isAnnual ? `Año ${YEAR}` : QUARTER_LABELS[activeTab as Quarter];
 
   // ─── Render ─────────────────────────────────────────────────────────────
