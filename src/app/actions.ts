@@ -1,4 +1,3 @@
-
 'use server';
 
 import { z } from 'zod';
@@ -6,8 +5,8 @@ import { addRequest, getRequests, updateRequestStatus as updateStatus, getProjec
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
-import type { BudgetItem, BudgetRequest, MilestoneItem, User, Project, SubProduct } from '@/lib/types';
-import { areas as allAreasData, users as allUsersDataFromSeed } from '../../scripts/seed-data';
+import type { BudgetItem, BudgetRequest, MilestoneItem, User, Project, SubProduct, Area } from '@/lib/types';
+import { areas as allAreasData } from '../../scripts/seed-data';
 import { users as allUsersData } from '@/lib/user-data';
 import htmlToDocx from 'html-to-docx';
 
@@ -78,13 +77,6 @@ const updateRequestSchema = standardRequestSchema.merge(z.object({
   requestId: z.string(),
   status: z.enum(['En revisión', 'Archived']).optional(),
 }));
-
-const SubProductUpdateSchema = z.object({
-    id: z.string(),
-    name: z.string(),
-    igpProduct: z.string().optional(),
-    budgetProgram: z.string().optional(),
-});
 
 const updateProjectSchema = z.object({
     id: z.string(),
@@ -174,12 +166,16 @@ export async function createRequest(prevState: any, formData: FormData) {
   
   await addRequest({
     ...rest,
-    area,
+    area: area as Area,
     proyecto,
     offSchedule: false,
     currency: 'DOP',
     supportingDocumentationUrls: urls,
-    items,
+    items: items.map(item => ({
+        ...item,
+        accountId: item.accountId || '',
+        detail: item.detail || ''
+    })),
   }, requester);
   
   revalidatePath('/requests');
@@ -208,7 +204,11 @@ export async function createOffScheduleRequest(prevState: any, formData: FormDat
     const parsedItems = JSON.parse(itemsJson);
     const validatedItemsResult = z.array(BudgetItemSchema).safeParse(parsedItems);
     if (!validatedItemsResult.success) throw new Error("Invalid items format");
-    items = validatedItemsResult.data;
+    items = validatedItemsResult.data.map(item => ({
+        ...item,
+        accountId: item.accountId || '',
+        detail: item.detail || ''
+    }));
   } catch {
     return { errors: { items: ["Formato de rubros inválido."] } };
   }
@@ -231,7 +231,7 @@ export async function createOffScheduleRequest(prevState: any, formData: FormDat
   
   await addRequest({
     ...rest,
-    area,
+    area: area as Area,
     justification: fullJustification,
     offSchedule: true,
     currency: 'DOP',
@@ -259,7 +259,7 @@ export async function updateRequest(prevState: any, formData: FormData) {
         return { errors: validatedFields.error.flatten().fieldErrors };
     }
 
-    const { items: itemsJson, requestId, proyecto, ...rest } = validatedFields.data;
+    const { items: itemsJson, requestId, proyecto, area, ...rest } = validatedFields.data;
     const projects = await getProjects();
     const selectedProject = projects.find(p => p.name === proyecto);
     if (selectedProject && selectedProject.assignedAmount != null) {
@@ -275,11 +275,16 @@ export async function updateRequest(prevState: any, formData: FormData) {
         }
     }
     
-    const items = JSON.parse(itemsJson) as BudgetItem[];
+    const items = (JSON.parse(itemsJson) as BudgetItem[]).map(item => ({
+        ...item,
+        accountId: item.accountId || '',
+        detail: item.detail || ''
+    }));
     const urls = await processFiles(formData);
 
     const updatedRequest = await editRequest(requestId, {
       ...rest,
+      area: area as Area,
       proyecto,
       supportingDocumentationUrls: urls,
       items,
@@ -307,7 +312,6 @@ export async function updateRequestStatusAction(id: string, formData: FormData) 
   let comment = formData.get('comment') as string;
   const approvedAmountRaw = formData.get('approvedAmount') as string;
   const approvedAmount = approvedAmountRaw ? parseFloat(approvedAmountRaw.replace(/[^0-9.-]+/g,"")) : undefined;
-  const areaName = formData.get('areaName') as string;
 
 
   if (!status) {
@@ -354,17 +358,12 @@ export async function getAiSuggestion(justification: string, supportingDocumenta
 }
 
 export async function updateProject(prevState: any, formData: FormData) {
-    // Check if it's a reset call (handled specially to clear errors/success state)
-    // We check if formData is an object with a 'type' property set to 'reset' 
-    // without using Object.fromEntries which would fail if formData is not iterable.
     if (!(formData instanceof FormData) && (formData as any)?.type === 'reset') {
         return { errors: {}, success: false };
     }
 
-    // Standard FormData case
     const rawData = formData instanceof FormData ? Object.fromEntries(formData.entries()) : (formData as any);
     
-    // If it's a reset via FormData (unlikely but possible)
     if (rawData.type === 'reset') {
         return { errors: {}, success: false };
     }
@@ -415,7 +414,7 @@ export async function updateProject(prevState: any, formData: FormData) {
     try {
         await updateProjectData(projectData.id, {
             name: projectData.name,
-            area: projectData.area,
+            area: projectData.area as Area,
             assignedAmount: assignedAmount,
             year: projectData.year,
             strategicAxis: projectData.strategicAxis,
@@ -439,13 +438,21 @@ export async function updateProject(prevState: any, formData: FormData) {
                         name: sp.name,
                         unitOfMeasure: sp.unitOfMeasure,
                         annualGoal: sp.annualGoal,
-                        budgetItems: Array.isArray(sp.budgetItems) ? sp.budgetItems : []
+                        budgetItems: Array.isArray(sp.budgetItems) ? sp.budgetItems.map(item => ({
+                            ...item,
+                            accountId: item.accountId || '',
+                            detail: item.detail || ''
+                        })) : []
                     });
                 } else {
                     await createSubProduct({ 
                         ...sp, 
                         projectId: projectData.id,
-                        budgetItems: Array.isArray(sp.budgetItems) ? sp.budgetItems : []
+                        budgetItems: Array.isArray(sp.budgetItems) ? sp.budgetItems.map(item => ({
+                            ...item,
+                            accountId: item.accountId || '',
+                            detail: item.detail || ''
+                        })) : []
                     });
                 }
             }
@@ -481,7 +488,14 @@ export async function createProjectAction(prevState: any, formData: FormData) {
         const validatedSubProducts = z.array(SubProductSchema).safeParse(parsedSubProducts);
         
         if (validatedSubProducts.success) {
-            subProducts = validatedSubProducts.data;
+            subProducts = validatedSubProducts.data.map(sp => ({
+                ...sp,
+                budgetItems: sp.budgetItems?.map(item => ({
+                    ...item,
+                    accountId: item.accountId || '',
+                    detail: item.detail || ''
+                }))
+            }));
         } else {
              return { errors: { subProducts: ["Formato de sub-productos inválido."] }, success: false };
         }
@@ -491,7 +505,7 @@ export async function createProjectAction(prevState: any, formData: FormData) {
             return projectTotal + subProductTotal;
         }, 0);
         
-        const projectId = await createProjectInDb({...projectData, assignedAmount});
+        const projectId = await createProjectInDb({...projectData, area: projectData.area as Area, assignedAmount});
         if (!projectId) {
             throw new Error("Failed to create project in DB.");
         }
