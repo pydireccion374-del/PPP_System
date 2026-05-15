@@ -2,12 +2,12 @@
 'use server';
 
 import { z } from 'zod';
-import { addRequest, getRequests, updateRequestStatus as updateStatus, getProjects, editRequest, deleteRequest as deleteDataRequest, getCurrentUser, updateProject as updateProjectData, updateSubProduct as updateSubProductData, createProject as createProjectInDb, createSubProduct } from '@/lib/data';
+import { addRequest, getRequests, updateRequestStatus as updateStatus, getProjects, editRequest, deleteRequest as deleteDataRequest, getCurrentUser, updateProject as updateProjectData, updateSubProduct as updateSubProductData, createProjectInDb, createSubProduct, deleteSubProduct } from '@/lib/data';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { suggestInitialStatus } from '@/ai/flows/suggest-initial-status';
 import type { BudgetItem, BudgetRequest, MilestoneItem, User, Project, SubProduct } from '@/lib/types';
-import { areas as allAreasData } from '../../scripts/seed-firestore';
+import { areas as allAreasData, users as allUsersDataFromSeed } from '../../scripts/seed-data';
 import { users as allUsersData } from '@/lib/user-data';
 import htmlToDocx from 'html-to-docx';
 
@@ -96,6 +96,7 @@ const updateProjectSchema = z.object({
     igpProduct: z.string().optional(),
     budgetProgram: z.string().optional(),
     subProducts: z.string().optional(),
+    subProductsToDelete: z.string().optional(),
 });
 
 const SubProductSchema = z.object({
@@ -353,7 +354,18 @@ export async function getAiSuggestion(justification: string, supportingDocumenta
 }
 
 export async function updateProject(prevState: any, formData: FormData) {
-    if ('type' in Object.fromEntries(formData) && Object.fromEntries(formData).type === 'reset') {
+    // Check if it's a reset call (handled specially to clear errors/success state)
+    // We check if formData is an object with a 'type' property set to 'reset' 
+    // without using Object.fromEntries which would fail if formData is not iterable.
+    if (!(formData instanceof FormData) && (formData as any)?.type === 'reset') {
+        return { errors: {}, success: false };
+    }
+
+    // Standard FormData case
+    const rawData = formData instanceof FormData ? Object.fromEntries(formData.entries()) : (formData as any);
+    
+    // If it's a reset via FormData (unlikely but possible)
+    if (rawData.type === 'reset') {
         return { errors: {}, success: false };
     }
 
@@ -362,25 +374,39 @@ export async function updateProject(prevState: any, formData: FormData) {
         return { errors: { form: ["No tiene permisos para editar proyectos."] } };
     }
     
-    const rawData = Object.fromEntries(formData.entries());
     const validatedFields = updateProjectSchema.safeParse(rawData);
     
     if (!validatedFields.success) {
         return { errors: validatedFields.error.flatten().fieldErrors, success: false };
     }
 
-    const { subProducts: subProductsJson, ...projectData } = validatedFields.data;
+    const { subProducts: subProductsJson, subProductsToDelete: subProductsToDeleteJson, ...projectData } = validatedFields.data;
 
     let subProducts: SubProduct[] = [];
     if (subProductsJson) {
         try {
             subProducts = JSON.parse(subProductsJson);
+            if (!Array.isArray(subProducts)) {
+                return { errors: { form: ["Los sub-productos deben estar en un formato de lista."] }, success: false };
+            }
         } catch {
             return { errors: { form: ["Formato de sub-productos inválido."] }, success: false };
         }
     }
 
-    const assignedAmount = subProducts.reduce((projectTotal, sp) => {
+    let subProductsToDelete: string[] = [];
+    if (subProductsToDeleteJson) {
+        try {
+            const parsed = JSON.parse(subProductsToDeleteJson);
+            if (Array.isArray(parsed)) {
+                subProductsToDelete = parsed;
+            }
+        } catch {
+            // Ignorar errores de parseo de eliminados
+        }
+    }
+
+    const assignedAmount = (subProducts || []).reduce((projectTotal, sp) => {
         const subProductTotal = sp.budgetItems?.reduce((spTotal, item) => spTotal + item.total, 0) ?? 0;
         return projectTotal + subProductTotal;
     }, 0);
@@ -398,11 +424,30 @@ export async function updateProject(prevState: any, formData: FormData) {
             budgetProgram: projectData.budgetProgram,
         });
 
-        for (const sp of subProducts) {
-            if (sp.id) {
-                await updateSubProductData(sp.id, {
-                    budgetItems: sp.budgetItems || []
-                });
+        if (Array.isArray(subProductsToDelete)) {
+            for (const spId of subProductsToDelete) {
+                if (typeof spId === 'string') {
+                    await deleteSubProduct(spId);
+                }
+            }
+        }
+
+        if (Array.isArray(subProducts)) {
+            for (const sp of subProducts) {
+                if (sp.id) {
+                    await updateSubProductData(sp.id, {
+                        name: sp.name,
+                        unitOfMeasure: sp.unitOfMeasure,
+                        annualGoal: sp.annualGoal,
+                        budgetItems: Array.isArray(sp.budgetItems) ? sp.budgetItems : []
+                    });
+                } else {
+                    await createSubProduct({ 
+                        ...sp, 
+                        projectId: projectData.id,
+                        budgetItems: Array.isArray(sp.budgetItems) ? sp.budgetItems : []
+                    });
+                }
             }
         }
 

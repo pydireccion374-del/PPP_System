@@ -3,6 +3,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { AppLayout } from '@/components/app-layout';
 import { ThemeProvider } from '@/components/theme-provider';
+import { Suspense } from 'react';
 
 export const metadata: Metadata = {
   title: 'SistemPre',
@@ -25,7 +26,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <AppLayout>{children}</AppLayout>
+          <Suspense fallback={null}>
+            <AppLayout>{children}</AppLayout>
+          </Suspense>
           <Toaster />
         </ThemeProvider>
       </body>

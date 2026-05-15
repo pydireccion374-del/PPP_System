@@ -5,63 +5,19 @@ config();
 import { db } from '@/lib/firebase';
 import { collection, doc, writeBatch } from 'firebase/firestore';
 import type { User, AreaDetails, BudgetRequest, Comment } from '@/lib/types';
+import { areas, users, areaAcronyms } from './seed-data';
 import { projectMetadata } from './seed-projects';
 import { accountingAccounts } from '@/lib/accounting-data';
-import { users } from '@/lib/user-data';
 
-// Data for users collection
-export { users };
-
-export const areas: Omit<AreaDetails, 'id'>[] = [
-  { name: 'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)', managerEmail: 'alice@example.com' },
-  { name: 'Comisión Nacional Dominicana para la UNESCO', managerEmail: 'bob@example.com' },
-  { name: 'Dirección Administrativa', managerEmail: 'charlie@example.com' },
-  { name: 'Dirección de Comunicaciones', managerEmail: 'diana@example.com' },
-  { name: 'Dirección de Cultura Dominicana en el Exterior', managerEmail: 'eve@example.com' },
-  { name: 'Dirección de Planificación y Desarrollo', managerEmail: 'frank@example.com' },
-  { name: 'Dirección de Recursos Humanos', managerEmail: 'grace@example.com' },
-  { name: 'Dirección de Revisión y Fiscalización', managerEmail: 'henry@example.com' },
-  { name: 'Dirección de Tecnología de la Información y Comunicaciones', managerEmail: 'ivy@example.com' },
-  { name: 'Dirección Jurídica', managerEmail: 'jack@example.com' },
-  { name: 'Gobernación Plaza de la Cultura', managerEmail: 'karen@example.com' },
-  { name: 'Oficina de Acceso a la Información', managerEmail: 'leo@example.com' },
-  { name: 'Viceministerio de Creatividad y Formación Artística', managerEmail: 'mona@example.com' },
-  { name: 'Viceministerio de Desarrollo e Investigación Cultural', managerEmail: 'nate@example.com' },
-  { name: 'Viceministerio de Identidad Cultural y Ciudadanía', managerEmail: 'olivia@example.com' },
-  { name: 'Viceministerio de Industrias Culturales', managerEmail: 'paola.carter@example.com' },
-  { name: 'Viceministerio de Patrimonio Cultural', managerEmail: 'jack.b@cultura.gob.do' },
-  { name: 'Viceministerio para la Descentralización y Coordinación Territorial', managerEmail: 'eurys.paredes@cultura.gob.do' },
-];
+export { users, areas };
 
 const getRandomInt = (min: number, max: number) => {
     min = Math.ceil(min);
     max = Math.floor(max);
     return Math.floor(Math.random() * (max - min + 1)) + min;
 };
-
 const getRandomDate = (start: Date, end: Date): Date => {
     return new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
-};
-
-const areaAcronyms: Record<string, string> = {
-    'Comisión de Integridad Gubernamental y Cumplimiento Normativo (CIGCN)': 'CIGCN',
-    'Comisión Nacional Dominicana para la UNESCO': 'CNDU',
-    'Dirección Administrativa': 'DA',
-    'Dirección de Comunicaciones': 'DCOM',
-    'Dirección de Cultura Dominicana en el Exterior': 'DCDE',
-    'Dirección de Planificación y Desarrollo': 'DPD',
-    'Dirección de Recursos Humanos': 'DRH',
-    'Dirección de Revisión y Fiscalización': 'DRF',
-    'Dirección de Tecnología de la Información y Comunicaciones': 'DTIC',
-    'Dirección Jurídica': 'DJ',
-    'Gobernación Plaza de la Cultura': 'GPC',
-    'Oficina de Acceso a la Información': 'OAI',
-    'Viceministerio de Creatividad y Formación Artística': 'VCFA',
-    'Viceministerio de Desarrollo e Investigación Cultural': 'VDIC',
-    'Viceministerio de Identidad Cultural y Ciudadanía': 'VICC',
-    'Viceministerio de Industrias Culturales': 'VIND',
-    'Viceministerio de Patrimonio Cultural': 'VPC',
-    'Viceministerio para la Descentralización y Coordinación Territorial': 'VDCT',
 };
 
 const createSampleRequests = (): Omit<BudgetRequest, 'id'>[] => {
@@ -201,6 +157,10 @@ async function seedDatabase() {
   }
 }
 
-seedDatabase();
+
+if (require.main === module) {
+  seedDatabase();
+}
+
 
     

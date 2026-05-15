@@ -18,6 +18,8 @@ export type Area =
   | 'Viceministerio de Identidad Cultural y Ciudadanía'
   | 'Viceministerio de Industrias Culturales'
   | 'Viceministerio de Patrimonio Cultural'
+  | 'Dirección Financiera'
+  | 'Dirección de Relaciones Internacionales'
   | 'Viceministerio para la Descentralización y Coordinación Territorial';
 
 export type BudgetRequest = {
@@ -79,7 +81,7 @@ export type AreaDetails = {
 };
 
 export type BudgetItem = {
-  accountId: string;
+  accountId?: string;
   name: string;
   detail?: string;
   quantity: number;
@@ -128,7 +130,8 @@ export type EditRequestData = Omit<BudgetRequest, 'id' | 'createdAt' | 'comments
 export type QuarterlyData = {
     programmed: number;
     executed: number;
-    status: 'Completado' | 'En Ejecución' | 'Planificado' | 'Retrasado' | 'Sin Avance' | 'Cancelado' | 'Pospuesto' | 'No Reportado';
+    status: 'Completado' | 'En Ejecución' | 'Planificado' | 'Retrasado' | 'Sin Ejecución' | 'Cancelado' | 'Pospuesto' | 'No Reportado';
+    observation?: string;
 };
 
 export type PoaMonitoringData = {

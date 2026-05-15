@@ -35,7 +35,7 @@ export default async function TrashPage() {
                   Estas solicitudes se han movido a la papelera y no están activas.
                   {/* Se puede añadir funcionalidad para restaurar en el futuro. */}
               </CardDescription>
-          </Header>
+          </CardHeader>
           <CardContent>
               <RequestList requests={archivedRequests} currentUser={currentUser} disableStatusFilter={true} />
           </CardContent>

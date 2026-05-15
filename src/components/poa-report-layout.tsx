@@ -84,7 +84,7 @@ const TableOfContents = () => (
 const ExecutiveSummary = ({ quarterData }: { quarterData: ReportQuarterData }) => {
     const totalMissionGoals = quarterData.mission.totalProgrammed;
     const totalTransversalGoals = quarterData.transversal.totalProgrammed;
-    const isAnnual = quarterData.quarter === 'annual';
+    const isAnnual = (quarterData.quarter as string) === 'annual';
     const periodText = isAnnual ? `el año ${quarterData.year}` : `el Trimestre ${quarterData.quarter} de ${quarterData.year}`;
     const periodContext = isAnnual ? 'Para este año' : 'En el POA';
 
@@ -97,14 +97,14 @@ const ExecutiveSummary = ({ quarterData }: { quarterData: ReportQuarterData }) =
             </p>
             <p className="text-justify indent-8">
                 Del total de <strong>{quarterData.totalProjects}</strong> proyectos programados, hasta la fecha <strong>{quarterData.completedProjectsCount}</strong> han sido completados y <strong>{quarterData.inProgressProjectsCount}</strong> se encuentran en ejecución.
-                A continuación, se destacan aquellos que han presentado un avance positivo en este {isAnnual ? 'año' : 'trimestre'}:
+                A continuación, se destacan aquellos que han presentado una ejecución positiva en este {isAnnual ? 'año' : 'trimestre'}:
             </p>
              {quarterData.positiveProgressProjects.length > 0 ? (
                 <ul className="project-list list-disc pl-10 space-y-1 text-sm">
                     {quarterData.positiveProgressProjects.map(name => <li key={name}>{name}</li>)}
                 </ul>
             ) : (
-                <p className="text-center font-medium mt-4">No hay proyectos con avance positivo para destacar en este periodo.</p>
+                <p className="text-center font-medium mt-4">No hay proyectos con ejecución positiva para destacar en este periodo.</p>
             )}
           </div>
         </div>
@@ -282,7 +282,7 @@ const AreaTypeAnalysis = ({ title, data, allProjects, year, type, quarter, isPri
                 Además, se ejecutaron {data.totalExecutedNonProgrammed} metas adicionales no previstas inicialmente.
             </p>
             <h5 className="font-bold text-sm my-2">Nivel de Cumplimiento</h5>
-            <p className="text-justify indent-8 space-y-2">El análisis del grado de avance de estas metas revela lo siguiente:</p>
+            <p className="text-justify indent-8 space-y-2">El análisis del grado de ejecución de estas metas revela lo siguiente:</p>
             <ul className="list-disc pl-5 space-y-2 text-sm">
                 <li><strong>Alto cumplimiento (85% - 100%):</strong> Un {data.highCompliancePercentage.toFixed(2)}% de las metas, tanto planificadas como no programadas, alcanzaron un nivel de ejecución alto. Esto refleja un desempeño destacado en la implementación de las acciones previstas.</li>
                 <li><strong>Cumplimiento medio (60% - 84%):</strong> {data.mediumCompliancePercentage.toFixed(2)}% de las metas se encuentran en este rango, lo que indica que no hubo metas con un avance intermedio.</li>
@@ -376,7 +376,7 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData, 
     const calculatePerformance = (areaName: string): number | null => {
         const areaProjects = projects.filter(p => p.area === areaName);
         
-        if (quarterData.quarter === 'annual') {
+        if ((quarterData.quarter as string) === 'annual') {
             if (!sortedProjectProgress) return null;
 
             const activeProjects = areaProjects
@@ -388,7 +388,7 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData, 
             }
     
             const totalProgress = activeProjects.reduce((sum, p) => sum + (p.progress || 0), 0);
-            const averagePerformance = totalProgress / activeProjects.length;
+            const averagePerformance = Math.min(totalProgress / activeProjects.length, 100);
             return averagePerformance;
         }
 
@@ -407,7 +407,7 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData, 
             return hasAnyExecution ? 100 : null;
         }
     
-        const averagePerformance = (totalExecuted / totalProgrammed) * 100;
+        const averagePerformance = Math.min((totalExecuted / totalProgrammed) * 100, 100);
         return averagePerformance;
     };
 
@@ -459,7 +459,7 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData, 
 };
 
 
-const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area: AreaDetails, quarter: Quarter, projects: Project[], monitoringData: Record<string, PoaMonitoringData['quarters']> }) => {
+const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sortedProjectProgress }: { area: AreaDetails, quarter: Quarter, projects: Project[], monitoringData: Record<string, PoaMonitoringData['quarters']>, sortedProjectProgress?: any[] }) => {
     const areaProjects = projects.filter(p => p.area === area.name);
     const isAnnual = quarter === 'annual';
 
@@ -481,56 +481,22 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
         );
     
         if (isAnnual) {
-            const projectProgresses = areaProjects.map(p => {
-                const subProducts = p.subProducts?.length ? p.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct];
-                
-                const getSubProductStatus = (subProductId: string): QuarterlyData['status'] => {
-                    const data = monitoringData[`${p.id}-${subProductId}`];
-                    if (!data) return 'Sin Avance';
-                    for (const q of ['4', '3', '2', '1']) {
-                        const status = data[q as Quarter]?.status;
-                        if (status && status !== 'Sin Avance' && status !== 'Planificado') return status;
-                    }
-                    for (const q of ['1','2','3','4']) {
-                        const status = data[q as Quarter]?.status;
-                        if(status) return status;
-                    }
-                    return 'Sin Avance';
-                }
+            if (!sortedProjectProgress) return `${areaTitle} posee un total de ${totalProductsCount} productos.`;
+
+            const activeProjects = areaProjects
+                .map(p => sortedProjectProgress.find(sp => sp.id === p.id))
+                .filter((p): p is NonNullable<typeof p> => !!p && p.status !== 'Cancelado' && p.status !== 'Pospuesto');
     
-                const activeSubProducts = subProducts.filter(sp => {
-                    const status = getSubProductStatus(sp.id);
-                    return status !== 'Cancelado' && status !== 'Pospuesto';
-                });
-    
-                if (activeSubProducts.length === 0) return { progress: 0, active: false };
-    
-                const totalSubProductProgress = activeSubProducts.reduce((sum, sp) => {
-                    const data = monitoringData[`${p.id}-${sp.id}`];
-                    const totalExecuted = ['1', '2', '3', '4'].reduce((qSum, q) => qSum + (data?.[q as Quarter]?.executed || 0), 0);
-                    const annualGoal = sp.annualGoal || 0;
-                    let progress = 0;
-                    if (annualGoal > 0) {
-                        progress = Math.min(((totalExecuted / annualGoal) * 100), 100);
-                    } else if (totalExecuted > 0) {
-                        progress = 100;
-                    }
-                    return sum + progress;
-                }, 0);
-                return { progress: totalSubProductProgress / activeSubProducts.length, active: true };
-            });
-    
-            const activeProjectsProgress = projectProgresses.filter(p => p.active);
-            const areaTotalProgress = activeProjectsProgress.length > 0
-                ? activeProjectsProgress.reduce((sum, p) => sum + p.progress, 0) / activeProjectsProgress.length
+            const areaTotalProgress = activeProjects.length > 0
+                ? Math.min(activeProjects.reduce((sum, p) => sum + (p.progress || 0), 0) / activeProjects.length, 100)
                 : 0;
     
             const executedNonProgrammedCount = subProductsForArea
                 .map(item => {
                     const allQuarters = monitoringData[`${item.project.id}-${item.subProduct.id}`];
                     if (!allQuarters) return { totalProgrammed: 0, totalExecuted: 0 };
-                    const totalProgrammed = ['1', '2', '3', '4'].reduce((sum, q) => sum + (allQuarters[q as Quarter]?.programmed || 0), 0);
-                    const totalExecuted = ['1', '2', '3', '4'].reduce((sum, q) => sum + (allQuarters[q as Quarter]?.executed || 0), 0);
+                    const totalProgrammed = (['1', '2', '3', '4'] as const).reduce((sum, q) => sum + ((allQuarters as any)[q]?.programmed || 0), 0);
+                    const totalExecuted = (['1', '2', '3', '4'] as const).reduce((sum, q) => sum + ((allQuarters as any)[q]?.executed || 0), 0);
                     return { totalProgrammed, totalExecuted };
                 })
                 .filter(item => item.totalProgrammed === 0 && item.totalExecuted > 0)
@@ -546,7 +512,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
         } else {
             const subProductsForQuarter = subProductsForArea.map(item => ({
                 ...item,
-                data: monitoringData[`${item.project.id}-${item.subProduct.id}`]?.[quarter]
+                data: monitoringData[`${item.project.id}-${item.subProduct.id}`]?.[quarter as '1'|'2'|'3'|'4']
             }));
     
             const programmedSubProducts = subProductsForQuarter.filter(item => item.data && item.data.programmed > 0);
@@ -585,7 +551,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
             case 'En Ejecución': return { web: 'bg-blue-100', print: 'status-en-ejecucion' };
             case 'Planificado': return { web: 'bg-gray-100', print: 'status-planificado' };
             case 'Retrasado': return { web: 'bg-orange-100', print: 'status-retrasado' };
-            case 'Sin Avance': return { web: 'bg-red-100', print: 'status-sin-avance' };
+            case 'Sin Ejecución': return { web: 'bg-red-100', print: 'status-sin-avance' };
             case 'Cancelado': return { web: 'bg-zinc-200', print: 'status-cancelado' };
             case 'Pospuesto': return { web: 'bg-sky-200', print: 'status-pospuesto' };
             case 'No Reportado': return { web: 'bg-indigo-100', print: 'status-no-reportado' };
@@ -626,17 +592,18 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
                                 let executionPercentage: number | string;
                                 
                                 if (isAnnual) {
-                                    executed = ['1', '2', '3', '4'].reduce((sum, q) => sum + (allQuartersData?.[q as Quarter]?.executed || 0), 0);
-                                    for (const q of ['4', '3', '2', '1']) {
-                                        const qStatus = allQuartersData?.[q as Quarter]?.status;
-                                        if (qStatus && qStatus !== 'Sin Avance' && qStatus !== 'Planificado') { status = qStatus; break; }
+                                    executed = (['1', '2', '3', '4'] as const).reduce((sum, q) => sum + ((allQuartersData as any)?.[q]?.executed || 0), 0);
+                                    for (const q of (['4', '3', '2', '1'] as const)) {
+                                        const qStatus = (allQuartersData as any)?.[q]?.status;
+                                        if (qStatus && qStatus !== 'Sin Ejecución' && qStatus !== 'Planificado') { status = qStatus; break; }
                                     }
-                                    if (!status) status = allQuartersData?.['4']?.status || allQuartersData?.['3']?.status || allQuartersData?.['2']?.status || allQuartersData?.['1']?.status || 'Sin Avance';
+                                    if (!status) status = allQuartersData?.['4']?.status || allQuartersData?.['3']?.status || allQuartersData?.['2']?.status || allQuartersData?.['1']?.status || 'Sin Ejecución';
                                 } else {
-                                    const quarterData = allQuartersData?.[quarter];
-                                    programmed = quarterData?.programmed ?? 0;
-                                    executed = quarterData?.executed ?? 0;
-                                    status = quarterData?.status;
+                                    const qKey = quarter.toString() as '1'|'2'|'3'|'4';
+                                    const qData = allQuartersData?.[qKey];
+                                    programmed = qData?.programmed ?? 0;
+                                    executed = qData?.executed ?? 0;
+                                    status = qData?.status;
                                 }
                                 
                                 noActivity = isAnnual ? executed === 0 : (programmed === 0 && executed === 0);
@@ -651,8 +618,8 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
                                         executionPercentage = 0;
                                     }
                                 } else {
-                                    if (programmed > 0) {
-                                        executionPercentage = (executed / programmed) * 100;
+                                    if ((programmed ?? 0) > 0) {
+                                        executionPercentage = (executed / (programmed ?? 1)) * 100;
                                     } else if (executed > 0) {
                                         executionPercentage = 100;
                                     } else {
@@ -739,10 +706,10 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
               </div>
           </div>
           <div className="page-break-before">
-              <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
+              <PoaComplianceAnalysis quarterData={quarterData as any} projects={projects} isPrinting={isPrinting} />
           </div>
           <div className="page-break-before">
-              <AreaPerformanceSection areas={areas} projects={projects} monitoringData={quarterData.monitoringData} quarterData={quarterData} sortedProjectProgress={sortedProjectProgress} />
+              <AreaPerformanceSection areas={areas} projects={projects} monitoringData={quarterData.monitoringData} quarterData={quarterData as any} sortedProjectProgress={sortedProjectProgress} />
           </div>
           
            <div className="page-break-before report-section">
@@ -755,6 +722,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                         quarter={quarterData.quarter as Quarter}
                         projects={projects}
                         monitoringData={quarterData.monitoringData}
+                        sortedProjectProgress={sortedProjectProgress}
                     />
                 ))}
                  {transversalAreas.map((area) => (
@@ -764,6 +732,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                         quarter={quarterData.quarter as Quarter}
                         projects={projects}
                         monitoringData={quarterData.monitoringData}
+                        sortedProjectProgress={sortedProjectProgress}
                     />
                 ))}
             </div>

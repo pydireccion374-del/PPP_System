@@ -1,0 +1,55 @@
+[debug] [2026-03-25T23:49:32.725Z] ----------------------------------------------------------------------
+[debug] [2026-03-25T23:49:32.730Z] Command:       C:\nvm4w\nodejs\node.exe C:\Users\Euri\AppData\Local\npm-cache\_npx\ba4f1959e38407b5\node_modules\firebase-tools\lib\bin\firebase.js login
+[debug] [2026-03-25T23:49:32.730Z] CLI Version:   15.11.0
+[debug] [2026-03-25T23:49:32.730Z] Platform:      win32
+[debug] [2026-03-25T23:49:32.730Z] Node Version:  v24.14.0
+[debug] [2026-03-25T23:49:32.730Z] Time:          Wed Mar 25 2026 19:49:32 GMT-0400 (hora de Bolivia)
+[debug] [2026-03-25T23:49:32.731Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-03-25T23:49:32.733Z] >>> [apiv2][query] GET https://firebase-public.firebaseio.com/cli.json [none]
+[info] i  The Firebase CLI’s MCP server feature can optionally make use of Gemini in Firebase. Learn more about Gemini in Firebase and how it uses your data: https://firebase.google.com/docs/gemini-in-firebase#how-gemini-in-firebase-uses-your-data 
+[debug] [2026-03-25T23:49:33.336Z] <<< [apiv2][status] GET https://firebase-public.firebaseio.com/cli.json 200
+[debug] [2026-03-25T23:49:33.337Z] <<< [apiv2][body] GET https://firebase-public.firebaseio.com/cli.json {"cloudBuildErrorAfter":1594252800000,"cloudBuildWarnAfter":1590019200000,"defaultNode10After":1594252800000,"minVersion":"3.0.5","node8DeploysDisabledAfter":1613390400000,"node8RuntimeDisabledAfter":1615809600000,"node8WarnAfter":1600128000000}
+[debug] [2026-03-25T23:50:19.141Z] ----------------------------------------------------------------------
+[debug] [2026-03-25T23:50:19.148Z] Command:       C:\nvm4w\nodejs\node.exe C:\Users\Euri\AppData\Local\npm-cache\_npx\ba4f1959e38407b5\node_modules\firebase-tools\lib\bin\firebase.js login --no-localhost
+[debug] [2026-03-25T23:50:19.149Z] CLI Version:   15.11.0
+[debug] [2026-03-25T23:50:19.149Z] Platform:      win32
+[debug] [2026-03-25T23:50:19.150Z] Node Version:  v24.14.0
+[debug] [2026-03-25T23:50:19.150Z] Time:          Wed Mar 25 2026 19:50:19 GMT-0400 (hora de Bolivia)
+[debug] [2026-03-25T23:50:19.150Z] ----------------------------------------------------------------------
+[debug] 
+[info] i  The Firebase CLI’s MCP server feature can optionally make use of Gemini in Firebase. Learn more about Gemini in Firebase and how it uses your data: https://firebase.google.com/docs/gemini-in-firebase#how-gemini-in-firebase-uses-your-data 
+[info] 
+[info] i  Firebase optionally collects CLI and Emulator Suite usage and error reporting information to help improve our products. Data is collected in accordance with Google's privacy policy (https://policies.google.com/privacy) and is not used to identify you. 
+[debug] [2026-03-25T23:51:27.798Z] ----------------------------------------------------------------------
+[debug] [2026-03-25T23:51:27.803Z] Command:       C:\nvm4w\nodejs\node.exe C:\Users\Euri\AppData\Local\npm-cache\_npx\ba4f1959e38407b5\node_modules\firebase-tools\lib\bin\firebase.js login --no-localhost
+[debug] [2026-03-25T23:51:27.803Z] CLI Version:   15.11.0
+[debug] [2026-03-25T23:51:27.804Z] Platform:      win32
+[debug] [2026-03-25T23:51:27.804Z] Node Version:  v24.14.0
+[debug] [2026-03-25T23:51:27.804Z] Time:          Wed Mar 25 2026 19:51:27 GMT-0400 (hora de Bolivia)
+[debug] [2026-03-25T23:51:27.804Z] ----------------------------------------------------------------------
+[debug] 
+[info] i  The Firebase CLI’s MCP server feature can optionally make use of Gemini in Firebase. Learn more about Gemini in Firebase and how it uses your data: https://firebase.google.com/docs/gemini-in-firebase#how-gemini-in-firebase-uses-your-data 
+[info] 
+[info] i  Firebase optionally collects CLI and Emulator Suite usage and error reporting information to help improve our products. Data is collected in accordance with Google's privacy policy (https://policies.google.com/privacy) and is not used to identify you. 
+[debug] [2026-03-25T23:53:51.754Z] ----------------------------------------------------------------------
+[debug] [2026-03-25T23:53:51.758Z] Command:       C:\nvm4w\nodejs\node.exe C:\Users\Euri\AppData\Local\npm-cache\_npx\7750544ccf494d8b\node_modules\firebase-tools\lib\bin\firebase.js studio:export . --no-start-antigravity --debug
+[debug] [2026-03-25T23:53:51.758Z] CLI Version:   15.11.0
+[debug] [2026-03-25T23:53:51.758Z] Platform:      win32
+[debug] [2026-03-25T23:53:51.759Z] Node Version:  v24.14.0
+[debug] [2026-03-25T23:53:51.759Z] Time:          Wed Mar 25 2026 19:53:51 GMT-0400 (hora de Bolivia)
+[debug] [2026-03-25T23:53:51.759Z] ----------------------------------------------------------------------
+[debug] 
+[info] ⏳ Exporting Studio app from C:\Users\Euri\OneDrive\Cargas móviles\Documentos\Apps\PPP_Sistem to Antigravity...
+[info] 🚀 Starting Firebase Studio to Antigravity migration...
+[info] 
+File any bugs at https://github.com/firebase/firebase-tools/issues
+[debug] [2026-03-25T23:53:54.990Z] Could not read metadata at C:\Users\Euri\OneDrive\Cargas móviles\Documentos\Apps\PPP_Sistem\metadata.json: Error: ENOENT: no such file or directory, open 'C:\Users\Euri\OneDrive\Cargas móviles\Documentos\Apps\PPP_Sistem\metadata.json'
+[info] ✅ Read C:\Users\Euri\OneDrive\Cargas móviles\Documentos\Apps\PPP_Sistem\studio.json
+[debug] [2026-03-25T23:53:55.000Z] overrideProjectId undefined
+[debug] [2026-03-25T23:53:55.001Z] metadata.projectId undefined
+[debug] [2026-03-25T23:53:55.003Z] Could not read .firebaserc at C:\Users\Euri\OneDrive\Cargas móviles\Documentos\Apps\PPP_Sistem: Error: ENOENT: no such file or directory, open 'C:\Users\Euri\OneDrive\Cargas móviles\Documentos\Apps\PPP_Sistem\.firebaserc'
+[debug] [2026-03-25T23:53:55.004Z] ❌ Failed to determine the Firebase Project ID. You can set a project later by setting the '--project' flag.
+[info] ✅ Detected App Name: SistemPre
+[info] ✅ Detected framework: NEXT_JS
+[info] ✅ Updated README.md with project details and origin info

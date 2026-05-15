@@ -39,7 +39,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { users as allUsersData } from '@/lib/user-data';
 
-const initialState = {
+type FormState = {
+  errors?: {
+    [key: string]: string[] | string | undefined;
+  };
+  success?: boolean;
+};
+
+const initialState: FormState = {
   errors: {},
 };
 
@@ -57,7 +64,7 @@ interface RequestFormProps {
 export function RequestForm({ request, currentUser, areaFromQuery, areas, allProjects, accountingAccounts }: RequestFormProps) {
   const isEditing = !!request;
   const formAction = isEditing ? updateRequest : createRequest;
-  const [state, dispatchFormAction] = useActionState(formAction, initialState);
+  const [state, dispatchFormAction] = useActionState(formAction, initialState) as unknown as [FormState, (payload: FormData) => void];
   const { toast } = useToast();
   
   const [userArea, setUserArea] = useState<AreaDetails | null>(null);
@@ -117,12 +124,14 @@ export function RequestForm({ request, currentUser, areaFromQuery, areas, allPro
     }
   }, [selectedAreaDetails]);
 
+  const currentYear = new Date().getFullYear();
+
   const projects = useMemo(() => {
     if (selectedAreaDetails) {
-      return allProjects.filter(p => p.area === selectedAreaDetails.name);
+      return allProjects.filter(p => p.area === selectedAreaDetails.name && p.year === currentYear);
     }
     return [];
-  }, [selectedAreaDetails, allProjects]);
+  }, [selectedAreaDetails, allProjects, currentYear]);
 
 
   useEffect(() => {
@@ -146,7 +155,8 @@ export function RequestForm({ request, currentUser, areaFromQuery, areas, allPro
   }, [selectedProject, request?.id, items]);
 
   useEffect(() => {
-    if (state?.errors) {
+    const currentState = state as any;
+    if (currentState?.errors) {
       const errorMessages = Object.values(state.errors).flat().join('\n');
       if (errorMessages) {
         toast({
@@ -574,7 +584,7 @@ export function RequestForm({ request, currentUser, areaFromQuery, areas, allPro
              <Alert variant="destructive">
                 <AlertTitle>Error de Presupuesto</AlertTitle>
                 <AlertDescription>
-                    {Array.isArray(state.errors.amount) ? state.errors.amount.join(', ') : state.errors.amount as string}
+                    {Array.isArray(state.errors?.amount) ? (state.errors?.amount as string[]).join(', ') : state.errors?.amount as string}
                 </AlertDescription>
              </Alert>
           )}

@@ -1,5 +1,6 @@
 
 'use client';
+// This file is saved in UTF-8 to ensure proper rendering of Spanish characters.
 
 import React, { useActionState, useEffect, useMemo, useState } from 'react';
 import { updateProject } from '@/app/actions';
@@ -50,27 +51,40 @@ interface EditProjectFormProps {
   accountingAccounts: AccountingAccount[];
 }
 
-const strategicAxes = [
-    'Eje Estratégico 1: Fortalecimiento y modernización institucional',
-    'Eje Estratégico 2: Estímulo a la creación artística y desarrollo de las industrias culturales y creativas',
-    'Eje Estratégico 3: Valoración, protección y salvaguardia del patrimonio cultural dominicano',
-    'Eje Estratégico 4: Promoción de la participación, acceso y animación sociocultural',
-];
+const STRATEGIC_MAP: Record<string, string[]> = {
+  '1. Optimización de la Gestión Operativa y Administrativa en el Ministerio de Cultura y sus dependencias': [
+    '1.1 Asegurar una asignación presupuestaria adecuada para proyectos y procesos culturales estratégicos.',
+    '1.2 Diseñar e implementar un sistema de gestión eficiente para agilizar procesos internos en las instituciones.',
+    '1.3 Centralizar las estadísticas institucionales a través de plataformas tecnológicas modernas y accesibles.'
+  ],
+  '2. Promoción y Valoración de la Cultura Nacional': [
+    '2.1 Fomentar la integración del arte, el patrimonio y las manifestaciones culturales en las políticas y programas educativos, turísticos y de desarrollo social.',
+    '2.2 Crear estrategias para asegurar el acceso equitativo a actividades, espacios y eventos culturales en todo el país y a nivel internacional.',
+    '2.3 Promover y fomentar el consumo de bienes y servicios culturales nacionales frente a la globalización mediante incentivos a la creación artística dominicana.'
+  ],
+  '3. Profesionalización y Desarrollo de las Industrias Culturales': [
+    '3.1 Establecer programas de promoción y diversificación de la oferta cultural a través de formación y capacitación continúa para el acceso a nuevos mercados y públicos.',
+    '3.2 Diseñar programas de incentivo y acceso a financiamiento que apoyen el desarrollo de las industrias creativas y culturales.',
+    '3.3 Implementar mecanismos de protección laboral y económica para los artistas dominicanos.'
+  ],
+  '4. Generación de Conocimiento y Fortalecimiento del Análisis Cultural': [
+    '4.1 Crear un sistema nacional de estadísticas culturales que centralice la información del sector.',
+    '4.2 Fortalecer capacidades en metodologías de investigación cultural mediante alianzas con universidades y centros académicos.',
+    '4.3 Regular y promover acuerdos de co-propiedad en investigaciones del sector cultural realizadas por universidades y centros privados.'
+  ]
+};
 
-const strategicObjectives = [
-    'OE-1.1: Optimizar la gestión operativa, administrativa y financiera en el Ministerio de Cultura y sus dependencias.',
-    'OE-2.1: Fomentar las expresiones culturales y la creación artística en sus diversas manifestaciones.',
-    'OE-3.1: Proteger, conservar y difundir el patrimonio cultural material e inmaterial de la Nación.',
-    'OE-4.1: Desarrollar programas de animación sociocultural que promuevan la participación y el acceso a la cultura.',
-];
+const strategicAxes = Object.keys(STRATEGIC_MAP);
 
 const igpProducts = [
-    '5849-Publicaciones y ediciones de obras literarias artísticas y culturales',
-    '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento',
-    '5851-Artistas e intelectuales reciben premios a la innovación y emprendimiento cultural',
-    '6530-Población nacional y extranjera accede a oferta literaria a través de eventos para el fomento de la lectura y la cultura',
-    '7726-Sector cultural recibe formación en arte y áreas del quehacer cultural',
-    'Acciones que no generan producción'
+    '5849-S-Publicaciones y ediciones de obras literarias, artísticas y culturales',
+    '5850-S-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento',
+    '5851-S-Artistas e intelectuales reciben premios a la innovación y emprendimiento cultural',
+    '6530-S-Población nacional y extranjera accede a oferta literaria a través de eventos para el fomento de la lectura y la cultura',
+    '7726-S-Sector cultural recibe formación en arte y áreas del quehacer cultural',
+    '7167-N-Acciones que no generan producción',
+    '7243-N-Acciones que no generan producción P13',
+    '6953-N-Acciones que no generan producción P11'
 ];
 
 const budgetPrograms = [
@@ -102,6 +116,7 @@ export function EditProjectForm({ project, areas, onProjectUpdate, accountingAcc
 
   const [isRubroModalOpen, setIsRubroModalOpen] = useState(false);
   const [editingSubProductIndex, setEditingSubProductIndex] = useState<number | null>(null);
+  const [subProductsToDelete, setSubProductsToDelete] = useState<string[]>([]);
   const [currentBudgetItems, setCurrentBudgetItems] = useState<BudgetItem[]>([]);
   
   const [isItemModalOpen, setIsItemModalOpen] = useState(false);
@@ -111,6 +126,18 @@ export function EditProjectForm({ project, areas, onProjectUpdate, accountingAcc
 
   const [accountIdPopoverOpen, setAccountIdPopoverOpen] = useState(false);
   const [namePopoverOpen, setNamePopoverOpen] = useState(false);
+
+  const [selectedAxis, setSelectedAxis] = useState<string>(project.strategicAxis || '');
+  const [selectedObjective, setSelectedObjective] = useState<string>(project.strategicObjective || '');
+
+  const filteredObjectives = useMemo(() => {
+    return selectedAxis ? STRATEGIC_MAP[selectedAxis] || [] : [];
+  }, [selectedAxis]);
+
+  const onAxisChange = (val: string) => {
+    setSelectedAxis(val);
+    setSelectedObjective(''); // Reset objective when axis changes
+  };
 
   const totalProjectAmount = useMemo(() => {
     return subProducts.reduce((projectTotal, sp) => {
@@ -160,6 +187,19 @@ export function EditProjectForm({ project, areas, onProjectUpdate, accountingAcc
     setCurrentBudgetItems(subProducts[index].budgetItems || []);
     setIsRubroModalOpen(true);
   };
+
+  const handleAddSubProduct = () => {
+    setSubProducts([...subProducts, { name: '', unitOfMeasure: '', annualGoal: 0, budgetItems: [] }]);
+  };
+
+  const handleRemoveSubProduct = (index: number) => {
+    const spToRemove = subProducts[index];
+    if (spToRemove.id) {
+        setSubProductsToDelete([...subProductsToDelete, spToRemove.id]);
+    }
+    setSubProducts(subProducts.filter((_, i) => i !== index));
+  };
+
 
   const handleSaveRubros = () => {
     if (editingSubProductIndex !== null) {
@@ -265,6 +305,7 @@ export function EditProjectForm({ project, areas, onProjectUpdate, accountingAcc
         >
             <input type="hidden" name="id" value={project.id} />
             <input type="hidden" name="subProducts" value={JSON.stringify(subProducts)} />
+            <input type="hidden" name="subProductsToDelete" value={JSON.stringify(subProductsToDelete)} />
             <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-6">
                 <div className="space-y-2">
                     <Label htmlFor="name">Nombre del Proyecto</Label>
@@ -293,7 +334,7 @@ export function EditProjectForm({ project, areas, onProjectUpdate, accountingAcc
                  <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                         <Label htmlFor="strategicAxis">Eje Estratégico</Label>
-                        <Select name="strategicAxis" defaultValue={project.strategicAxis}>
+                        <Select name="strategicAxis" value={selectedAxis} onValueChange={onAxisChange}>
                             <SelectTrigger id="strategicAxis">
                                 <SelectValue placeholder="Seleccione un eje estratégico" />
                             </SelectTrigger>
@@ -306,12 +347,17 @@ export function EditProjectForm({ project, areas, onProjectUpdate, accountingAcc
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="strategicObjective">Objetivo Estratégico</Label>
-                        <Select name="strategicObjective" defaultValue={project.strategicObjective}>
+                        <Select 
+                          name="strategicObjective" 
+                          value={selectedObjective} 
+                          onValueChange={setSelectedObjective}
+                          disabled={!selectedAxis}
+                        >
                             <SelectTrigger id="strategicObjective">
-                                <SelectValue placeholder="Seleccione un objetivo estratégico" />
+                                <SelectValue placeholder={selectedAxis ? "Seleccione un objetivo" : "Primero seleccione un eje"} />
                             </SelectTrigger>
                             <SelectContent>
-                                {strategicObjectives.map((obj) => (
+                                {filteredObjectives.map((obj) => (
                                     <SelectItem key={obj} value={obj}>{obj}</SelectItem>
                                 ))}
                             </SelectContent>
@@ -348,19 +394,22 @@ export function EditProjectForm({ project, areas, onProjectUpdate, accountingAcc
                 </div>
                 <Separator className="my-4" />
                  <div>
-                    <h4 className="font-medium text-lg mb-2">Sub-Productos</h4>
-                     <p className="text-sm text-muted-foreground mb-2">
-                        Los sub-productos no se pueden añadir o eliminar en la edición. Solo se puede gestionar su presupuesto.
-                     </p>
-                    <div className="rounded-md border">
+                    <div className="flex justify-between items-center mb-4">
+                        <h4 className="font-medium text-lg">Sub-Productos</h4>
+                        <Button type="button" variant="outline" size="sm" onClick={handleAddSubProduct}>
+                            <PlusCircle className="h-4 w-4 mr-2" />
+                            Añadir Sub-Producto
+                        </Button>
+                    </div>
+                    <div className="rounded-md border overflow-x-auto">
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Descripción</TableHead>
-                                    <TableHead>Unidad de Medida</TableHead>
-                                    <TableHead>Meta Anual</TableHead>
-                                    <TableHead className="text-right">Presupuesto</TableHead>
-                                    <TableHead className="text-center">Acciones</TableHead>
+                                    <TableHead className="min-w-[200px]">Descripción</TableHead>
+                                    <TableHead className="min-w-[150px]">Unidad de Medida</TableHead>
+                                    <TableHead className="min-w-[100px]">Meta Anual</TableHead>
+                                    <TableHead className="text-right min-w-[120px]">Presupuesto</TableHead>
+                                    <TableHead className="text-center min-w-[160px]">Acciones</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -368,14 +417,53 @@ export function EditProjectForm({ project, areas, onProjectUpdate, accountingAcc
                                      const subProductTotal = sp.budgetItems?.reduce((total, item) => total + item.total, 0) ?? 0;
                                     return(
                                     <TableRow key={index}>
-                                        <TableCell>{sp.name}</TableCell>
-                                        <TableCell>{sp.unitOfMeasure}</TableCell>
-                                        <TableCell>{sp.annualGoal}</TableCell>
+                                        <TableCell>
+                                            <Input
+                                                value={sp.name}
+                                                onChange={(e) => {
+                                                    const newSubProducts = [...subProducts];
+                                                    newSubProducts[index].name = e.target.value;
+                                                    setSubProducts(newSubProducts);
+                                                }}
+                                                placeholder="Nombre del sub-producto"
+                                            />
+                                        </TableCell>
+                                        <TableCell>
+                                            <Input
+                                                value={sp.unitOfMeasure || ''}
+                                                onChange={(e) => {
+                                                    const newSubProducts = [...subProducts];
+                                                    newSubProducts[index].unitOfMeasure = e.target.value;
+                                                    setSubProducts(newSubProducts);
+                                                }}
+                                                placeholder="Ej. Personas"
+                                            />
+                                        </TableCell>
+                                        <TableCell>
+                                            <Input
+                                                type="number"
+                                                value={sp.annualGoal || ''}
+                                                onChange={(e) => {
+                                                    const newSubProducts = [...subProducts];
+                                                    newSubProducts[index].annualGoal = e.target.value ? Number(e.target.value) : undefined;
+                                                    setSubProducts(newSubProducts);
+                                                }}
+                                                placeholder="0"
+                                                className="w-24"
+                                            />
+                                        </TableCell>
                                         <TableCell className="text-right font-medium">
                                             {new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(subProductTotal)}
                                         </TableCell>
                                         <TableCell className="text-center">
-                                            <Button type="button" variant="outline" size="sm" onClick={() => openRubroModal(index)}>Gestionar Rubros</Button>
+                                            <div className="flex justify-center gap-2">
+                                                <Button type="button" variant="outline" size="sm" onClick={() => openRubroModal(index)} title="Gestionar Rubros">
+                                                    <Edit className="h-4 w-4" />
+                                                </Button>
+                                                <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveSubProduct(index)} title="Eliminar Sub-Producto">
+                                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                                </Button>
+                                            </div>
                                         </TableCell>
                                     </TableRow>
                                 )})}
