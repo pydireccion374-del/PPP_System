@@ -1,9 +1,9 @@
 
 'use client';
 
-import React, { useEffect, useState, useMemo, useTransition } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Printer, FileDown, ChevronDown, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Printer, ChevronDown, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getPoaMonitoringData, getProjects, getAreas } from '@/lib/data';
@@ -12,7 +12,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { q1Data, q2Data } from '@/lib/poa-data';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
-import { generateWordDocumentAction } from '@/app/actions';
 import {
   Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid,
 } from 'recharts';
@@ -195,7 +194,6 @@ export default function PoaReport2026() {
   const [isLoading, setIsLoading] = useState(true);
   const [expandedAreas, setExpandedAreas] = useState<Record<string, boolean>>({});
   const [justifications, setJustifications] = useState<Record<string, string>>({});
-  const [isDownloadingWord, startWordDownload] = useTransition();
 
   useEffect(() => {
     const saved = localStorage.getItem('justifications_2026');
@@ -452,67 +450,6 @@ export default function PoaReport2026() {
     window.open(url, '_blank');
   };
 
-  // ── Word download handler ────────────────────────────────────────────────────
-  const handleWordDownload = () => {
-    startWordDownload(async () => {
-      const contentEl = document.getElementById('report-2026-content');
-      if (!contentEl) return;
-
-      const htmlContent = contentEl.innerHTML;
-
-      const wordStyles = `
-        @page { margin: 2cm; }
-        body { font-family: 'Calibri', 'Arial', sans-serif; font-size: 11pt; color: #1a1a1a; line-height: 1.5; }
-        h1 { font-size: 18pt; color: #0D2D50; font-weight: bold; margin: 24pt 0 12pt; }
-        h2 { font-size: 14pt; color: #0D2D50; font-weight: bold; margin: 18pt 0 10pt; border-bottom: 2px solid #0D2D50; padding-bottom: 4pt; }
-        h3 { font-size: 12pt; color: #0D2D50; font-weight: bold; margin: 12pt 0 6pt; }
-        p { margin: 6pt 0; text-align: justify; }
-        table { width: 100%; border-collapse: collapse; margin: 12pt 0; font-size: 10pt; }
-        th { background-color: #0D2D50; color: white; padding: 8pt; text-align: left; font-weight: bold; }
-        td { padding: 6pt 8pt; border: 1pt solid #d1d5db; vertical-align: top; }
-        tr:nth-child(even) td { background-color: #f9fafb; }
-        .no-print { display: none !important; }
-        strong { font-weight: bold; }
-        ul { margin: 6pt 0; padding-left: 20pt; }
-        li { margin: 3pt 0; }
-        .text-\[\#0D2D50\] { color: #0D2D50; }
-        .font-bold { font-weight: bold; }
-        .text-sm { font-size: 10pt; }
-        .text-xs { font-size: 8.5pt; }
-        .text-justify { text-align: justify; }
-        .bg-\[\#0D2D50\] { background-color: #0D2D50; color: white; }
-        .border { border: 1pt solid #e5e7eb; }
-        .rounded-xl, .rounded-lg { border-radius: 4pt; }
-        .p-4, .p-5 { padding: 10pt; }
-        .space-y-2 > * + * { margin-top: 6pt; }
-        .space-y-3 > * + * { margin-top: 8pt; }
-        .grid { display: block; }
-        .flex { display: block; }
-        .hidden, .no-print { display: none !important; }
-      `;
-
-      const result = await generateWordDocumentAction(htmlContent, wordStyles);
-
-      if (result.success && result.data) {
-        const byteChars = atob(result.data);
-        const byteArr = new Uint8Array(byteChars.length);
-        for (let i = 0; i < byteChars.length; i++) byteArr[i] = byteChars.charCodeAt(i);
-        const blob = new Blob([byteArr], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        const period = activeTab === 'general' ? 'Anual' : `T${activeTab}`;
-        a.download = `Informe-POA-2026-${period}.docx`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      } else {
-        alert('No se pudo generar el documento Word. Intente de nuevo.');
-      }
-    });
-  };
-
   // ─────────────────────────────────────────────────────────────────────────
   if (isLoading) return (
     <div className="space-y-6 max-w-6xl mx-auto">
@@ -550,15 +487,6 @@ export default function PoaReport2026() {
           <Button onClick={handlePrint} variant="outline" size="sm">
             <Printer className="mr-2 h-4 w-4" /> Imprimir / Guardar PDF
           </Button>
-          {/* <Button
-            onClick={handleWordDownload}
-            variant="outline"
-            size="sm"
-            disabled={isDownloadingWord}
-          >
-            <FileDown className="mr-2 h-4 w-4" />
-            {isDownloadingWord ? 'Generando...' : 'Descargar Word'}
-          </Button> */}
           <Button asChild variant="outline" size="sm">
             <Link href="/poa-monitoring">
               <ArrowLeft className="mr-2 h-4 w-4" /> Volver
