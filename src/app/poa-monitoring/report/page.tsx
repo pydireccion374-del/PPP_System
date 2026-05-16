@@ -4,7 +4,9 @@
 import React, { useEffect, useState, useMemo, Fragment } from 'react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowLeft, Printer, ChevronDown, ChevronRight, ArrowUpDown } from 'lucide-react';
+import { ArrowLeft, Printer, Download, ChevronDown, ChevronRight, ArrowUpDown } from 'lucide-react';
+import { jsPDF } from 'jspdf';
+import html2canvas from 'html2canvas';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getPoaMonitoringData, getProjects, getAreas } from '@/lib/data';
 import type { Project, SubProduct, PoaMonitoringData, QuarterData, AreaDetails, QuarterlyData } from '@/lib/types';
@@ -74,10 +76,10 @@ export default function PoaReportPage() {
                     const q2Entry = q2Data[q2Key] || {};
 
                     initialData[key] = {
-                        '1': { programmed: 0, executed: 0, status: 'Sin Avance', ...q1Entry },
-                        '2': { programmed: 0, executed: 0, status: 'Sin Avance', ...q2Entry },
-                        '3': { programmed: 0, executed: 0, status: 'Sin Avance' },
-                        '4': { programmed: 0, executed: 0, status: 'Sin Avance' },
+                        '1': { programmed: 0, executed: 0, status: 'Sin Ejecución', ...q1Entry },
+                        '2': { programmed: 0, executed: 0, status: 'Sin Ejecución', ...q2Entry },
+                        '3': { programmed: 0, executed: 0, status: 'Sin Ejecución' },
+                        '4': { programmed: 0, executed: 0, status: 'Sin Ejecución' },
                     };
                 }
             });
@@ -102,9 +104,9 @@ export default function PoaReportPage() {
           const subProductProgress = subProducts.map(sp => {
               const key = `${project.id}-${sp.id}`;
               const data = monitoringData[key];
-              if (!data) return { id: sp.id, name: sp.name, progress: 0, status: 'Sin Avance' as QuarterlyData['status'], isCountable: false, annualGoal: sp.annualGoal || 0 };
+              if (!data) return { id: sp.id, name: sp.name, progress: 0, status: 'Sin Ejecución' as QuarterlyData['status'], isCountable: false, annualGoal: sp.annualGoal || 0 };
   
-              const totalExecuted = [1, 2, 3, 4].reduce((sum, q) => sum + Number(data[q as keyof typeof data]?.executed || 0), 0);
+              const totalExecuted = (['1', '2', '3', '4'] as const).reduce((sum, q) => sum + Number(data[q]?.executed || 0), 0);
               const annualGoal = sp.annualGoal || 0;
               
               let progress = 0;
@@ -114,10 +116,10 @@ export default function PoaReportPage() {
                   progress = 100;
               }
               
-              let latestStatus: QuarterlyData['status'] = 'Sin Avance';
-              for (const q of [4, 3, 2, 1]) {
-                  const quarterStatus = data[q as keyof typeof data]?.status;
-                  if (quarterStatus && quarterStatus !== 'Sin Avance') {
+              let latestStatus: QuarterlyData['status'] = 'Sin Ejecución';
+              for (const q of ['4', '3', '2', '1'] as const) {
+                  const quarterStatus = data[q]?.status;
+                  if (quarterStatus && quarterStatus !== 'Sin Ejecución') {
                       latestStatus = quarterStatus;
                       break;
                   }
@@ -125,11 +127,11 @@ export default function PoaReportPage() {
               return { id: sp.id, name: sp.name, progress, status: latestStatus, isCountable: true, annualGoal };
           });
   
-          const activeSubProducts = subProductProgress.filter(sp => sp.status !== 'Cancelado' && sp.status !== 'Pospuesto');
+          const activeSubProducts = subProductProgress.filter(sp => sp.status !== 'Cancelado' && sp.status !== 'Pospuesto' && (sp.annualGoal || 0) > 0);
           const totalProgress = activeSubProducts.reduce((sum, sp) => sum + sp.progress, 0);
-          const averageProgress = activeSubProducts.length > 0 ? totalProgress / activeSubProducts.length : 0;
+          const averageProgress = Math.min(activeSubProducts.length > 0 ? totalProgress / activeSubProducts.length : 0, 100);
           
-          let projectStatus: QuarterlyData['status'] = 'Sin Avance';
+          let projectStatus: QuarterlyData['status'] = 'Sin Ejecución';
           if (subProductProgress.length > 0 && activeSubProducts.length === 0) {
               const allCanceled = subProductProgress.every(sp => sp.status === 'Cancelado');
               const allPospuesto = subProductProgress.every(sp => sp.status === 'Pospuesto' || sp.status === 'Cancelado');
@@ -318,7 +320,7 @@ export default function PoaReportPage() {
     };
   }, [activeTab, projects, monitoringData, isLoading, currentYear, areas]);
 
-  const annualData = useMemo((): (Omit<QuarterData, 'quarter'> & { quarter: 'annual' }) | null => {
+  const annualData = useMemo((): QuarterData | null => {
     if (isLoading) return null;
 
     const missionAreaNames = [
@@ -541,25 +543,87 @@ export default function PoaReportPage() {
   `;
 
   const handlePrint = () => {
-    const printContent = document.getElementById('print-content-wrapper');
-    if (!printContent) return;
+    const reportContent = document.getElementById('report-visible-content');
+    if (!reportContent) return;
 
-    const printWindow = window.open('', '', 'height=800,width=800');
+    const printWindow = window.open('', '', 'height=800,width=1000');
     if (!printWindow) return;
 
     printWindow.document.write('<html><head><title>Informe Trimestral de POA</title>');
     printWindow.document.write(`<style>${getPrintStyles()}</style>`);
     printWindow.document.write('</head><body>');
-    printWindow.document.write(printContent.innerHTML);
+    printWindow.document.write(reportContent.innerHTML);
     printWindow.document.write('</body></html>');
     printWindow.document.close();
     printWindow.focus();
     setTimeout(() => {
         printWindow.print();
         printWindow.close();
-    }, 250);
+    }, 500);
   };
   
+  const handleDownloadPdf = async () => {
+    const reportContent = document.getElementById('report-visible-content');
+    if (!reportContent) {
+      toast({ variant: 'destructive', title: 'Error', description: 'No se encontró el contenido del informe.' });
+      return;
+    }
+
+    setIsLoading(true);
+    toast({ title: 'Generando PDF', description: 'Por favor espere...' });
+
+    try {
+      // Scroll to top before capture
+      window.scrollTo(0, 0);
+      await new Promise(r => setTimeout(r, 400));
+
+      const rect = reportContent.getBoundingClientRect();
+
+      // Capture document.body with clipping to the report area.
+      // This avoids the "Unable to find element in cloned iframe" bug
+      // caused by Next.js iframes and SVG animations inside a specific element.
+      const canvas = await html2canvas(document.body, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+        x: rect.left + window.scrollX,
+        y: rect.top + window.scrollY,
+        width: rect.width,
+        height: reportContent.scrollHeight,
+        windowWidth: document.documentElement.scrollWidth,
+        windowHeight: document.documentElement.scrollHeight,
+      });
+
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'letter' });
+
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const imgWidth = pageW;
+      const imgHeight = (canvas.height * pageW) / canvas.width;
+
+      let yOffset = 0;
+      let pageCount = 0;
+      while (yOffset < imgHeight) {
+        if (pageCount > 0) pdf.addPage();
+        pdf.addImage(imgData, 'JPEG', 0, -yOffset, imgWidth, imgHeight);
+        yOffset += pageH;
+        pageCount++;
+      }
+
+      pdf.save(`Informe_POA_${currentYear}_${activeTab === 'general' ? 'General' : `T${activeTab}`}.pdf`);
+      toast({ title: 'PDF Descargado', description: 'El informe se ha guardado correctamente.' });
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      toast({ variant: 'destructive', title: 'Error', description: 'No se pudo generar el PDF. Intente de nuevo.' });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+
 
   if (isLoading || (activeTab !== 'general' && !quarterData) || (activeTab === 'general' && !annualData)) return (
       <div className="space-y-6">
@@ -596,6 +660,10 @@ export default function PoaReportPage() {
                     <Printer className="mr-2 h-4 w-4" />
                     Imprimir Informe
                 </Button>
+                <Button onClick={handleDownloadPdf} variant="outline" disabled={isLoading}>
+                    <Download className="mr-2 h-4 w-4" />
+                    Descargar PDF
+                </Button>
                 <Button asChild variant="outline">
                     <Link href="/poa-monitoring">
                         <ArrowLeft className="mr-2 h-4 w-4" />
@@ -613,20 +681,13 @@ export default function PoaReportPage() {
                 <TabsTrigger value="4">Trimestre 4</TabsTrigger>
                 <TabsTrigger value="general">Informe General</TabsTrigger>
             </TabsList>
-            <div className="mt-6">
+            <div id="report-visible-content" className="mt-6">
                 {activeTab === 'general' 
-                    ? (annualData && <PoaReportLayout quarterData={annualData as any} areas={areas} projects={projects} isPrinting={false} sortedProjectProgress={sortedProjectProgress}/>)
+                    ? (annualData && <PoaReportLayout quarterData={annualData} areas={areas} projects={projects} isPrinting={false} sortedProjectProgress={sortedProjectProgress}/>)
                     : (quarterData && <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects} isPrinting={false} sortedProjectProgress={sortedProjectProgress} />)
                 }
             </div>
         </Tabs>
-        
-        <div id="print-content-wrapper" className="hidden">
-           {activeTab === 'general'
-              ? (annualData && <PoaReportLayout quarterData={annualData as any} areas={areas} projects={projects} isPrinting={true} sortedProjectProgress={sortedProjectProgress}/>)
-              : (quarterData && <PoaReportLayout quarterData={quarterData} areas={areas} projects={projects} isPrinting={true} sortedProjectProgress={sortedProjectProgress} />)
-           }
-        </div>
     </div>
   );
 }

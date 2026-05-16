@@ -37,7 +37,31 @@ import { Skeleton } from './ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { users as allUsersData } from '@/lib/user-data';
 
-const initialState = {
+type OffScheduleFormState = {
+  errors?: {
+    area?: string | string[];
+    projectName?: string | string[];
+    poaProduct?: string | string[];
+    startDate?: string | string[];
+    endDate?: string | string[];
+    antecedentes?: string | string[];
+    vinculacionPPP?: string | string[];
+    general?: string | string[];
+    especificos?: string | string[];
+    actividades?: string | string[];
+    modeloIntervencion?: string | string[];
+    alcance?: string | string[];
+    items?: string | string[];
+    milestones?: string | string[];
+    responsable?: string | string[];
+    supervisor?: string | string[];
+    areasInvolucradas?: string | string[];
+    form?: string[];
+    [key: string]: string | string[] | undefined;
+  };
+};
+
+const initialState: OffScheduleFormState = {
   errors: {},
 };
 
@@ -52,7 +76,7 @@ interface OffScheduleRequestFormProps {
 }
 
 export function OffScheduleRequestForm({ currentUser, areaFromQuery, areas, allProjects, accountingAccounts }: OffScheduleRequestFormProps) {
-  const [state, dispatchFormAction] = useActionState(createOffScheduleRequest, initialState);
+  const [state, dispatchFormAction] = useActionState(createOffScheduleRequest as any, initialState) as unknown as [OffScheduleFormState, (payload: FormData) => void];
   const { toast } = useToast();
 
   const [userArea, setUserArea] = useState<AreaDetails | null>(null);

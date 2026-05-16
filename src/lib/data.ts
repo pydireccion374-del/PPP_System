@@ -1,6 +1,7 @@
 
 
 import { collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, where, getCountFromServer, Timestamp, addDoc } from 'firebase/firestore';
+// This file is saved in UTF-8 to ensure proper rendering of Spanish characters.
 import { db } from './firebase';
 import type { BudgetRequest, HistoricalData, User, Area, AreaDetails, Comment, EditRequestData, Project, SubProduct, PoaMonitoringData } from '@/lib/types';
 import { accountingAccounts } from '@/lib/accounting-data';
@@ -24,7 +25,13 @@ export const getAreas = async (): Promise<AreaDetails[]> => {
     const q = query(areasCollection, orderBy('name'));
     const snapshot = await getDocs(q);
     const areas = snapshot.docs.map(doc => ({id: doc.id, ...doc.data()} as AreaDetails));
-    return areas;
+    // Deduplicate by name to avoid duplicate key React warnings
+    const seen = new Set<string>();
+    return areas.filter(area => {
+        if (seen.has(area.name)) return false;
+        seen.add(area.name);
+        return true;
+    });
 };
 
 
@@ -47,6 +54,8 @@ export const areaAcronyms: Record<Area, string> = {
     'Viceministerio de Industrias Culturales': 'VIND',
     'Viceministerio de Patrimonio Cultural': 'VPC',
     'Viceministerio para la Descentralización y Coordinación Territorial': 'VDCT',
+    'Dirección Financiera': 'DF',
+    'Dirección de Relaciones Internacionales': 'DRI',
 };
 
 
@@ -344,6 +353,11 @@ export const createSubProduct = async (data: Partial<Omit<SubProduct, 'id'>>) =>
 export const updateSubProduct = async (id: string, data: Partial<Omit<SubProduct, 'id' | 'projectId'>>) => {
     const subProductRef = doc(db, 'subproducts', id);
     await updateDoc(subProductRef, data);
+};
+
+export const deleteSubProduct = async (id: string) => {
+    const subProductRef = doc(db, 'subproducts', id);
+    await deleteDoc(subProductRef);
 };
 
 const poaMonitoringCollection = collection(db, 'poa-monitoring');

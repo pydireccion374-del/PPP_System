@@ -36,14 +36,14 @@ interface RequestListProps {
   currentUser: User | null;
   areas?: AreaDetails[];
   searchParams?: { [key: string]: string | string[] | undefined };
-  type: 'standard' | 'off-schedule';
+  type?: 'standard' | 'off-schedule';
   disableStatusFilter?: boolean;
   disableAreaFilter?: boolean;
 }
 
 const ITEMS_PER_PAGE = 7;
 
-export function RequestList({ requests, currentUser, areas, searchParams, type, disableStatusFilter = false, disableAreaFilter = false }: RequestListProps) {
+export function RequestList({ requests, currentUser, areas, searchParams, type = 'standard', disableStatusFilter = false, disableAreaFilter = false }: RequestListProps) {
   const router = useRouter();
   const pathname = usePathname();
   const pageSearchParams = useSearchParams(); 

@@ -33,7 +33,7 @@ function ActionSubmitButton({ children, variant, pendingText, ...props }: { chil
 }
 
 function DeleteForm({ requestId, areaName }: { requestId: string, areaName?: string }) {
-    const [state, formAction] = useFormState(deleteRequestAction.bind(null, requestId), null);
+    const [state, formAction] = useFormState(deleteRequestAction.bind(null, requestId) as any, null);
     return (
         <form action={formAction}>
             <input type="hidden" name="areaName" value={areaName} />

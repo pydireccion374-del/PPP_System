@@ -93,10 +93,10 @@ export default function PoaMonitoringPage() {
                         const q2Entry = q2Data[q2Key] || {};
 
                         initialData[key] = {
-                            '1': { programmed: 0, executed: 0, status: 'Sin Avance', ...q1Entry },
-                            '2': { programmed: 0, executed: 0, status: 'Sin Avance', ...q2Entry },
-                            '3': { programmed: 0, executed: 0, status: 'Sin Avance' },
-                            '4': { programmed: 0, executed: 0, status: 'Sin Avance' },
+                            '1': { programmed: 0, executed: 0, status: 'Sin Ejecución', ...q1Entry },
+                            '2': { programmed: 0, executed: 0, status: 'Sin Ejecución', ...q2Entry },
+                            '3': { programmed: 0, executed: 0, status: 'Sin Ejecución' },
+                            '4': { programmed: 0, executed: 0, status: 'Sin Ejecución' },
                         };
                     }
                 });
@@ -143,22 +143,29 @@ export default function PoaMonitoringPage() {
         value: string | number
     ) => {
         const key = `${projectId}-${subProductId}`;
+        const qStr = quarter.toString() as '1'|'2'|'3'|'4';
+        
         setMonitoringData(prev => {
-            const newQuarters = {
-                ...prev[key],
-                [quarter]: {
-                    ...prev[key]?.[quarter as keyof typeof prev[typeof key]],
+            const currentQuarters = prev[key] || {
+                '1': { programmed: 0, executed: 0, status: 'Sin Ejecución', observation: '' },
+                '2': { programmed: 0, executed: 0, status: 'Sin Ejecución', observation: '' },
+                '3': { programmed: 0, executed: 0, status: 'Sin Ejecución', observation: '' },
+                '4': { programmed: 0, executed: 0, status: 'Sin Ejecución', observation: '' }
+            };
+            
+            const updatedQuarters = {
+                ...currentQuarters,
+                [qStr]: {
+                    ...currentQuarters[qStr],
                     [field]: value
                 }
             };
             
-            const newState = { ...prev, [key]: newQuarters };
-            
-            handleDebouncedMonitoringUpdate(projectId, subProductId, newQuarters);
-
+            const newState = { ...prev, [key]: updatedQuarters };
+            handleDebouncedMonitoringUpdate(projectId, subProductId, updatedQuarters);
             return newState;
         });
-    }, [handleDebouncedMonitoringUpdate, currentYear]);
+    }, [handleDebouncedMonitoringUpdate]);
 
 
     const toggleProjectExpansion = (projectId: string) => {
@@ -167,17 +174,15 @@ export default function PoaMonitoringPage() {
 
     const projectProgressData = useMemo(() => {
         return filteredProjects.map(project => {
-            const subProducts = (project.subProducts && project.subProducts.length > 0)
-                ? project.subProducts
-                : [{ id: 'default', name: 'N/A' } as SubProduct];
+            const subProducts = project.subProducts?.length ? project.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct];
     
             const subProductProgress = subProducts.map(sp => {
                 const key = `${project.id}-${sp.id}`;
                 const data = monitoringData[key];
-                if (!data) return { id: sp.id, name: sp.name, progress: 0, status: 'Sin Avance' as QuarterlyData['status'], isCountable: false, annualGoal: sp.annualGoal || 0 };
+                if (!data) return { id: sp.id, name: sp.name, progress: 0, status: 'Sin Ejecución' as QuarterlyData['status'], isCountable: false, annualGoal: sp.annualGoal || 0 };
     
                 if (activeTab === 'overview') {
-                    const totalExecuted = [1, 2, 3, 4].reduce((sum, q) => sum + Number(data[q as keyof typeof data]?.executed || 0), 0);
+                    const totalExecuted = [1, 2, 3, 4].reduce((sum, q) => sum + Number(data[q.toString() as '1'|'2'|'3'|'4']?.executed || 0), 0);
                     const annualGoal = sp.annualGoal || 0;
                     
                     let progress = 0;
@@ -187,32 +192,34 @@ export default function PoaMonitoringPage() {
                         progress = 100;
                     }
                     
-                    let latestStatus: QuarterlyData['status'] = 'Sin Avance';
+                    let latestStatus: QuarterlyData['status'] = 'Sin Ejecución';
                     for (const q of [4, 3, 2, 1]) {
-                        const quarterStatus = data[q as keyof typeof data]?.status;
-                        if (quarterStatus && quarterStatus !== 'Sin Avance') {
+                        const qKey = q.toString() as '1'|'2'|'3'|'4';
+                        const quarterStatus = data[qKey]?.status;
+                        if (quarterStatus && quarterStatus !== 'Sin Ejecución') {
                             latestStatus = quarterStatus;
                             break;
                         }
                     }
                     return { id: sp.id, name: sp.name, progress, status: latestStatus, isCountable: true, annualGoal };
                 } else {
-                    const quarter = parseInt(activeTab);
-                    const quarterData = data[quarter as keyof typeof data];
+                    const quarterKey = activeTab.toString() as '1' | '2' | '3' | '4';
+                    const quarterData = data[quarterKey];
                     
                     const programmed = quarterData?.programmed || 0;
                     const executed = quarterData?.executed || 0;
                     
-                    const isCountable = programmed > 0 || executed > 0;
+                    // Only count sub-products with programmed goals for progress calculation
+                    const isCountable = programmed > 0;
                     
                     let progress = 0;
                     if (programmed > 0) {
                         progress = Math.min(((executed / programmed) * 100), 100);
-                    } else if (executed > 0) {
-                        progress = 100;
                     }
+                    // Note: sub-products with programmed=0 but executed>0 are non-programmed
+                    // activity — they should NOT count as 100% and not affect the quarter average
     
-                    return { id: sp.id, name: sp.name, progress, status: quarterData?.status || 'Sin Avance', isCountable, annualGoal: sp.annualGoal || 0 };
+                    return { id: sp.id, name: sp.name, progress, status: quarterData?.status || 'Sin Ejecución', isCountable, annualGoal: sp.annualGoal || 0 };
                 }
             });
     
@@ -220,16 +227,16 @@ export default function PoaMonitoringPage() {
             const activeSubProducts = subProductProgress.filter(sp => sp.status !== 'Cancelado' && sp.status !== 'Pospuesto');
 
             const relevantSubProducts = activeSubProducts.filter(sp => {
-                if (activeTab === 'overview') return true;
+                if (activeTab === 'overview') return sp.annualGoal > 0;
                 
                 const quarterData = monitoringData[`${project.id}-${sp.id}`]?.[activeTab as '1'|'2'|'3'|'4'];
                 return quarterData && quarterData.programmed > 0;
             });
     
             const totalProgress = relevantSubProducts.reduce((sum, sp) => sum + sp.progress, 0);
-            const averageProgress = relevantSubProducts.length > 0 ? totalProgress / relevantSubProducts.length : 0;
+            const averageProgress = Math.min(relevantSubProducts.length > 0 ? totalProgress / relevantSubProducts.length : 0, 100);
             
-            let projectStatus: QuarterlyData['status'] = 'Sin Avance';
+            let projectStatus: QuarterlyData['status'] = 'Sin Ejecución';
 
             if (subProductProgress.length > 0 && activeSubProducts.length === 0) {
                 const allCanceled = subProductProgress.every(sp => sp.status === 'Cancelado');
@@ -320,7 +327,7 @@ export default function PoaMonitoringPage() {
                 case 'Retrasado': stats.delayedProjects++; break;
                 case 'Cancelado': stats.canceledProjects++; break;
                 case 'Pospuesto': stats.postponedProjects++; break;
-                case 'Sin Avance': stats.noProgressProjects++; break;
+                case 'Sin Ejecución': stats.noProgressProjects++; break;
             }
         });
         
@@ -328,7 +335,7 @@ export default function PoaMonitoringPage() {
 
         if (activeProjectsForProgress.length > 0) {
             const totalProgressSum = activeProjectsForProgress.reduce((sum, p) => sum + p.progress, 0);
-            stats.overallProgress = totalProgressSum / activeProjectsForProgress.length;
+            stats.overallProgress = Math.min(totalProgressSum / activeProjectsForProgress.length, 100);
         } else {
             stats.overallProgress = 0;
         }
@@ -353,8 +360,8 @@ export default function PoaMonitoringPage() {
             if (!data) return;
 
             if (activeTab === 'overview') {
-                const hasProgramming = [1, 2, 3, 4].some(q => (data[q as keyof typeof data]?.programmed || 0) > 0);
-                const hasExecution = [1, 2, 3, 4].some(q => (data[q as keyof typeof data]?.executed || 0) > 0);
+                const hasProgramming = (['1','2','3','4'] as const).some(q => (data[q]?.programmed || 0) > 0);
+                const hasExecution = (['1','2','3','4'] as const).some(q => (data[q]?.executed || 0) > 0);
 
                 if (hasProgramming) {
                     programmedCount++;
@@ -362,8 +369,8 @@ export default function PoaMonitoringPage() {
                     unprogrammedCount++;
                 }
             } else {
-                const quarter = parseInt(activeTab);
-                const quarterData = data[quarter as keyof typeof data];
+                const qKey = activeTab as '1' | '2' | '3' | '4';
+                const quarterData = data[qKey];
                 
                 if (quarterData) {
                     if (quarterData.programmed > 0) {
@@ -403,14 +410,14 @@ export default function PoaMonitoringPage() {
                 const activeProjects = areaProjects.filter(p => p.status !== 'Cancelado' && p.status !== 'Pospuesto');
                 
                 const totalProgress = activeProjects.reduce((sum, p) => sum + p.progress, 0);
-                const averageProgress = activeProjects.length > 0 ? totalProgress / activeProjects.length : 0;
+                const averageProgress = Math.min(activeProjects.length > 0 ? totalProgress / activeProjects.length : 0, 100);
                 
                 const totalProjects = areaProjects.length;
                 const completedProjects = areaProjects.filter(p => p.status === 'Completado').length;
                 const inProgressProjects = areaProjects.filter(p => p.status === 'En Ejecución').length;
                 const delayedProjects = areaProjects.filter(p => p.status === 'Retrasado').length;
                 const plannedProjects = areaProjects.filter(p => p.status === 'Planificado').length;
-                const noProgressProjects = areaProjects.filter(p => p.status === 'Sin Avance').length;
+                const noProgressProjects = areaProjects.filter(p => p.status === 'Sin Ejecución').length;
 
                 return {
                     name: areaName,
@@ -436,7 +443,7 @@ export default function PoaMonitoringPage() {
         let rows: string[][] = [];
 
         if (activeTab === 'overview') {
-            headers = ["Proyecto", "Sub-Producto", "Meta Anual", "Unidad de Medida", "% Avance"];
+            headers = ["Proyecto", "Sub-Producto", "Meta Anual", "Unidad de Medida", "% Ejecución"];
             sortedProjectProgress.forEach(project => {
                 if (project.subProducts && project.subProducts.length > 0 && !(project.subProducts.length === 1 && project.subProducts[0].name === 'N/A')) {
                     project.subProducts.forEach(sp => {
@@ -468,11 +475,11 @@ export default function PoaMonitoringPage() {
                 
                 subProducts.forEach(sp => {
                     const key = `${project.id}-${sp.id}`;
-                    const data = monitoringData[key]?.[activeTab as '1' | '2' | '3' | '4'] || { programmed: 0, executed: 0, status: 'Sin Avance' };
+                    const data = monitoringData[key]?.[activeTab as '1' | '2' | '3' | '4'] || { programmed: 0, executed: 0, status: 'Sin Ejecución' };
                     
                     let executionPercentage: number | string = 'N/A';
                     if (data.programmed > 0) {
-                        executionPercentage = ((data.executed / data.programmed) * 100).toFixed(2);
+                        executionPercentage = (Math.min((data.executed / data.programmed) * 100, 100)).toFixed(2);
                     } else if (data.executed > 0) {
                         executionPercentage = '100.00';
                     }
@@ -508,7 +515,7 @@ export default function PoaMonitoringPage() {
 
     const handleAreaExport = () => {
         let csvContent = "data:text/csv;charset=utf-8,";
-        const headers = ["Área", "Progreso General", "Total Proyectos", "Completados", "En Ejecución", "Planificados", "Retrasados", "Sin Avance"];
+        const headers = ["Área", "Progreso General", "Total Proyectos", "Completados", "En Ejecución", "Planificados", "Retrasados", "Sin Ejecución"];
         
         csvContent += headers.join(",") + "\r\n";
     
@@ -579,11 +586,12 @@ export default function PoaMonitoringPage() {
                     
                     return subProducts.map((sp, index) => {
                         const key = `${project.id}-${sp.id}`;
-                        const data = monitoringData[key]?.[quarter as keyof typeof monitoringData[typeof key]] || { programmed: 0, executed: 0, status: 'Sin Avance' };
+                        const qKey = quarter.toString() as '1'|'2'|'3'|'4';
+                        const data = monitoringData[key]?.[qKey] || { programmed: 0, executed: 0, status: 'Sin Ejecución' };
                         
                         let executionPercentage: number | string = 'N/A';
                         if (data.programmed > 0) {
-                            executionPercentage = ((data.executed / data.programmed) * 100).toFixed(2);
+                            executionPercentage = (Math.min((data.executed / data.programmed) * 100, 100)).toFixed(2);
                         } else if (data.executed > 0) {
                             executionPercentage = '100.00';
                         }
@@ -620,7 +628,7 @@ export default function PoaMonitoringPage() {
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="Sin Avance">Sin Avance</SelectItem>
+                                        <SelectItem value="Sin Ejecución">Sin Ejecución</SelectItem>
                                         <SelectItem value="Planificado">Planificado</SelectItem>
                                         <SelectItem value="En Ejecución">En Ejecución</SelectItem>
                                         <SelectItem value="Completado">Completado</SelectItem>
@@ -654,9 +662,9 @@ export default function PoaMonitoringPage() {
                 </div>
                  <div className="flex items-center gap-2">
                     <Button asChild>
-                        <Link href={`/poa-monitoring/report?year=${yearFilter}`}>
+                        <Link href={yearFilter === '2026' ? '/poa-monitoring/report-2026' : `/poa-monitoring/report?year=${yearFilter}`}>
                             <FileText className="mr-2 h-4 w-4" />
-                            Ver Informe
+                            Ver Informe{yearFilter === '2026' ? ' 2026' : ''}
                         </Link>
                     </Button>
                 </div>
@@ -747,7 +755,7 @@ export default function PoaMonitoringPage() {
                 </Card>
                  <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Sin Avances</CardTitle>
+                        <CardTitle className="text-sm font-medium">Sin Ejecución</CardTitle>
                         <PauseCircle className="h-6 w-6 text-red-500" />
                     </CardHeader>
                     <CardContent>
@@ -959,7 +967,7 @@ export default function PoaMonitoringPage() {
                                                                     </TableRow>
                                                                 </TableHeader>
                                                                 <TableBody>
-                                                                    {project.subProducts.map((sp, index) => {
+                                                                    {(project.subProducts || []).map((sp, index) => {
                                                                         const progressInfo = project.subProductProgress.find(p => p.id === sp.id);
                                                                         return (
                                                                             <TableRow key={index}>

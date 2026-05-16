@@ -35,7 +35,23 @@ import { ChevronsUpDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from './ui/tooltip';
 
-const initialState = {
+type AddProjectFormState = {
+  errors?: {
+    name?: string | string[];
+    area?: string | string[];
+    year?: string | string[];
+    strategicAxis?: string | string[];
+    strategicObjective?: string | string[];
+    igpProduct?: string | string[];
+    budgetProgram?: string | string[];
+    subProducts?: string | string[];
+    form?: string[];
+    [key: string]: string | string[] | undefined;
+  };
+  success?: boolean;
+};
+
+const initialState: AddProjectFormState = {
   errors: {},
   success: false,
 };
@@ -49,27 +65,40 @@ interface AddProjectFormProps {
   accountingAccounts: AccountingAccount[];
 }
 
-const strategicAxes = [
-    'Eje Estratégico 1: Fortalecimiento y modernización institucional',
-    'Eje Estratégico 2: Estímulo a la creación artística y desarrollo de las industrias culturales y creativas',
-    'Eje Estratégico 3: Valoración, protección y salvaguardia del patrimonio cultural dominicano',
-    'Eje Estratégico 4: Promoción de la participación, acceso y animación sociocultural',
-];
+const STRATEGIC_MAP: Record<string, string[]> = {
+  '1. Optimización de la Gestión Operativa y Administrativa en el Ministerio de Cultura y sus dependencias': [
+    '1.1 Asegurar una asignación presupuestaria adecuada para proyectos y procesos culturales estratégicos.',
+    '1.2 Diseñar e implementar un sistema de gestión eficiente para agilizar procesos internos en las instituciones.',
+    '1.3 Centralizar las estadísticas institucionales a través de plataformas tecnológicas modernas y accesibles.'
+  ],
+  '2. Promoción y Valoración de la Cultura Nacional': [
+    '2.1 Fomentar la integración del arte, el patrimonio y las manifestaciones culturales en las políticas y programas educativos, turísticos y de desarrollo social.',
+    '2.2 Crear estrategias para asegurar el acceso equitativo a actividades, espacios y eventos culturales en todo el país y a nivel internacional.',
+    '2.3 Promover y fomentar el consumo de bienes y servicios culturales nacionales frente a la globalización mediante incentivos a la creación artística dominicana.'
+  ],
+  '3. Profesionalización y Desarrollo de las Industrias Culturales': [
+    '3.1 Establecer programas de promoción y diversificación de la oferta cultural a través de formación y capacitación continúa para el acceso a nuevos mercados y públicos.',
+    '3.2 Diseñar programas de incentivo y acceso a financiamiento que apoyen el desarrollo de las industrias creativas y culturales.',
+    '3.3 Implementar mecanismos de protección laboral y económica para los artistas dominicanos.'
+  ],
+  '4. Generación de Conocimiento y Fortalecimiento del Análisis Cultural': [
+    '4.1 Crear un sistema nacional de estadísticas culturales que centralice la información del sector.',
+    '4.2 Fortalecer capacidades en metodologías de investigación cultural mediante alianzas con universidades y centros académicos.',
+    '4.3 Regular y promover acuerdos de co-propiedad en investigaciones del sector cultural realizadas por universidades y centros privados.'
+  ]
+};
 
-const strategicObjectives = [
-    'OE-1.1: Optimizar la gestión operativa, administrativa y financiera en el Ministerio de Cultura y sus dependencias.',
-    'OE-2.1: Fomentar las expresiones culturales y la creación artística en sus diversas manifestaciones.',
-    'OE-3.1: Proteger, conservar y difundir el patrimonio cultural material e inmaterial de la Nación.',
-    'OE-4.1: Desarrollar programas de animación sociocultural que promuevan la participación y el acceso a la cultura.',
-];
+const strategicAxes = Object.keys(STRATEGIC_MAP);
 
 const igpProducts = [
-    '5849-Publicaciones y ediciones de obras literarias artísticas y culturales',
-    '5850-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento',
-    '5851-Artistas e intelectuales reciben premios a la innovación y emprendimiento cultural',
-    '6530-Población nacional y extranjera accede a oferta literaria a través de eventos para el fomento de la lectura y la cultura',
-    '7726-Sector cultural recibe formación en arte y áreas del quehacer cultural',
-    'Acciones que no generan producción'
+    '5849-S-Publicaciones y ediciones de obras literarias, artísticas y culturales',
+    '5850-S-Público en general disfrutando de las creaciones y expresiones humanas a través de recursos plásticos, lingüísticos o sonoros, bienes y servicios de las industrias culturales y reconocimientos al talento',
+    '5851-S-Artistas e intelectuales reciben premios a la innovación y emprendimiento cultural',
+    '6530-S-Población nacional y extranjera accede a oferta literaria a través de eventos para el fomento de la lectura y la cultura',
+    '7726-S-Sector cultural recibe formación en arte y áreas del quehacer cultural',
+    '7167-N-Acciones que no generan producción',
+    '7243-N-Acciones que no generan producción P13',
+    '6953-N-Acciones que no generan producción P11'
 ];
 
 const budgetPrograms = [
@@ -93,7 +122,7 @@ const availableYears = Array.from({ length: 5 }, (_, i) => new Date().getFullYea
 
 
 export function AddProjectForm({ areas, onProjectAdd, accountingAccounts }: AddProjectFormProps) {
-  const [state, dispatch, isPending] = useActionState(createProjectAction, initialState);
+  const [state, dispatch, isPending] = useActionState(createProjectAction as any, initialState) as unknown as [AddProjectFormState, (payload: any) => void, boolean];
   const { toast } = useToast();
   const [isOpen, setIsOpen] = React.useState(false);
   const formRef = React.useRef<HTMLFormElement>(null);
@@ -111,6 +140,18 @@ export function AddProjectForm({ areas, onProjectAdd, accountingAccounts }: AddP
 
   const [accountIdPopoverOpen, setAccountIdPopoverOpen] = useState(false);
   const [namePopoverOpen, setNamePopoverOpen] = useState(false);
+
+  const [selectedAxis, setSelectedAxis] = useState<string>('');
+  const [selectedObjective, setSelectedObjective] = useState<string>('');
+
+  const filteredObjectives = useMemo(() => {
+    return selectedAxis ? STRATEGIC_MAP[selectedAxis] : [];
+  }, [selectedAxis]);
+
+  // Reset objective when axis changes
+  useEffect(() => {
+    setSelectedObjective('');
+  }, [selectedAxis]);
 
 
   const totalProjectAmount = useMemo(() => {
@@ -316,7 +357,7 @@ export function AddProjectForm({ areas, onProjectAdd, accountingAccounts }: AddP
                  <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                         <Label htmlFor="strategicAxis">Eje Estratégico</Label>
-                        <Select name="strategicAxis">
+                        <Select name="strategicAxis" value={selectedAxis} onValueChange={setSelectedAxis}>
                             <SelectTrigger id="strategicAxis">
                                 <SelectValue placeholder="Seleccione un eje estratégico" />
                             </SelectTrigger>
@@ -329,12 +370,17 @@ export function AddProjectForm({ areas, onProjectAdd, accountingAccounts }: AddP
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="strategicObjective">Objetivo Estratégico</Label>
-                        <Select name="strategicObjective">
+                        <Select 
+                          name="strategicObjective" 
+                          value={selectedObjective} 
+                          onValueChange={setSelectedObjective}
+                          disabled={!selectedAxis}
+                        >
                             <SelectTrigger id="strategicObjective">
-                                <SelectValue placeholder="Seleccione un objetivo estratégico" />
+                                <SelectValue placeholder={selectedAxis ? "Seleccione un objetivo" : "Primero seleccione un eje"} />
                             </SelectTrigger>
                             <SelectContent>
-                                {strategicObjectives.map((obj) => (
+                                {filteredObjectives.map((obj) => (
                                     <SelectItem key={obj} value={obj}>{obj}</SelectItem>
                                 ))}
                             </SelectContent>

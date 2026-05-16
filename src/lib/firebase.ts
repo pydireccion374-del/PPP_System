@@ -1,7 +1,4 @@
 // Import the functions you need from the SDKs you need
-import { config } from 'dotenv';
-config();
-
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { getFirestore, collection, doc, addDoc, getDoc, getDocs, updateDoc, deleteDoc, serverTimestamp, query, orderBy, where, getCountFromServer } from 'firebase/firestore';

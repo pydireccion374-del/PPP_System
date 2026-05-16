@@ -88,6 +88,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     return names[0].substring(0, 2);
   }
 
+  // ── Print routes get a clean canvas (no sidebar, no header) ──
+  const isPrintRoute = pathname.includes('/print');
+  if (isPrintRoute) {
+    return <>{children}</>;
+  }
+
   const isDashboardActive = pathname === '/requests';
   const isProjectsActive = pathname === '/projects';
   const isPoaMonitoringActive = pathname === '/poa-monitoring';
