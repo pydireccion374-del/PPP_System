@@ -1,5 +1,3 @@
-
-
 import { collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, where, getCountFromServer, Timestamp, addDoc } from 'firebase/firestore';
 // This file is saved in UTF-8 to ensure proper rendering of Spanish characters.
 import { db } from './firebase';
@@ -24,6 +22,7 @@ export const getAreas = async (): Promise<AreaDetails[]> => {
     const areasCollection = collection(db, 'areas');
     const q = query(areasCollection, orderBy('name'));
     const snapshot = await getDocs(q);
+<<<<<<< HEAD
     const areas = snapshot.docs.map(doc => ({id: doc.id, ...doc.data()} as AreaDetails));
     // Deduplicate by name to avoid duplicate key React warnings
     const seen = new Set<string>();
@@ -32,6 +31,19 @@ export const getAreas = async (): Promise<AreaDetails[]> => {
         seen.add(area.name);
         return true;
     });
+=======
+    const areasRaw = snapshot.docs.map(doc => ({id: doc.id, ...doc.data()} as AreaDetails));
+    
+    // De-duplicate by name to prevent duplicate keys in UI components
+    const uniqueAreasMap = new Map<string, AreaDetails>();
+    areasRaw.forEach(area => {
+        if (!uniqueAreasMap.has(area.name)) {
+            uniqueAreasMap.set(area.name, area);
+        }
+    });
+    
+    return Array.from(uniqueAreasMap.values());
+>>>>>>> 4adcc859f5f5aab4b6c9353dc0c190d0d4b7e77a
 };
 
 

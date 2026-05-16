@@ -459,7 +459,7 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData, 
 };
 
 
-const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area: AreaDetails, quarter: Quarter, projects: Project[], monitoringData: Record<string, PoaMonitoringData['quarters']> }) => {
+const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sortedProjectProgress }: { area: AreaDetails, quarter: Quarter, projects: Project[], monitoringData: Record<string, PoaMonitoringData['quarters']>, sortedProjectProgress?: any[] }) => {
     const areaProjects = projects.filter(p => p.area === area.name);
     const isAnnual = quarter === 'annual';
 
@@ -481,6 +481,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
         );
     
         if (isAnnual) {
+<<<<<<< HEAD
             const projectProgresses = areaProjects.map(p => {
                 const subProducts = p.subProducts?.length ? p.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct];
                 
@@ -523,6 +524,16 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData }: { area:
             const activeProjectsProgress = projectProgresses.filter(p => p.active);
             const areaTotalProgress = activeProjectsProgress.length > 0
                 ? Math.min(activeProjectsProgress.reduce((sum, p) => sum + p.progress, 0) / activeProjectsProgress.length, 100)
+=======
+            if (!sortedProjectProgress) return `${areaTitle} posee un total de ${totalProductsCount} productos.`;
+
+            const activeProjects = areaProjects
+                .map(p => sortedProjectProgress.find(sp => sp.id === p.id))
+                .filter((p): p is NonNullable<typeof p> => !!p && p.status !== 'Cancelado' && p.status !== 'Pospuesto');
+    
+            const areaTotalProgress = activeProjects.length > 0
+                ? Math.min(activeProjects.reduce((sum, p) => sum + (p.progress || 0), 0) / activeProjects.length, 100)
+>>>>>>> 4adcc859f5f5aab4b6c9353dc0c190d0d4b7e77a
                 : 0;
     
             const executedNonProgrammedCount = subProductsForArea
@@ -740,10 +751,10 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
               </div>
           </div>
           <div className="page-break-before">
-              <PoaComplianceAnalysis quarterData={quarterData} projects={projects} isPrinting={isPrinting} />
+              <PoaComplianceAnalysis quarterData={quarterData as any} projects={projects} isPrinting={isPrinting} />
           </div>
           <div className="page-break-before">
-              <AreaPerformanceSection areas={areas} projects={projects} monitoringData={quarterData.monitoringData} quarterData={quarterData} sortedProjectProgress={sortedProjectProgress} />
+              <AreaPerformanceSection areas={areas} projects={projects} monitoringData={quarterData.monitoringData} quarterData={quarterData as any} sortedProjectProgress={sortedProjectProgress} />
           </div>
           
            <div className="page-break-before report-section">
@@ -756,6 +767,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                         quarter={quarterData.quarter as Quarter}
                         projects={projects}
                         monitoringData={quarterData.monitoringData}
+                        sortedProjectProgress={sortedProjectProgress}
                     />
                 ))}
                  {transversalAreas.map((area) => (
@@ -765,6 +777,7 @@ export function PoaReportLayout({ quarterData, areas, projects, isPrinting = fal
                         quarter={quarterData.quarter as Quarter}
                         projects={projects}
                         monitoringData={quarterData.monitoringData}
+                        sortedProjectProgress={sortedProjectProgress}
                     />
                 ))}
             </div>

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 Producto	Presupuesto General
 1.1 XXVIII Feria Internacional del Libro 2026	"70,000,000.00"
 1.2 Desfile Nacional de Carnaval	"30,000,000.00"
@@ -174,3 +175,181 @@ Producto	Presupuesto General
 18.7 Programa Construyendo Puentes al Pasado	"656,000.00"
 18.8 Celebración de efemerides culturales	"155,000.00"
 TOTAL GENERAL	"703,022,357.22"
+=======
+Producto	Presupuesto General
+1.1 XXVIII Feria Internacional del Libro 2026	"70,000,000.00"
+1.2 Desfile Nacional de Carnaval	"30,000,000.00"
+1.3 Mesa de las tradiciones	"2,000,000.00"
+1.4 Ferias del Libro Regional 2026	0.00
+1.5 Participación en Feria del Libro Dominicana en el exterior	0.00
+1.6 38ª Reunión ordinaria del Consejo del CERLALC	"300,000.00"
+1.7 Encuentro Iberoamericano de Redplanes / Cerlac	"250,000.00"
+1.8 Participación de delegados Carnaval de Brasil en el DNC2026	"450,000.00"
+1.9 Participación de República Dominicana en Feria del Libro de Cali	"4,000,000.00"
+1.10 Premio Anuales del Carnaval Dominicano	"5,401,200.00"
+1.11 Premio Anual Joven de Literatura	"1,500,000.00"
+1.12 Premios Anuales de Literatura	"2,700,000.00"
+1.13 Premio Anual de Historia José Gabriel García	"650,000.00"
+1.14 Publicación de libros- Ganadores de Premios	0.00
+1.15 Día Mundial del Folklore	0.00
+1.16 Día Nacional del Merengue.	0.00
+1.17 Revista Aída Cultura	0.00
+1.18 Arte Público	0.00
+1.19 Donación de Libros	"500,000.00"
+1.20 Encuentros de Carnavaleros	0.00
+1.21 Encuentro Nacional de Folkloristas	"100,000.00"
+1.22  Formación y Capacitación	"753,000.00"
+1.23 Festival de música urbana de letras limpias	"691,000.00"
+1.24 Juntos Hacemos Cultura	"300,000.00"
+1.25 Cine Rodante Familiar	"200,000.00"
+1.26 Levantamiento y actualización del inventario de tradiciones	"130,000.00"
+1.27 Congreso Nacional para compartir conocimientos y reflexiones sobre el impacto sociocultural en comunidades	"300,000.00"
+1.28 Aurora de mi Patria	"146,000.00"
+1.29 Programa de formación en competencias lectoras	"500,000.00"
+"1.30 II Semana del autor de la Republica Dominicana, SEMARD"	"500,000.00"
+1.31 Programa de Fortalecimiento a Carnavales Locales	"180,000.00"
+1.32 Desarrollo y Lanzamiento de pagina y catalogo online de la Editora Nacional	"1,000,000.00"
+2.1 Programa de Educación Artística No Formal	"15,960,000.00"
+2.2 Premios Anual y Nacionales	"7,000,000.00"
+2.3 9vo. Festival Nacional de Teatro (FENATE) 2026	"12,000,000.00"
+2.4 La Romana es Arte (Romanarte)	"200,000.00"
+2.5 Exposiciones Visuales en la Casa Cultural Héctor J Díaz	"200,000.00"
+2.6 Conciertos Koribe	"240,000.00"
+2.7 Espectáculo Celebración Mes Discapacidad	"400,000.00"
+2.8 Programa del Sistema de Orquesta Infantiles y Juveniles y Bandas	"2,000,000.00"
+2.9 Difusión nacional e internacional de las artes	"1,500,000.00"
+3.1 Programa de Formación para Emprendedores Culturales	"650,000.00"
+3.2 Análisis de la recaudación de ITBIS e IRS por parte del Estado dominicano en el rubro de las industrias culturales	0.00
+3.3 Feria Internacional de Innovación Cultural	"2,500,000.00"
+3.4 Tienda o Centro de Exhibición y Ventas  para Emprendimientos Culturales	0.00
+3.5 Emprende Cultura: Diálogos con emprendedores culturales	"450,000.00"
+3.6 Celebración del Día Nacional del Emprendedor Dominicano	"300,000.00"
+3.7 Premio Anual de Artesanía	"600,000.00"
+3.8 Celebración del Día Nacional del Larimar	"500,000.00"
+3.9 Feria Nacional de Artesanía	0.00
+3.10 Feria Regional de Artesanía	0.00
+3.11 Programa de Promoción y Comercialización de la Artesanía Dominicana	"600,000.00"
+3.12 Inventario de Bienes Culturales Zona Metropolitana y Norte	"500,000.00"
+"3.13 Participación en Ferias, Congresos Nacionales e Internacionales"	"1,200,000.00"
+3.14 Circuito Artesanal	"350,000.00"
+3.15 Residencia Artística	"535,000.00"
+3.16 Convites Artesanales	"365,000.00"
+3.17 Seguimiento de proyectos de cooperación internacional	0.00
+4.1  Red Nacional de Casas de Cultura	"750,000.00"
+4.2  Gestión de las Demandas Regionales	"750,000.00"
+4.3 Programa Nacional de Cultura Viva	"5,613,800.00"
+4.4 Plan Frontera: Frontera Viva	0.00
+5.1 Congreso Internacional de Cultura y Gestión Cultural	0.00
+5.2 Escuela itinerante de gestión cultural comunitaria	"600,000.00"
+5.3 Laboratorio de Innovación Pedagógica en Gestión Cultural	0.00
+5.4 Red nacional de formadores en gestión cultural	"500,000.00"
+5.5 Programa de certificación de competencias para gestores culturales	0.00
+5.6 Programa de mentoría para jóvenes y líderes comunitarios	0.00
+5.7 Publicaciones de investigaciones en curso del año 2025	"1,500,000.00"
+5.8 Investigación sociocultural sobre La diáspora dominicana en los Estados Unidos	"900,000.00"
+5.9 Premio Anual de Investigación Cultural Marcio Veloz Maggiolo	"1,500,000.00"
+5.10 Investigación sobre lenguaje urbano en la República Dominicana	"500,000.00"
+5.11 Aportes culturales de la comunidad japonesa radicada en Dajabón	"500,000.00"
+5.12 Talleres para la formación de jóvenes investigadores	"100,000.00"
+5.13 Congreso Mundial Latinoamericano de Ciencias Históricas	"100,000.00"
+5.14 Episodios decisivos de la historia dominicana	"1,300,000.00"
+5.15 Cultivando la Dominicanidad: Formación en arte y cultura dominicana para comunidades vulnerables.	0.00
+5.16 Ciclo de capacitación sobre generación de contenido cultural a partir de la inteligencia artificial	"2,000,000.00"
+5.17 Semana de la Innovación Cultural	0.00
+"5.18 Ciclo de foros ""juventud, cultura y pensamiento"""	"1,000,000.00"
+"5.19 Ciclo de conversatorios ""Conversación en la Galería"""	"200,000.00"
+5.20 Sistema de Información Cultural de la República Dominicana (SIC-RD)	"3,000,000.00"
+5.21 Ciclo de charlas Promoción de los derechos culturales en los centros educativos del país.	"200,000.00"
+6.1 Medidas preparatorias para la implementación de la Convención de la Haya 1954 y sus dos protocolos	"735,000.00"
+6.2 Participación de la Ciudad Colonial de Santo Domingo en la Plataforma de Patrimonio Mundial en Google Arts & Culture	"250,000.00"
+"6.3 Conservación y rescate de la Alcantarilla de Ovando, Ciudad Colonial"	"2,000,000.00"
+"6.4 Programa de conservación /restauración de bienes muebles de la Sala de Armas Museo Casas Reales, mural de Silvano Lora en la Casa Museo Máximo Gómez y los bienes evaluados en la iglesia de San Fernando, y el Casillero del antiguo correo en Monte Cristi, Bienes muebles del Museo Elupina Cordero de Hato Mayor, bienes muebles del Museo Hermanas Mirabal, provincia Hermanas Mirabal, bienes muebles de Logia y Ayuntamiento de Moca, provincia Espaillat, Fortaleza San Luis de Santiago, Museo Padre Quinn en Ocoa"	0.00
+"6.5 Conservación/restauración  de la obra Mural  del pintor español Rafael Pellicer,  elaborado en 1956,ubicado en el Panteón de Patria Ciudad Colonial de Santo Domingo"	"1,000,000.00"
+6.6 Cultura y patrimonio cultural fortalecidos en el Calendario Escolar del Minerd 2026-2027	"24,000.00"
+6.7 Portal virtual del patrimonio cultural dominicano declarado y declarable	"639,000.00"
+6.8 Exposiciones artísticas en la Galería Oviedo	"272,000.00"
+6.9 Panteón de la Patria equipado	"930,000.00"
+6.10 Plan de Inventario y Protección del Patrimonio Cultural Inmueble	"650,000.00"
+6.11 Inventario de PCI Afrodescendiente - Fase 3	"750,000.00"
+6.12 Expediente de nominación de la chacabana a la Lista Representativa del Patrimonio Inmaterial de UNESCO	"100,000.00"
+6.13 Celebraciones del patrimonio	"500,000.00"
+6.14 Inventario Nacional del Patrimonio Cultural Inmaterial Fase 1 Región Fronteriza	"500,000.00"
+6.15 Plan de salvaguarda de la técnicas y conocimientos tradicionales para la elaboración y el consumo del casabe	"150,000.00"
+6.16 Difusión del patrimonio cultural dominicano ante organismos internacionales	0.00
+7.1 Programa de Gestión de Flota Vehicular	0.00
+"7.2 Plan de gestión, administración y control de inventario  de los almacenes del Ministerio de Cultura"	"26,166,998.12"
+7.3 Gestión de Servicio de Transportación	"15,118,474.00"
+7.4 Gestión de Servicios Mayordomía	0.00
+7.5 Gestión de Servicios Eléctricos y Mantenimientos a Infraestructura de la Sede Central Ministerio de Cultura	"2,223,273.50"
+7.6 Realización de informes trimestrales	0.00
+7.7 Programa de contratación de Servicios Generales Institucionales	"99,285,913.00"
+7.8 Programa Accesibilidad Física de la Sede Central	"1,000,000.00"
+7.9 Gestión del Sistema Nacional de Contrataciones Públicas	0.00
+7.10 Implementación de Sistema de Gestión Documental (DMS) para Optimización de Flujos de Trabajo	0.00
+7.11 Programa de mantenimiento correctivo infraestructura física cultural	"25,519,429.39"
+7.12 Plan Ambiental Institucional (PAI)	"1,680,000.00"
+8.1 Plan de Reclutamiento y Selección	"2,600,000.00"
+8.2 Plan de Capacitación y Desarrollo	"6,000,000.00"
+8.3 Programa de Evaluaciones de desempeño del personal del MINC	"191,379,462.25"
+8.4  Programa  de Salud y Bienestar	"20,755,000.00"
+8.5 Programa de Beneficios a Colaboradores	"26,018,000.00"
+8.6 Programa de actividades de integración	"5,800,000.00"
+8.7 Un Sistema de Gestión de Documentos en RRHH	0.00
+9.1 Desarrollo y actualización de los sistemas de información del Ministerio de Cultura.	0.00
+9.2 Infraestructura y continuidad operativa.	"12,310,668.96"
+9.3 Gestión eficiente del servicio y soporte técnico.	0.00
+9.4 Gestionar los riesgos y la seguridad TIC.	0.00
+9.5 Respaldo de la información digital del ministerio.	"3,400,000.00"
+9.6 Cumplimiento Normativo de la OGTIC.	0.00
+10.1 Programa de Fortalecimiento ASFL 2025	"252,575.00"
+10.2 Encuesta de Satisfacción Ciudadana 2026	0.00
+"10.3 Autodiagnóstico CAF 2026, Implementación del Plan de Mejora CAF 2026  y Creación del Plan de Mejora Modelo CAF 2027."	"1,000,000.00"
+"10.4 Gestión de Recolección y Actualización de los Datos Estadísticos del Ministerio de Cultura,"	0.00
+10.5 Plan de gestión de planificación estratégica	"2,000,000.00"
+"10.6 Acciones enfocadas al fortalecimiento con enfoque de género, en cumplimiento con el Plan Nacional de Igualdad y Equidad de Género (PLANEG)"	"500,000.00"
+10.7 Gestión de Desarrollo Organizacional	0.00
+10.8 Gestión Cooperación Proyectos e Iniciativas del Ministerio de Cultura	0.00
+11.1 Estado Mensual de Ejecución del Presupuesto	0.00
+11.2 Cuota de gastos trimestral programada	0.00
+11.3 Presupuesto formulado y enviado al órgano rector	0.00
+11.4 Captaciones directas debidamente registradas	0.00
+11.5 Monitoreo y ejecución de los fondos operativos de la institución	0.00
+11.6 Gestión de Activo Fijo	0.00
+12.1 Promoción y abogacía de una cultura de mejora continua y control interno	0.00
+12.2. Ejercicio de las facultades de revisión y análisis	0.00
+13.1 Plan de Actividades de acuerdo con el marco Jurídico Vigente	"1,050,000.00"
+13.2 Representación Legal/  Resolución Alterna de Conflictos (Arbitraje)	"26,148,750.00"
+13.3 Programa de fortalecimiento a la Transparencia y Acceso a la Información	0.00
+14.1 Plan Estratégico de Comunicación Institucional	0.00
+14.2 Campañas Institucionales de Comunicación	"1,000,000.00"
+14.3 Producción y difusión de contenidos institucionales multimedia	"150,000.00"
+14.4 Plan de pauta publicitaria institucional	"4,850,000.00"
+14.5 Plan de Relaciones Publicas	"2,000,000.00"
+14.6 Plan de comunicación interna institucional	0.00
+14.7 Protocolo de comunicación de crisis	"1,000,000.00"
+14.8 Sistema de monitoreo y evaluación comunicacional	"1,000,000.00"
+15.1 Programa de fortalecimiento a la Transparencia y Acceso a la Información	0.00
+16.1 Gestión de las Relaciones Internacionales Culturales.	"6,712,088.00"
+16.2 Gestión de Relaciones Bilaterales	0.00
+16.3 Vinculación  Organismos Internacionales	0.00
+16.4 Exposiciones Universales	0.00
+16.5 Presidencia Pro tempore (CECC/SICA)	"3,326,725.00"
+17.1 Programa de difusión y formación cultural para dominicanos y dominicanas residentes en el exterior	"3,720,000.00"
+17.2 Programa de Festivales y Ferias en el Exterior	0.00
+17.3 Exposiciones de Arte Dominicano en el Exterior	"2,170,000.00"
+17.4 Temporada Folclórica Dominicana en el Exterior (TEMFOLK)	"1,798,000.00"
+"17.5 Presencia del Ministerio de Cultura de la Republica Dominicana ( DCDEX)  con enlace Culturales en Madrid, Puerto Rico y La Florida (USA)"	0.00
+17.6 Concurso Literario Letras de Ultramar	"1,860,000.00"
+17.7 Proyecto de Murales Culturales en Comunidades Dominicanas	"1,240,000.00"
+17.8  Conciertos y Recitales de Música Dominicana	"310,000.00"
+17.9 Talleres en Industrias Culturales para la Diáspora	0.00
+"18.1 Exposición y conversatorio ""Celebrando la diversidad cultural"""	"151,000.00"
+18.2 Celebrando Nuestro Patrimonio Cultural y Natural de la Humanidad	"151,000.00"
+"18.3 Rally Ecológico ""Fomentando la educación sostenible"""	"95,000.00"
+"18.4 Programa de fortalecimiento de capacidades en patrimonio, arte participativo y acciones culturales para los ODS."	"233,000.00"
+18.5 Congreso de la Red de Cátedras UNESCO RD	"88,000.00"
+18.6 Premio UNESCO/Guillermo Cano de Libertad de Prensa	"33,000.00"
+18.7 Programa Construyendo Puentes al Pasado	"656,000.00"
+18.8 Celebración de efemerides culturales	"155,000.00"
+TOTAL GENERAL	"703,022,357.22"
+>>>>>>> 4adcc859f5f5aab4b6c9353dc0c190d0d4b7e77a

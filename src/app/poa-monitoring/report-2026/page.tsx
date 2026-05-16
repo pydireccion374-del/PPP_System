@@ -1,9 +1,15 @@
 
 'use client';
 
+<<<<<<< HEAD
 import React, { useEffect, useState, useMemo, useTransition } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Printer, FileDown, ChevronDown, ChevronRight } from 'lucide-react';
+=======
+import React, { useEffect, useState, useMemo } from 'react';
+import Link from 'next/link';
+import { ArrowLeft, Printer, ChevronDown, ChevronRight } from 'lucide-react';
+>>>>>>> 4adcc859f5f5aab4b6c9353dc0c190d0d4b7e77a
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getPoaMonitoringData, getProjects, getAreas } from '@/lib/data';
@@ -12,7 +18,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { q1Data, q2Data } from '@/lib/poa-data';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+<<<<<<< HEAD
 import { generateWordDocumentAction } from '@/app/actions';
+=======
+>>>>>>> 4adcc859f5f5aab4b6c9353dc0c190d0d4b7e77a
 import {
   Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid,
 } from 'recharts';
@@ -195,7 +204,10 @@ export default function PoaReport2026() {
   const [isLoading, setIsLoading] = useState(true);
   const [expandedAreas, setExpandedAreas] = useState<Record<string, boolean>>({});
   const [justifications, setJustifications] = useState<Record<string, string>>({});
+<<<<<<< HEAD
   const [isDownloadingWord, startWordDownload] = useTransition();
+=======
+>>>>>>> 4adcc859f5f5aab4b6c9353dc0c190d0d4b7e77a
 
   useEffect(() => {
     const saved = localStorage.getItem('justifications_2026');
@@ -452,6 +464,7 @@ export default function PoaReport2026() {
     window.open(url, '_blank');
   };
 
+<<<<<<< HEAD
   // ── Word download handler ────────────────────────────────────────────────────
   const handleWordDownload = () => {
     startWordDownload(async () => {
@@ -513,6 +526,8 @@ export default function PoaReport2026() {
     });
   };
 
+=======
+>>>>>>> 4adcc859f5f5aab4b6c9353dc0c190d0d4b7e77a
   // ─────────────────────────────────────────────────────────────────────────
   if (isLoading) return (
     <div className="space-y-6 max-w-6xl mx-auto">
@@ -525,11 +540,18 @@ export default function PoaReport2026() {
     </div>
   );
 
+<<<<<<< HEAD
   const transversalAreaNames = areas.filter(a => !MISSION_AREAS.includes(a.name)).map(a => a.name);
   const missionCompliance = calcCompliance(MISSION_AREAS, quarter);
   const transversalCompliance = calcCompliance(transversalAreaNames, quarter);
 
   const allAreaNames = [...MISSION_AREAS, ...transversalAreaNames];
+=======
+  const transversalAreaNames = Array.from(new Set(areas.filter(a => !MISSION_AREAS.includes(a.name)).map(a => a.name)));
+  const missionCompliance = calcCompliance(MISSION_AREAS, quarter);
+  const transversalCompliance = calcCompliance(transversalAreaNames, quarter);
+
+>>>>>>> 4adcc859f5f5aab4b6c9353dc0c190d0d4b7e77a
   const periodLabel = isAnnual ? `Año ${YEAR}` : QUARTER_LABELS[activeTab as Quarter];
 
   // ─── Render ─────────────────────────────────────────────────────────────
@@ -550,6 +572,7 @@ export default function PoaReport2026() {
           <Button onClick={handlePrint} variant="outline" size="sm">
             <Printer className="mr-2 h-4 w-4" /> Imprimir / Guardar PDF
           </Button>
+<<<<<<< HEAD
           <Button
             onClick={handleWordDownload}
             variant="outline"
@@ -559,6 +582,8 @@ export default function PoaReport2026() {
             <FileDown className="mr-2 h-4 w-4" />
             {isDownloadingWord ? 'Generando...' : 'Descargar Word'}
           </Button>
+=======
+>>>>>>> 4adcc859f5f5aab4b6c9353dc0c190d0d4b7e77a
           <Button asChild variant="outline" size="sm">
             <Link href="/poa-monitoring">
               <ArrowLeft className="mr-2 h-4 w-4" /> Volver

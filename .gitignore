@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 node_modules
 # Dependencias del proyecto
 node_modules/
@@ -29,3 +30,36 @@ yarn-error.log
 git add .
 git commit -m "Initial commit – proyecto PPP_Sistem (incluye carpeta aistudio/ exportada)"
 
+=======
+node_modules
+# Dependencias del proyecto
+node_modules/
+.pnp/
+.pnp.js
+
+# Build / artefactos de Next.js
+.next/
+out/
+dist/
+.cache/
+
+# Variables de entorno (no deben subirse)
+.env
+.env.local
+.env.development
+.env.production
+
+# Configuración del IDE
+.vscode/
+*.code-workspace
+
+# Logs y archivos temporales
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+.DS_Store
+
+git add .
+git commit -m "Initial commit – proyecto PPP_Sistem (incluye carpeta aistudio/ exportada)"
+
+>>>>>>> 4adcc859f5f5aab4b6c9353dc0c190d0d4b7e77a

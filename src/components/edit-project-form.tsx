@@ -206,7 +206,11 @@ export function EditProjectForm({ project, areas, onProjectUpdate, accountingAcc
   };
 
   const handleAddSubProduct = () => {
+<<<<<<< HEAD
     setSubProducts([...subProducts, { name: '', unitOfMeasure: '', annualGoal: 0, budgetItems: [] } as Partial<SubProduct>]);
+=======
+    setSubProducts([...subProducts, { name: '', unitOfMeasure: '', annualGoal: 0, budgetItems: [] }]);
+>>>>>>> 4adcc859f5f5aab4b6c9353dc0c190d0d4b7e77a
   };
 
   const handleRemoveSubProduct = (index: number) => {
