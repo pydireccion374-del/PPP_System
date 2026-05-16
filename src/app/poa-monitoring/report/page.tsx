@@ -116,17 +116,10 @@ export default function PoaReportPage() {
                   progress = 100;
               }
               
-<<<<<<< HEAD
               let latestStatus: QuarterlyData['status'] = 'Sin Ejecución';
               for (const q of ['4', '3', '2', '1'] as const) {
                   const quarterStatus = data[q]?.status;
                   if (quarterStatus && quarterStatus !== 'Sin Ejecución') {
-=======
-              let latestStatus: QuarterlyData['status'] = 'Sin Avance';
-              for (const q of ['4', '3', '2', '1'] as const) {
-                  const quarterStatus = data[q]?.status;
-                  if (quarterStatus && quarterStatus !== 'Sin Avance') {
->>>>>>> 4adcc859f5f5aab4b6c9353dc0c190d0d4b7e77a
                       latestStatus = quarterStatus;
                       break;
                   }

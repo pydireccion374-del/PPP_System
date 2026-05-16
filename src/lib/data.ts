@@ -22,16 +22,6 @@ export const getAreas = async (): Promise<AreaDetails[]> => {
     const areasCollection = collection(db, 'areas');
     const q = query(areasCollection, orderBy('name'));
     const snapshot = await getDocs(q);
-<<<<<<< HEAD
-    const areas = snapshot.docs.map(doc => ({id: doc.id, ...doc.data()} as AreaDetails));
-    // Deduplicate by name to avoid duplicate key React warnings
-    const seen = new Set<string>();
-    return areas.filter(area => {
-        if (seen.has(area.name)) return false;
-        seen.add(area.name);
-        return true;
-    });
-=======
     const areasRaw = snapshot.docs.map(doc => ({id: doc.id, ...doc.data()} as AreaDetails));
     
     // De-duplicate by name to prevent duplicate keys in UI components
@@ -43,7 +33,6 @@ export const getAreas = async (): Promise<AreaDetails[]> => {
     });
     
     return Array.from(uniqueAreasMap.values());
->>>>>>> 4adcc859f5f5aab4b6c9353dc0c190d0d4b7e77a
 };
 
 

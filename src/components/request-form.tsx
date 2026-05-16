@@ -64,11 +64,7 @@ interface RequestFormProps {
 export function RequestForm({ request, currentUser, areaFromQuery, areas, allProjects, accountingAccounts }: RequestFormProps) {
   const isEditing = !!request;
   const formAction = isEditing ? updateRequest : createRequest;
-<<<<<<< HEAD
   const [state, dispatchFormAction] = useActionState(formAction as any, initialState) as unknown as [FormState, (payload: FormData) => void];
-=======
-  const [state, dispatchFormAction] = useActionState(formAction, initialState) as unknown as [FormState, (payload: FormData) => void];
->>>>>>> 4adcc859f5f5aab4b6c9353dc0c190d0d4b7e77a
   const { toast } = useToast();
   
   const [userArea, setUserArea] = useState<AreaDetails | null>(null);
@@ -159,14 +155,8 @@ export function RequestForm({ request, currentUser, areaFromQuery, areas, allPro
   }, [selectedProject, request?.id, items]);
 
   useEffect(() => {
-<<<<<<< HEAD
     if (state?.errors) {
       const errorMessages = Object.values(state.errors as Record<string, string | string[] | undefined>).flat().filter(Boolean).join('\n');
-=======
-    const currentState = state as any;
-    if (currentState?.errors) {
-      const errorMessages = Object.values(state.errors).flat().join('\n');
->>>>>>> 4adcc859f5f5aab4b6c9353dc0c190d0d4b7e77a
       if (errorMessages) {
         toast({
           variant: 'destructive',

@@ -22,8 +22,7 @@ export default function RootLayout({
       <body className="font-body bg-background text-foreground antialiased">
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="light"
           disableTransitionOnChange
         >
           <Suspense fallback={null}>

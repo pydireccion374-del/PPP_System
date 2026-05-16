@@ -481,50 +481,6 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sortedPro
         );
     
         if (isAnnual) {
-<<<<<<< HEAD
-            const projectProgresses = areaProjects.map(p => {
-                const subProducts = p.subProducts?.length ? p.subProducts : [{ id: 'default', name: 'N/A' } as SubProduct];
-                
-                const getSubProductStatus = (subProductId: string): QuarterlyData['status'] => {
-                    const data = monitoringData[`${p.id}-${subProductId}`];
-                    if (!data) return 'Sin Ejecución';
-                    for (const q of (['4', '3', '2', '1'] as const)) {
-                        const status = (data as any)[q]?.status;
-                        if (status && status !== 'Sin Ejecución' && status !== 'Planificado') return status;
-                    }
-                    for (const q of (['1','2','3','4'] as const)) {
-                        const status = (data as any)[q]?.status;
-                        if(status) return status;
-                    }
-                    return 'Sin Ejecución';
-                }
-    
-                const activeSubProducts = subProducts.filter(sp => {
-                    const status = getSubProductStatus(sp.id);
-                    return status !== 'Cancelado' && status !== 'Pospuesto';
-                });
-    
-                if (activeSubProducts.length === 0) return { progress: 0, active: false };
-    
-                const totalSubProductProgress = activeSubProducts.reduce((sum, sp) => {
-                    const data = monitoringData[`${p.id}-${sp.id}`];
-                    const totalExecuted = (['1', '2', '3', '4'] as const).reduce((sum, q) => sum + ((data as any)[q]?.executed || 0), 0);
-                    const annualGoal = sp.annualGoal || 0;
-                    let progress = 0;
-                    if (annualGoal > 0) {
-                        progress = Math.min(((totalExecuted / annualGoal) * 100), 100);
-                    } else if (totalExecuted > 0) {
-                        progress = 100;
-                    }
-                    return sum + progress;
-                }, 0);
-                return { progress: totalSubProductProgress / activeSubProducts.length, active: true };
-            });
-    
-            const activeProjectsProgress = projectProgresses.filter(p => p.active);
-            const areaTotalProgress = activeProjectsProgress.length > 0
-                ? Math.min(activeProjectsProgress.reduce((sum, p) => sum + p.progress, 0) / activeProjectsProgress.length, 100)
-=======
             if (!sortedProjectProgress) return `${areaTitle} posee un total de ${totalProductsCount} productos.`;
 
             const activeProjects = areaProjects
@@ -533,7 +489,6 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sortedPro
     
             const areaTotalProgress = activeProjects.length > 0
                 ? Math.min(activeProjects.reduce((sum, p) => sum + (p.progress || 0), 0) / activeProjects.length, 100)
->>>>>>> 4adcc859f5f5aab4b6c9353dc0c190d0d4b7e77a
                 : 0;
     
             const executedNonProgrammedCount = subProductsForArea
