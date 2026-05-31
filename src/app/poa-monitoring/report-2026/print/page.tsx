@@ -151,7 +151,7 @@ function PrintContent() {
             if (s && s !== 'Sin Ejecución') { status = s; break; }
           }
         }
-        return { id: sp.id, name: sp.name, annualGoal, progress, status };
+        return { id: sp.id, name: sp.name, unitOfMeasure: sp.unitOfMeasure, annualGoal, progress, status };
       });
       const active = spProgress.filter(sp => sp.annualGoal > 0 && sp.status !== 'Cancelado' && sp.status !== 'Pospuesto');
       const avg = Math.min(active.length > 0 ? active.reduce((s, sp) => s + sp.progress, 0) / active.length : 0, 100);
@@ -173,7 +173,7 @@ function PrintContent() {
         const prog = d?.programmed ?? 0;
         const exec = d?.executed ?? 0;
         const pct = prog > 0 ? Math.min((exec / prog) * 100, 100) : null;
-        return { id: sp.id, name: sp.name, programmed: prog, executed: exec, pct, status: d?.status ?? 'Sin Ejecución' };
+        return { id: sp.id, name: sp.name, unitOfMeasure: sp.unitOfMeasure, annualGoal: sp.annualGoal || 0, programmed: prog, executed: exec, pct, status: d?.status ?? 'Sin Ejecución' };
       });
       // Align with poa-monitoring: filter active, compute average pct per project
       const activeSp = spData.filter(sp => sp.status !== 'Cancelado' && sp.status !== 'Pospuesto');
@@ -881,11 +881,12 @@ function PrintContent() {
                   <table>
                     <thead>
                       <tr>
-                        <th style={{ width: '30%', textAlign: 'left' }}>Producto</th>
+                        <th style={{ width: '25%', textAlign: 'left' }}>Producto</th>
                         <th style={{ textAlign: 'left' }}>Sub-producto</th>
+                        <th style={{ width: '10%' }}>Ud. Medida</th>
+                        <th style={{ width: '8%' }}>Meta Anual</th>
                         {!isAnnual && <th style={{ width: '8%' }}>Prog.</th>}
                         {!isAnnual && <th style={{ width: '8%' }}>Ejec.</th>}
-                        {isAnnual && <th style={{ width: '8%' }}>Meta Anual</th>}
                         <th style={{ width: '10%' }}>% Ejecución</th>
                         <th style={{ width: '12%' }}>Estado</th>
                       </tr>
@@ -901,9 +902,10 @@ function PrintContent() {
                               </td>
                             )}
                             <td>{sp.name || 'N/A'}</td>
+                            <td className="center">{sp.unitOfMeasure || 'N/A'}</td>
+                            <td className="center">{sp.annualGoal > 0 ? sp.annualGoal : 'N/A'}</td>
                             {!isAnnual && <td className="center">{sp.programmed ?? 'N/A'}</td>}
                             {!isAnnual && <td className="center">{sp.executed ?? 'N/A'}</td>}
-                            {isAnnual && <td className="center">{sp.annualGoal > 0 ? sp.annualGoal : 'N/A'}</td>}
                             <td className="center bold">
                               {isAnnual
                                 ? sp.annualGoal > 0 ? `${sp.progress.toFixed(1)}%` : 'N/A'

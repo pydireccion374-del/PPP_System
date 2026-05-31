@@ -279,7 +279,7 @@ export default function PoaReport2026() {
             if (s && s !== 'Sin Ejecución') { status = s; break; }
           }
         }
-        return { id: sp.id, name: sp.name, annualGoal, progress, status };
+        return { id: sp.id, name: sp.name, unitOfMeasure: sp.unitOfMeasure, annualGoal, progress, status };
       });
 
       const active = spProgress.filter(sp => sp.annualGoal > 0 && sp.status !== 'Cancelado' && sp.status !== 'Pospuesto');
@@ -306,7 +306,7 @@ export default function PoaReport2026() {
         // Only assign a percentage when there are programmed goals
         // Sub-products with programmed=0 (non-programmed activity) must NOT get 100%
         const pct = prog > 0 ? Math.min((exec / prog) * 100, 100) : null;
-        return { id: sp.id, name: sp.name, programmed: prog, executed: exec, pct, status: d?.status ?? 'Sin Ejecución' };
+        return { id: sp.id, name: sp.name, unitOfMeasure: sp.unitOfMeasure, annualGoal: sp.annualGoal || 0, programmed: prog, executed: exec, pct, status: d?.status ?? 'Sin Ejecución' };
       });
       // Align with poa-monitoring
       const activeSp = spData.filter(sp => sp.status !== 'Cancelado' && sp.status !== 'Pospuesto');
@@ -967,11 +967,12 @@ export default function PoaReport2026() {
                             <table className="w-full text-xs">
                               <thead>
                                 <tr className="bg-[#0D2D50] text-white">
-                                  <th className="text-left px-3 py-2.5 w-1/3">Proyecto / Producto Institucional</th>
+                                  <th className="text-left px-3 py-2.5 w-1/4">Proyecto / Producto Institucional</th>
                                   <th className="text-left px-3 py-2.5">Sub-producto</th>
+                                  <th className="text-center px-3 py-2.5 w-24">Ud. Medida</th>
+                                  <th className="text-center px-3 py-2.5 w-20">Meta Anual</th>
                                   {!isAnnual && <th className="text-center px-3 py-2.5 w-20">Prog.</th>}
                                   {!isAnnual && <th className="text-center px-3 py-2.5 w-20">Ejec.</th>}
-                                  {isAnnual && <th className="text-center px-3 py-2.5 w-20">Meta Anual</th>}
                                   <th className="text-center px-3 py-2.5 w-24">% Ejecución</th>
                                   <th className="text-center px-3 py-2.5 w-28">Estado</th>
                                 </tr>
@@ -987,9 +988,10 @@ export default function PoaReport2026() {
                                         </td>
                                       )}
                                       <td className="px-3 py-2.5 text-slate-600">{sp.name || 'N/A'}</td>
+                                      <td className="px-3 py-2.5 text-center text-slate-600">{sp.unitOfMeasure || 'N/A'}</td>
+                                      <td className="px-3 py-2.5 text-center font-medium">{sp.annualGoal > 0 ? sp.annualGoal : 'N/A'}</td>
                                       {!isAnnual && <td className="px-3 py-2.5 text-center font-medium">{sp.programmed ?? 'N/A'}</td>}
                                       {!isAnnual && <td className="px-3 py-2.5 text-center font-medium">{sp.executed ?? 'N/A'}</td>}
-                                      {isAnnual && <td className="px-3 py-2.5 text-center font-medium">{sp.annualGoal > 0 ? sp.annualGoal : 'N/A'}</td>}
                                       <td className="px-3 py-2.5 text-center">
                                         <span className="font-bold text-[#0D2D50]">
                                           {isAnnual
