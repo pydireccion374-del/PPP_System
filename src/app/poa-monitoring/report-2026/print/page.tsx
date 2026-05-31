@@ -379,18 +379,18 @@ function PrintContent() {
         <h2 className="section-title">Índice</h2>
         <ul className="toc">
           {[
-            { title: '1. Resumen Ejecutivo', page: '3' },
-            { title: '2. Marco Institucional', page: '4' },
-            { title: '3. Ejes Estratégicos', page: '5' },
-            { title: '4. Aspectos Metodológicos', page: '6' },
-            { title: '5. Análisis del Cumplimiento del POA', page: '7' },
-            { title: '\u00A0\u00A0\u00A0 5.1 Resumen General de Ejecución', page: '7' },
-            { title: '\u00A0\u00A0\u00A0 5.2 Áreas Misionales', page: '8' },
-            { title: '\u00A0\u00A0\u00A0 5.3 Áreas Transversales', page: '9' },
-            { title: '6. Desempeño por Área', page: '10' },
-            { title: '7. Matrices de Actividades por Área', page: '11' },
-            { title: '\u00A0\u00A0\u00A0 7.1 Áreas Misionales', page: '11' },
-            { title: '\u00A0\u00A0\u00A0 7.2 Áreas Transversales', page: '22' },
+            { title: '1. Resumen Ejecutivo', page: '1' },
+            { title: '2. Marco Institucional', page: '2' },
+            { title: '3. Ejes Estratégicos', page: '3' },
+            { title: '4. Aspectos Metodológicos', page: '4' },
+            { title: '5. Análisis del Cumplimiento del POA', page: '5' },
+            { title: '\u00A0\u00A0\u00A0 5.1 Resumen General de Ejecución', page: '5' },
+            { title: '\u00A0\u00A0\u00A0 5.2 Áreas Misionales', page: '6' },
+            { title: '\u00A0\u00A0\u00A0 5.3 Áreas Transversales', page: '7' },
+            { title: '6. Desempeño por Área', page: '8' },
+            { title: '7. Matrices de Actividades por Área', page: '9' },
+            { title: '\u00A0\u00A0\u00A0 7.1 Áreas Misionales', page: '9' },
+            { title: '\u00A0\u00A0\u00A0 7.2 Áreas Transversales', page: '30' },
           ].map(({ title, page }, i) => (
             <li key={i}>
               <span className="toc-title">{title}</span>
@@ -1046,6 +1046,7 @@ export default function PoaPrint2026() {
 
         /* ══ No footer/header on the FIRST page (cover) ══ */
         @page :first {
+          counter-reset: page 0;
           margin: 1.5cm 1.8cm;
           @top-left { content: none; }
           @top-right { content: none; }
@@ -1056,6 +1057,7 @@ export default function PoaPrint2026() {
 
         /* ══ No footer/header on the TOC page ══ */
         @page toc-page {
+          counter-reset: page 0;
           @top-left { content: none; }
           @top-right { content: none; }
           @bottom-left { content: none; }
