@@ -1,4 +1,7 @@
 {
   "name": "sistem222-86741485",
-  "description": "App imported from Firebase Studio"
+  "description": "Sistema de solicitud y seguimiento de presupuesto (SistemPre)",
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

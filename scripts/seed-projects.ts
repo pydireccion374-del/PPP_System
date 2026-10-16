@@ -126,7 +126,9 @@ async function seedProjects() {
     }
 }
 
-seedProjects();
+if (typeof require !== 'undefined' && require.main === module) {
+    seedProjects();
+}
 
     
     

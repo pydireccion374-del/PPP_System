@@ -192,7 +192,7 @@ const MethodologySection = () => (
             <span className="formula text-sm italic">x 100</span>
         </div>
         <p className="text-justify indent-8">
-           Un valor de N/A en 'Metas Programadas' indica que no hubo planificación para ese producto en el trimestre correspondiente.
+           Un valor de N/A en &apos;Metas Programadas&apos; indica que no hubo planificación para ese producto en el trimestre correspondiente.
         </p>
          <div className="flex justify-center my-6">
              <table className="semaforo-table w-full max-w-md border rounded-lg overflow-hidden">
@@ -452,7 +452,7 @@ const AreaPerformanceSection = ({ areas, projects, monitoringData, quarterData, 
             {renderTable(misionalAreas, "6.1 Áreas Misionales")}
             {renderTable(transversalAreas, "6.2 Áreas Transversales")}
             <p className="text-xs italic mt-4">
-                Un valor de N/A en '% Ejecución' indica que no hubo programación de metas para el periodo.
+                Un valor de N/A en &apos;% Ejecución&apos; indica que no hubo programación de metas para el periodo.
             </p>
         </div>
     )

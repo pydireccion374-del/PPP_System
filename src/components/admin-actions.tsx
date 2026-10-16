@@ -211,7 +211,7 @@ export function AdminActions({ requestId, request }: { requestId: string; reques
                             <FileSearch />
                         </ActionSubmitButton>
                     </TooltipTrigger>
-                    <TooltipContent>Marcar como "En revisión"</TooltipContent>
+                    <TooltipContent>Marcar como &quot;En revisión&quot;</TooltipContent>
                 </Tooltip>
             </form>
         )}
