@@ -548,6 +548,7 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sortedPro
         if (!status) return { web: '', print: '' };
         switch (status) {
             case 'Completado': return { web: 'bg-green-100', print: 'status-completado' };
+            case 'Meta Cumplida': return { web: 'bg-teal-100 text-teal-800', print: 'status-completado' };
             case 'En Ejecución': return { web: 'bg-blue-100', print: 'status-en-ejecucion' };
             case 'Planificado': return { web: 'bg-gray-100', print: 'status-planificado' };
             case 'Retrasado': return { web: 'bg-orange-100', print: 'status-retrasado' };
@@ -595,9 +596,12 @@ const AreaActivityMatrix = ({ area, quarter, projects, monitoringData, sortedPro
                                     executed = (['1', '2', '3', '4'] as const).reduce((sum, q) => sum + ((allQuartersData as any)?.[q]?.executed || 0), 0);
                                     for (const q of (['4', '3', '2', '1'] as const)) {
                                         const qStatus = (allQuartersData as any)?.[q]?.status;
-                                        if (qStatus && qStatus !== 'Sin Ejecución' && qStatus !== 'Planificado') { status = qStatus; break; }
+                                        if (qStatus && qStatus !== 'Sin Ejecución' && qStatus !== 'Planificado' && qStatus !== 'Meta Cumplida') { status = qStatus; break; }
                                     }
                                     if (!status) status = allQuartersData?.['4']?.status || allQuartersData?.['3']?.status || allQuartersData?.['2']?.status || allQuartersData?.['1']?.status || 'Sin Ejecución';
+                                    if (sp.annualGoal && sp.annualGoal > 0 && executed >= sp.annualGoal && status !== 'Cancelado' && status !== 'Pospuesto') {
+                                        status = 'Completado';
+                                    }
                                 } else {
                                     const qKey = quarter.toString() as '1'|'2'|'3'|'4';
                                     const qData = allQuartersData?.[qKey];

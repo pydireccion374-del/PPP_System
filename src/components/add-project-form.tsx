@@ -532,14 +532,14 @@ export function AddProjectForm({ areas, onProjectAdd, accountingAccounts }: AddP
                 <div className="space-y-4 py-4">
                     <div className="space-y-2">
                         <Label>Auxiliar</Label>
-                        <Popover open={accountIdPopoverOpen} onOpenChange={setAccountIdPopoverOpen}>
+                        <Popover modal open={accountIdPopoverOpen} onOpenChange={setAccountIdPopoverOpen}>
                             <PopoverTrigger asChild>
                                 <Button variant="outline" role="combobox" aria-expanded={accountIdPopoverOpen} className="w-full justify-between">
                                 {currentItem.accountId || "Seleccionar auxiliar..."}
                                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                 </Button>
                             </PopoverTrigger>
-                            <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                            <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
                                 <Command>
                                     <CommandInput placeholder="Buscar auxiliar..." />
                                     <CommandList>
@@ -548,9 +548,9 @@ export function AddProjectForm({ areas, onProjectAdd, accountingAccounts }: AddP
                                         {accountingAccounts.map((account) => (
                                             <CommandItem
                                             key={account.id}
-                                            value={account.id}
-                                            onSelect={(currentValue) => {
-                                                handleItemChange('accountId', currentValue === currentItem.accountId ? '' : currentValue);
+                                            value={`${account.id} ${account.name}`}
+                                            onSelect={() => {
+                                                handleItemChange('accountId', currentItem.accountId === account.id ? '' : account.id);
                                                 setAccountIdPopoverOpen(false);
                                             }}
                                             >
@@ -566,14 +566,14 @@ export function AddProjectForm({ areas, onProjectAdd, accountingAccounts }: AddP
                     </div>
                     <div className="space-y-2">
                         <Label>Denominación</Label>
-                        <Popover open={namePopoverOpen} onOpenChange={setNamePopoverOpen}>
+                        <Popover modal open={namePopoverOpen} onOpenChange={setNamePopoverOpen}>
                             <PopoverTrigger asChild>
                                 <Button variant="outline" role="combobox" aria-expanded={namePopoverOpen} className="w-full justify-between">
                                     <span className="truncate">{currentItem.name || "Seleccionar denominación..."}</span>
                                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                 </Button>
                             </PopoverTrigger>
-                            <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                            <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
                                 <Command>
                                     <CommandInput placeholder="Buscar denominación..." />
                                     <CommandList>
@@ -582,9 +582,9 @@ export function AddProjectForm({ areas, onProjectAdd, accountingAccounts }: AddP
                                             {accountingAccounts.map((account) => (
                                                 <CommandItem
                                                 key={account.id}
-                                                value={account.name}
-                                                onSelect={(currentValue) => {
-                                                    handleItemChange('name', currentValue === currentItem.name ? '' : currentValue);
+                                                value={`${account.name} ${account.id}`}
+                                                onSelect={() => {
+                                                    handleItemChange('name', currentItem.name === account.name ? '' : account.name);
                                                     setNamePopoverOpen(false);
                                                 }}
                                                 >

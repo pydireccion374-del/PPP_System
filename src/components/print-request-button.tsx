@@ -20,6 +20,28 @@ import { format } from 'date-fns';
 import { useEffect, useState } from 'react';
 
 export function PrintRequestButton({ request }: { request: BudgetRequest }) {
+  const [formattedCreatedAt, setFormattedCreatedAt] = useState('');
+  const [formattedStartDate, setFormattedStartDate] = useState('');
+  const [formattedEndDate, setFormattedEndDate] = useState('');
+  const [formattedMilestoneDates, setFormattedMilestoneDates] = useState<string[][]>([]);
+
+  useEffect(() => {
+    setFormattedCreatedAt(format(new Date(request.createdAt), 'dd/MM/yyyy'));
+    if (request.startDate) {
+      setFormattedStartDate(format(new Date(request.startDate), 'dd/MM/yyyy'));
+    }
+    if (request.endDate) {
+      setFormattedEndDate(format(new Date(request.endDate), 'dd/MM/yyyy'));
+    }
+    if (request.milestones) {
+      setFormattedMilestoneDates(
+        request.milestones.map((m) => [
+          m.startDate ? format(new Date(m.startDate), 'dd/MM/yyyy') : 'N/A',
+          m.endDate ? format(new Date(m.endDate), 'dd/MM/yyyy') : 'N/A',
+        ])
+      );
+    }
+  }, [request.createdAt, request.startDate, request.endDate, request.milestones]);
 
   if (request.status !== 'Approved') {
     return (
@@ -57,7 +79,7 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
         
         @font-face {
           font-family: 'Artifex-CF';
-          src: url('/fonts/Artifex-CF-Book-.otf') format('opentype');
+          src: url('/fonts/fonnts.com-Artifex-CF-Book-.otf') format('opentype');
           font-weight: 400;
           font-style: normal;
         }
@@ -255,30 +277,6 @@ export function PrintRequestButton({ request }: { request: BudgetRequest }) {
   );
 
   const PrintContent = () => {
-    const [formattedCreatedAt, setFormattedCreatedAt] = useState('');
-    const [formattedStartDate, setFormattedStartDate] = useState('');
-    const [formattedEndDate, setFormattedEndDate] = useState('');
-    const [formattedMilestoneDates, setFormattedMilestoneDates] = useState<string[][]>([]);
-
-
-    useEffect(() => {
-        setFormattedCreatedAt(format(new Date(request.createdAt), 'dd/MM/yyyy'));
-        if (request.startDate) {
-            setFormattedStartDate(format(new Date(request.startDate), 'dd/MM/yyyy'));
-        }
-        if (request.endDate) {
-            setFormattedEndDate(format(new Date(request.endDate), 'dd/MM/yyyy'));
-        }
-        if (request.milestones) {
-            setFormattedMilestoneDates(
-                request.milestones.map(m => [
-                    m.startDate ? format(new Date(m.startDate), 'dd/MM/yyyy') : 'N/A',
-                    m.endDate ? format(new Date(m.endDate), 'dd/MM/yyyy') : 'N/A',
-                ])
-            );
-        }
-    }, [request]);
-
     return (
         <div className="print-container">
             <CommonHeader />

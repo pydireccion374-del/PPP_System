@@ -9,13 +9,13 @@ import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getPoaMonitoringData, getProjects, getAreas } from '@/lib/data';
-import type { Project, SubProduct, PoaMonitoringData, QuarterData, AreaDetails, QuarterlyData } from '@/lib/types';
+import type { Project, SubProduct, PoaMonitoringData, QuarterData, AreaDetails } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { q1Data, q2Data } from '@/lib/poa-data';
+import { MISSION_AREAS, calculateProjectProgress } from '@/lib/poa-calculations';
 import { PoaReportLayout } from '@/components/poa-report-layout';
 import { useToast } from '@/hooks/use-toast';
 import { useSearchParams } from 'next/navigation';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 
 
@@ -96,63 +96,9 @@ export default function PoaReportPage() {
   };
 
   const projectProgressData = useMemo(() => {
-      return projects.map(project => {
-          const subProducts = (project.subProducts && project.subProducts.length > 0)
-              ? project.subProducts
-              : [{ id: 'default', name: 'N/A' } as SubProduct];
-  
-          const subProductProgress = subProducts.map(sp => {
-              const key = `${project.id}-${sp.id}`;
-              const data = monitoringData[key];
-              if (!data) return { id: sp.id, name: sp.name, progress: 0, status: 'Sin Ejecución' as QuarterlyData['status'], isCountable: false, annualGoal: sp.annualGoal || 0 };
-  
-              const totalExecuted = (['1', '2', '3', '4'] as const).reduce((sum, q) => sum + Number(data[q]?.executed || 0), 0);
-              const annualGoal = sp.annualGoal || 0;
-              
-              let progress = 0;
-              if (annualGoal > 0) {
-                  progress = Math.min(((totalExecuted / annualGoal) * 100), 100);
-              } else if (totalExecuted > 0) {
-                  progress = 100;
-              }
-              
-              let latestStatus: QuarterlyData['status'] = 'Sin Ejecución';
-              for (const q of ['4', '3', '2', '1'] as const) {
-                  const quarterStatus = data[q]?.status;
-                  if (quarterStatus && quarterStatus !== 'Sin Ejecución') {
-                      latestStatus = quarterStatus;
-                      break;
-                  }
-              }
-              return { id: sp.id, name: sp.name, progress, status: latestStatus, isCountable: true, annualGoal };
-          });
-  
-          const activeSubProducts = subProductProgress.filter(sp => sp.status !== 'Cancelado' && sp.status !== 'Pospuesto' && (sp.annualGoal || 0) > 0);
-          const totalProgress = activeSubProducts.reduce((sum, sp) => sum + sp.progress, 0);
-          const averageProgress = Math.min(activeSubProducts.length > 0 ? totalProgress / activeSubProducts.length : 0, 100);
-          
-          let projectStatus: QuarterlyData['status'] = 'Sin Ejecución';
-          if (subProductProgress.length > 0 && activeSubProducts.length === 0) {
-              const allCanceled = subProductProgress.every(sp => sp.status === 'Cancelado');
-              const allPospuesto = subProductProgress.every(sp => sp.status === 'Pospuesto' || sp.status === 'Cancelado');
-              if (allCanceled) projectStatus = 'Cancelado';
-              else if (allPospuesto) projectStatus = 'Pospuesto';
-          } else if (averageProgress >= 100) {
-              projectStatus = 'Completado';
-          } else if (averageProgress > 0) {
-              if (activeSubProducts.some(p => p.status === 'Retrasado')) projectStatus = 'Retrasado';
-              else projectStatus = 'En Ejecución';
-          } else {
-              if (activeSubProducts.some(p => p.status === 'Planificado')) projectStatus = 'Planificado';
-          }
-  
-          return {
-              ...project,
-              progress: averageProgress,
-              status: projectStatus,
-              subProductProgress,
-          };
-      });
+    return projects.map((project) =>
+      calculateProjectProgress(project, monitoringData, 'overview')
+    );
   }, [projects, monitoringData]);
 
   const sortedProjectProgress = useMemo(() => {
@@ -189,16 +135,7 @@ export default function PoaReportPage() {
   const quarterData = useMemo((): QuarterData | null => {
     if (isLoading || !['1', '2', '3', '4'].includes(activeTab)) return null;
 
-    const missionAreaNames = [
-        'Viceministerio de Creatividad y Formación Artística',
-        'Viceministerio de Desarrollo e Investigación Cultural',
-        'Viceministerio de Identidad Cultural y Ciudadanía',
-        'Viceministerio de Industrias Culturales',
-        'Viceministerio de Patrimonio Cultural',
-        'Viceministerio para la Descentralización y Coordinación Territorial',
-        'Comisión Nacional Dominicana para la UNESCO',
-        'Dirección de Cultura Dominicana en el Exterior'
-    ];
+    const missionAreaNames = MISSION_AREAS;
      const transversalAreaNames = areas.filter(a => !missionAreaNames.includes(a.name)).map(a => a.name);
 
 
@@ -323,16 +260,7 @@ export default function PoaReportPage() {
   const annualData = useMemo((): QuarterData | null => {
     if (isLoading) return null;
 
-    const missionAreaNames = [
-        'Viceministerio de Creatividad y Formación Artística',
-        'Viceministerio de Desarrollo e Investigación Cultural',
-        'Viceministerio de Identidad Cultural y Ciudadanía',
-        'Viceministerio de Industrias Culturales',
-        'Viceministerio de Patrimonio Cultural',
-        'Viceministerio para la Descentralización y Coordinación Territorial',
-        'Comisión Nacional Dominicana para la UNESCO',
-        'Dirección de Cultura Dominicana en el Exterior'
-    ];
+    const missionAreaNames = MISSION_AREAS;
     const transversalAreaNames = areas.filter(a => !missionAreaNames.includes(a.name)).map(a => a.name);
 
     const calculateAnnualCompliance = (areaNames: string[]) => {
@@ -417,7 +345,7 @@ export default function PoaReportPage() {
     const getPrintStyles = () => `
       @import url('https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap');
       @font-face {
-        font-family: 'Artifex-CF'; src: url('/fonts/Artifex-CF-Book-.otf') format('opentype'); font-weight: 400; font-style: normal;
+        font-family: 'Artifex-CF'; src: url('/fonts/fonnts.com-Artifex-CF-Book-.otf') format('opentype'); font-weight: 400; font-style: normal;
       }
       @font-face {
         font-family: 'Artifex-CF'; src: url('/fonts/fonnts.com-Artifex-CF-Demi-Bold.otf') format('opentype'); font-weight: 600; font-style: normal;

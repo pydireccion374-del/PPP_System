@@ -22,22 +22,37 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { File, Plus, Save, Trash2, AlertTriangle, Archive, Send, Check, Edit } from 'lucide-react';
+import {
+  File,
+  Plus,
+  Save,
+  Trash2,
+  AlertTriangle,
+  Archive,
+  Send,
+  Check,
+  Edit,
+  Copy,
+  RotateCcw,
+  ArrowLeft,
+  ChevronsUpDown,
+} from 'lucide-react';
+import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { getRequests } from '@/lib/data';
 import type { AreaDetails, BudgetItem, Project, BudgetRequest, AccountingAccount, User } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
-import { ChevronsUpDown } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from './ui/tooltip';
-import { format } from "date-fns"
+import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { Separator } from './ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from './ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { users as allUsersData } from '@/lib/user-data';
+import { BudgetItemsImportDialog } from './budget-items-import-dialog';
 
 type FormState = {
   errors?: {
@@ -52,37 +67,90 @@ const initialState: FormState = {
 
 const initialBudgetItem: BudgetItem = { accountId: '', name: '', detail: '', quantity: 1, unitPrice: 0, total: 0 };
 
-interface RequestFormProps {
-    request?: BudgetRequest;
-    currentUser: User | null;
-    areaFromQuery?: string;
-    areas: AreaDetails[];
-    allProjects: Project[];
-    accountingAccounts: AccountingAccount[];
+const DRAFT_STORAGE_KEY = 'sistempre-draft-standard-v1';
+
+interface DraftPayload {
+  areaName?: string;
+  projectYear?: string;
+  projectName?: string;
+  justification?: string;
+  startDate?: string;
+  endDate?: string;
+  items?: BudgetItem[];
+  savedAt?: string;
 }
 
-export function RequestForm({ request, currentUser, areaFromQuery, areas, allProjects, accountingAccounts }: RequestFormProps) {
+interface RequestFormProps {
+  request?: BudgetRequest;
+  clonedRequest?: BudgetRequest;
+  currentUser: User | null;
+  areaFromQuery?: string;
+  yearFromQuery?: string;
+  areas: AreaDetails[];
+  allProjects: Project[];
+  accountingAccounts: AccountingAccount[];
+}
+
+export function RequestForm({
+  request,
+  clonedRequest,
+  currentUser,
+  areaFromQuery,
+  yearFromQuery,
+  areas,
+  allProjects,
+  accountingAccounts,
+}: RequestFormProps) {
   const isEditing = !!request;
+  const seedRequest = request || clonedRequest;
   const formAction = isEditing ? updateRequest : createRequest;
-  const [state, dispatchFormAction] = useActionState(formAction as any, initialState) as unknown as [FormState, (payload: FormData) => void];
+  const [state, dispatchFormAction] = useActionState(formAction as any, initialState) as unknown as [
+    FormState,
+    (payload: FormData) => void,
+  ];
   const { toast } = useToast();
-  
+
   const [userArea, setUserArea] = useState<AreaDetails | null>(null);
   const [selectedAreaDetails, setSelectedAreaDetails] = useState<AreaDetails | null>(null);
   const [manager, setManager] = useState<User | null>(null);
 
-  const initialSelectedProject = useMemo(() => isEditing && request?.proyecto
-    ? allProjects.find(p => p.name === request.proyecto) || null
-    : null, [isEditing, request, allProjects]);
+  const availableProjectYears = useMemo(() => {
+    const years = Array.from(
+      new Set(allProjects.map((p) => p.year).filter((y): y is number => y != null))
+    ).sort((a, b) => b - a);
+    return years.length > 0 ? years : [new Date().getFullYear()];
+  }, [allProjects]);
 
+  const initialSelectedProject = useMemo(
+    () =>
+      seedRequest?.proyecto
+        ? allProjects.find((p) => p.name === seedRequest.proyecto) || null
+        : null,
+    [seedRequest, allProjects]
+  );
+
+  const defaultProjectYear = useMemo(() => {
+    if (initialSelectedProject?.year) return String(initialSelectedProject.year);
+    if (yearFromQuery && yearFromQuery !== 'all' && availableProjectYears.includes(Number(yearFromQuery))) {
+      return yearFromQuery;
+    }
+    const curr = new Date().getFullYear();
+    if (availableProjectYears.includes(curr)) return String(curr);
+    return String(availableProjectYears[0]);
+  }, [initialSelectedProject, yearFromQuery, availableProjectYears]);
+
+  const [selectedProjectYear, setSelectedProjectYear] = useState<string>(defaultProjectYear);
   const [selectedProject, setSelectedProject] = useState<Project | null>(initialSelectedProject);
 
-  const [items, setItems] = useState<BudgetItem[]>(request?.items || []);
-  const [totalAmount, setTotalAmount] = useState(request?.amount || 0);
+  const [items, setItems] = useState<BudgetItem[]>(seedRequest?.items || []);
+  const [totalAmount, setTotalAmount] = useState(seedRequest?.amount || 0);
   const [availableProjectBudget, setAvailableProjectBudget] = useState<number | null>(null);
   const [committedProjectBudget, setCommittedProjectBudget] = useState<number | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  
+  const [retainedUrls, setRetainedUrls] = useState<string[]>(
+    request?.supportingDocumentationUrls || []
+  );
+
   // State for the item modal
   const [isItemModalOpen, setIsItemModalOpen] = useState(false);
   const [currentItem, setCurrentItem] = useState<BudgetItem>(initialBudgetItem);
@@ -91,66 +159,161 @@ export function RequestForm({ request, currentUser, areaFromQuery, areas, allPro
 
   const [accountIdPopoverOpen, setAccountIdPopoverOpen] = useState(false);
   const [namePopoverOpen, setNamePopoverOpen] = useState(false);
-  
+
   // States for controlled inputs
-  const [justification, setJustification] = useState(request?.justification || '');
-  const [startDate, setStartDate] = useState(request?.startDate ? format(new Date(request.startDate), 'yyyy-MM-dd') : '');
-  const [endDate, setEndDate] = useState(request?.endDate ? format(new Date(request.endDate), 'yyyy-MM-dd') : '');
-  
+  const [justification, setJustification] = useState(seedRequest?.justification || '');
+  const [startDate, setStartDate] = useState(
+    seedRequest?.startDate ? format(new Date(seedRequest.startDate), 'yyyy-MM-dd') : ''
+  );
+  const [endDate, setEndDate] = useState(
+    seedRequest?.endDate ? format(new Date(seedRequest.endDate), 'yyyy-MM-dd') : ''
+  );
+
+  const [savedDraft, setSavedDraft] = useState<DraftPayload | null>(null);
+  const [isSubmittingForm, setIsSubmittingForm] = useState(false);
+
   useEffect(() => {
     let initialArea: AreaDetails | undefined;
-    if (request) {
-        initialArea = areas.find(a => a.name === request.area);
+    if (seedRequest) {
+      initialArea = areas.find((a) => a.name === seedRequest.area);
     } else if (areaFromQuery) {
-        initialArea = areas.find(a => a.name === areaFromQuery);
+      initialArea = areas.find((a) => a.name === areaFromQuery);
     } else if (currentUser && currentUser.role !== 'admin') {
-        initialArea = areas.find(a => a.managerEmail === currentUser.email);
-        if (initialArea) setUserArea(initialArea);
+      initialArea = areas.find((a) => a.managerEmail === currentUser.email);
+      if (initialArea) setUserArea(initialArea);
     }
     setSelectedAreaDetails(initialArea || null);
 
-    if (isEditing && request?.proyecto) {
-      const project = allProjects.find(p => p.name === request.proyecto) || null;
+    if (seedRequest?.proyecto) {
+      const project = allProjects.find((p) => p.name === seedRequest.proyecto) || null;
       setSelectedProject(project);
     }
-  }, [currentUser, request, areaFromQuery, isEditing, areas, allProjects]);
+  }, [currentUser, seedRequest, areaFromQuery, areas, allProjects]);
+
+  useEffect(() => {
+    if (isEditing || clonedRequest) return;
+    try {
+      const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as DraftPayload;
+        if (parsed && (parsed.justification || (parsed.items && parsed.items.length > 0) || parsed.projectName)) {
+          setSavedDraft(parsed);
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [isEditing, clonedRequest]);
+
+  useEffect(() => {
+    if (isEditing || clonedRequest || isSubmittingForm) return;
+    const hasContent =
+      Boolean(justification.trim()) ||
+      items.length > 0 ||
+      Boolean(selectedProject) ||
+      Boolean(startDate) ||
+      Boolean(endDate);
+    if (!hasContent) return;
+
+    const timer = window.setTimeout(() => {
+      try {
+        const payload: DraftPayload = {
+          areaName: selectedAreaDetails?.name,
+          projectYear: selectedProjectYear,
+          projectName: selectedProject?.name,
+          justification,
+          startDate,
+          endDate,
+          items,
+          savedAt: new Date().toISOString(),
+        };
+        window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload));
+      } catch {
+        // Ignore quota errors
+      }
+    }, 600);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    isEditing,
+    clonedRequest,
+    isSubmittingForm,
+    selectedAreaDetails?.name,
+    selectedProjectYear,
+    selectedProject,
+    justification,
+    startDate,
+    endDate,
+    items,
+  ]);
+
+  const isDirty = useMemo(() => {
+    if (isSubmittingForm) return false;
+    if (isEditing) {
+      return (
+        justification !== (request?.justification || '') ||
+        items.length !== (request?.items?.length || 0) ||
+        selectedFiles.length > 0
+      );
+    }
+    return Boolean(justification.trim()) || items.length > 0 || selectedFiles.length > 0;
+  }, [isSubmittingForm, isEditing, justification, items.length, request, selectedFiles.length]);
+
+  useEffect(() => {
+    if (!isDirty) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isDirty]);
 
   useEffect(() => {
     if (selectedAreaDetails) {
-        const foundManager = allUsersData.find(u => u.email === selectedAreaDetails.managerEmail);
-        setManager(foundManager || null);
+      const foundManager = allUsersData.find((u) => u.email === selectedAreaDetails.managerEmail);
+      setManager(foundManager || null);
     } else {
-        setManager(null);
+      setManager(null);
     }
   }, [selectedAreaDetails]);
 
-  const currentYear = new Date().getFullYear();
-
   const projects = useMemo(() => {
     if (selectedAreaDetails) {
-      return allProjects.filter(p => p.area === selectedAreaDetails.name && p.year === currentYear);
+      return allProjects.filter(
+        (p) =>
+          p.area === selectedAreaDetails.name &&
+          (selectedProjectYear === 'all' || p.year?.toString() === selectedProjectYear)
+      );
     }
     return [];
-  }, [selectedAreaDetails, allProjects, currentYear]);
-
+  }, [selectedAreaDetails, allProjects, selectedProjectYear]);
 
   useEffect(() => {
     const calculateBudget = async () => {
-        if (selectedProject?.assignedAmount != null) {
-            const allRequests = await getRequests();
-            const committedBudget = allRequests
-                .filter(r => r.proyecto === selectedProject.name && (r.status === 'Approved' || r.status === 'Pending' || r.status === 'En revisión') && r.id !== request?.id)
-                .reduce((sum, r) => sum + (r.approvedAmount ?? r.amount), 0);
-            const available = selectedProject.assignedAmount - committedBudget;
-            setAvailableProjectBudget(available);
-            setCommittedProjectBudget(committedBudget);
-        } else {
-            setAvailableProjectBudget(null);
-            setCommittedProjectBudget(null);
-        }
+      if (selectedProject?.assignedAmount != null) {
+        const allRequests = await getRequests();
+        const committedBudget = allRequests
+          .filter(
+            (r) =>
+              r.proyecto === selectedProject.name &&
+              (r.status === 'Approved' || r.status === 'Pending' || r.status === 'En revisión') &&
+              r.id !== request?.id
+          )
+          .reduce((sum, r) => sum + (r.approvedAmount ?? r.amount), 0);
+        const available = selectedProject.assignedAmount - committedBudget;
+        setAvailableProjectBudget(available);
+        setCommittedProjectBudget(committedBudget);
+      } else {
+        setAvailableProjectBudget(null);
+        setCommittedProjectBudget(null);
+      }
     };
     if (selectedProject) {
-        calculateBudget();
+      calculateBudget();
+    } else {
+      setAvailableProjectBudget(null);
+      setCommittedProjectBudget(null);
     }
   }, [selectedProject, request?.id, items]);
 
@@ -158,6 +321,7 @@ export function RequestForm({ request, currentUser, areaFromQuery, areas, allPro
     if (state?.errors) {
       const errorMessages = Object.values(state.errors as Record<string, string | string[] | undefined>).flat().filter(Boolean).join('\n');
       if (errorMessages) {
+        setIsSubmittingForm(false);
         toast({
           variant: 'destructive',
           title: 'Error al enviar la solicitud',
@@ -222,10 +386,52 @@ export function RequestForm({ request, currentUser, areaFromQuery, areas, allPro
   };
   
 
+  const handleInlineItemNumericChange = (
+    index: number,
+    field: 'quantity' | 'unitPrice',
+    rawValue: string
+  ) => {
+    const num = rawValue === '' ? 0 : Number(rawValue);
+    if (Number.isNaN(num) || num < 0) return;
+    setItems((prev) =>
+      prev.map((item, i) => {
+        if (i !== index) return item;
+        const nextQty = field === 'quantity' ? num : item.quantity;
+        const nextPrice = field === 'unitPrice' ? num : item.unitPrice;
+        return {
+          ...item,
+          [field]: num,
+          total: nextQty * nextPrice,
+        };
+      })
+    );
+  };
+
+  const handleDuplicateItem = (index: number) => {
+    const itemToCopy = items[index];
+    if (!itemToCopy) return;
+    setItems((prev) => [
+      ...prev.slice(0, index + 1),
+      { ...itemToCopy },
+      ...prev.slice(index + 1),
+    ]);
+  };
+
+  const handleBulkImport = (imported: BudgetItem[]) => {
+    setItems((prev) => [...prev, ...imported]);
+    toast({
+      title: 'Rubros importados',
+      description: `Se añadieron ${imported.length} rubro(s) al desglose.`,
+    });
+  };
+
   const handleProjectChange = (projectName: string) => {
-    const project = allProjects.find(p => p.name === projectName) || null;
+    const project =
+      projects.find((p) => p.name === projectName) ||
+      allProjects.find((p) => p.name === projectName) ||
+      null;
     setSelectedProject(project);
-  }
+  };
   
   const handleSaveItem = () => {
     if (!validateItem(currentItem)) return;
@@ -273,22 +479,116 @@ export function RequestForm({ request, currentUser, areaFromQuery, areas, allPro
 
   const isAreaSelectionDisabled = (currentUser?.role !== 'admin' && !!userArea) || !!areaFromQuery;
 
+  const handleRestoreDraft = () => {
+    if (!savedDraft) return;
+    if (savedDraft.areaName) {
+      const area = areas.find((a) => a.name === savedDraft.areaName);
+      if (area) setSelectedAreaDetails(area);
+    }
+    if (savedDraft.projectYear) {
+      setSelectedProjectYear(savedDraft.projectYear);
+    }
+    if (savedDraft.projectName) {
+      const proj = allProjects.find((p) => p.name === savedDraft.projectName) || null;
+      setSelectedProject(proj);
+    }
+    if (savedDraft.justification) setJustification(savedDraft.justification);
+    if (savedDraft.startDate) setStartDate(savedDraft.startDate);
+    if (savedDraft.endDate) setEndDate(savedDraft.endDate);
+    if (savedDraft.items) setItems(savedDraft.items);
+    setSavedDraft(null);
+    toast({ title: 'Borrador restaurado', description: 'Se recuperaron los datos guardados.' });
+  };
+
+  const handleDiscardDraft = () => {
+    try {
+      window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+    setSavedDraft(null);
+  };
+
+  const removeRetainedUrl = (index: number) => {
+    setRetainedUrls((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const backHref = yearFromQuery
+    ? `/requests?year=${encodeURIComponent(yearFromQuery)}`
+    : '/requests';
+
   return (
     <TooltipProvider>
-    <form action={dispatchFormAction}>
+    <form
+      action={dispatchFormAction}
+      onSubmit={() => {
+        setIsSubmittingForm(true);
+        try {
+          window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+        } catch {
+          // ignore
+        }
+      }}
+    >
       {isEditing && <input type="hidden" name="requestId" value={request.id} />}
+      {isEditing && (
+        <input
+          type="hidden"
+          name="retainedDocumentationUrls"
+          value={JSON.stringify(retainedUrls)}
+        />
+      )}
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">
-            {isEditing 
-                ? 'Modificar Solicitud de Presupuesto' 
-                : 'Nueva Solicitud de Presupuesto'}
-          </CardTitle>
-          <CardDescription>
-            {isEditing 
-                ? `Ajuste los detalles de la solicitud y vuelva a enviarla.` 
-                : `Complete el siguiente formulario para enviar una nueva solicitud de presupuesto.`}
-          </CardDescription>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle className="font-headline">
+                {isEditing
+                  ? 'Modificar Solicitud de Presupuesto'
+                  : 'Nueva Solicitud de Presupuesto'}
+              </CardTitle>
+              <CardDescription>
+                {isEditing
+                  ? 'Ajuste los detalles de la solicitud y vuelva a enviarla.'
+                  : 'Complete el siguiente formulario para enviar una nueva solicitud de presupuesto.'}
+              </CardDescription>
+            </div>
+            <Button asChild variant="outline" size="sm">
+              <Link href={backHref}>
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Volver
+              </Link>
+            </Button>
+          </div>
+
+          {clonedRequest && (
+            <Alert className="mt-3">
+              <Copy className="h-4 w-4" />
+              <AlertTitle>Duplicando solicitud {clonedRequest.id}</AlertTitle>
+              <AlertDescription>
+                Se han precargado el área, proyecto, justificación y partidas contables. Ajuste las
+                fechas o montos antes de enviar.
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {savedDraft && !isEditing && !clonedRequest && (
+            <Alert className="mt-3">
+              <RotateCcw className="h-4 w-4" />
+              <AlertTitle>Borrador guardado automáticamente</AlertTitle>
+              <AlertDescription className="flex flex-wrap items-center justify-between gap-2 mt-1">
+                <span>Tienes datos de una solicitud sin enviar guardados en este navegador.</span>
+                <div className="flex items-center gap-2">
+                  <Button type="button" size="sm" onClick={handleRestoreDraft}>
+                    Restaurar borrador
+                  </Button>
+                  <Button type="button" size="sm" variant="ghost" onClick={handleDiscardDraft}>
+                    Descartar
+                  </Button>
+                </div>
+              </AlertDescription>
+            </Alert>
+          )}
         </CardHeader>
         <CardContent className="grid gap-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -334,7 +634,28 @@ export function RequestForm({ request, currentUser, areaFromQuery, areas, allPro
             </div>
 
             <div className="space-y-2">
-                <Label htmlFor="proyecto">Proyecto (Requerido)</Label>
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="proyecto">Proyecto (Requerido)</Label>
+                  <Select
+                    value={selectedProjectYear}
+                    onValueChange={(val) => {
+                      setSelectedProjectYear(val);
+                      setSelectedProject(null);
+                    }}
+                  >
+                    <SelectTrigger className="h-7 w-[125px] text-xs">
+                      <SelectValue placeholder="Año" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todos los años</SelectItem>
+                      {availableProjectYears.map((yr) => (
+                        <SelectItem key={yr} value={String(yr)}>
+                          Ejercicio {yr}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
                 <Select name="proyecto" required onValueChange={handleProjectChange} value={selectedProject?.name || ''}>
                     <SelectTrigger id="proyecto" disabled={!selectedAreaDetails}>
                     <SelectValue placeholder="Seleccione un proyecto" />
@@ -426,17 +747,43 @@ export function RequestForm({ request, currentUser, areaFromQuery, areas, allPro
                         <TableBody>
                         {items.map((item, index) => (
                             <TableRow key={index}>
-                            <TableCell>{item.accountId}</TableCell>
+                            <TableCell className="font-mono text-xs">{item.accountId}</TableCell>
                             <TableCell>{item.name}</TableCell>
-                            <TableCell>{item.detail}</TableCell>
-                            <TableCell className="text-center">{item.quantity}</TableCell>
-                            <TableCell className="text-right">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.unitPrice)}</TableCell>
-                            <TableCell className="text-right font-medium">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}</TableCell>
+                            <TableCell className="text-muted-foreground text-sm">{item.detail}</TableCell>
+                            <TableCell className="text-center">
+                              <Input
+                                type="number"
+                                min={1}
+                                value={item.quantity}
+                                onChange={(e) =>
+                                  handleInlineItemNumericChange(index, 'quantity', e.target.value)
+                                }
+                                className="w-16 h-8 text-center mx-auto tabular-nums"
+                                aria-label="Cantidad"
+                              />
+                            </TableCell>
                             <TableCell className="text-right">
-                                <Button variant="ghost" size="icon" type="button" onClick={() => handleEditItem(index)}>
+                              <Input
+                                type="number"
+                                min={0}
+                                step="0.01"
+                                value={item.unitPrice}
+                                onChange={(e) =>
+                                  handleInlineItemNumericChange(index, 'unitPrice', e.target.value)
+                                }
+                                className="w-28 h-8 text-right ml-auto tabular-nums"
+                                aria-label="Precio unitario"
+                              />
+                            </TableCell>
+                            <TableCell className="text-right font-medium tabular-nums whitespace-nowrap">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(item.total)}</TableCell>
+                            <TableCell className="text-right whitespace-nowrap">
+                                <Button variant="ghost" size="icon" type="button" onClick={() => handleDuplicateItem(index)} title="Duplicar rubro">
+                                    <Copy className="h-4 w-4" />
+                                </Button>
+                                <Button variant="ghost" size="icon" type="button" onClick={() => handleEditItem(index)} title="Editar rubro">
                                     <Edit className="h-4 w-4" />
                                 </Button>
-                                <Button variant="ghost" size="icon" type="button" onClick={() => removeItem(index)}>
+                                <Button variant="ghost" size="icon" type="button" onClick={() => removeItem(index)} title="Eliminar rubro">
                                     <Trash2 className="h-4 w-4 text-destructive" />
                                 </Button>
                             </TableCell>
@@ -448,11 +795,17 @@ export function RequestForm({ request, currentUser, areaFromQuery, areas, allPro
                 </Card>
 
                 <Dialog open={isItemModalOpen} onOpenChange={setIsItemModalOpen}>
+                  <div className="flex flex-wrap items-center gap-2 mt-4">
                     <DialogTrigger asChild>
-                    <Button variant="outline" size="sm" className="mt-4" type="button" onClick={() => { setEditingItemIndex(null); setCurrentItem(initialBudgetItem); setIsItemModalOpen(true); }}>
+                    <Button variant="outline" size="sm" type="button" onClick={() => { setEditingItemIndex(null); setCurrentItem(initialBudgetItem); setIsItemModalOpen(true); }}>
                             <Plus className="mr-2 h-4 w-4" /> Añadir Rubro
                         </Button>
                     </DialogTrigger>
+                    <BudgetItemsImportDialog
+                      accountingAccounts={accountingAccounts}
+                      onImport={handleBulkImport}
+                    />
+                  </div>
                     <DialogContent>
                     <DialogHeader>
                         <DialogTitle>{editingItemIndex !== null ? 'Editar Rubro' : 'Añadir Nuevo Rubro'}</DialogTitle>
@@ -460,14 +813,14 @@ export function RequestForm({ request, currentUser, areaFromQuery, areas, allPro
                     <div className="space-y-4 py-4">
                         <div className="space-y-2">
                             <Label>Auxiliar</Label>
-                             <Popover open={accountIdPopoverOpen} onOpenChange={setAccountIdPopoverOpen}>
+                             <Popover modal open={accountIdPopoverOpen} onOpenChange={setAccountIdPopoverOpen}>
                                 <PopoverTrigger asChild>
                                     <Button variant="outline" role="combobox" aria-expanded={accountIdPopoverOpen} className="w-full justify-between">
                                     {currentItem.accountId || "Seleccionar auxiliar..."}
                                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                     </Button>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
                                     <Command>
                                         <CommandInput placeholder="Buscar auxiliar..." />
                                         <CommandList>
@@ -476,9 +829,9 @@ export function RequestForm({ request, currentUser, areaFromQuery, areas, allPro
                                             {accountingAccounts.map((account) => (
                                                 <CommandItem
                                                 key={account.id}
-                                                value={account.id}
-                                                onSelect={(currentValue) => {
-                                                    handleItemChange('accountId', currentValue === currentItem.accountId ? '' : currentValue);
+                                                value={`${account.id} ${account.name}`}
+                                                onSelect={() => {
+                                                    handleItemChange('accountId', currentItem.accountId === account.id ? '' : account.id);
                                                     setAccountIdPopoverOpen(false);
                                                 }}
                                                 >
@@ -494,14 +847,14 @@ export function RequestForm({ request, currentUser, areaFromQuery, areas, allPro
                         </div>
                         <div className="space-y-2">
                             <Label>Denominación</Label>
-                            <Popover open={namePopoverOpen} onOpenChange={setNamePopoverOpen}>
+                            <Popover modal open={namePopoverOpen} onOpenChange={setNamePopoverOpen}>
                                 <PopoverTrigger asChild>
                                     <Button variant="outline" role="combobox" aria-expanded={namePopoverOpen} className="w-full justify-between">
                                         <span className="truncate">{currentItem.name || "Seleccionar denominación..."}</span>
                                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                     </Button>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
                                     <Command>
                                         <CommandInput placeholder="Buscar denominación..." />
                                         <CommandList>
@@ -510,9 +863,9 @@ export function RequestForm({ request, currentUser, areaFromQuery, areas, allPro
                                                 {accountingAccounts.map((account) => (
                                                     <CommandItem
                                                     key={account.id}
-                                                    value={account.name}
-                                                    onSelect={(currentValue) => {
-                                                        handleItemChange('name', currentValue === currentItem.name ? '' : currentValue);
+                                                    value={`${account.name} ${account.id}`}
+                                                    onSelect={() => {
+                                                        handleItemChange('name', currentItem.name === account.name ? '' : account.name);
                                                         setNamePopoverOpen(false);
                                                     }}
                                                     >
@@ -605,7 +958,7 @@ export function RequestForm({ request, currentUser, areaFromQuery, areas, allPro
             </p>
             {selectedFiles.length > 0 && (
                 <div className="mt-2 space-y-2">
-                    <p className="text-sm font-medium">Archivos seleccionados:</p>
+                    <p className="text-sm font-medium">Nuevos archivos seleccionados:</p>
                     <ul className="list-disc pl-5 text-sm text-muted-foreground">
                         {selectedFiles.map((file, index) => (
                            <li key={index} className="flex items-center gap-2">
@@ -616,14 +969,28 @@ export function RequestForm({ request, currentUser, areaFromQuery, areas, allPro
                     </ul>
                 </div>
             )}
-            {isEditing && request.supportingDocumentationUrls.length > 0 && selectedFiles.length === 0 &&(
+            {isEditing && retainedUrls.length > 0 && (
                  <div className="mt-2 space-y-2">
-                    <p className="text-sm font-medium">Archivos adjuntos actuales:</p>
-                     <ul className="list-disc pl-5 text-sm text-muted-foreground">
-                        {request.supportingDocumentationUrls.map((url, index) => (
-                            <li key={index} className="flex items-center gap-2">
-                                <File className="size-4" />
-                                <a href={url} target="_blank" rel="noreferrer noopener" className="hover:underline">{url.split('/').pop()}</a>
+                    <p className="text-sm font-medium">Archivos adjuntos conservados:</p>
+                     <ul className="space-y-1 text-sm text-muted-foreground">
+                        {retainedUrls.map((url, index) => (
+                            <li key={index} className="flex items-center justify-between gap-2 rounded-md border px-3 py-1.5">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <File className="size-4 shrink-0" />
+                                  <a href={url} target="_blank" rel="noreferrer noopener" className="hover:underline truncate">
+                                    {decodeURIComponent(url.split('/').pop() || `Documento ${index + 1}`)}
+                                  </a>
+                                </div>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-7 w-7 text-destructive shrink-0"
+                                  onClick={() => removeRetainedUrl(index)}
+                                  title="Quitar archivo"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
                             </li>
                         ))}
                     </ul>

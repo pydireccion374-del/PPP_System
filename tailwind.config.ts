@@ -10,10 +10,11 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['"PT Sans"', 'sans-serif'],
-        headline: ['"PT Sans"', 'sans-serif'],
+        body: ['var(--font-pt-sans)', '"PT Sans"', 'sans-serif'],
+        headline: ['var(--font-pt-sans)', '"PT Sans"', 'sans-serif'],
         artifex: ['"Artifex-CF"', 'serif'],
-        code: ['monospace'],
+        code: ['var(--font-jetbrains-mono)', 'monospace'],
+        mono: ['var(--font-jetbrains-mono)', 'monospace'],
       },
       colors: {
         background: 'hsl(var(--background))',

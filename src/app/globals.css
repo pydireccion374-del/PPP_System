@@ -5,7 +5,7 @@
 @layer base {
   @font-face {
     font-family: 'Artifex-CF';
-    src: url('/fonts/Artifex-CF-Extra-Light.otf') format('opentype');
+    src: url('/fonts/fonnts.com-Artifex-CF-Extra-Light.otf') format('opentype');
     font-weight: 200;
     font-style: normal;
   }
@@ -53,24 +53,24 @@
   }
 
   :root {
-    --background: 210 40% 98%;
+    --background: 214 32% 95%;
     --foreground: 222.2 84% 4.9%;
-    --card: 210 40% 98%;
+    --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
-    --popover: 210 40% 98%;
+    --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
     --primary: 211 100% 23%;
     --primary-foreground: 210 40% 98%;
     --secondary: 210 67% 64%;
     --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 97% 81%;
+    --muted: 214 25% 92%;
+    --muted-foreground: 215.4 16.3% 43%;
+    --accent: 210 97% 85%;
     --accent-foreground: 222.2 47.4% 11.2%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
+    --border: 214 24% 87%;
+    --input: 214 24% 87%;
     --ring: 211 100% 23%;
     --radius: 0.5rem;
     --chart-1: 211 100% 23%;
@@ -78,62 +78,62 @@
     --chart-3: 30 80% 50%;
     --chart-4: 0 70% 60%;
     --chart-5: 280 70% 60%;
-    --color-approved: 142 76% 36%; /* Verde más oscuro y agradable */
-    --color-rejected: 0 84% 60%;   /* Rojo */
-    --color-pending: 215.4 16.3% 46.9%; /* Gris */
-    --color-modification: 25 95% 53%; /* Naranja */
-    --color-in-review: 45 93% 47%; /* Amarillo */
-    --color-archived: 260 60% 65%; /* Morado */
+    --color-approved: 142 76% 36%;
+    --color-rejected: 0 84% 60%;
+    --color-pending: 215.4 16.3% 46.9%;
+    --color-modification: 25 95% 53%;
+    --color-in-review: 45 93% 47%;
+    --color-archived: 260 60% 65%;
     --color-requested: hsl(var(--color-pending));
     --sidebar-background: 211 100% 23%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 210 40% 98%;
     --sidebar-primary-foreground: 211 100% 23%;
-    --sidebar-accent: 210 67% 64%;
+    --sidebar-accent: 211 72% 33%;
     --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 210 67% 64%;
+    --sidebar-border: 211 65% 32%;
     --sidebar-ring: 215 20.2% 65.1%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
+    --background: 222 47% 7%;
     --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
+    --card: 222 39% 11%;
     --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
+    --popover: 222 39% 11%;
     --popover-foreground: 210 40% 98%;
-    --primary: 210 97% 81%;
-    --primary-foreground: 211 100% 23%;
+    --primary: 210 97% 76%;
+    --primary-foreground: 211 100% 15%;
     --secondary: 210 67% 64%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 210 97% 81%;
-    --accent-foreground: 211 100% 23%;
-    --destructive: 0 62.8% 30.6%;
+    --muted: 217 30% 16%;
+    --muted-foreground: 215 20.2% 68%;
+    --accent: 217 32% 22%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 35%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 210 97% 81%;
-    --chart-1: 211 100% 23%;
-    --chart-2: 180 60% 40%;
-    --chart-3: 30 80% 50%;
-    --chart-4: 0 70% 60%;
-    --chart-5: 280 70% 60%;
-    --color-approved: 142 71% 45%; /* Verde */
-    --color-rejected: 0 72% 51%;   /* Rojo */
-    --color-pending: 215 20.2% 65.1%; /* Gris */
-    --color-modification: 25 95% 53%; /* Naranja */
-    --color-in-review: 45 93% 47%; /* Amarillo */
-    --color-archived: 260 60% 65%; /* Morado */
+    --border: 217 28% 20%;
+    --input: 217 28% 20%;
+    --ring: 210 97% 76%;
+    --chart-1: 210 90% 65%;
+    --chart-2: 180 60% 48%;
+    --chart-3: 30 85% 58%;
+    --chart-4: 0 75% 64%;
+    --chart-5: 280 75% 68%;
+    --color-approved: 142 71% 45%;
+    --color-rejected: 0 72% 55%;
+    --color-pending: 215 20.2% 65.1%;
+    --color-modification: 25 95% 56%;
+    --color-in-review: 45 93% 52%;
+    --color-archived: 260 60% 68%;
     --color-requested: hsl(var(--color-pending));
-    --sidebar-background: 211 100% 23%;
+    --sidebar-background: 211 100% 19%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 210 40% 98%;
-    --sidebar-primary-foreground: 211 100% 23%;
-    --sidebar-accent: 210 67% 64%;
+    --sidebar-primary-foreground: 211 100% 19%;
+    --sidebar-accent: 211 72% 29%;
     --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 210 67% 64%;
+    --sidebar-border: 211 65% 28%;
     --sidebar-ring: 215 20.2% 65.1%;
   }
 }
@@ -144,6 +144,9 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  td, th {
+    font-variant-numeric: tabular-nums;
   }
 }
 

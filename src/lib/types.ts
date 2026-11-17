@@ -130,8 +130,9 @@ export type EditRequestData = Omit<BudgetRequest, 'id' | 'createdAt' | 'comments
 export type QuarterlyData = {
     programmed: number;
     executed: number;
-    status: 'Completado' | 'En Ejecución' | 'Planificado' | 'Retrasado' | 'Sin Ejecución' | 'Cancelado' | 'Pospuesto' | 'No Reportado';
+    status: 'Completado' | 'Meta Cumplida' | 'En Ejecución' | 'Planificado' | 'Retrasado' | 'Sin Ejecución' | 'Cancelado' | 'Pospuesto' | 'No Reportado';
     observation?: string;
+    evidenceUrl?: string;
 };
 
 export type PoaMonitoringData = {

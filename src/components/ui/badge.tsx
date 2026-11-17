@@ -13,18 +13,18 @@ const badgeVariants = cva(
         secondary:
           "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
         destructive:
-          "border-transparent bg-red-600 text-white hover:bg-red-600/80",
+          "border-red-200 bg-red-50 text-red-800 dark:border-red-800/60 dark:bg-red-950/60 dark:text-red-300",
         outline: "text-foreground",
         success:
-          "border-transparent bg-green-600 text-white hover:bg-green-600/80",
-        warning: 
-          "border-transparent bg-orange-500 text-white hover:bg-orange-500/80",
+          "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300",
+        warning:
+          "border-orange-200 bg-orange-50 text-orange-800 dark:border-orange-800/60 dark:bg-orange-950/60 dark:text-orange-300",
         pending:
-          "border-transparent bg-gray-500 text-white hover:bg-gray-500/80",
+          "border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300",
         "in-review":
-          "border-transparent bg-yellow-500 text-white hover:bg-yellow-500/80",
+          "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-300",
         archived:
-            "border-transparent bg-purple-500 text-white hover:bg-purple-500/80",
+          "border-purple-200 bg-purple-50 text-purple-800 dark:border-purple-800/60 dark:bg-purple-950/60 dark:text-purple-300",
       },
     },
     defaultVariants: {

@@ -1,10 +1,7 @@
-
-
 'use client';
 
 import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import { getAiSuggestion } from '@/app/actions';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -19,10 +16,27 @@ import {
 import type { BudgetRequest } from '@/lib/types';
 import { Badge } from './ui/badge';
 import { Skeleton } from './ui/skeleton';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 
-export function AiSuggestionButton({ request }: { request: BudgetRequest }) {
-  const [suggestion, setSuggestion] = useState<any>(null);
+interface AiSuggestionResponse {
+  summary?: string;
+  suggestedStatus?: 'pending' | 'approved' | 'rejected' | 'modificacion';
+  reason?: string;
+  budgetCheck?: string;
+  error?: string;
+}
+
+interface AiSuggestionButtonProps {
+  request: BudgetRequest;
+  assignedBudget?: number | null;
+  availableBudget?: number | null;
+}
+
+export function AiSuggestionButton({
+  request,
+  assignedBudget = null,
+  availableBudget = null,
+}: AiSuggestionButtonProps) {
+  const [suggestion, setSuggestion] = useState<AiSuggestionResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -30,11 +44,35 @@ export function AiSuggestionButton({ request }: { request: BudgetRequest }) {
     setIsOpen(true);
     setIsLoading(true);
     setSuggestion(null);
-    const result = await getAiSuggestion(request.justification, request.supportingDocumentationUrls);
-    setSuggestion(result);
-    setIsLoading(false);
+    try {
+      const response = await fetch('/api/gemini/analyze-request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          proyecto: request.proyecto,
+          projectName: request.projectName,
+          area: request.area,
+          amount: request.amount,
+          assignedBudget,
+          availableBudget,
+          justification: request.justification,
+          items: request.items,
+          supportingDocumentationUrls: request.supportingDocumentationUrls,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setSuggestion({ error: data.error || 'No se pudo obtener el análisis de IA.' });
+      } else {
+        setSuggestion(data);
+      }
+    } catch {
+      setSuggestion({ error: 'Error de conexión al analizar la solicitud.' });
+    } finally {
+      setIsLoading(false);
+    }
   };
-  
+
   const getStatusVariant = (status?: string) => {
     if (!status) return 'secondary';
     switch (status.toLowerCase()) {
@@ -47,6 +85,9 @@ export function AiSuggestionButton({ request }: { request: BudgetRequest }) {
       case 'pending':
       case 'pendiente':
         return 'pending';
+      case 'modificacion':
+      case 'modificación':
+        return 'warning';
       case 'en revisión':
         return 'in-review';
       default:
@@ -54,70 +95,85 @@ export function AiSuggestionButton({ request }: { request: BudgetRequest }) {
     }
   };
 
-  const translateStatus = (status: string) => {
+  const translateStatus = (status?: string) => {
+    if (!status) return 'Pendiente';
     switch (status.toLowerCase()) {
-        case 'approved': return 'Aprobado';
-        case 'rejected': return 'Rechazado';
-        case 'pending': return 'Pendiente';
-        case 'en revisión': return 'En revisión';
-        default: return status;
+      case 'approved':
+        return 'Aprobado';
+      case 'rejected':
+        return 'Rechazado';
+      case 'pending':
+        return 'Pendiente';
+      case 'modificacion':
+        return 'Devolver para Modificación';
+      case 'en revisión':
+        return 'En revisión';
+      default:
+        return status;
     }
-  }
+  };
 
   return (
-    
-            <Dialog open={isOpen} onOpenChange={setIsOpen}>
-            <DialogTrigger asChild>
-                <Button variant="outline" className="w-full" onClick={handleGetSuggestion}>
-                <Sparkles className="mr-2 text-primary" />
-                Obtener Sugerencia de IA
-                </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
-                <DialogHeader>
-                <DialogTitle className="font-headline flex items-center gap-2">
-                    <Sparkles className="text-primary" /> Sugerencia de IA
-                </DialogTitle>
-                <DialogDescription>
-                    Análisis de GenAI de la justificación y documentos de la solicitud.
-                </DialogDescription>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                {isLoading && (
-                    <div className="space-y-4">
-                        <Skeleton className="h-4 w-[150px]" />
-                        <Skeleton className="h-12 w-full" />
-                        <Skeleton className="h-4 w-[200px]" />
-                        <Skeleton className="h-8 w-full" />
-                    </div>
-                )}
-                {suggestion?.error && (
-                    <div className="text-destructive text-sm">{suggestion.error}</div>
-                )}
-                {suggestion && !suggestion.error && (
-                    <div className="space-y-4">
-                        <div>
-                            <h4 className="font-semibold mb-1">Estado Sugerido</h4>
-                            <Badge variant={getStatusVariant(suggestion.suggestedStatus)}>{translateStatus(suggestion.suggestedStatus)}</Badge>
-                        </div>
-                        <div>
-                            <h4 className="font-semibold mb-1">Razón</h4>
-                            <p className="text-sm text-muted-foreground">{suggestion.reason}</p>
-                        </div>
-                        <div>
-                            <h4 className="font-semibold mb-1">Resumen</h4>
-                            <p className="text-sm text-muted-foreground">{suggestion.summary}</p>
-                        </div>
-                    </div>
-                )}
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm" onClick={handleGetSuggestion}>
+          <Sparkles className="mr-2 h-4 w-4 text-primary" />
+          Analizar con IA
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="font-headline flex items-center gap-2">
+            <Sparkles className="text-primary h-5 w-5" /> Análisis Presupuestario con IA
+          </DialogTitle>
+          <DialogDescription>
+            Resumen ejecutivo y recomendación basados en la justificación, rubros, documentos y
+            disponibilidad presupuestaria.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4 py-4">
+          {isLoading && (
+            <div className="space-y-4">
+              <Skeleton className="h-4 w-[150px]" />
+              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-4 w-[200px]" />
+              <Skeleton className="h-16 w-full" />
+            </div>
+          )}
+          {suggestion?.error && (
+            <div className="text-destructive text-sm">{suggestion.error}</div>
+          )}
+          {suggestion && !suggestion.error && (
+            <div className="space-y-4">
+              <div>
+                <h4 className="text-sm font-semibold mb-1">Estado Sugerido</h4>
+                <Badge variant={getStatusVariant(suggestion.suggestedStatus)}>
+                  {translateStatus(suggestion.suggestedStatus)}
+                </Badge>
+              </div>
+              <div>
+                <h4 className="text-sm font-semibold mb-1">Resumen Ejecutivo</h4>
+                <p className="text-sm text-muted-foreground">{suggestion.summary}</p>
+              </div>
+              {suggestion.budgetCheck && (
+                <div>
+                  <h4 className="text-sm font-semibold mb-1">Verificación Presupuestaria</h4>
+                  <p className="text-sm text-muted-foreground">{suggestion.budgetCheck}</p>
                 </div>
-                <DialogFooter>
-                    <DialogClose asChild>
-                        <Button variant="secondary">Cerrar</Button>
-                    </DialogClose>
-                </DialogFooter>
-            </DialogContent>
-            </Dialog>
-
+              )}
+              <div>
+                <h4 className="text-sm font-semibold mb-1">Justificación de la Recomendación</h4>
+                <p className="text-sm text-muted-foreground">{suggestion.reason}</p>
+              </div>
+            </div>
+          )}
+        </div>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="secondary">Cerrar</Button>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

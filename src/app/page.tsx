@@ -1,5 +1,6 @@
-import { redirect } from 'next/navigation';
+import PoaMonitoringPage from './poa-monitoring/page';
 
-export default function Home() {
-  redirect('/poa-monitoring');
-}
+export const dynamic = 'force-dynamic';
+
+export default PoaMonitoringPage;
+

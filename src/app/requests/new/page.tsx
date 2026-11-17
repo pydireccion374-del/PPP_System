@@ -1,23 +1,35 @@
 import { RequestForm } from '@/components/request-form';
-import { getCurrentUser, getAreas, getProjects } from '@/lib/data';
+import { getCurrentUser, getAreas, getProjects, getRequestById } from '@/lib/data';
 import { accountingAccounts } from '@/lib/accounting-data';
 
+export const dynamic = 'force-dynamic';
 
-export default async function NewRequestPage({ searchParams }: { searchParams: { area?: string } }) {
-  const [currentUser, areas, allProjects, accounts] = await Promise.all([
+export default async function NewRequestPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ area?: string; year?: string; cloneFrom?: string }>;
+}) {
+  const resolvedSearchParams = await searchParams;
+  const cloneId = resolvedSearchParams?.cloneFrom;
+
+  const [currentUser, areas, allProjects, accounts, clonedRequest] = await Promise.all([
     getCurrentUser(),
     getAreas(),
     getProjects(),
-    Promise.resolve(accountingAccounts)
+    Promise.resolve(accountingAccounts),
+    cloneId ? getRequestById(cloneId) : Promise.resolve(null),
   ]);
-  
-  const areaFromQuery = searchParams?.area;
-  
+
+  const areaFromQuery = resolvedSearchParams?.area;
+  const yearFromQuery = resolvedSearchParams?.year;
+
   return (
     <div className="max-w-4xl mx-auto">
-      <RequestForm 
-        currentUser={currentUser} 
-        areaFromQuery={areaFromQuery} 
+      <RequestForm
+        clonedRequest={clonedRequest || undefined}
+        currentUser={currentUser}
+        areaFromQuery={areaFromQuery}
+        yearFromQuery={yearFromQuery}
         areas={areas}
         allProjects={allProjects}
         accountingAccounts={accounts}
@@ -25,3 +37,4 @@ export default async function NewRequestPage({ searchParams }: { searchParams: {
     </div>
   );
 }
+
