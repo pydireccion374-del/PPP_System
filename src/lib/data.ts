@@ -30,7 +30,7 @@ import type {
 } from '@/lib/types';
 import { accountingAccounts } from '@/lib/accounting-data';
 import { areas as seedAreasData } from '../../scripts/seed-data';
-import { projectMetadata as seedProjectData } from '../../scripts/seed-projects';
+import { projectMetadata as seedProjectData } from './seed-projects-data';
 
 const DEFAULT_ADMIN_AVATAR =
   'https://ui-avatars.com/api/?name=Eurys+Paredes&background=0D8ABC&color=fff';

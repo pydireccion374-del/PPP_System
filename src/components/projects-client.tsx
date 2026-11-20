@@ -26,6 +26,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useDebouncedCallback } from 'use-debounce';
 import Link from 'next/link';
 import { AddProjectForm } from '@/components/add-project-form';
+import { ProjectsImportDialog } from '@/components/projects-import-dialog';
 import { compareNaturalEs } from '@/lib/poa-calculations';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
@@ -230,6 +231,13 @@ export function ProjectsClient({
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
+          <ProjectsImportDialog
+            projects={allProjects}
+            areas={initialAreas}
+            defaultYear={yearFilter === 'all' ? Number(currentYearStr) : Number(yearFilter) || Number(currentYearStr)}
+            yearFilter={yearFilter}
+            onImportComplete={refreshProjects}
+          />
           <AddProjectForm
             areas={initialAreas}
             onProjectAdd={refreshProjects}
